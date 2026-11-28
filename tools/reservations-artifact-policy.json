@@ -13,11 +13,7 @@
   },
   "approvedIntegrations": [
     {
-      "sourceCommit": "b04102c371b076a1aab8d1f7758fef2ca3caa88a",
-      "files": {
-        "reservations-module.js": "78ec262ec577ee7d743d946e73fbd091dc1a8bbf624f787f81935a510acfb71c",
-        "reservations-module.css": "e9cb5d593c4727e7cc087983e593926cba795ef59b0db2397acc2b4c599d210b"
-      }
+      "sourceCommit": "b04102c371b076a1aab8d1f7758fef2ca3caa88a"
     }
   ],
   "rejectedArtifacts": [
