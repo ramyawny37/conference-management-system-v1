@@ -144,27 +144,35 @@ revoke all on function reservations_private.delete_booking_scoped(uuid,jsonb) fr
 grant execute on function reservations_private.delete_booking_scoped(uuid,jsonb) to service_role;
 
 do $cutover$
-declare v_definition text; v_rewritten text;
+declare
+  v_definition text; v_rewritten text; v_start integer; v_end integer;
+  v_start_marker text:=$marker$if p_operation='delete_booking' then
+  perform platform_private.require_exact_jsonb_keys$marker$;
+  v_end_marker text:=$marker$
+ if p_operation='record_payment' then$marker$;
 begin
   v_definition:=pg_get_functiondef('reservations_private.mutate_scoped(uuid,text,jsonb)'::regprocedure);
   if position('RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED' in v_definition)=0
      or position('coalesce(pay.collected,0),0,0,0,coalesce(pay.collected,0)' in v_definition)=0 then
     raise exception 'RESERVATIONS_DELETE_LIFECYCLE_CONTRACT_DRIFT';
   end if;
-  v_rewritten:=regexp_replace(
-    v_definition,
-    $txt$if p_operation='delete_booking' then\\n  perform platform_private\\.require_exact_jsonb_keys[\\s\\S]*?\\n end if;\\n if p_operation='record_payment' then$txt$,
-    $txt$if p_operation='delete_booking' then\\n  return reservations_private.delete_booking_scoped(p_device_id,p_args);\\n end if;\\n if p_operation='record_payment' then$txt$
-  );
-  if v_rewritten=v_definition
-     or position('RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED' in v_rewritten)>0
+  v_start:=position(v_start_marker in v_definition);
+  if v_start=0 then raise exception 'RESERVATIONS_DELETE_LIFECYCLE_START_NOT_FOUND'; end if;
+  v_end:=position(v_end_marker in substring(v_definition from v_start));
+  if v_end=0 then raise exception 'RESERVATIONS_DELETE_LIFECYCLE_END_NOT_FOUND'; end if;
+  v_end:=v_start+v_end-1;
+  v_rewritten:=substring(v_definition from 1 for v_start-1)
+    ||$replacement$if p_operation='delete_booking' then
+  return reservations_private.delete_booking_scoped(p_device_id,p_args);
+ end if;$replacement$
+    ||substring(v_definition from v_end);
+  if position('RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED' in v_rewritten)>0
      or position('return reservations_private.delete_booking_scoped(p_device_id,p_args);' in v_rewritten)=0 then
     raise exception 'RESERVATIONS_DELETE_LIFECYCLE_CUTOVER_FAILED';
   end if;
   execute v_rewritten;
 end
 $cutover$;
-
 do $apology$
 declare v_definition text; v_rewritten text; v_old text; v_new text;
 begin
