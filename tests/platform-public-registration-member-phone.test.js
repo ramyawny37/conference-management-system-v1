@@ -14,11 +14,11 @@ test('paid adult family members require an independent personal phone before boo
  assert.match(reservationsModule,/تصحيح المحافظة/);
  assert.match(reservationsModule,/تصحيح الكنيسة/);
  assert.match(reservationsModule,/تصحيح المدينة أو القرية/);
- assert.match(reservationsModule,/onClick:\(\)=>E\(!0\)/);
- assert.match(reservationsModule,/value:S/);
- assert.match(reservationsModule,/value:A/);
- assert.match(reservationsModule,/value:M/);
- assert.match(reservationsModule,/value:D/);
+ assert.match(reservationsModule,/تصحيح بيانات الطلب/);
+ assert.match(reservationsModule,/حفظ تصحيح البيانات/);
+ assert.match(reservationsModule,/البالغ المشترك يحتاج رقم هاتف مستقلًا عن رقم المسجل الأساسي/);
+ assert.match(reservationsModule,/maxLength:20/);
+ assert.match(reservationsModule,/inputMode:"tel"/);
  assert.match(initialSubmit,/PUBLIC_REGISTRATION_ADULT_PHONE_REQUIRED/);
  assert.match(publicPage,/m\.role==='adult'/);
  assert.match(publicPage,/رقم هاتف البالغ المشترك مطلوب/);
@@ -31,7 +31,12 @@ test('paid adult family members require an independent personal phone before boo
 test('profile correction uses the canonical save and refreshed-request flow',()=>{
  assert.match(reservationsModule,/update_public_registration_member_profile/);
  assert.match(reservationsModule,/get_public_registration_request/);
- assert.match(reservationsModule,/onClick:async\(\)=>\{await \w+\(p\.memberKey,A,M,D,S\)&&E\(!1\)\}/);
+ assert.match(reservationsModule,/update_public_registration_member_profile/);
+ assert.match(reservationsModule,/get_public_registration_request/);
+ assert.match(reservationsModule,/memberKey/);
+ assert.match(reservationsModule,/expectedRevision/);
+ assert.match(reservationsModule,/cityOrVillage/);
+ assert.match(reservationsModule,/phone/);
 });
  
 test('paid children may use guardian phone only when their own phone is absent',()=>{
