@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict xjUBHBNGVd5J0QIr1rK0UR0R4jUuKZbmUNYkQ6U81xwgwvspPRRc9WrFiI8givZ
+\restrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -3945,7 +3945,7 @@ begin
  select c.public_id into v_public_id from reservations.public_registration_channels c where c.id=new.channel_id;
  v_title:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;
  v_body:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
- v_target:='./public-registration.html?event='||v_public_id::text;
+ v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||new.request_reference;
  v_dedupe:='public-registration-decision:'||new.id::text||':'||new.revision::text;
  insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key) values('public_registration.decision','reservations','public_registration_request',new.id::text,'event',new.event_id::text,v_title,v_body,v_target,v_dedupe) on conflict(dedupe_key) do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
  insert into platform.notification_destinations(notification_event_id,destination_kind,destination) values(v_event_id,'phone',new.submitted_phone) on conflict do nothing;
@@ -3989,7 +3989,7 @@ declare r reservations.public_registration_requests%rowtype;m reservations.publi
  v_title:=case p_state when'approved'then'تم اعتماد فرد من طلبك' when'rejected'then'تم رفض فرد من طلبك' else'تم وضع فرد في قائمة الانتظار'end;
  v_body:=case p_state when'approved'then'تم اعتماد '||m.full_name||' ضمن طلب التسجيل.' when'rejected'then'تم رفض '||m.full_name||' ضمن طلب التسجيل.' else'تم وضع '||m.full_name||' في قائمة الانتظار.'end;
  insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key)
- values('public_registration.decision','reservations','public_registration_request',r.id::text,'event',r.event_id::text,v_title,v_body,'./public-registration.html?event='||v_public_id::text,'public-registration-member-decision:'||p_operation_id::text)
+ values('public_registration.decision','reservations','public_registration_request',r.id::text,'event',r.event_id::text,v_title,v_body,'./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference,'public-registration-member-decision:'||p_operation_id::text)
  on conflict(dedupe_key)do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
  if nullif(btrim(r.submitted_phone),'')is not null then insert into platform.notification_destinations(notification_event_id,destination_kind,destination)values(v_event_id,'phone',r.submitted_phone)on conflict do nothing;select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=r.submitted_phone;insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)values(v_event_id,v_destination_id,'whatsapp'),(v_event_id,v_destination_id,'sms')on conflict do nothing;end if;
  insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id)select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=r.id and s.active on conflict do nothing;
@@ -22729,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict xjUBHBNGVd5J0QIr1rK0UR0R4jUuKZbmUNYkQ6U81xwgwvspPRRc9WrFiI8givZ
+\unrestrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY
