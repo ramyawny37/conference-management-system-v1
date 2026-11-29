@@ -33,6 +33,7 @@ test('member notifications reuse canonical notification infrastructure',()=>{
  assert.match(migration,/stage_public_registration_member_decision_notification/);
  assert.match(migration,/platform\.notification_applicant_push_subscriptions/);
  assert.match(migration,/public_registration\.decision/);
+ assert.match(migration,/public-registration\.html\?event='\|\|v_public_id::text\|\|'&requestReference='\|\|r\.request_reference/);
 });
 
 test('member decisions are exact-intent idempotent without re-notifying on replay',()=>{
