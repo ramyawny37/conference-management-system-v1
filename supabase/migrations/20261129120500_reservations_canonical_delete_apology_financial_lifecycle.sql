@@ -153,8 +153,8 @@ begin
   end if;
   v_rewritten:=regexp_replace(
     v_definition,
-    E"if p_operation='delete_booking' then\\n  perform platform_private\\.require_exact_jsonb_keys[\\s\\S]*?\\n end if;\\n if p_operation='record_payment' then",
-    E"if p_operation='delete_booking' then\\n  return reservations_private.delete_booking_scoped(p_device_id,p_args);\\n end if;\\n if p_operation='record_payment' then"
+    $txt$if p_operation='delete_booking' then\\n  perform platform_private\\.require_exact_jsonb_keys[\\s\\S]*?\\n end if;\\n if p_operation='record_payment' then$txt$,
+    $txt$if p_operation='delete_booking' then\\n  return reservations_private.delete_booking_scoped(p_device_id,p_args);\\n end if;\\n if p_operation='record_payment' then$txt$
   );
   if v_rewritten=v_definition
      or position('RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED' in v_rewritten)>0
@@ -169,8 +169,8 @@ do $apology$
 declare v_definition text; v_rewritten text; v_old text; v_new text;
 begin
   v_definition:=pg_get_functiondef('reservations_private.cancel_booking_scoped(uuid,jsonb)'::regprocedure);
-  v_old:=E"  insert into reservations.booking_cancellation_settlements(\\n    scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n    refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n    created_by_device_id,operation_id\\n  ) values (\\n    booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n    refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n  ) returning id into settlement_id;";
-  v_new:=E"  if collected>0 then\\n    insert into reservations.booking_cancellation_settlements(\\n      scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n      refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n      created_by_device_id,operation_id\\n    ) values (\\n      booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n      refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n    ) returning id into settlement_id;\\n  else\\n    settlement_id:=null;\\n  end if;";
+  v_old:=$txt$  insert into reservations.booking_cancellation_settlements(\\n    scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n    refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n    created_by_device_id,operation_id\\n  ) values (\\n    booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n    refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n  ) returning id into settlement_id;$txt$;
+  v_new:=$txt$  if collected>0 then\\n    insert into reservations.booking_cancellation_settlements(\\n      scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n      refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n      created_by_device_id,operation_id\\n    ) values (\\n      booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n      refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n    ) returning id into settlement_id;\\n  else\\n    settlement_id:=null;\\n  end if;$txt$;
   if position(v_old in v_definition)=0 then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CONTRACT_DRIFT'; end if;
   v_rewritten:=replace(v_definition,v_old,v_new);
   if v_rewritten=v_definition then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CUTOVER_FAILED'; end if;
