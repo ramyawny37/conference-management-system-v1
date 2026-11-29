@@ -174,16 +174,28 @@ begin
 end
 $cutover$;
 do $apology$
-declare v_definition text; v_rewritten text; v_old text; v_new text;
+declare
+  v_definition text; v_rewritten text; v_start integer; v_end_relative integer; v_end integer;
+  v_insert text;
 begin
   v_definition:=pg_get_functiondef('reservations_private.cancel_booking_scoped(uuid,jsonb)'::regprocedure);
-  v_old:=$txt$  insert into reservations.booking_cancellation_settlements(\\n    scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n    refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n    created_by_device_id,operation_id\\n  ) values (\\n    booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n    refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n  ) returning id into settlement_id;$txt$;
-  v_new:=$txt$  if collected>0 then\\n    insert into reservations.booking_cancellation_settlements(\\n      scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,\\n      refunded_amount,credit_amount,pending_refund_amount,reason,created_by,\\n      created_by_device_id,operation_id\\n    ) values (\\n      booking.scope_partition_id,booking.id,person_id,collected,non_refundable,\\n      refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id\\n    ) returning id into settlement_id;\\n  else\\n    settlement_id:=null;\\n  end if;$txt$;
-  if position(v_old in v_definition)=0 then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CONTRACT_DRIFT'; end if;
-  v_rewritten:=replace(v_definition,v_old,v_new);
-  if v_rewritten=v_definition then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CUTOVER_FAILED'; end if;
+  v_start:=position('insert into reservations.booking_cancellation_settlements(' in v_definition);
+  if v_start=0 then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_START_NOT_FOUND'; end if;
+  v_end_relative:=position('result:=jsonb_build_object(' in substring(v_definition from v_start));
+  if v_end_relative=0 then raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_END_NOT_FOUND'; end if;
+  v_end:=v_start+v_end_relative-1;
+  v_insert:=substring(v_definition from v_start for v_end-v_start);
+  if position('returning id into settlement_id;' in v_insert)=0 then
+    raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CONTRACT_DRIFT';
+  end if;
+  v_rewritten:=substring(v_definition from 1 for v_start-1)
+    ||'if collected>0 then'||chr(10)||'    '||v_insert
+    ||'  else'||chr(10)||'    settlement_id:=null;'||chr(10)||'  end if;'||chr(10)||'  '
+    ||substring(v_definition from v_end);
+  if position('if collected>0 then' in v_rewritten)=0 then
+    raise exception 'RESERVATIONS_APOLOGY_SETTLEMENT_CUTOVER_FAILED';
+  end if;
   execute v_rewritten;
 end
 $apology$;
-
 commit;
