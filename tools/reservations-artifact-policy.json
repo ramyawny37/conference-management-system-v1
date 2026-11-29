@@ -13,9 +13,7 @@
   },
   "approvedIntegrations": [
     {
-      "sourceCommit": "dcf8f85446f4fcdb173f7ef0b7988c6a19953488",
-      "artifactId": 15312567041,
-      "reason": "Restore canonical participants list preview and oldest-first numbering contract"
+      "sourceCommit": "dcf8f85446f4fcdb173f7ef0b7988c6a19953488"
     }
   ],
   "rejectedArtifacts": [
