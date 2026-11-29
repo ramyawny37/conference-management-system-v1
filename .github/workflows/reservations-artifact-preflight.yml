@@ -47,7 +47,7 @@ jobs:
           test "$APPROVED_COUNT" = "1" || { echo 'RESERVATIONS_ARTIFACT_APPROVAL_COUNT_INVALID'; exit 1; }
           test -n "$GH_TOKEN" || { echo 'RESERVATIONS_SOURCE_TOKEN_REQUIRED'; exit 1; }
           SOURCE_SHA="$(node -p "require('./tools/reservations-artifact-policy.json').approvedIntegrations[0].sourceCommit")"
-          RUN_ID="$(gh api "repos/$SOURCE_REPO/actions/runs?head_sha=$SOURCE_SHA&status=success&per_page=20" --jq '.workflow_runs[] | select(.name=="Reservations CI") | .id' | head -n1)"
+          RUN_ID="$(gh api "repos/$SOURCE_REPO/actions/runs?head_sha=$SOURCE_SHA&status=completed&per_page=20" --jq '.workflow_runs[] | select(.name=="Reservations CI" and .conclusion=="success") | .id' | head -n1)"
           test -n "$RUN_ID" || { echo 'No successful exact-SHA Reservations CI run'; exit 1; }
           ARTIFACT_ID="$(gh api "repos/$SOURCE_REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="reservations-platform-module" and (.expired|not)) | .id' | head -n1)"
           test -n "$ARTIFACT_ID" || { echo 'Exact-SHA Reservations artifact not found'; exit 1; }
