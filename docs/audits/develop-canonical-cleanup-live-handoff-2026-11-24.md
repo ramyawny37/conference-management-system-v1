@@ -954,3 +954,16 @@ The internal notification system is not declared CLOSED until all of the followi
 - Artifact policy is closed with approvedIntegrations empty; current runtime revision is source-b545d1e59da8. CSS and canonical contract hashes remained unchanged; only the Reservations JavaScript bundle changed.
 - Supabase Development schema already contains the unified delete/apology/rebooking lifecycle migration. No additional Supabase migration or production database operation was performed in this round.
 - Main, Production, Supabase Production, and Vercel remain untouched. Next gate: exact-SHA Development Preview publication from the validated Platform develop head, then browser acceptance of delete-with-history, apologized-booking delete/refund review, and successful/failed member-profile correction.
+
+## 2026-11-29 — canonical booking delete/apology financial lifecycle cutover
+
+- Development-only cutover first; Production remains promotion-only after Development acceptance.
+- Canonical delete owner is now `reservations_private.delete_booking_scoped(uuid,jsonb)`; `mutate_scoped` delegates to it and the obsolete `RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED` delete branch is retired from the live definition.
+- Delete creates `booking_cancellation_settlements` only when active collected cash is greater than zero. Zero-cash deletion has no financial settlement.
+- Apology/cancellation likewise creates a settlement only when collected cash is greater than zero; zero-cash apology preserves lifecycle/history without fabricating a zero settlement.
+- Conference-linked delete reuses `public.delete_conference_participation`, preserving the canonical family/accommodation/transport/restaurant cleanup contract.
+- Guardian-family delete refuses to silently delete a paid active child booking; `RESERVATIONS_CHILD_BOOKING_SETTLEMENT_REQUIRED` remains the financial safety boundary. Zero-cash linked child bookings in the same event can follow the guardian deletion lifecycle.
+- Event isolation is fail-closed: deletion refuses to remove a shared Conference participation while another active Reservations event for that Conference still depends on a family person (`RESERVATIONS_CONFERENCE_PARTICIPATION_SHARED_ACTIVE_EVENT`).
+- Immutable payment, attendance, operational-review and central-person history are not deletion targets.
+- Development post-cutover verification: zero-value settlements = 0; orphan settlements = 0; orphan payments = 0; inactive bookings with active Conference participation = 0; inactive linked accommodation rows = 0.
+- Regression contract: `tests/reservations-canonical-delete-apology-financial-lifecycle.test.js`.
