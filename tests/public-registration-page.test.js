@@ -116,8 +116,11 @@ test('child inheritance synchronizes the current guardian form values before cop
   assert.match(js,/\['church','governorate','cityOrVillage','serviceSector','serviceSectorOther'\]/);
 });
 
-test('single saved request reopens status directly instead of the new-registration form',()=>{
-  assert.match(js,/if\(saved&&history\.length<=1\)\{tracking=saved;await showStatus\(\);return;\}/);
+test('applicant notification request hint reopens only the exact locally saved request',()=>{
+  assert.match(js,/requestReference=params\.get\('requestReference'\)\|\|''/);
+  assert.match(js,/history\.find\(function\(x\)\{return x\.reference===requestReference;\}\)/);
+  assert.match(js,/tracking=matched\.trackingSecret;await showStatus\(\);return;/);
+  assert.doesNotMatch(js,/if\(saved&&history\.length<=1\)/);
 });
 
 test('device-local tracking keeps multiple request capabilities without storing registration PII',()=>{
