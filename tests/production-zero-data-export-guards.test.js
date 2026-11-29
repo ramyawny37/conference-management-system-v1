@@ -188,7 +188,10 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural parity is pinned to the canonical family booking read model', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',324::bigint,'db1a1a092959e0ce8f16e4b36437f126'\)/);
+  assert.match(parity, /\('functions',325::bigint,'37992ff1c98a29f013312e2200cd73f8'\)/);
+  const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
+  assert.match(accessParity, /actual_count<>343/);
+  assert.match(accessParity, /776b72d882dd7a7df141dd4f5024a2d0/);
   assert.match(familyReadModel, /reservations_private\.booking_family_context/);
   assert.match(familyReadModel, /child_paid/);
   assert.match(familyReadModel, /child_dependent/);
@@ -197,8 +200,13 @@ test('zero-data structural parity is pinned to the canonical family booking read
 test('family booking read model and service-sector catalog migrations preserve production records', () => {
   const family = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   const sectors = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128161000_canonical_service_sector_catalog_update.sql'), 'utf8');
+  const participantSectors = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261129224500_participants_canonical_service_sector_catalog.sql'), 'utf8');
   assert.match(family, /booking_family_context/);
   assert.match(sectors, /house-of-prayer/);
+  assert.match(participantSectors, /alter table reservations\.participants/);
+  assert.match(participantSectors, /participants_service_sector_check/);
+  assert.match(participantSectors, /house-of-prayer/);
+  assert.doesNotMatch(participantSectors, /\b(truncate|delete from|drop schema)\b/i);
   assert.doesNotMatch(sectors, /\\b(drop table|truncate|delete from|drop schema)\\b/i);
   assert.match(sectors, /alter table reservations\.public_registration_requests/);
   assert.match(sectors, /alter table reservations\.public_registration_request_members/);

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict p9TMrOOgSy2Zm6wgMhJOtwapawmPp95TiVoI2aVowWRmcFvYrXb7D3nbi6A2DO0
+\restrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -3945,7 +3945,7 @@ begin
  select c.public_id into v_public_id from reservations.public_registration_channels c where c.id=new.channel_id;
  v_title:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;
  v_body:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
- v_target:='./public-registration.html?event='||v_public_id::text;
+ v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||new.request_reference;
  v_dedupe:='public-registration-decision:'||new.id::text||':'||new.revision::text;
  insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key) values('public_registration.decision','reservations','public_registration_request',new.id::text,'event',new.event_id::text,v_title,v_body,v_target,v_dedupe) on conflict(dedupe_key) do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
  insert into platform.notification_destinations(notification_event_id,destination_kind,destination) values(v_event_id,'phone',new.submitted_phone) on conflict do nothing;
@@ -3989,7 +3989,7 @@ declare r reservations.public_registration_requests%rowtype;m reservations.publi
  v_title:=case p_state when'approved'then'تم اعتماد فرد من طلبك' when'rejected'then'تم رفض فرد من طلبك' else'تم وضع فرد في قائمة الانتظار'end;
  v_body:=case p_state when'approved'then'تم اعتماد '||m.full_name||' ضمن طلب التسجيل.' when'rejected'then'تم رفض '||m.full_name||' ضمن طلب التسجيل.' else'تم وضع '||m.full_name||' في قائمة الانتظار.'end;
  insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key)
- values('public_registration.decision','reservations','public_registration_request',r.id::text,'event',r.event_id::text,v_title,v_body,'./public-registration.html?event='||v_public_id::text,'public-registration-member-decision:'||p_operation_id::text)
+ values('public_registration.decision','reservations','public_registration_request',r.id::text,'event',r.event_id::text,v_title,v_body,'./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference,'public-registration-member-decision:'||p_operation_id::text)
  on conflict(dedupe_key)do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
  if nullif(btrim(r.submitted_phone),'')is not null then insert into platform.notification_destinations(notification_event_id,destination_kind,destination)values(v_event_id,'phone',r.submitted_phone)on conflict do nothing;select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=r.submitted_phone;insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)values(v_event_id,v_destination_id,'whatsapp'),(v_event_id,v_destination_id,'sms')on conflict do nothing;end if;
  insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id)select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=r.id and s.active on conflict do nothing;
@@ -7936,16 +7936,51 @@ CREATE FUNCTION "public"."public_registration_gateway"("p_operation" "text", "p_
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
+declare v_request_id uuid; v_active boolean:=false;
 begin
- if p_operation='event' then perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId']);return reservations.public_registration_read((p_args->>'publicId')::uuid,decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
- elsif p_operation='status_family' then perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId','trackingSecretDigest']);return reservations.public_registration_status_family((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
- elsif p_operation='recover_family' then perform platform_private.require_exact_jsonb_keys(p_args,array['dateOfBirth','fingerprintDigest','fullName','newTrackingSecretDigest','phone','publicId']);return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
- elsif p_operation='submit_family' then perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','members','publicId','submitOperationId','trackingSecretDigest']);return reservations.public_registration_submit_family((p_args->>'publicId')::uuid,(p_args->>'submitOperationId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),p_args->'members');
- elsif p_operation='add_family_member' then perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','member','operationId','publicId','trackingSecretDigest']);return reservations.public_registration_add_family_member((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),(p_args->>'operationId')::uuid,p_args->'member');
- elsif p_operation='upsert_push_subscription' then perform platform_private.require_exact_jsonb_keys(p_args,array['auth','endpoint','p256dh','publicId','trackingSecretDigest']);return reservations.public_registration_upsert_push_subscription((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),p_args->>'endpoint',p_args->>'p256dh',p_args->>'auth',p_args->>'userAgent');
- elsif p_operation='disable_push_subscription' then perform platform_private.require_exact_jsonb_keys(p_args,array['endpoint','publicId','trackingSecretDigest']);return reservations.public_registration_disable_push_subscription((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),p_args->>'endpoint');
- end if;raise exception 'PUBLIC_REGISTRATION_OPERATION_NOT_ALLOWED' using errcode='22023';
-end $$;
+ if p_operation='event' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId']);
+  return reservations.public_registration_read((p_args->>'publicId')::uuid,decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
+ elsif p_operation='status_family' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId','trackingSecretDigest']);
+  return reservations.public_registration_status_family((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
+ elsif p_operation='recover_family' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['dateOfBirth','fingerprintDigest','fullName','newTrackingSecretDigest','phone','publicId']);
+  return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
+ elsif p_operation='submit_family' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','members','publicId','submitOperationId','trackingSecretDigest']);
+  return reservations.public_registration_submit_family((p_args->>'publicId')::uuid,(p_args->>'submitOperationId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),p_args->'members');
+ elsif p_operation='add_family_member' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','member','operationId','publicId','trackingSecretDigest']);
+  return reservations.public_registration_add_family_member((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),(p_args->>'operationId')::uuid,p_args->'member');
+ elsif p_operation='push_subscription_state' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['endpoint','publicId','trackingSecretDigest']);
+  if char_length(coalesce(p_args->>'endpoint','')) not between 20 and 4096 then
+   raise exception 'PUBLIC_REGISTRATION_PUSH_SUBSCRIPTION_INVALID' using errcode='22023';
+  end if;
+  select r.id into v_request_id
+  from reservations.public_registration_requests r
+  join reservations.public_registration_channels c on c.id=r.channel_id
+  where c.public_id=(p_args->>'publicId')::uuid
+    and r.tracking_secret_digest=decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex');
+  if v_request_id is null then
+   raise exception 'PUBLIC_REGISTRATION_TRACKING_INVALID' using errcode='42501';
+  end if;
+  select exists(
+   select 1 from platform.notification_applicant_push_subscriptions s
+   where s.request_id=v_request_id and s.endpoint=p_args->>'endpoint' and s.active
+  ) into v_active;
+  return jsonb_build_object('active',v_active);
+ elsif p_operation='upsert_push_subscription' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['auth','endpoint','p256dh','publicId','trackingSecretDigest','userAgent']);
+  return reservations.public_registration_upsert_push_subscription((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),p_args->>'endpoint',p_args->>'p256dh',p_args->>'auth',p_args->>'userAgent');
+ elsif p_operation='disable_push_subscription' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['endpoint','publicId','trackingSecretDigest']);
+  return reservations.public_registration_disable_push_subscription((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),p_args->>'endpoint');
+ end if;
+ raise exception 'PUBLIC_REGISTRATION_OPERATION_NOT_ALLOWED' using errcode='22023';
+end
+$$;
 
 
 --
@@ -9822,7 +9857,8 @@ begin
     apologized_by=actor,apologized_by_device_id=p_device_id,
     revision=revision+1,updated_at=statement_timestamp(),updated_by=actor
   where id=booking.id returning revision into booking.revision;
-  insert into reservations.booking_cancellation_settlements(
+  if collected>0 then
+    insert into reservations.booking_cancellation_settlements(
     scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,
     refunded_amount,credit_amount,pending_refund_amount,reason,created_by,
     created_by_device_id,operation_id
@@ -9830,6 +9866,9 @@ begin
     booking.scope_partition_id,booking.id,person_id,collected,non_refundable,
     refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id
   ) returning id into settlement_id;
+    else
+    settlement_id:=null;
+  end if;
   result:=jsonb_build_object(
     'bookingId',booking.id,'revision',booking.revision,'status','apologized',
     'settlementId',settlement_id,'collectedAmount',collected,
@@ -10210,6 +10249,149 @@ begin
   perform reservations_private.audit(v_context,'public_registration_request.approved','public_registration_request',r.id,p_operation_id,to_jsonb(r),v_result);
   return v_result;
 end $$;
+
+
+--
+-- Name: delete_booking_scoped("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."delete_booking_scoped"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_context jsonb; v_replay jsonb; v_result jsonb; v_booking reservations.bookings%rowtype;
+  v_actor uuid; v_operation_id uuid:=(p_args->>'p_operation_id')::uuid; v_revision bigint;
+  v_person_id uuid; v_collected numeric(18,2):=0; v_conference_id uuid;
+  v_participation_id uuid; v_participation_revision bigint; v_guardian_id uuid;
+  v_family_person_ids uuid[]:=array[]::uuid[]; v_conference_result jsonb;
+begin
+  perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision']);
+  v_context:=reservations_private.resolve_booking_scope(p_device_id,(p_args->>'p_booking_id')::uuid,'reservations.booking.delete');
+  v_actor:=(v_context->>'actorUserId')::uuid;
+  v_replay:=reservations_private.begin_operation(v_operation_id,v_context,'delete_booking',p_args);
+  if v_replay is not null then return v_replay; end if;
+
+  select * into v_booking from reservations.bookings
+   where id=(v_context->>'bookingId')::uuid
+     and event_id=(v_context->>'eventId')::uuid
+     and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update;
+  if not found then raise exception 'RESERVATIONS_BOOKING_NOT_FOUND' using errcode='P0002'; end if;
+  if v_booking.revision<>(p_args->>'p_expected_revision')::bigint then
+    raise exception 'RESERVATIONS_REVISION_CONFLICT' using errcode='40001';
+  end if;
+  if v_booking.lifecycle_status='deleted' then
+    raise exception 'RESERVATIONS_BOOKING_ALREADY_DELETED' using errcode='55000';
+  end if;
+
+  select p.person_id into v_person_id from reservations.participants p
+   where p.id=v_booking.participant_id and p.scope_partition_id=v_booking.scope_partition_id;
+
+  perform 1 from reservations.payments z
+   where z.booking_id=v_booking.id and z.scope_partition_id=v_booking.scope_partition_id and z.status='active'
+   order by z.id for update;
+  select coalesce(sum(z.amount),0) into v_collected from reservations.payments z
+   where z.booking_id=v_booking.id and z.scope_partition_id=v_booking.scope_partition_id and z.status='active';
+
+  select e.conference_id into v_conference_id from reservations.events e
+   where e.id=v_booking.event_id and e.scope_partition_id=v_booking.scope_partition_id and e.scope_type='conference';
+
+  if v_conference_id is not null then
+    select cp.id,cp.revision,cp.guardian_participation_id
+      into v_participation_id,v_participation_revision,v_guardian_id
+      from public.conference_participations cp
+     where cp.conference_id=v_conference_id and cp.person_id=v_person_id for update;
+
+    if v_participation_id is not null then
+      if v_guardian_id is null then
+        select coalesce(array_agg(cp.person_id order by cp.id),array[]::uuid[])
+          into v_family_person_ids
+          from public.conference_participations cp
+         where cp.conference_id=v_conference_id
+           and (cp.id=v_participation_id or cp.guardian_participation_id=v_participation_id);
+      else
+        v_family_person_ids:=array[v_person_id];
+      end if;
+
+      if exists(
+        select 1
+          from reservations.bookings other_booking
+          join reservations.events other_event
+            on other_event.id=other_booking.event_id and other_event.scope_partition_id=other_booking.scope_partition_id
+          join reservations.participants other_participant
+            on other_participant.id=other_booking.participant_id and other_participant.scope_partition_id=other_booking.scope_partition_id
+         where other_event.scope_type='conference' and other_event.conference_id=v_conference_id
+           and other_booking.event_id<>v_booking.event_id and other_booking.lifecycle_status='active'
+           and other_participant.person_id=any(v_family_person_ids)
+      ) then
+        raise exception 'RESERVATIONS_CONFERENCE_PARTICIPATION_SHARED_ACTIVE_EVENT' using errcode='55000';
+      end if;
+
+      if v_guardian_id is null and exists(
+        select 1
+          from reservations.bookings child_booking
+          join reservations.participants child_participant
+            on child_participant.id=child_booking.participant_id and child_participant.scope_partition_id=child_booking.scope_partition_id
+         where child_booking.event_id=v_booking.event_id
+           and child_booking.scope_partition_id=v_booking.scope_partition_id
+           and child_booking.id<>v_booking.id and child_booking.lifecycle_status='active'
+           and child_participant.person_id=any(v_family_person_ids)
+           and exists(select 1 from reservations.payments z
+                       where z.booking_id=child_booking.id and z.scope_partition_id=child_booking.scope_partition_id
+                         and z.status='active' and z.amount>0)
+      ) then
+        raise exception 'RESERVATIONS_CHILD_BOOKING_SETTLEMENT_REQUIRED' using errcode='55000';
+      end if;
+
+      v_conference_result:=public.delete_conference_participation(
+        p_device_id,v_operation_id,v_participation_id,v_participation_revision
+      );
+
+      if v_guardian_id is null then
+        update reservations.bookings child_booking set
+          lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,
+          deleted_by_device_id=p_device_id,revision=revision+1,
+          updated_at=statement_timestamp(),updated_by=v_actor
+        where child_booking.event_id=v_booking.event_id
+          and child_booking.scope_partition_id=v_booking.scope_partition_id
+          and child_booking.id<>v_booking.id and child_booking.lifecycle_status='active'
+          and exists(
+            select 1 from reservations.participants child_participant
+             where child_participant.id=child_booking.participant_id
+               and child_participant.scope_partition_id=child_booking.scope_partition_id
+               and child_participant.person_id=any(v_family_person_ids)
+          );
+      end if;
+    end if;
+  end if;
+
+  if v_booking.lifecycle_status='active' and v_collected>0
+     and not exists(select 1 from reservations.booking_cancellation_settlements s
+                    where s.booking_id=v_booking.id and s.scope_partition_id=v_booking.scope_partition_id) then
+    insert into reservations.booking_cancellation_settlements(
+      scope_partition_id,booking_id,person_id,collected_amount,
+      non_refundable_amount,refunded_amount,credit_amount,pending_refund_amount,
+      reason,created_by,created_by_device_id,operation_id
+    ) values (
+      v_booking.scope_partition_id,v_booking.id,v_person_id,v_collected,
+      0,0,0,v_collected,'حذف من الفعالية',v_actor,p_device_id,v_operation_id
+    );
+  end if;
+
+  update reservations.bookings set
+    lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,
+    deleted_by_device_id=p_device_id,revision=revision+1,
+    updated_at=statement_timestamp(),updated_by=v_actor
+  where id=v_booking.id and event_id=v_booking.event_id and scope_partition_id=v_booking.scope_partition_id
+  returning revision into v_revision;
+
+  v_result:=jsonb_build_object('bookingId',v_booking.id,'deleted',true,'status','deleted',
+    'revision',v_revision,'collectedAmount',v_collected,'conferenceLifecycle',v_conference_result);
+  perform reservations_private.audit(v_context,'booking.deleted','booking',v_booking.id,
+    v_operation_id,to_jsonb(v_booking),v_result);
+  return reservations_private.complete_operation(v_operation_id,v_context,'delete_booking',p_args,v_result);
+end
+$$;
 
 
 --
@@ -10869,77 +11051,7 @@ begin
  end if;
 
  if p_operation='delete_booking' then
-  perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision']);
-  v_context:=reservations_private.resolve_booking_scope(p_device_id,(p_args->>'p_booking_id')::uuid,'reservations.booking.delete');
-  v_actor:=(v_context->>'actorUserId')::uuid;
-  v_replay:=reservations_private.begin_operation(v_operation_id,v_context,p_operation,p_args);
-  if v_replay is not null then return v_replay; end if;
-  select * into v_booking from reservations.bookings
-   where id=(v_context->>'bookingId')::uuid
-     and event_id=(v_context->>'eventId')::uuid
-     and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update;
-  if not found then raise exception 'RESERVATIONS_BOOKING_NOT_FOUND' using errcode='P0002'; end if;
-  if v_booking.revision<>(p_args->>'p_expected_revision')::bigint then
-    raise exception 'RESERVATIONS_REVISION_CONFLICT' using errcode='40001';
-  end if;
-  if v_booking.lifecycle_status='deleted' then
-    raise exception 'RESERVATIONS_BOOKING_ALREADY_DELETED' using errcode='55000';
-  end if;
-  if exists(
-    select 1 from reservations.events e
-    join reservations.participants p
-      on p.id=v_booking.participant_id and p.scope_partition_id=v_booking.scope_partition_id
-    join public.conference_participations cp
-      on cp.conference_id=e.conference_id and cp.person_id=p.person_id
-    where e.id=v_booking.event_id and e.scope_partition_id=v_booking.scope_partition_id
-      and e.scope_type='conference'
-  ) then
-    raise exception 'RESERVATIONS_CONFERENCE_PERSON_MANUAL_ACTION_REQUIRED' using errcode='55000';
-  end if;
-
-  if v_booking.lifecycle_status='active'
-     and not exists(select 1 from reservations.booking_cancellation_settlements s
-                    where s.booking_id=v_booking.id and s.scope_partition_id=v_booking.scope_partition_id) then
-    insert into reservations.booking_cancellation_settlements(
-      scope_partition_id,booking_id,person_id,collected_amount,
-      non_refundable_amount,refunded_amount,credit_amount,pending_refund_amount,
-      reason,created_by,created_by_device_id,operation_id
-    )
-    select v_booking.scope_partition_id,v_booking.id,p.person_id,
-      coalesce(pay.collected,0),0,0,0,coalesce(pay.collected,0),
-      'حذف من الفعالية',v_actor,p_device_id,v_operation_id
-    from reservations.participants p
-    left join lateral(
-      select sum(z.amount) collected
-      from reservations.payments z
-      where z.booking_id=v_booking.id
-        and z.scope_partition_id=v_booking.scope_partition_id
-        and z.status='active'
-    ) pay on true
-    where p.id=v_booking.participant_id
-      and p.scope_partition_id=v_booking.scope_partition_id;
-  end if;
-
-  update reservations.bookings set
-    lifecycle_status='deleted',
-    deleted_at=statement_timestamp(),
-    deleted_by=v_actor,
-    deleted_by_device_id=p_device_id,
-    revision=revision+1,
-    updated_at=statement_timestamp(),
-    updated_by=v_actor
-  where id=v_booking.id
-    and event_id=v_booking.event_id
-    and scope_partition_id=v_booking.scope_partition_id
-  returning revision into v_revision;
-
-  v_result:=jsonb_build_object(
-    'bookingId',v_booking.id,'deleted',true,'status','deleted','revision',v_revision
-  );
-  perform reservations_private.audit(
-    v_context,'booking.deleted','booking',v_booking.id,v_operation_id,to_jsonb(v_booking),v_result
-  );
-  return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
+  return reservations_private.delete_booking_scoped(p_device_id,p_args);
  end if;
  if p_operation='record_payment' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes']); v_context:=reservations_private.resolve_booking_scope(p_device_id,(p_args->>'p_booking_id')::uuid,'reservations.payment.record'); v_actor:=(v_context->>'actorUserId')::uuid;
@@ -13757,7 +13869,7 @@ CREATE TABLE "reservations"."participants" (
     CONSTRAINT "participants_notes_check" CHECK ((("notes" IS NULL) OR ("char_length"("notes") <= 4000))),
     CONSTRAINT "participants_phone_check" CHECK ((("phone" = "btrim"("phone")) AND (("char_length"("phone") >= 7) AND ("char_length"("phone") <= 20)))),
     CONSTRAINT "participants_revision_check" CHECK (("revision" > 0)),
-    CONSTRAINT "participants_service_sector_check" CHECK (("service_sector" = ANY (ARRAY['widows'::"text", 'widows-daughters'::"text", 'discipleship-primary-prep'::"text", 'discipleship-secondary-university'::"text", 'worship'::"text", 'media'::"text", 'servant-preparation'::"text", 'administration'::"text", 'other'::"text"])))
+    CONSTRAINT "participants_service_sector_check" CHECK (("service_sector" = ANY (ARRAY['widows'::"text", 'widows-daughters'::"text", 'discipleship-primary-prep'::"text", 'discipleship-secondary-university'::"text", 'worship'::"text", 'media'::"text", 'servant-preparation'::"text", 'administration'::"text", 'house-of-prayer'::"text", 'other'::"text"])))
 );
 
 ALTER TABLE ONLY "reservations"."participants" FORCE ROW LEVEL SECURITY;
@@ -22065,6 +22177,14 @@ REVOKE ALL ON FUNCTION "reservations_private"."decide_public_registration_reques
 
 
 --
+-- Name: FUNCTION "delete_booking_scoped"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."delete_booking_scoped"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "reservations_private"."delete_booking_scoped"("p_device_id" "uuid", "p_args" "jsonb") TO "service_role";
+
+
+--
 -- Name: FUNCTION "derive_child_scope_partition"(); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -22609,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict p9TMrOOgSy2Zm6wgMhJOtwapawmPp95TiVoI2aVowWRmcFvYrXb7D3nbi6A2DO0
+\unrestrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY

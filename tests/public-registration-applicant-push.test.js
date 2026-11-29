@@ -15,3 +15,5 @@ test('applicant notification state is read-only until the user explicitly opts i
  assert.ok(inlineMigration.includes('select exists('));
  assert.ok(inlineMigration.includes("p_operation='push_subscription_state'"));
 });
+
+test('applicant decision target carries non-secret request reference hint',()=>{assert.match(m,/public-registration\.html\?event='\|\|v_public_id::text\|\|'&requestReference='\|\|new\.request_reference/);assert.doesNotMatch(m,/trackingSecret.*target|target.*trackingSecret/i)});
