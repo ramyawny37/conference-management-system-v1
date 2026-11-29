@@ -44,11 +44,12 @@ jobs:
           node --test tests/reservations-artifact-policy.test.js
       - name: Check reservations browser bundle syntax
         run: node --check modules/reservations/reservations-module.js
-      - name: Reservations apology and refund payout regression
+      - name: Reservations apology, deletion and refund lifecycle regression
         run: |
           node --test \
             tests/reservations-canonical-artifact-contract.test.js \
-            tests/reservations-operational-review-lifecycle-guard.test.js
+            tests/reservations-operational-review-lifecycle-guard.test.js \
+            tests/reservations-canonical-delete-apology-financial-lifecycle.test.js
       - name: Validate source boundary and cache references
         shell: bash
         run: |
