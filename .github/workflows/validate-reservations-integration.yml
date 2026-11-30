@@ -87,8 +87,18 @@ jobs:
           npm run generate:controlled-production-manifest
           if ! git diff --exit-code -- tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.0.json; then
             echo 'Controlled Production package is stale; generator output must be committed.' >&2
+            mkdir -p /tmp/controlled-production-generated
+            cp tools/production-release/controlled-production-manifest.json /tmp/controlled-production-generated/
+            cp tools/production-release/controlled-production-incremental-3.6.0.json /tmp/controlled-production-generated/
             exit 1
           fi
+      - name: Upload stale controlled package for canonical refresh
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: controlled-production-generated
+          path: /tmp/controlled-production-generated
+          if-no-files-found: ignore
       - name: Promotion readiness regression
         run: npm run check:promotion
       - name: Conference canonical ownership regression
