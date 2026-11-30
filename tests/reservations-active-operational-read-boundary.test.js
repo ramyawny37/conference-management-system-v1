@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const sql=fs.readFileSync('supabase/migrations/20261130013500_reservations_active_operational_read_boundary.sql','utf8');
+assert.match(sql,/list_attendance|attendance_records/);
+assert.match(sql,/b\.lifecycle_status=''active''/);
+assert.match(sql,/get_report_booking_page|ACTIVE_REPORT_PAGE/);
+assert.match(sql,/payments z[\s\S]*lifecycle_status/);
+assert.match(sql,/operational_reviews o[\s\S]*lifecycle_status/);
+assert.match(sql,/booking_cancellation_settlements|Cancellation\/settlement history has dedicated readers/);
+assert.doesNotMatch(sql,/create or replace view reservations\.bookings_operational/);
+console.log('reservations active operational read boundary tests passed');
