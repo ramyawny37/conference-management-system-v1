@@ -19,8 +19,10 @@ function extractMarkers(revision){
   const index=sourceAt(revision,'index.html');
   const appVersion=(worker.match(/const APP_VERSION = '([^']+)'/)||[])[1];
   const releaseVersion=(version.match(/version: '([^']+)'/)||[])[1];
-  const cacheRevisions=worker.match(/const CACHE_REVISION = IS_DEVELOPMENT\s*\? '([^']+)'\s*:\s*'([^']+)'/);\n  const productionCacheRevision=cacheRevisions&&cacheRevisions[2];
-  const shellRevisions=index.match(/window\.APP_SHELL_REVISION=window\.BrowserStorageNamespace[\s\S]*?\? '([^']+)'\s*:\s*'([^']+)'/);\n  const shellRevision=shellRevisions&&shellRevisions[2];
+  const cacheRevisions=worker.match(/const CACHE_REVISION = IS_DEVELOPMENT\s*\? '([^']+)'\s*:\s*'([^']+)'/);
+  const productionCacheRevision=cacheRevisions&&cacheRevisions[2];
+  const shellRevisions=index.match(/window\.APP_SHELL_REVISION=window\.BrowserStorageNamespace[\s\S]*?\? '([^']+)'\s*:\s*'([^']+)'/);
+  const shellRevision=shellRevisions&&shellRevisions[2];
   if(!appVersion||!releaseVersion||!productionCacheRevision||!shellRevision)fail('CANONICAL_VERSION_MARKER_MISSING');
   if(appVersion!==releaseVersion)fail('APPLICATION_VERSION_MARKER_MISMATCH');
   return {appVersion,productionCacheRevision,shellRevision};
