@@ -11,6 +11,10 @@ const sourcePath=file=>{
   const archivedPath=path.join(root,developmentArchive,path.basename(file));
   return fs.existsSync(archivedPath)?archivedPath:logicalPath;
 };
+const canonicalSource=file=>{
+  const resolved=sourcePath(file);
+  return path.relative(root,resolved).split(path.sep).join('/');
+};
 const read=file=>fs.readFileSync(sourcePath(file));
 const sha=file=>crypto.createHash('sha256').update(read(file)).digest('hex');
 const version=name=>name.match(/^([0-9]{14})_/)[1];
@@ -119,7 +123,7 @@ const establishedProductionHistory=[
   '20260911120000_reservations_scope_partition_integrity.sql',
   '20260912192000_platform_module_entry_access_gate.sql',
   '20260913173000_module_permission_catalog_arabic_labels.sql'
-].map(name=>({version:version(name),name:name.replace(/^\d+_|\.sql$/g,''),representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',sourceFile:migration(name),sourceSha256:sha(migration(name)),executable:false}));
+].map(name=>({version:version(name),name:name.replace(/^\d+_|\.sql$/g,''),representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',sourceFile:canonicalSource(migration(name)),sourceSha256:sha(migration(name)),executable:false}));
 establishedProductionHistory.splice(12,0,{
   version:'20260913141000',
   name:'platform_private_recovery_rls_hardening',
@@ -140,7 +144,7 @@ const productionAppliedIncrementalMigrations=[
   logicalSourceVersion:version(name),
   name:name.replace(/^\d+_|\.sql$/g,''),
   representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',
-  sourceFile:migration(name),
+  sourceFile:canonicalSource(migration(name)),
   sourceSha256:sha(migration(name)),
   executable:false,
   sourcePolicy:'Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed.'
@@ -156,18 +160,19 @@ const incrementalMigrationNames=[
 ];
 const incrementalMigrationClassification=[
   ...productionAppliedIncrementalMigrations.map(entry=>({sourceFile:entry.sourceFile,classification:'ESTABLISHED_PRODUCTION_HISTORY',productionVersion:entry.version,logicalSourceVersion:entry.logicalSourceVersion,executable:false})),
-  ...incrementalMigrationNames.map(name=>({sourceFile:migration(name),classification:'REQUIRED_FOR_3_6_RUNTIME'})),
-  {sourceFile:migration('20260915201500_reservations_booking_create_read_path_reconciliation.sql'),classification:'ALREADY_REPRESENTED_OR_SUPERSEDED',supersededBy:migration('20260915210000_reservations_booking_create_contract_cleanup.sql')}
+  ...incrementalMigrationNames.map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_RUNTIME'})),
+  {sourceFile:canonicalSource(migration('20260915201500_reservations_booking_create_read_path_reconciliation.sql')),classification:'ALREADY_REPRESENTED_OR_SUPERSEDED',supersededBy:canonicalSource(migration('20260915210000_reservations_booking_create_contract_cleanup.sql'))}
 ].sort((left,right)=>left.sourceFile.localeCompare(right.sourceFile));
 function incrementalEntry(name,index){
-  const sourceFile=migration(name);
-  const body=read(sourceFile).toString('utf8');
+  const logicalSourceFile=migration(name);
+  const sourceFile=canonicalSource(logicalSourceFile);
+  const body=read(logicalSourceFile).toString('utf8');
   const entry={
     order:index+1,
     version:version(name),
     name:name.replace(/^\d+_|\.sql$/g,''),
     sourceFile,
-    sourceSha256:sha(sourceFile),
+    sourceSha256:sha(logicalSourceFile),
     action:'APPLY_ONCE',
     executable:true,
     idempotencyKey:`cms-production-3-6-0-9e35e7a:${name.replace(/\.sql$/,'')}`,
