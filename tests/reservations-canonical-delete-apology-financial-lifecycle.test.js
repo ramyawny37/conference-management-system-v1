@@ -41,3 +41,12 @@ test('cancel booking revision writer is explicitly qualified against PL/pgSQL am
   assert.match(ambiguityRepair,/RESERVATIONS_CANCEL_BOOKING_AMBIGUITY_RECONCILIATION_FAILED/);
   assert.doesNotMatch(ambiguityRepair,/drop function|disable trigger|grant all/i);
 });
+
+const personAmbiguityRepair=fs.readFileSync('supabase/migrations/20261130090500_reservations_cancel_booking_person_id_ambiguity_reconciliation.sql','utf8');
+test('cancel booking uses a distinct local person identity variable',()=>{
+  assert.match(personAmbiguityRepair,/v_person_id uuid/);
+  assert.match(personAmbiguityRepair,/participation\.person_id=v_person_id/);
+  assert.match(personAmbiguityRepair,/booking\.scope_partition_id,booking\.id,v_person_id,collected/);
+  assert.match(personAmbiguityRepair,/RESERVATIONS_CANCEL_BOOKING_PERSON_ID_RECONCILIATION_FAILED/);
+  assert.doesNotMatch(personAmbiguityRepair,/drop function|disable trigger|grant all/i);
+});
