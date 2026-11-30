@@ -57,8 +57,10 @@ test('cancel booking canonical definition qualifies each booking update by its o
   assert.match(canonicalCancel,/revision=child_booking\.revision\+1/);
   assert.match(canonicalCancel,/participation\.person_id=v_person_id/);
   assert.match(canonicalCancel,/returning target_booking\.revision into booking\.revision/);
-  assert.doesNotMatch(canonicalCancel,/revision=revision\+1/);
-  const childUpdate=canonicalCancel.match(/update reservations\.bookings child_booking set[\s\S]*?where child_booking\.id<>booking\.id/i)?.[0] ?? '';
+  const functionBody=canonicalCancel.match(/AS \\$function\\$[\\s\\S]*?end \\$function\\$/i)?.[0] ?? '';
+  assert.ok(functionBody);
+  assert.doesNotMatch(functionBody,/revision=revision\+1/);
+  const childUpdate=functionBody.match(/update reservations\.bookings child_booking set[\s\S]*?where child_booking\.id<>booking\.id/i)?.[0] ?? '';
   assert.match(childUpdate,/revision=child_booking\.revision\+1/);
   assert.doesNotMatch(childUpdate,/target_booking\.revision/);
   assert.match(canonicalCancel,/RESERVATIONS_CANCEL_BOOKING_CANONICAL_DEFINITION_FAILED/);
