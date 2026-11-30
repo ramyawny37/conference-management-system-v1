@@ -50,3 +50,16 @@ test('cancel booking uses a distinct local person identity variable',()=>{
   assert.match(personAmbiguityRepair,/RESERVATIONS_CANCEL_BOOKING_PERSON_ID_RECONCILIATION_FAILED/);
   assert.doesNotMatch(personAmbiguityRepair,/drop function|disable trigger|grant all/i);
 });
+
+const canonicalCancel=fs.readFileSync('supabase/migrations/20261130071000_reservations_cancel_booking_canonical_definition.sql','utf8');
+test('cancel booking canonical definition qualifies each booking update by its own alias',()=>{
+  assert.match(canonicalCancel,/revision=target_booking\.revision\+1/);
+  assert.match(canonicalCancel,/revision=child_booking\.revision\+1/);
+  assert.match(canonicalCancel,/participation\.person_id=v_person_id/);
+  assert.match(canonicalCancel,/returning target_booking\.revision into booking\.revision/);
+  assert.doesNotMatch(canonicalCancel,/revision=revision\+1/);
+  const childUpdate=canonicalCancel.match(/update reservations\.bookings child_booking set[\s\S]*?where child_booking\.id<>booking\.id/i)?.[0] ?? '';
+  assert.match(childUpdate,/revision=child_booking\.revision\+1/);
+  assert.doesNotMatch(childUpdate,/target_booking\.revision/);
+  assert.match(canonicalCancel,/RESERVATIONS_CANCEL_BOOKING_CANONICAL_DEFINITION_FAILED/);
+});
