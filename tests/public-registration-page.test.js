@@ -203,7 +203,7 @@ test('accepted tracking extends the same family request with independently revie
   assert.match(js,/call\('add_family_member'/);
   assert.match(js,/trackingSecret:tracking/);
   assert.match(js,/memberReviewLabel/);
-  assert.match(js,/approved:'تم الحجز'/);
+  assert.match(js,/function statusLabel\(s\)\{return\{submitted:'تم استلام الطلب',under_review:'قيد المراجعة',approved:'تم الحجز',rejected:'تم رفض الطلب',waitlisted:'قائمة انتظار'\}/);assert.doesNotMatch(js,/function statusLabel\(s\)[^\n]*approved:'تم قبول الطلب'/);
   assert.match(js,/x\.reviewState==='approved'/);
 });
 
