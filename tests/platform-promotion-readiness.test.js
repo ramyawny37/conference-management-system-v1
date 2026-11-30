@@ -157,7 +157,7 @@ test('verifyRepository rejects an unchanged Production cache revision',()=>{
 test('verifyRepository rejects an unchanged shell revision',()=>{
   const base=releaseBase(),markers=readiness.extractMarkers(base),next=nextPatch(markers.appVersion),nextCache=`${markers.productionCacheRevision}-next`;
   const candidate=candidateCommit(base,{
-    'service-worker.js':source=>source.replace(`const APP_VERSION = '${markers.appVersion}';`,`const APP_VERSION = '${next}';`).replace(`: '${markers.productionCacheRevision}';\nconst CACHE_NAME`,`: '${nextCache}';\nconst CACHE_NAME`),
+    'service-worker.js':source=>source.replace(`const APP_VERSION = '${markers.appVersion}';`,`const APP_VERSION = '${next}';`) .replace(`: '${markers.productionCacheRevision}';`,` : '${nextCache}';`),
     'version.js':source=>source.replace(`version: '${markers.appVersion}'`,`version: '${next}'`)
   });
   assert.throws(()=>readiness.verifyRepository(candidate,base,true),/PROMOTION_SHELL_REVISION_NOT_ADVANCED/);
