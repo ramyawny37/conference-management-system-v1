@@ -34,6 +34,7 @@ on:
       - '.github/workflows/validate-reservations-integration.yml'
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
+      - 'tests/sql/platform-communication-phase1-*.sql'
 jobs:
   development-schema-export:
     if: github.ref == 'refs/heads/develop'
@@ -91,6 +92,12 @@ jobs:
           RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
           bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/.release-local/development-application-schema-only.sql"
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
+          /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 \
+          -f tests/sql/platform-communication-phase1-replay-behavioral.sql
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
+          /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 \
+          -f tests/sql/platform-communication-phase1-stale-behavioral.sql
       - name: Stage proven clean bootstrap artifact
         if: success()
         shell: bash
