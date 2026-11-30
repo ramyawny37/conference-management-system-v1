@@ -68,9 +68,10 @@
         "version": "20260909120000",
         "name": "reservations_platform_tenant_boundary_reconciliation",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
         "sourceSha256": "766caccf0158f8222eb3a2a9330411972917f658aeb801e242d018fc57c9517e",
-        "executable": false
+        "executable": false,
+        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
       },
       {
         "version": "20260909120555",
@@ -1868,7 +1869,6 @@
       "supabase/migrations/20260908153406_reservations_v1_protected_dispatcher.sql",
       "supabase/migrations/20260908171814_reservations_event_booking_domain_reconciliation.sql",
       "supabase/migrations/20260908171822_reservations_event_booking_dispatcher.sql",
-      "supabase/migrations/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
       "supabase/migrations/20260909120555_production_validated_phase1c_variable_disambiguation.sql",
       "supabase/migrations/20260909160000_reservations_conference_lifecycle_round1.sql",
       "supabase/migrations/20260910120000_reservations_conference_scope_reconciliation.sql",
@@ -1899,6 +1899,9 @@
       "approvedDevelopmentVersion": 16,
       "verifyJwt": true,
       "promotionRequired": false
-    }
+    },
+    "requiredHistoricalSourceFiles": [
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql"
+    ]
   }
 }
