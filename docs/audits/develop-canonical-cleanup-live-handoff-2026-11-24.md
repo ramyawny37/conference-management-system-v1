@@ -982,3 +982,17 @@ The internal notification system is not declared CLOSED until all of the followi
 - Supabase Development only: active operational read-boundary migration applied and live verification shows zero zero-value cancellation settlements, zero orphan settlements/payments, and no non-active attendance records; historical payments for deleted/apologized bookings remain preserved.
 - Development Preview run `46357412590` SUCCESS. Its validation gate explicitly approved Platform SHA `7e900ee9f7893c9840ed0f6c9ac80dfdff576988`, all Preview contract/canonical-opening/fail-closed Development Supabase guards passed, and Pages deployed that exact Platform SHA. Published Reservations JS SHA-256: `7943ce093ed2efeafe94607e8423efc2a23bb15215105228eb8fb36ea2b4c2e9`.
 - Main and Production remain untouched. Remaining acceptance is browser interaction for the user-visible flows; no browser PASS is claimed without an actual interaction run.
+
+
+## 2026-11-30 — Public registration approved-label UAT correction
+
+- User acceptance testing on the Development Preview confirmed notification/request steps 1–3, direct approval, and stable request state after refresh. The explicit waitlist → approval sequence remains the only untested interaction in this acceptance slice.
+- UAT exposed one presentation regression on the public tracking page: the primary request state rendered `approved` as «تم قبول الطلب» while the canonical member/admin label was already «تم الحجز».
+- Root cause was isolated to Platform `public-registration.js` `statusLabel()`; Reservations source and Supabase state were not changed.
+- Platform `develop` fix commit `1e976ec5f0d41a5316bc5d0b43fccda3e0920d01` aligned the primary approved tracking label to «تم الحجز».
+- Regression guard commit `9425e357557f11a0bf76a657e5c08b32f040835d` now pins the primary `statusLabel(approved)` contract specifically and rejects the obsolete «تم قبول الطلب» label, closing the prior false-positive test coverage.
+- Exact-head Reservations integration run `46416646726` SUCCESS on `9425e357557f11a0bf76a657e5c08b32f040835d`. The run passed generator-clean, Promotion readiness, public-registration live workflow/member lifecycle, and Development Preview validation.
+- Development Preview scheduled deployment run `46440779809` SUCCESS and its build log records `PLATFORM_SOURCE_SHA=9425e357557f11a0bf76a657e5c08b32f040835d`; the Preview validation suite reported 105 Platform test files PASS before Pages deployment.
+- This UI-only correction changes no schema, Edge Function, Reservations artifact, or Supabase data. A new zero-data/bootstrap generation is therefore not required for this correction; the existing canonical database bootstrap evidence remains unchanged.
+- Main, Production, Supabase Production, and Vercel remain untouched.
+- Next acceptance gate: verify the public tracking page now displays «تم الحجز», then exercise waitlist → approval and confirm notification/read-state behavior remains stable. Only after that browser acceptance should final Promotion review be considered.
