@@ -28,6 +28,6 @@ assert.match(operations,/revoke all on function platform_private\.review_communi
 assert.doesNotMatch(operations,/grant execute .*anon|grant execute .*authenticated/i);
 assert.match(foundationGate,/\('platform',23,0\)/);
 assert.match(parityGate,/\('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'\)/);
-assert.match(parityGate,/\('columns',1318::bigint,'179e7312ee50fa43abfefa261aa14a6c'\)/);
-assert.match(parityGate,/\('functions',331::bigint,'4d013b9a18730259f7480b3508657a8e'\)/);
+assert.match(parityGate,/\('columns',1322::bigint,'bba3cf20824fdc28972bc80012182b80'\)/);
+assert.match(parityGate,/\('functions',333::bigint,'5cae77f7d65fde149002ea67e3c30bc3'\)/);
 console.log('platform communication review foundation contract: PASS');
