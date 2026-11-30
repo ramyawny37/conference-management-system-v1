@@ -85,7 +85,10 @@ jobs:
       - name: Controlled Production manifest is generator-clean
         run: |
           npm run generate:controlled-production-manifest
-          git diff --exit-code -- tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.0.json
+          if ! git diff --exit-code -- tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.0.json; then
+            echo 'Controlled Production package is stale; generator output must be committed.' >&2
+            exit 1
+          fi
       - name: Promotion readiness regression
         run: npm run check:promotion
       - name: Conference canonical ownership regression
