@@ -8,7 +8,8 @@
     "release:preflight:development": "node tools/release-preflight/collect-development-evidence.cjs",
     "release:preflight:promotion": "node tools/release-preflight/verify-promotion-readiness.cjs",
     "check:development": "node --test --test-name-pattern='^(?!current main is an ancestor|promotion |controlled Production |controlled package |verifyRepository |preflight has no network)' tests/platform-*.test.js",
-    "check:promotion": "node --test tests/platform-promotion-readiness.test.js"
+    "check:promotion": "node --test tests/platform-promotion-readiness.test.js",
+    "generate:controlled-production-manifest": "node tools/production-release/generate-controlled-manifest.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.112.4"
