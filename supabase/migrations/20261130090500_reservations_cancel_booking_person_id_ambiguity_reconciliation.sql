@@ -14,7 +14,7 @@ end $reconcile$;
 do $verify$
 declare d text:=pg_get_functiondef('reservations_private.cancel_booking_scoped(uuid,jsonb)'::regprocedure);
 begin
- if position('person_id uuid;' in d)>0
+ if position(E'\n  person_id uuid;' in d)>0
     or position('into person_id from reservations.participants' in d)>0
     or position('participation.person_id=person_id' in d)>0
     or position('v_person_id uuid;' in d)=0
