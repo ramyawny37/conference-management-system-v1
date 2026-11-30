@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bHiwrD3f0Ep1XZHfy0iq5FsqAOvU7o8x3ng2QeDqnaXLnnp3uqg1Q4HIMio935U
+\restrict R3z2YAeUJ4ynPc5wvT4NUf39GMDysdljS1qhlB60ilQ0xlAQokDjjaUuzCRrmNB
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -508,6 +508,63 @@ end; $$;
 
 
 --
+-- Name: dispatch_notification_outbox(integer); Type: FUNCTION; Schema: platform; Owner: -
+--
+
+CREATE FUNCTION "platform"."dispatch_notification_outbox"("p_limit" integer DEFAULT 100) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_row platform.notification_outbox%rowtype;
+  v_dispatched integer := 0;
+  v_failed integer := 0;
+begin
+  if coalesce(auth.jwt()->>'role','') <> 'service_role' then
+    raise exception 'PLATFORM_NOTIFICATION_BACKEND_REQUIRED' using errcode='42501';
+  end if;
+
+  for v_row in
+    select o.*
+    from platform.notification_outbox o
+    where o.dispatched_at is null
+      and (
+        o.last_dispatch_attempt_at is null
+        or o.last_dispatch_attempt_at <= statement_timestamp()
+          - make_interval(secs => least(1800, 30 * (2 ^ least(o.dispatch_attempt_count, 6))))
+      )
+    order by o.created_at, o.id
+    for update skip locked
+    limit least(greatest(coalesce(p_limit,100),1),100)
+  loop
+    begin
+      perform platform_private.enqueue_notification_core(
+        v_row.event_type,v_row.module_key,v_row.resource_type,v_row.resource_id,
+        v_row.scope_type,v_row.scope_id,v_row.title,v_row.body,v_row.target_url,v_row.dedupe_key
+      );
+      update platform.notification_outbox
+      set dispatched_at=statement_timestamp(),
+          dispatch_attempt_count=dispatch_attempt_count+1,
+          last_dispatch_attempt_at=statement_timestamp(),
+          last_dispatch_error=null
+      where id=v_row.id;
+      v_dispatched:=v_dispatched+1;
+    exception when others then
+      update platform.notification_outbox
+      set dispatch_attempt_count=dispatch_attempt_count+1,
+          last_dispatch_attempt_at=statement_timestamp(),
+          last_dispatch_error=left(sqlstate||':'||sqlerrm,1000)
+      where id=v_row.id;
+      v_failed:=v_failed+1;
+    end;
+  end loop;
+
+  return jsonb_build_object('dispatched',v_dispatched,'failed',v_failed);
+end
+$$;
+
+
+--
 -- Name: enroll_new_device_key("uuid", "uuid", "text", "text", "jsonb", "text", "text", "text", "text"); Type: FUNCTION; Schema: platform; Owner: -
 --
 
@@ -885,8 +942,8 @@ when 'upsert_notification_push_subscription' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_expected_revision','p_enabled','p_registration_mode','p_full_policy','p_show_payment_status','p_show_accommodation'],array['p_opens_at','p_closes_at','p_invite_image_path']);
       return reservations_private.update_public_registration_settings(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_event_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_enabled')::boolean,p_args->>'p_registration_mode',p_args->>'p_full_policy',nullif(p_args->>'p_opens_at','')::timestamptz,nullif(p_args->>'p_closes_at','')::timestamptz,(p_args->>'p_show_payment_status')::boolean,(p_args->>'p_show_accommodation')::boolean,nullif(p_args->>'p_invite_image_path',''));
     when 'update_public_registration_member_profile' then
-      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_expected_revision','p_member_key','p_governorate','p_church','p_city_or_village','p_phone']);
-      return reservations_private.update_public_registration_member_profile(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_member_key')::uuid,p_args->>'p_governorate',p_args->>'p_church',p_args->>'p_city_or_village',p_args->>'p_phone');
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_expected_revision','p_member_key','p_full_name','p_phone','p_gender','p_date_of_birth','p_governorate','p_church','p_city_or_village','p_service_sector','p_service_sector_other']);
+      return reservations_private.update_public_registration_member_profile(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_member_key')::uuid,p_args->>'p_full_name',p_args->>'p_phone',p_args->>'p_gender',nullif(p_args->>'p_date_of_birth','')::date,p_args->>'p_governorate',p_args->>'p_church',p_args->>'p_city_or_village',p_args->>'p_service_sector',p_args->>'p_service_sector_other');
     when 'decide_public_registration_added_member' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_member_key','p_decision'],array['p_person_id','p_reason']);
       return reservations_private.decide_public_registration_added_member(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_member_key')::uuid,p_args->>'p_decision',nullif(p_args->>'p_person_id','')::uuid,p_args->>'p_reason');
@@ -2243,16 +2300,6 @@ begin
  get diagnostics changed=row_count;
  return jsonb_build_object('disabled',changed>0);
 end$$;
-
-
---
--- Name: dispatch_staged_notification(); Type: FUNCTION; Schema: platform_private; Owner: -
---
-
-CREATE FUNCTION "platform_private"."dispatch_staged_notification"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$begin perform platform_private.enqueue_notification_core(new.event_type,new.module_key,new.resource_type,new.resource_id,new.scope_type,new.scope_id,new.title,new.body,new.target_url,new.dedupe_key);update platform.notification_outbox set dispatched_at=statement_timestamp() where id=new.id;return new;end$$;
 
 
 --
@@ -11549,30 +11596,96 @@ $$;
 
 
 --
--- Name: update_public_registration_member_profile("uuid", "uuid", "uuid", bigint, "uuid", "text", "text", "text", "text"); Type: FUNCTION; Schema: reservations_private; Owner: -
+-- Name: update_public_registration_member_profile("uuid", "uuid", "uuid", bigint, "uuid", "text", "text", "text", "date", "text", "text", "text", "text", "text"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
-CREATE FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_phone" "text") RETURNS "jsonb"
+CREATE FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare r reservations.public_registration_requests%rowtype;m reservations.public_registration_request_members%rowtype;ctx jsonb;oldv jsonb;newv jsonb;v_governorate text:=nullif(btrim(coalesce(p_governorate,'')),'');v_church text:=btrim(coalesce(p_church,''));v_city text:=btrim(coalesce(p_city_or_village,''));v_phone text:=btrim(coalesce(p_phone,''));v_primary_phone text;
+declare
+ r reservations.public_registration_requests%rowtype;
+ m reservations.public_registration_request_members%rowtype;
+ e reservations.events%rowtype;
+ ctx jsonb; oldv jsonb; newv jsonb;
+ v_full_name text:=nullif(btrim(coalesce(p_full_name,'')),'');
+ v_phone text:=btrim(coalesce(p_phone,''));
+ v_governorate text:=nullif(btrim(coalesce(p_governorate,'')),'');
+ v_church text:=btrim(coalesce(p_church,''));
+ v_city text:=btrim(coalesce(p_city_or_village,''));
+ v_sector text:=btrim(coalesce(p_service_sector,''));
+ v_sector_other text:=nullif(btrim(coalesce(p_service_sector_other,'')),'');
+ v_primary_phone text;
 begin
- if p_device_id is null or p_operation_id is null or p_request_id is null or p_member_key is null or p_expected_revision is null or v_governorate is null or char_length(v_governorate)>120 or char_length(v_church)>200 or char_length(v_city)>160 or char_length(v_phone)>20 then raise exception 'PUBLIC_REGISTRATION_PROFILE_DATA_INVALID' using errcode='22023';end if;
- select * into r from reservations.public_registration_requests where id=p_request_id for update;if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002';end if;
+ if p_device_id is null or p_operation_id is null or p_request_id is null or p_member_key is null or p_expected_revision is null
+    or v_full_name is null or char_length(v_full_name)>200
+    or p_gender not in('male','female') or p_date_of_birth is null
+    or v_governorate is null or char_length(v_governorate)>120
+    or char_length(v_church)>200 or char_length(v_city)>160 or char_length(v_phone)>20
+    or v_sector not in('widows','widows-daughters','discipleship-primary-prep','discipleship-secondary-university','worship','media','servant-preparation','administration','house-of-prayer','other')
+    or (v_sector='other' and v_sector_other is null) or (v_sector<>'other' and v_sector_other is not null)
+ then raise exception 'PUBLIC_REGISTRATION_PROFILE_DATA_INVALID' using errcode='22023'; end if;
+
+ select * into r from reservations.public_registration_requests where id=p_request_id for update;
+ if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002'; end if;
  ctx:=reservations_private.resolve_event_scope(p_device_id,r.event_id,'reservations.booking.create');
- if r.revision<>p_expected_revision then raise exception 'PUBLIC_REGISTRATION_REQUEST_REVISION_CONFLICT' using errcode='40001';end if;
- if r.state not in('submitted','under_review','waitlisted') then raise exception 'PUBLIC_REGISTRATION_REQUEST_STATE_INVALID' using errcode='22023';end if;
- select * into m from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key for update;if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002';end if;if m.role='adult' then select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;if platform_private.person_phone_key(v_phone)=platform_private.person_phone_key(v_primary_phone) then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';end if;end if;
- oldv:=jsonb_build_object('memberKey',m.member_key,'governorate',m.governorate,'church',m.church,'cityOrVillage',m.city_or_village,'phone',m.phone,'revision',r.revision);
- if m.role in('child_paid','child_dependent') then
-   if not exists(select 1 from reservations.public_registration_request_members g where g.request_id=r.id and g.member_key=m.guardian_member_key and btrim(g.governorate)=v_governorate and btrim(g.church)=v_church and btrim(g.city_or_village)=v_city) then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_CONTEXT_MISMATCH' using errcode='22023';end if;
+ if r.revision<>p_expected_revision then raise exception 'PUBLIC_REGISTRATION_REQUEST_REVISION_CONFLICT' using errcode='40001'; end if;
+ if r.state not in('submitted','under_review','waitlisted') then raise exception 'PUBLIC_REGISTRATION_REQUEST_STATE_INVALID' using errcode='22023'; end if;
+
+ select * into e from reservations.events where id=r.event_id for key share;
+ if not found then raise exception 'PUBLIC_REGISTRATION_EVENT_NOT_FOUND' using errcode='P0002'; end if;
+ perform reservations_private.require_public_registration_member_age(e.start_date,p_date_of_birth,
+   (select role from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key));
+
+ select * into m from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key for update;
+ if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002'; end if;
+
+ if m.role in('primary','adult') and char_length(v_phone)<7 then
+   raise exception 'PUBLIC_REGISTRATION_MEMBER_PHONE_REQUIRED' using errcode='22023';
  end if;
- update reservations.public_registration_request_members set governorate=v_governorate,church=v_church,city_or_village=v_city,phone=v_phone where id=m.id;
- if m.role in('primary','adult') then update reservations.public_registration_request_members set governorate=v_governorate,church=v_church,city_or_village=v_city where request_id=r.id and guardian_member_key=m.member_key;end if;
- if m.ordinal=0 then update reservations.public_registration_requests set submitted_governorate=v_governorate,submitted_church=v_church,submitted_city_or_village=v_city,submitted_phone=v_phone where id=r.id;end if;
- update reservations.public_registration_requests set revision=revision+1,updated_at=statement_timestamp() where id=r.id returning * into r;
- newv:=jsonb_build_object('memberKey',m.member_key,'governorate',v_governorate,'church',v_church,'cityOrVillage',v_city,'phone',v_phone,'revision',r.revision);
+ if m.role='adult' then
+   select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;
+   if platform_private.person_phone_key(v_phone)=platform_private.person_phone_key(v_primary_phone) then
+     raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';
+   end if;
+ end if;
+
+ if m.role in('child_paid','child_dependent') and not exists(
+   select 1 from reservations.public_registration_request_members g
+   where g.request_id=r.id and g.member_key=m.guardian_member_key
+     and btrim(g.governorate)=v_governorate and btrim(g.church)=v_church and btrim(g.city_or_village)=v_city
+ ) then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_CONTEXT_MISMATCH' using errcode='22023'; end if;
+
+ oldv:=jsonb_build_object('memberKey',m.member_key,'fullName',m.full_name,'phone',m.phone,'gender',m.gender,'dateOfBirth',m.date_of_birth,
+   'governorate',m.governorate,'church',m.church,'cityOrVillage',m.city_or_village,'serviceSector',m.service_sector,
+   'serviceSectorOther',m.service_sector_other,'revision',r.revision);
+
+ update reservations.public_registration_request_members
+ set full_name=v_full_name,phone=v_phone,gender=p_gender,date_of_birth=p_date_of_birth,
+     governorate=v_governorate,church=v_church,city_or_village=v_city,
+     service_sector=v_sector,service_sector_other=v_sector_other
+ where id=m.id;
+
+ if m.role in('primary','adult') then
+   update reservations.public_registration_request_members
+   set governorate=v_governorate,church=v_church,city_or_village=v_city
+   where request_id=r.id and guardian_member_key=m.member_key;
+ end if;
+
+ if m.ordinal=0 then
+   update reservations.public_registration_requests
+   set submitted_full_name=v_full_name,submitted_phone=v_phone,submitted_gender=p_gender,submitted_date_of_birth=p_date_of_birth,
+       submitted_governorate=v_governorate,submitted_church=v_church,submitted_city_or_village=v_city,
+       submitted_service_sector=v_sector,submitted_service_sector_other=v_sector_other
+   where id=r.id;
+ end if;
+
+ update reservations.public_registration_requests set revision=revision+1,updated_at=statement_timestamp()
+ where id=r.id returning * into r;
+
+ newv:=jsonb_build_object('memberKey',m.member_key,'fullName',v_full_name,'phone',v_phone,'gender',p_gender,'dateOfBirth',p_date_of_birth,
+   'governorate',v_governorate,'church',v_church,'cityOrVillage',v_city,'serviceSector',v_sector,
+   'serviceSectorOther',v_sector_other,'revision',r.revision);
  perform reservations_private.audit(ctx,'public_registration.profile_corrected','public_registration_request',r.id,p_operation_id,oldv,newv);
  return jsonb_build_object('requestId',r.id,'revision',r.revision,'members',reservations_private.public_registration_members_json(r.id));
 end $$;
@@ -11859,7 +11972,10 @@ CREATE TABLE "platform"."notification_outbox" (
     "target_url" "text" NOT NULL,
     "dedupe_key" "text" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
-    "dispatched_at" timestamp with time zone
+    "dispatched_at" timestamp with time zone,
+    "dispatch_attempt_count" integer DEFAULT 0 NOT NULL,
+    "last_dispatch_attempt_at" timestamp with time zone,
+    "last_dispatch_error" "text"
 );
 
 ALTER TABLE ONLY "platform"."notification_outbox" FORCE ROW LEVEL SECURITY;
@@ -16470,13 +16586,6 @@ CREATE TRIGGER "devices_set_updated_at" BEFORE UPDATE ON "platform"."devices" FO
 
 
 --
--- Name: notification_outbox notification_outbox_dispatch; Type: TRIGGER; Schema: platform; Owner: -
---
-
-CREATE TRIGGER "notification_outbox_dispatch" AFTER INSERT ON "platform"."notification_outbox" FOR EACH ROW EXECUTE FUNCTION "platform_private"."dispatch_staged_notification"();
-
-
---
 -- Name: notification_recipients notification_recipient_broadcast; Type: TRIGGER; Schema: platform; Owner: -
 --
 
@@ -20140,6 +20249,14 @@ GRANT ALL ON FUNCTION "platform"."complete_device_session"("p_challenge_id" "uui
 
 
 --
+-- Name: FUNCTION "dispatch_notification_outbox"("p_limit" integer); Type: ACL; Schema: platform; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform"."dispatch_notification_outbox"("p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "platform"."dispatch_notification_outbox"("p_limit" integer) TO "service_role";
+
+
+--
 -- Name: FUNCTION "enroll_new_device_key"("p_user_id" "uuid", "p_device_id" "uuid", "p_device_secret_hash" "text", "p_public_key_thumbprint" "text", "p_public_key_jwk" "jsonb", "p_nonce" "text", "p_display_name" "text", "p_platform" "text", "p_browser" "text"); Type: ACL; Schema: platform; Owner: -
 --
 
@@ -20495,13 +20612,6 @@ REVOKE ALL ON FUNCTION "platform_private"."current_device_authorization_id"("p_u
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."disable_notification_push_subscription"("p_actor_device_id" "uuid", "p_endpoint" "text") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "dispatch_staged_notification"(); Type: ACL; Schema: platform_private; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform_private"."dispatch_staged_notification"() FROM PUBLIC;
 
 
 --
@@ -22392,10 +22502,10 @@ REVOKE ALL ON FUNCTION "reservations_private"."standalone_create_intent"("p_args
 
 
 --
--- Name: FUNCTION "update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_phone" "text"); Type: ACL; Schema: reservations_private; Owner: -
+-- Name: FUNCTION "update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
-REVOKE ALL ON FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_phone" "text") FROM PUBLIC;
+REVOKE ALL ON FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text") FROM PUBLIC;
 
 
 --
@@ -22729,4 +22839,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bHiwrD3f0Ep1XZHfy0iq5FsqAOvU7o8x3ng2QeDqnaXLnnp3uqg1Q4HIMio935U
+\unrestrict R3z2YAeUJ4ynPc5wvT4NUf39GMDysdljS1qhlB60ilQ0xlAQokDjjaUuzCRrmNB
