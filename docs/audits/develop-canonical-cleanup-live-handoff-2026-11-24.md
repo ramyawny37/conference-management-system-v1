@@ -967,3 +967,18 @@ The internal notification system is not declared CLOSED until all of the followi
 - Immutable payment, attendance, operational-review and central-person history are not deletion targets.
 - Development post-cutover verification: zero-value settlements = 0; orphan settlements = 0; orphan payments = 0; inactive bookings with active Conference participation = 0; inactive linked accommodation rows = 0.
 - Regression contract: `tests/reservations-canonical-delete-apology-financial-lifecycle.test.js`.
+
+
+## 2026-11-30 — Full Reservations audit closure and Development Preview acceptance gate
+
+- Revalidated the nine findings from the external Codex audit against current canonical source and live Development rather than applying the stale audit mechanically.
+- Canonical booking commercial contract is now explicit: operational/historical reads use each booking's `price_snapshot`; changing an individual booking type recaptures the selected type's current price into that booking and derived balance/overpayment uses existing immutable payment rows.
+- Operational lifecycle boundary is server-side active-only for attendance, report summaries, report source collections, and paged operational booking reports. Cancellation/refund history remains available through its dedicated historical financial reader.
+- Central-person edits from participant detail/list now require an explicit save decision; a person revision no longer silently implies a central-directory update.
+- Ambiguous mutation operation identity is persisted across browser reloads with bounded local storage lifetime so network-ambiguous retries reuse the same operation id.
+- Findings already closed by current canonical source were not reimplemented: participant lifecycle/preview UX, Conference delete orchestration, zero-cash settlement suppression, public-registration profile correction, and dependent-child family projection.
+- Reservations source final SHA `c3aa3a5b66b2710dc8de8433eef2a16026bad2f0`; Reservations CI `46331278150` SUCCESS and develop validation `46331278118` SUCCESS. Official artifact `15338062048`, digest `sha256:26daabf147032f9b398e35ae91afe499e07629f730d16e182e4a1d8d61f9d258`.
+- Platform canonical successor after exact-SHA artifact integration: `7e900ee9f7893c9840ed0f6c9ac80dfdff576988`; exact successor validation `46331458960` SUCCESS.
+- Supabase Development only: active operational read-boundary migration applied and live verification shows zero zero-value cancellation settlements, zero orphan settlements/payments, and no non-active attendance records; historical payments for deleted/apologized bookings remain preserved.
+- Development Preview run `46357412590` SUCCESS. Its validation gate explicitly approved Platform SHA `7e900ee9f7893c9840ed0f6c9ac80dfdff576988`, all Preview contract/canonical-opening/fail-closed Development Supabase guards passed, and Pages deployed that exact Platform SHA. Published Reservations JS SHA-256: `7943ce093ed2efeafe94607e8423efc2a23bb15215105228eb8fb36ea2b4c2e9`.
+- Main and Production remain untouched. Remaining acceptance is browser interaction for the user-visible flows; no browser PASS is claimed without an actual interaction run.
