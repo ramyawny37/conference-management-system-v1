@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ghfa7Stno3w8BxbvWCG5ILuM3QhXqyMVVsRAGwlQq2yE4KmJbQQHvc92emc0fAw
+\restrict 9bLHLrbngoN8KYyPNMprwOr5CRiITgYzFJ1jyzF2TXTBjlDktzM7HVpfoO5lRg7
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -9838,7 +9838,7 @@ begin
       update reservations.bookings child_booking set
         lifecycle_status='apologized',apologized_at=statement_timestamp(),
         apology_reason=btrim(p_args->>'p_reason'),apologized_by=actor,
-        apologized_by_device_id=p_device_id,revision=target_booking.revision+1,
+        apologized_by_device_id=p_device_id,revision=child_booking.revision+1,
         updated_at=statement_timestamp(),updated_by=actor
       where child_booking.id<>booking.id and child_booking.lifecycle_status='active'
         and exists(
@@ -10350,7 +10350,7 @@ begin
       if v_guardian_id is null then
         update reservations.bookings child_booking set
           lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,
-          deleted_by_device_id=p_device_id,revision=revision+1,
+          deleted_by_device_id=p_device_id,revision=child_booking.revision+1,
           updated_at=statement_timestamp(),updated_by=v_actor
         where child_booking.event_id=v_booking.event_id
           and child_booking.scope_partition_id=v_booking.scope_partition_id
@@ -10378,12 +10378,12 @@ begin
     );
   end if;
 
-  update reservations.bookings set
+  update reservations.bookings as target_booking set
     lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,
-    deleted_by_device_id=p_device_id,revision=revision+1,
+    deleted_by_device_id=p_device_id,revision=target_booking.revision+1,
     updated_at=statement_timestamp(),updated_by=v_actor
-  where id=v_booking.id and event_id=v_booking.event_id and scope_partition_id=v_booking.scope_partition_id
-  returning revision into v_revision;
+  where target_booking.id=v_booking.id and target_booking.event_id=v_booking.event_id and target_booking.scope_partition_id=v_booking.scope_partition_id
+  returning target_booking.revision into v_revision;
 
   v_result:=jsonb_build_object('bookingId',v_booking.id,'deleted',true,'status','deleted',
     'revision',v_revision,'collectedAmount',v_collected,'conferenceLifecycle',v_conference_result);
@@ -22729,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ghfa7Stno3w8BxbvWCG5ILuM3QhXqyMVVsRAGwlQq2yE4KmJbQQHvc92emc0fAw
+\unrestrict 9bLHLrbngoN8KYyPNMprwOr5CRiITgYzFJ1jyzF2TXTBjlDktzM7HVpfoO5lRg7
