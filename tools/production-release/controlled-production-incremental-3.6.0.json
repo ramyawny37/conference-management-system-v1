@@ -12,7 +12,7 @@
       "version": "20260908153405",
       "name": "reservations_v1_foundation",
       "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-      "sourceFile": "supabase/migrations/20260908153405_reservations_v1_foundation.sql",
+      "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153405_reservations_v1_foundation.sql",
       "sourceSha256": "0c08242bf3ec9f1b0b96e6954362d83a3521c0a56b341d9e5f81ee43e6e5da75",
       "executable": false
     },
@@ -20,7 +20,7 @@
       "version": "20260908153406",
       "name": "reservations_v1_protected_dispatcher",
       "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-      "sourceFile": "supabase/migrations/20260908153406_reservations_v1_protected_dispatcher.sql",
+      "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153406_reservations_v1_protected_dispatcher.sql",
       "sourceSha256": "071ddad845accbe4aae1d7859c8f24ab0066141c8aeb4d4c78c7be8eee159964",
       "executable": false
     },
@@ -28,7 +28,7 @@
       "version": "20260908171814",
       "name": "reservations_event_booking_domain_reconciliation",
       "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-      "sourceFile": "supabase/migrations/20260908171814_reservations_event_booking_domain_reconciliation.sql",
+      "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171814_reservations_event_booking_domain_reconciliation.sql",
       "sourceSha256": "4829513d030098d4aa12a9b33a4021276f6d4bd16d534ab85acce0c7d2f0b9f8",
       "executable": false
     },
@@ -36,7 +36,7 @@
       "version": "20260908171822",
       "name": "reservations_event_booking_dispatcher",
       "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-      "sourceFile": "supabase/migrations/20260908171822_reservations_event_booking_dispatcher.sql",
+      "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171822_reservations_event_booking_dispatcher.sql",
       "sourceSha256": "7f927323a21f3fbf4ef93fa2d0d809ea12e964dc5d2b7a9b596afab573866c2f",
       "executable": false
     },
@@ -84,7 +84,7 @@
       "version": "20260910160000",
       "name": "reservations_report_booking_pagination",
       "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-      "sourceFile": "supabase/migrations/20260910160000_reservations_report_booking_pagination.sql",
+      "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910160000_reservations_report_booking_pagination.sql",
       "sourceSha256": "d93c8e5b374b7635178ab87726716f9c07925f00e7bf215620752f67840268e1",
       "executable": false
     },
@@ -231,7 +231,7 @@
     {
       "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915201500_reservations_booking_create_read_path_reconciliation.sql",
       "classification": "ALREADY_REPRESENTED_OR_SUPERSEDED",
-      "supersededBy": "supabase/migrations/20260915210000_reservations_booking_create_contract_cleanup.sql"
+      "supersededBy": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915210000_reservations_booking_create_contract_cleanup.sql"
     },
     {
       "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915210000_reservations_booking_create_contract_cleanup.sql",
@@ -352,7 +352,7 @@
   "edgeRelease": {
     "slug": "platform-device-operation",
     "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-    "sourceSha256": "4ae5bf3c9adfaede235d5b36bfd488773f31042be080e2dff5de5aab76778369",
+    "sourceSha256": "cec4548a8110713ee50c2ec77a42b6ed3ec6d9aab352e90a99384c98d8960b28",
     "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
     "currentProductionVersion": 3,
     "approvedDevelopmentVersion": 16,

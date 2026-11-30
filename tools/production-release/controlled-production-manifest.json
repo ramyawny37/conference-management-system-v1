@@ -36,7 +36,7 @@
         "version": "20260908153405",
         "name": "reservations_v1_foundation",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260908153405_reservations_v1_foundation.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153405_reservations_v1_foundation.sql",
         "sourceSha256": "0c08242bf3ec9f1b0b96e6954362d83a3521c0a56b341d9e5f81ee43e6e5da75",
         "executable": false
       },
@@ -44,7 +44,7 @@
         "version": "20260908153406",
         "name": "reservations_v1_protected_dispatcher",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260908153406_reservations_v1_protected_dispatcher.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153406_reservations_v1_protected_dispatcher.sql",
         "sourceSha256": "071ddad845accbe4aae1d7859c8f24ab0066141c8aeb4d4c78c7be8eee159964",
         "executable": false
       },
@@ -52,7 +52,7 @@
         "version": "20260908171814",
         "name": "reservations_event_booking_domain_reconciliation",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260908171814_reservations_event_booking_domain_reconciliation.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171814_reservations_event_booking_domain_reconciliation.sql",
         "sourceSha256": "4829513d030098d4aa12a9b33a4021276f6d4bd16d534ab85acce0c7d2f0b9f8",
         "executable": false
       },
@@ -60,7 +60,7 @@
         "version": "20260908171822",
         "name": "reservations_event_booking_dispatcher",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260908171822_reservations_event_booking_dispatcher.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171822_reservations_event_booking_dispatcher.sql",
         "sourceSha256": "7f927323a21f3fbf4ef93fa2d0d809ea12e964dc5d2b7a9b596afab573866c2f",
         "executable": false
       },
@@ -70,8 +70,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
         "sourceSha256": "766caccf0158f8222eb3a2a9330411972917f658aeb801e242d018fc57c9517e",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260909120555",
@@ -79,8 +78,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120555_production_validated_phase1c_variable_disambiguation.sql",
         "sourceSha256": "8680e5ff0f56205372bff3a787e35065c903175a538524606b70d0b7088e5664",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260909160000",
@@ -88,8 +86,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909160000_reservations_conference_lifecycle_round1.sql",
         "sourceSha256": "46ef6b90d041dc62b0c6dd16696247bf5c6fbc97e9da106b838f75ee07fb8959",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260910120000",
@@ -97,8 +94,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910120000_reservations_conference_scope_reconciliation.sql",
         "sourceSha256": "543d2112f9d719034764171b1f99097d48771cdab3b5b1ac5a2254f3f5ef1bcf",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260910150000",
@@ -106,14 +102,13 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910150000_reservations_legacy_organization_scope_retirement.sql",
         "sourceSha256": "b7321a958faed3ad7b203425d422eee5d6e146a8a7468edeb0205fa85ab08bec",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260910160000",
         "name": "reservations_report_booking_pagination",
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
-        "sourceFile": "supabase/migrations/20260910160000_reservations_report_booking_pagination.sql",
+        "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910160000_reservations_report_booking_pagination.sql",
         "sourceSha256": "d93c8e5b374b7635178ab87726716f9c07925f00e7bf215620752f67840268e1",
         "executable": false
       },
@@ -123,8 +118,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260911120000_reservations_scope_partition_integrity.sql",
         "sourceSha256": "2fb61289c7ae1db5f0bcd7bf3d4d27406085b6663ca59ee048b330291ca54b11",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260912192000",
@@ -132,8 +126,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260912192000_platform_module_entry_access_gate.sql",
         "sourceSha256": "5b31a9b964d743749fbf0ca897a9eff8c8caef86450777b348863b97ed81b01c",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260913141000",
@@ -149,8 +142,7 @@
         "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260913173000_module_permission_catalog_arabic_labels.sql",
         "sourceSha256": "b3ed96d185c66db5104261321cdb2295eb568d4f9c69e5189cade8b5087ab221",
-        "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "executable": false
       },
       {
         "version": "20260914174552",
@@ -160,7 +152,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914133000_reservations_standalone_event_conference_link.sql",
         "sourceSha256": "f189547a66fcd82f81c6a8cbd248b49865d52949afe3e86c8d8ddeadee718f1a",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
         "version": "20260914174615",
@@ -170,7 +162,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914150000_reservations_standalone_event_link_constraint_resolution_fix.sql",
         "sourceSha256": "58f1803e8e5eea7b372b75eb0a83673474d313cdd182cc8dce05d317c86cab8a",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
         "version": "20260914174644",
@@ -180,7 +172,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914151500_reservations_payment_history_relink_guard_fix.sql",
         "sourceSha256": "02fc41a1885ca54055251333ab5768ea84e2794f11ebc9622fd9d3fd1000b227",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
         "version": "20260914174659",
@@ -190,7 +182,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914151500_reservations_create_booking_conference_projection_fix.sql",
         "sourceSha256": "2fef0cc1fa8319602bc82366d19094c51ddf061f4eb53b0ca500352f1894ddd1",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
         "version": "20260914174722",
@@ -200,7 +192,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914152500_reservations_booking_projection_self_heal.sql",
         "sourceSha256": "25ee009f351be248badda9a6d6df0a4baea28d75d50582d3f162ae81be26966f",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
         "version": "20260914174748",
@@ -210,7 +202,7 @@
         "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260914164500_reservations_link_backfill_conference_people.sql",
         "sourceSha256": "b9236078eb4f9f2d27a8a74007af80feb3f1d829eb0c669a791dc8cd7adcee86",
         "executable": false,
-        "sourcePolicy": "Established Production provenance source archived after canonical Development cleanup; verification-only and never replayed as a live migration."
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       }
     ],
     "futureIncrementalPromotion": {
@@ -362,7 +354,7 @@
         {
           "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915201500_reservations_booking_create_read_path_reconciliation.sql",
           "classification": "ALREADY_REPRESENTED_OR_SUPERSEDED",
-          "supersededBy": "supabase/migrations/20260915210000_reservations_booking_create_contract_cleanup.sql"
+          "supersededBy": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915210000_reservations_booking_create_contract_cleanup.sql"
         },
         {
           "sourceFile": "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915210000_reservations_booking_create_contract_cleanup.sql",
@@ -388,7 +380,7 @@
       "edgeRelease": {
         "slug": "platform-device-operation",
         "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-        "sourceSha256": "4ae5bf3c9adfaede235d5b36bfd488773f31042be080e2dff5de5aab76778369",
+        "sourceSha256": "cec4548a8110713ee50c2ec77a42b6ed3ec6d9aab352e90a99384c98d8960b28",
         "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
         "currentProductionVersion": 3,
         "approvedDevelopmentVersion": 16,
@@ -1871,12 +1863,21 @@
     }
   ],
   "releaseRequirements": {
-    "requiredMigrationFiles": [
-      "supabase/migrations/20260908153405_reservations_v1_foundation.sql",
-      "supabase/migrations/20260908153406_reservations_v1_protected_dispatcher.sql",
-      "supabase/migrations/20260908171814_reservations_event_booking_domain_reconciliation.sql",
-      "supabase/migrations/20260908171822_reservations_event_booking_dispatcher.sql",
-      "supabase/migrations/20260910160000_reservations_report_booking_pagination.sql"
+    "requiredMigrationFiles": [],
+    "requiredHistoricalSourceFiles": [
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153405_reservations_v1_foundation.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153406_reservations_v1_protected_dispatcher.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171814_reservations_event_booking_domain_reconciliation.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908171822_reservations_event_booking_dispatcher.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120555_production_validated_phase1c_variable_disambiguation.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909160000_reservations_conference_lifecycle_round1.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910120000_reservations_conference_scope_reconciliation.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910150000_reservations_legacy_organization_scope_retirement.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910160000_reservations_report_booking_pagination.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260911120000_reservations_scope_partition_integrity.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260912192000_platform_module_entry_access_gate.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260913173000_module_permission_catalog_arabic_labels.sql"
     ],
     "developmentOnlyMigrationFiles": [
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260831050000_one_time_stable_development_device_recovery.sql",
@@ -1884,7 +1885,7 @@
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260831052000_stable_device_recovery_server_actor_resolution.sql",
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260831054000_stable_device_recovery_state_volatility_reconciliation.sql",
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260831210905_stable_device_recovery_expired_challenge_retry_reconciliation.sql",
-      "supabase/migrations/20260902020000_platform_device_ownership_handoff_1a.sql",
+      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260902020000_platform_device_ownership_handoff_1a.sql",
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260903120000_device_key_binding_lost_private_key_rotation.sql",
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260907130000_inventory_authority_retirement.sql",
       "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909004500_phase1c_dispatch_context_reconciliation.sql",
@@ -1893,22 +1894,12 @@
     "edge": {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "4ae5bf3c9adfaede235d5b36bfd488773f31042be080e2dff5de5aab76778369",
+      "sourceSha256": "cec4548a8110713ee50c2ec77a42b6ed3ec6d9aab352e90a99384c98d8960b28",
       "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
       "currentProductionVersion": 3,
       "approvedDevelopmentVersion": 16,
       "verifyJwt": true,
       "promotionRequired": false
-    },
-    "requiredHistoricalSourceFiles": [
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120555_production_validated_phase1c_variable_disambiguation.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909160000_reservations_conference_lifecycle_round1.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910120000_reservations_conference_scope_reconciliation.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260910150000_reservations_legacy_organization_scope_retirement.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260911120000_reservations_scope_partition_integrity.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260912192000_platform_module_entry_access_gate.sql",
-      "supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260913173000_module_permission_catalog_arabic_labels.sql"
-    ]
+    }
   }
 }
