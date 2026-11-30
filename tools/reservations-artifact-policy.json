@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "currentRuntime": {
-    "revision": "source-e1c502364aed",
+    "revision": "source-b004bd39583f",
     "files": {
-      "reservations-module.js": "7e7e6961b148c778c9b8aa18e5190b099d2020f4d608ae380d0d147c67a3a5fc",
+      "reservations-module.js": "934a529a3fa92255fda676a50f63e9e67a3545753028de42e4f52f1499c29a20",
       "reservations-module.css": "9151f9e5a3a7ef1740d5909abc8c7b6ef8dee08410872de373763525e2152b94"
     },
     "contract": {
@@ -11,11 +11,7 @@
       "sha256": "d202be299bae5bfc2281852bf010ac45ebd5796a2456d3915d2a15a9d12f90b1"
     }
   },
-  "approvedIntegrations": [
-    {
-      "sourceCommit": "b004bd39583f36e7ba97c0db3410502af7e75340"
-    }
-  ],
+  "approvedIntegrations": [],
   "rejectedArtifacts": [
     {
       "sourceCommit": "c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9",
