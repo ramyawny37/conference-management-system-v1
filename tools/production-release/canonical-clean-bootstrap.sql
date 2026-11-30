@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 9bLHLrbngoN8KYyPNMprwOr5CRiITgYzFJ1jyzF2TXTBjlDktzM7HVpfoO5lRg7
+\restrict 7eXrwtC9b2Oxx3qzedJep7gDndG9eF6vLcicNxZqsYEjDlphOSIfPyybKgmET3P
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1834,7 +1834,7 @@ begin
     select * from public.conference_accommodation_occupancies
     where participation_id=p_participation_id order by room_id,arrival_day,id for update
   loop
-    if p_cause='accommodation_removed' then
+    if p_cause in('accommodation_removed','participation_deleted') then
       delete from public.conference_accommodation_occupancies where id=item.id;
     elsif item.arrival_day>=effective_day then
       delete from public.conference_accommodation_occupancies where id=item.id;
@@ -22729,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 9bLHLrbngoN8KYyPNMprwOr5CRiITgYzFJ1jyzF2TXTBjlDktzM7HVpfoO5lRg7
+\unrestrict 7eXrwtC9b2Oxx3qzedJep7gDndG9eF6vLcicNxZqsYEjDlphOSIfPyybKgmET3P
