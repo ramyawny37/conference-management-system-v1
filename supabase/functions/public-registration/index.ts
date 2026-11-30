@@ -35,10 +35,11 @@ Deno.serve(async request=>{
     const a=args as any,tracking=bounded(a.trackingSecret,128,true);
     result=await service.rpc('public_registration_gateway',{p_operation:'status_family',p_args:{publicId:uuid(a.publicId),trackingSecretDigest:hex(await hmac(secret,'track:'+tracking)),fingerprintDigest:hex(fingerprint)}});
   }else if(operation==='recover'){
-    if(!exact(args,['dateOfBirth','fullName','phone','publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
+    if(!exact(args,['auth','dateOfBirth','endpoint','fullName','p256dh','phone','publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     const a=args as any,publicId=uuid(a.publicId),fullName=bounded(a.fullName,200,true),phone=bounded(a.phone,20,true),dateOfBirth=bounded(a.dateOfBirth,10,true);
+    const endpoint=bounded(a.endpoint,4096,true),p256dh=bounded(a.p256dh,512,true),auth=bounded(a.auth,256,true);
     const recoveryBytes=crypto.getRandomValues(new Uint8Array(32)),trackingSecret=b64url(recoveryBytes);
-    result=await service.rpc('public_registration_gateway',{p_operation:'recover_family',p_args:{publicId,fullName,phone,dateOfBirth,newTrackingSecretDigest:hex(await hmac(secret,'track:'+trackingSecret)),fingerprintDigest:hex(fingerprint)}});
+    result=await service.rpc('public_registration_gateway',{p_operation:'recover_family',p_args:{publicId,fullName,phone,dateOfBirth,endpoint,p256dh,auth,newTrackingSecretDigest:hex(await hmac(secret,'track:'+trackingSecret)),fingerprintDigest:hex(fingerprint)}});
     if(!result.error)result={...result,data:{...result.data,trackingSecret}};
   }else if(operation==='push_state'){
     if(!exact(args,['endpoint','publicId','trackingSecret']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');const a=args as any,tracking=bounded(a.trackingSecret,128,true);result=await service.rpc('public_registration_gateway',{p_operation:'push_subscription_state',p_args:{publicId:uuid(a.publicId),trackingSecretDigest:hex(await hmac(secret,'track:'+tracking)),endpoint:bounded(a.endpoint,4096,true)}});
