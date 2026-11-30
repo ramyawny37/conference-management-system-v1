@@ -167,6 +167,6 @@ do $$
 declare v_def text;
 begin
  select pg_get_functiondef(p.oid) into v_def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='platform_private' and p.proname='stage_reservations_business_communication';
- if v_def is null or position("v_snapshot->>'revision'" in v_def)=0 or position("v_snapshot->>'fingerprint'" in v_def)=0 then raise exception 'COMMUNICATION_BUSINESS_SNAPSHOT_CONTRACT_INVALID'; end if;
+ if v_def is null or position('v_snapshot->>''revision''' in v_def)=0 or position('v_snapshot->>''fingerprint''' in v_def)=0 then raise exception 'COMMUNICATION_BUSINESS_SNAPSHOT_CONTRACT_INVALID'; end if;
  if position('notification_channel_deliveries' in v_def)>0 then raise exception 'COMMUNICATION_BUSINESS_STAGER_MUST_NOT_DELIVER'; end if;
 end $$;
