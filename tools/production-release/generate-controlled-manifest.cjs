@@ -94,7 +94,10 @@ const releaseRequirements=Object.freeze({
     '20260911120000_reservations_scope_partition_integrity.sql',
     '20260912192000_platform_module_entry_access_gate.sql',
     '20260913173000_module_permission_catalog_arabic_labels.sql'
-  ].map(migration),
+  ].map(migration).filter(file=>canonicalSource(file).startsWith('supabase/migrations/')),
+  requiredHistoricalSourceFiles:[
+    '20260908153405_reservations_v1_foundation.sql','20260908153406_reservations_v1_protected_dispatcher.sql','20260908171814_reservations_event_booking_domain_reconciliation.sql','20260908171822_reservations_event_booking_dispatcher.sql','20260909120000_reservations_platform_tenant_boundary_reconciliation.sql','20260909120555_production_validated_phase1c_variable_disambiguation.sql','20260909160000_reservations_conference_lifecycle_round1.sql','20260910120000_reservations_conference_scope_reconciliation.sql','20260910150000_reservations_legacy_organization_scope_retirement.sql','20260910160000_reservations_report_booking_pagination.sql','20260911120000_reservations_scope_partition_integrity.sql','20260912192000_platform_module_entry_access_gate.sql','20260913173000_module_permission_catalog_arabic_labels.sql'
+  ].map(migration).map(canonicalSource).filter(file=>file.startsWith('supabase/migration-archive/')),
   developmentOnlyMigrationFiles:[
     '20260831050000_one_time_stable_development_device_recovery.sql',
     '20260831051000_stable_device_recovery_state_lookup.sql',
@@ -106,7 +109,7 @@ const releaseRequirements=Object.freeze({
     '20260907130000_inventory_authority_retirement.sql',
     '20260909004500_phase1c_dispatch_context_reconciliation.sql',
     '20260913141000_platform_private_recovery_rls_hardening.sql'
-  ].map(migration),
+  ].map(migration).map(canonicalSource),
   edge:{slug:'platform-device-operation',sourceFile:'supabase/functions/platform-device-operation/index.ts',sourceSha256:sha('supabase/functions/platform-device-operation/index.ts'),releaseSha:'9e35e7a5f0c4b36f529f481b5261814feea12ffb',currentProductionVersion:3,approvedDevelopmentVersion:16,verifyJwt:true,promotionRequired:false}
 });
 const establishedProductionHistory=[
