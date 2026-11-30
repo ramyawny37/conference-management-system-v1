@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict JkiJOOKq0lFDfKnRq8DEs6EyevMF8QdnIqQ7ocd6bMhdtvWenbN1OO5e2H071qf
+\restrict NFfwvYQGdTI1R4iQ8qz6PIhzWceV5DlvHheHpYhgJip3jcVVKwF33b6RihgNmCK
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -525,40 +525,35 @@ begin
   end if;
 
   for v_row in
-    select o.*
-    from platform.notification_outbox o
+    select o.* from platform.notification_outbox o
     where o.dispatched_at is null
-      and (
-        o.last_dispatch_attempt_at is null
-        or o.last_dispatch_attempt_at <= statement_timestamp()
-          - make_interval(secs => least(1800, 30 * (2 ^ least(o.dispatch_attempt_count, 6))))
-      )
-    order by o.created_at, o.id
-    for update skip locked
+      and (o.last_dispatch_attempt_at is null or o.last_dispatch_attempt_at <= statement_timestamp()
+        - make_interval(secs => least(1800, 30 * (2 ^ least(o.dispatch_attempt_count, 6)))))
+    order by o.created_at,o.id for update skip locked
     limit least(greatest(coalesce(p_limit,100),1),100)
   loop
     begin
-      perform platform_private.enqueue_notification_core(
-        v_row.event_type,v_row.module_key,v_row.resource_type,v_row.resource_id,
-        v_row.scope_type,v_row.scope_id,v_row.title,v_row.body,v_row.target_url,v_row.dedupe_key
-      );
+      if v_row.event_type='public_registration.decision' then
+        perform platform_private.dispatch_public_registration_decision_notification(v_row.id);
+      else
+        perform platform_private.enqueue_notification_core(
+          v_row.event_type,v_row.module_key,v_row.resource_type,v_row.resource_id,
+          v_row.scope_type,v_row.scope_id,v_row.title,v_row.body,v_row.target_url,v_row.dedupe_key
+        );
+      end if;
       update platform.notification_outbox
-      set dispatched_at=statement_timestamp(),
-          dispatch_attempt_count=dispatch_attempt_count+1,
-          last_dispatch_attempt_at=statement_timestamp(),
-          last_dispatch_error=null
+      set dispatched_at=statement_timestamp(),dispatch_attempt_count=dispatch_attempt_count+1,
+          last_dispatch_attempt_at=statement_timestamp(),last_dispatch_error=null
       where id=v_row.id;
       v_dispatched:=v_dispatched+1;
     exception when others then
       update platform.notification_outbox
-      set dispatch_attempt_count=dispatch_attempt_count+1,
-          last_dispatch_attempt_at=statement_timestamp(),
+      set dispatch_attempt_count=dispatch_attempt_count+1,last_dispatch_attempt_at=statement_timestamp(),
           last_dispatch_error=left(sqlstate||':'||sqlerrm,1000)
       where id=v_row.id;
       v_failed:=v_failed+1;
     end;
   end loop;
-
   return jsonb_build_object('dispatched',v_dispatched,'failed',v_failed);
 end
 $$;
@@ -2345,6 +2340,52 @@ end $$;
 
 
 --
+-- Name: create_staged_communication_intent("uuid", "uuid", "text", "text", bigint, "text", "text", "uuid", "text", "text", "text", "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."create_staged_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_source_revision" bigint, "p_dependency_fingerprint" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  v_intent_id uuid;
+  v_policy_version integer;
+begin
+  if p_channel not in('whatsapp','sms','email') or jsonb_typeof(p_draft)<>'object'
+     or p_source_revision<1 or p_dependency_fingerprint!~'^[0-9a-f]{64}$' then
+    raise exception 'COMMUNICATION_INTENT_INVALID' using errcode='22023';
+  end if;
+  select coalesce(policy_version,1) into v_policy_version
+  from platform.communication_event_policies where event_id=p_event_id;
+  v_policy_version:=coalesce(v_policy_version,1);
+  insert into platform.communication_intents(
+    event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,
+    source_revision,dependency_fingerprint,operation_identity,normalized_destination,
+    intended_channel,message_purpose,draft_render_data,policy_version
+  ) values(
+    p_event_id,p_notification_event_id,p_destination_id,p_source_type,p_source_id,
+    p_source_revision,p_dependency_fingerprint,p_operation_identity,lower(btrim(p_normalized_destination)),
+    p_channel,p_purpose,p_draft,v_policy_version
+  ) on conflict(notification_event_id,normalized_destination,intended_channel,policy_version)
+    do nothing returning id into v_intent_id;
+  if v_intent_id is null then
+    select id into v_intent_id from platform.communication_intents
+    where notification_event_id=p_notification_event_id
+      and normalized_destination=lower(btrim(p_normalized_destination))
+      and intended_channel=p_channel and policy_version=v_policy_version;
+  end if;
+  insert into platform.communication_intent_versions(
+    intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason
+  ) select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,
+      i.draft_render_data,'created'
+    from platform.communication_intents i where i.id=v_intent_id
+  on conflict do nothing;
+  return v_intent_id;
+end
+$_$;
+
+
+--
 -- Name: current_device_authorization_id("uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2378,6 +2419,71 @@ begin
  get diagnostics changed=row_count;
  return jsonb_build_object('disabled',changed>0);
 end$$;
+
+
+--
+-- Name: dispatch_public_registration_decision_notification("uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."dispatch_public_registration_decision_notification"("p_outbox_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  o platform.notification_outbox%rowtype;
+  r reservations.public_registration_requests%rowtype;
+  v_event_id uuid;
+  v_destination_id uuid;
+begin
+  select * into o from platform.notification_outbox where id=p_outbox_id;
+  if not found or o.event_type<>'public_registration.decision'
+     or nullif(btrim(o.operation_identity),'') is null
+     or o.communication_source_revision is null
+     or o.communication_dependency_fingerprint is null
+     or o.communication_purpose is null then
+    raise exception 'PUBLIC_REGISTRATION_DECISION_OUTBOX_INVALID' using errcode='22023';
+  end if;
+
+  select * into r from reservations.public_registration_requests where id=o.resource_id::uuid;
+  if not found or r.event_id::text is distinct from o.scope_id then
+    raise exception 'PUBLIC_REGISTRATION_DECISION_OUTBOX_SCOPE_INVALID' using errcode='40001';
+  end if;
+  insert into platform.notification_events(
+    event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key
+  ) values(
+    o.event_type,o.module_key,o.resource_type,o.resource_id,o.scope_type,o.scope_id,
+    o.title,o.body,o.target_url,o.dedupe_key
+  ) on conflict(dedupe_key) do nothing returning id into v_event_id;
+  if v_event_id is null then
+    select id into v_event_id from platform.notification_events where dedupe_key=o.dedupe_key;
+  end if;
+
+  if nullif(btrim(r.submitted_phone),'') is not null then
+    insert into platform.notification_destinations(notification_event_id,destination_kind,destination)
+    values(v_event_id,'phone',r.submitted_phone) on conflict do nothing;
+    select id into v_destination_id from platform.notification_destinations
+    where notification_event_id=v_event_id and destination_kind='phone' and destination=r.submitted_phone;
+    perform platform_private.create_staged_communication_intent(
+      v_event_id,r.event_id,'public_registration_request',r.id::text,
+      o.communication_source_revision,o.communication_dependency_fingerprint,o.operation_identity,
+      v_destination_id,r.submitted_phone,'whatsapp',o.communication_purpose,
+      jsonb_build_object('title',o.title,'body',o.body,'targetUrl',o.target_url)
+    );
+  end if;
+
+  insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id)
+  select v_event_id,'applicant_push_subscription',s.id
+  from platform.notification_applicant_push_subscriptions s
+  where s.request_id=r.id and s.active
+  on conflict do nothing;
+
+  insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)
+  select v_event_id,d.id,'web_push'
+  from platform.notification_destinations d
+  where d.notification_event_id=v_event_id and d.destination_kind='applicant_push_subscription'
+  on conflict do nothing;
+end
+$$;
 
 
 --
@@ -4092,23 +4198,57 @@ begin new.updated_at:=pg_catalog.now(); return new; end; $$;
 
 
 --
--- Name: stage_public_registration_decision_notification(); Type: FUNCTION; Schema: platform_private; Owner: -
+-- Name: stage_public_registration_decision_notification("uuid", "uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
-CREATE FUNCTION "platform_private"."stage_public_registration_decision_notification"() RETURNS "trigger"
+CREATE FUNCTION "platform_private"."stage_public_registration_decision_notification"("p_request_id" "uuid", "p_operation_id" "uuid", "p_state" "text") RETURNS "void"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare v_event_id uuid;v_title text;v_body text;v_target text;v_dedupe text;v_destination_id uuid;v_public_id uuid;
+declare
+  r reservations.public_registration_requests%rowtype;
+  v_public_id uuid;
+  v_title text;
+  v_body text;
+  v_target text;
+  v_dedupe text;
+  v_snapshot jsonb;
 begin
- if new.state not in('approved','rejected','waitlisted') or new.state is not distinct from old.state then return new;end if;select c.public_id into v_public_id from reservations.public_registration_channels c where c.id=new.channel_id;
- v_title:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;v_body:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
- v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||new.request_reference;v_dedupe:='public-registration-decision:'||new.id::text||':'||new.revision::text;
- insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key) values('public_registration.decision','reservations','public_registration_request',new.id::text,'event',new.event_id::text,v_title,v_body,v_target,v_dedupe) on conflict(dedupe_key) do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
- if nullif(btrim(new.submitted_phone),'') is not null then insert into platform.notification_destinations(notification_event_id,destination_kind,destination) values(v_event_id,'phone',new.submitted_phone) on conflict do nothing;select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=new.submitted_phone;perform platform_private.create_communication_intent(v_event_id,new.event_id,'public_registration_request',new.id::text,v_dedupe,v_destination_id,new.submitted_phone,'whatsapp','registration.'||new.state,jsonb_build_object('title',v_title,'body',v_body,'targetUrl',v_target));end if;
- insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id) select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=new.id and s.active on conflict do nothing;
- insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel) select v_event_id,d.id,'web_push' from platform.notification_destinations d where d.notification_event_id=v_event_id and d.destination_kind='applicant_push_subscription' on conflict do nothing;return new;
-end $$;
+  if p_request_id is null or p_operation_id is null or p_state not in('approved','rejected','waitlisted') then
+    raise exception 'PUBLIC_REGISTRATION_DECISION_NOTIFICATION_INVALID' using errcode='22023';
+  end if;
+
+  select * into r
+  from reservations.public_registration_requests
+  where id=p_request_id;
+  if not found or r.state is distinct from p_state or r.decision_operation_id is distinct from p_operation_id then
+    raise exception 'PUBLIC_REGISTRATION_DECISION_NOTIFICATION_SCOPE_INVALID' using errcode='40001';
+  end if;
+
+  select c.public_id into v_public_id
+  from reservations.public_registration_channels c
+  where c.id=r.channel_id and c.event_id=r.event_id;
+  if v_public_id is null then
+    raise exception 'PUBLIC_REGISTRATION_DECISION_NOTIFICATION_SCOPE_INVALID' using errcode='40001';
+  end if;
+
+  v_title:=case p_state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;
+  v_body:=case p_state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
+  v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference;
+  v_dedupe:='public-registration-decision:'||r.id::text||':'||p_operation_id::text;
+  v_snapshot:=platform_private.communication_source_snapshot('public_registration_request',r.id::text);
+
+  insert into platform.notification_outbox(
+    event_type,module_key,resource_type,resource_id,scope_type,scope_id,
+    title,body,target_url,dedupe_key,operation_identity,communication_source_revision,
+    communication_dependency_fingerprint,communication_purpose
+  ) values(
+    'public_registration.decision','reservations','public_registration_request',r.id::text,
+    'event',r.event_id::text,v_title,v_body,v_target,v_dedupe,p_operation_id::text,
+    (v_snapshot->>'revision')::bigint,v_snapshot->>'fingerprint','registration.'||p_state
+  ) on conflict(dedupe_key) do nothing;
+end
+$$;
 
 
 --
@@ -4135,18 +4275,52 @@ CREATE FUNCTION "platform_private"."stage_public_registration_member_decision_no
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare r reservations.public_registration_requests%rowtype;m reservations.public_registration_request_members%rowtype;v_event_id uuid;v_destination_id uuid;v_public_id uuid;v_title text;v_body text;begin
- if p_state not in('approved','rejected','waitlisted')then raise exception 'PUBLIC_REGISTRATION_MEMBER_DECISION_INVALID' using errcode='22023';end if;
- select * into r from reservations.public_registration_requests where id=p_request_id;select * into m from reservations.public_registration_request_members where request_id=p_request_id and member_key=p_member_key;select public_id into v_public_id from reservations.public_registration_channels where id=r.channel_id;
- v_title:=case p_state when'approved'then'تم اعتماد فرد من طلبك' when'rejected'then'تم رفض فرد من طلبك' else'تم وضع فرد في قائمة الانتظار'end;
- v_body:=case p_state when'approved'then'تم اعتماد '||m.full_name||' ضمن طلب التسجيل.' when'rejected'then'تم رفض '||m.full_name||' ضمن طلب التسجيل.' else'تم وضع '||m.full_name||' في قائمة الانتظار.'end;
- insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key)
- values('public_registration.decision','reservations','public_registration_request',r.id::text,'event',r.event_id::text,v_title,v_body,'./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference,'public-registration-member-decision:'||p_operation_id::text)
- on conflict(dedupe_key)do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
- if nullif(btrim(r.submitted_phone),'')is not null then insert into platform.notification_destinations(notification_event_id,destination_kind,destination)values(v_event_id,'phone',r.submitted_phone)on conflict do nothing;select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=r.submitted_phone;insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)values(v_event_id,v_destination_id,'whatsapp'),(v_event_id,v_destination_id,'sms')on conflict do nothing;end if;
- insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id)select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=r.id and s.active on conflict do nothing;
- insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)select v_event_id,d.id,'web_push' from platform.notification_destinations d where d.notification_event_id=v_event_id and d.destination_kind='applicant_push_subscription' on conflict do nothing;
-end $$;
+declare
+  r reservations.public_registration_requests%rowtype;
+  m reservations.public_registration_request_members%rowtype;
+  v_public_id uuid;
+  v_title text;
+  v_body text;
+  v_target text;
+  v_dedupe text;
+  v_snapshot jsonb;
+begin
+  if p_request_id is null or p_member_key is null or p_operation_id is null
+     or p_state not in('approved','rejected','waitlisted') then
+    raise exception 'PUBLIC_REGISTRATION_MEMBER_DECISION_INVALID' using errcode='22023';
+  end if;
+
+  select * into r from reservations.public_registration_requests where id=p_request_id;
+  select * into m from reservations.public_registration_request_members
+  where request_id=p_request_id and member_key=p_member_key;
+  if not found or m.review_state is distinct from p_state or m.decision_operation_id is distinct from p_operation_id then
+    raise exception 'PUBLIC_REGISTRATION_MEMBER_DECISION_NOTIFICATION_SCOPE_INVALID' using errcode='40001';
+  end if;
+
+  select c.public_id into v_public_id
+  from reservations.public_registration_channels c
+  where c.id=r.channel_id and c.event_id=r.event_id;
+  if r.id is null or v_public_id is null then
+    raise exception 'PUBLIC_REGISTRATION_MEMBER_DECISION_NOTIFICATION_SCOPE_INVALID' using errcode='40001';
+  end if;
+
+  v_title:=case p_state when'approved'then'تم اعتماد فرد من طلبك' when'rejected'then'تم رفض فرد من طلبك' else'تم وضع فرد في قائمة الانتظار'end;
+  v_body:=case p_state when'approved'then'تم اعتماد '||m.full_name||' ضمن طلب التسجيل.' when'rejected'then'تم رفض '||m.full_name||' ضمن طلب التسجيل.' else'تم وضع '||m.full_name||' في قائمة الانتظار.'end;
+  v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference;
+  v_dedupe:='public-registration-member-decision:'||r.id::text||':'||m.member_key::text||':'||p_operation_id::text;
+  v_snapshot:=platform_private.communication_source_snapshot('public_registration_request',r.id::text);
+
+  insert into platform.notification_outbox(
+    event_type,module_key,resource_type,resource_id,scope_type,scope_id,
+    title,body,target_url,dedupe_key,operation_identity,communication_source_revision,
+    communication_dependency_fingerprint,communication_purpose
+  ) values(
+    'public_registration.decision','reservations','public_registration_request',r.id::text,
+    'event',r.event_id::text,v_title,v_body,v_target,v_dedupe,p_operation_id::text,
+    (v_snapshot->>'revision')::bigint,v_snapshot->>'fingerprint','registration.member.'||p_state
+  ) on conflict(dedupe_key) do nothing;
+end
+$$;
 
 
 --
@@ -10300,7 +10474,8 @@ begin
  elsif p_decision in('reject','waitlist')then target_state:=case when p_decision='reject'then'rejected'else'waitlisted'end;intent:=extensions.digest(convert_to(jsonb_build_object('requestId',r.id,'memberKey',m.member_key,'decision',p_decision,'reason',nullif(btrim(coalesce(p_reason,'')),''))::text,'UTF8'),'sha256');
  else raise exception 'PUBLIC_REGISTRATION_MEMBER_DECISION_INVALID' using errcode='22023';end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('public-registration-member-decision:'||p_operation_id::text,0));
- if m.decision_operation_id=p_operation_id then if m.decision_intent_digest is distinct from intent then raise exception 'PUBLIC_REGISTRATION_IDEMPOTENCY_CONFLICT' using errcode='40001';end if;return jsonb_build_object('memberKey',m.member_key,'reviewState',m.review_state,'resolvedPersonId',m.resolved_person_id,'bookingId',m.booking_id,'requestId',r.id,'members',reservations_private.public_registration_members_json(r.id));end if;
+ if m.decision_operation_id=p_operation_id then if m.decision_intent_digest is distinct from intent then raise exception 'PUBLIC_REGISTRATION_IDEMPOTENCY_CONFLICT' using errcode='40001';end if;perform platform_private.stage_public_registration_member_decision_notification(r.id,m.member_key,p_operation_id,m.review_state);
+    return jsonb_build_object('memberKey',m.member_key,'reviewState',m.review_state,'resolvedPersonId',m.resolved_person_id,'bookingId',m.booking_id,'requestId',r.id,'members',reservations_private.public_registration_members_json(r.id));end if;
  if exists(select 1 from reservations.public_registration_request_members x where x.decision_operation_id=p_operation_id and x.id<>m.id)then raise exception 'PUBLIC_REGISTRATION_IDEMPOTENCY_CONFLICT' using errcode='40001';end if;
  if p_decision in('approve_existing','approve_new')then result:=reservations_private.approve_public_registration_member(p_device_id,p_operation_id,r.id,m.member_key,choice,p_person_id,p_reason);
  else
@@ -10383,6 +10558,7 @@ begin
     if replay_request.decision_intent_digest<>v_intent then
       raise exception 'PUBLIC_REGISTRATION_DECISION_IDEMPOTENCY_CONFLICT' using errcode='40001';
     end if;
+    perform platform_private.stage_public_registration_decision_notification(replay_request.id,p_operation_id,replay_request.state);
     return replay_request.decision_result;
   end if;
 
@@ -10406,6 +10582,7 @@ begin
     v_result:=jsonb_build_object('requestId',r.id,'state',case when p_decision='reject' then 'rejected' else 'waitlisted' end,'revision',v_revision);
     update reservations.public_registration_requests set decision_result=v_result where id=r.id;
     perform reservations_private.audit(v_context,'public_registration_request.'||case when p_decision='reject' then 'rejected' else 'waitlisted' end,'public_registration_request',r.id,p_operation_id,to_jsonb(r),v_result);
+    perform platform_private.stage_public_registration_decision_notification(r.id,p_operation_id,(select state from reservations.public_registration_requests where id=r.id));
     return v_result;
   end if;
 
@@ -10466,7 +10643,8 @@ begin
     'resolvedPersonId',v_person_id,'bookingId',v_booking_id,'bookingNumber',v_booking_result->>'bookingNumber');
   update reservations.public_registration_requests set decision_result=v_result where id=r.id;
   perform reservations_private.audit(v_context,'public_registration_request.approved','public_registration_request',r.id,p_operation_id,to_jsonb(r),v_result);
-  return v_result;
+  perform platform_private.stage_public_registration_decision_notification(r.id,p_operation_id,(select state from reservations.public_registration_requests where id=r.id));
+    return v_result;
 end $$;
 
 
@@ -12248,7 +12426,12 @@ CREATE TABLE "platform"."notification_outbox" (
     "dispatched_at" timestamp with time zone,
     "dispatch_attempt_count" integer DEFAULT 0 NOT NULL,
     "last_dispatch_attempt_at" timestamp with time zone,
-    "last_dispatch_error" "text"
+    "last_dispatch_error" "text",
+    "operation_identity" "text",
+    "communication_source_revision" bigint,
+    "communication_dependency_fingerprint" "text",
+    "communication_purpose" "text",
+    CONSTRAINT "notification_outbox_operation_identity_check" CHECK (((("operation_identity" IS NULL) AND ("communication_source_revision" IS NULL) AND ("communication_dependency_fingerprint" IS NULL) AND ("communication_purpose" IS NULL)) OR ((("char_length"("operation_identity") >= 1) AND ("char_length"("operation_identity") <= 240)) AND ("communication_source_revision" >= 1) AND ("communication_dependency_fingerprint" ~ '^[0-9a-f]{64}$'::"text") AND ("communication_purpose" ~ '^[a-z][a-z0-9_.-]{2,80}$'::"text"))))
 );
 
 ALTER TABLE ONLY "platform"."notification_outbox" FORCE ROW LEVEL SECURITY;
@@ -17173,13 +17356,6 @@ CREATE TRIGGER "system_owner_recovery_authorizations_lifecycle_guard" BEFORE INS
 
 
 --
--- Name: public_registration_requests public_registration_decision_notification; Type: TRIGGER; Schema: reservations; Owner: -
---
-
-CREATE TRIGGER "public_registration_decision_notification" AFTER UPDATE OF "state" ON "reservations"."public_registration_requests" FOR EACH ROW EXECUTE FUNCTION "platform_private"."stage_public_registration_decision_notification"();
-
-
---
 -- Name: public_registration_request_members public_registration_guardian_child_capture; Type: TRIGGER; Schema: reservations; Owner: -
 --
 
@@ -21063,6 +21239,13 @@ REVOKE ALL ON FUNCTION "platform_private"."create_reservations_dependent_person"
 
 
 --
+-- Name: FUNCTION "create_staged_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_source_revision" bigint, "p_dependency_fingerprint" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."create_staged_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_source_revision" bigint, "p_dependency_fingerprint" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "current_device_authorization_id"("p_user_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -21074,6 +21257,13 @@ REVOKE ALL ON FUNCTION "platform_private"."current_device_authorization_id"("p_u
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."disable_notification_push_subscription"("p_actor_device_id" "uuid", "p_endpoint" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "dispatch_public_registration_decision_notification"("p_outbox_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."dispatch_public_registration_decision_notification"("p_outbox_id" "uuid") FROM PUBLIC;
 
 
 --
@@ -21522,10 +21712,10 @@ REVOKE ALL ON FUNCTION "platform_private"."set_updated_at"() FROM PUBLIC;
 
 
 --
--- Name: FUNCTION "stage_public_registration_decision_notification"(); Type: ACL; Schema: platform_private; Owner: -
+-- Name: FUNCTION "stage_public_registration_decision_notification"("p_request_id" "uuid", "p_operation_id" "uuid", "p_state" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
-REVOKE ALL ON FUNCTION "platform_private"."stage_public_registration_decision_notification"() FROM PUBLIC;
+REVOKE ALL ON FUNCTION "platform_private"."stage_public_registration_decision_notification"("p_request_id" "uuid", "p_operation_id" "uuid", "p_state" "text") FROM PUBLIC;
 
 
 --
@@ -23322,4 +23512,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict JkiJOOKq0lFDfKnRq8DEs6EyevMF8QdnIqQ7ocd6bMhdtvWenbN1OO5e2H071qf
+\unrestrict NFfwvYQGdTI1R4iQ8qz6PIhzWceV5DlvHheHpYhgJip3jcVVKwF33b6RihgNmCK
