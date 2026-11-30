@@ -117,6 +117,34 @@ test('accommodation mutation waits for all downstream hydration before success',
   assert.equal(JSON.stringify(renders),JSON.stringify([[4,'conference-a',2,1]]));assert.deepEqual(toasts,[['saved',undefined]]);
 });
 
+test('accommodation mutation refreshes the latest invalidation instead of failing a successful save as stale',async()=>{
+  let current={id:'conference-a'},invalidation=1,calls=0;const attempts=[deferred(),deferred()],renders=[],toasts=[],states={};
+  const sandbox={window:null,Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
+    hydrateCanonicalConferenceAccommodation:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
+    hydrateCanonicalConferenceTransport:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
+    hydrateCanonicalConferenceRestaurant:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
+    hydrateCanonicalConferenceParticipations:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
+    getConferenceTabHydrators:()=>[sandbox.hydrateCanonicalConferenceParticipations],
+    runConferenceHydrators:(id,hydrators)=>Promise.all([...new Set(hydrators)].map(fn=>fn(id))),
+    invalidateConferenceTabHydration:()=>{invalidation++;},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,
+    getConferenceTabHydrationInvalidation:()=>invalidation,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},
+    renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
+    showToast:(message,color)=>toasts.push([message,color])};sandbox.window=sandbox;
+  vm.runInNewContext(mutation,sandbox);
+  const operation=sandbox.canonicalAccommodationMutation(Promise.resolve({ok:true}),'saved');
+  await Promise.resolve();await Promise.resolve();
+  invalidation++;
+  attempts[0].resolve({status:'old'});
+  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  attempts[1].resolve({status:'latest'});
+  assert.deepEqual(await operation,{ok:true});
+  assert.equal(calls,8);
+  assert.equal(states['conference-a:0'].status,'ready');
+  assert.equal(states['conference-a:0'].invalidation,invalidation);
+  assert.deepEqual(toasts,[['saved',undefined]]);
+  assert.equal(renders.length,1);
+});
+
 test('accommodation mutation cannot announce success after scope changes',async()=>{
   let current={id:'conference-a'};const dependencies=[deferred(),deferred(),deferred()],renders=[],toasts=[],states={};
   const sandbox={window:null,Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
