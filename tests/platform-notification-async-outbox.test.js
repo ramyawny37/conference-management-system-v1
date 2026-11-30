@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const migration=fs.readFileSync('supabase/migrations/20261130093000_platform_notification_outbox_async_dispatch.sql','utf8');
+const edge=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
+assert.match(migration,/drop trigger if exists notification_outbox_dispatch/);
+assert.match(migration,/create or replace function platform\.dispatch_notification_outbox/);
+assert.match(migration,/for update skip locked/);
+assert.match(migration,/dispatch_attempt_count=dispatch_attempt_count\+1/);
+assert.match(migration,/last_dispatch_error/);
+assert.match(migration,/grant execute on function platform\.dispatch_notification_outbox\(integer\) to service_role/);
+assert.doesNotMatch(migration,/create trigger notification_outbox_dispatch/);
+assert.match(edge,/rpc\('dispatch_notification_outbox',\{p_limit:100\}\)/);
+assert.ok(edge.indexOf("rpc('dispatch_notification_outbox'")<edge.indexOf("p_operation:'claim'"),'outbox must dispatch before delivery claim');
+console.log('platform notification async outbox contract: PASS');
