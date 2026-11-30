@@ -33,3 +33,11 @@ test('private writer stays fail-closed',()=>{
   assert.match(sql,/revoke all on function reservations_private\.delete_booking_scoped/);
   assert.match(sql,/grant execute on function reservations_private\.delete_booking_scoped\(uuid,jsonb\) to service_role/);
 });
+const ambiguityRepair=fs.readFileSync('supabase/migrations/20261130090000_reservations_cancel_booking_revision_ambiguity_reconciliation.sql','utf8');
+test('cancel booking revision writer is explicitly qualified against PL/pgSQL ambiguity',()=>{
+  assert.match(ambiguityRepair,/update reservations\.bookings as target_booking/);
+  assert.match(ambiguityRepair,/revision=target_booking\.revision\+1/);
+  assert.match(ambiguityRepair,/returning target_booking\.revision into booking\.revision/);
+  assert.match(ambiguityRepair,/RESERVATIONS_CANCEL_BOOKING_AMBIGUITY_RECONCILIATION_FAILED/);
+  assert.doesNotMatch(ambiguityRepair,/drop function|disable trigger|grant all/i);
+});
