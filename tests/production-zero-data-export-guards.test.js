@@ -190,8 +190,8 @@ test('zero-data structural parity is pinned to the canonical family booking read
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('functions',325::bigint,'83fa68253593d0763649948a3ec5163f'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
-  assert.match(accessParity, /actual_count<>343/);
-  assert.match(accessParity, /776b72d882dd7a7df141dd4f5024a2d0/);
+  assert.match(accessParity, /actual_count<>344/);
+  assert.match(accessParity, /dcd4f1bbc681a79f5ba00824d5c3be23/);
   assert.match(familyReadModel, /reservations_private\.booking_family_context/);
   assert.match(familyReadModel, /child_paid/);
   assert.match(familyReadModel, /child_dependent/);
