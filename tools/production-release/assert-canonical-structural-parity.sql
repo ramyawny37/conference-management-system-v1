@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after the canonical public-registration identity-resolution, invite-media, immutable event-period, family-member lifecycle, paid-adult phone, applicant push-state, recovery possession, and async notification outbox cutovers; no data is read or copied.
+-- Structural fingerprints captured from current Development after the canonical communication-review foundation and protected device-operation cutover; no data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -34,9 +34,9 @@ BEGIN
     UNION ALL SELECT 'policies',count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) FROM policies
   ), expected(kind,objects,digest) AS (
     VALUES
-    ('relations',100::bigint,'94127c8426bdc10094abf70c22c0ac13'),
-    ('columns',1271::bigint,'c6661e98901b8865abcd76ee6da4ebc2'),
-    ('functions',325::bigint,'aebc5bbb7b04c0d670c2e269237ad06d'),
+    ('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'),
+    ('columns',1318::bigint,'179e7312ee50fa43abfefa261aa14a6c'),
+    ('functions',331::bigint,'4d013b9a18730259f7480b3508657a8e'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
