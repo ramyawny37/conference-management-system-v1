@@ -3,10 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "check": "node --test tests/platform-*.test.js",
+    "check": "npm run check:development && npm run check:promotion",
     "check:development-preview": "node tools/validation/check-development-preview.cjs",
     "release:preflight:development": "node tools/release-preflight/collect-development-evidence.cjs",
-    "release:preflight:promotion": "node tools/release-preflight/verify-promotion-readiness.cjs"
+    "release:preflight:promotion": "node tools/release-preflight/verify-promotion-readiness.cjs",
+    "check:development": "node --test tests/platform-*.test.js --test-name-pattern='^(?!current main is an ancestor|promotion |controlled Production |controlled package |verifyRepository |preflight has no network)'",
+    "check:promotion": "node --test tests/platform-promotion-readiness.test.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.112.4"

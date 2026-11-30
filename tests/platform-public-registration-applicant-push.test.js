@@ -1,6 +1,7 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
 
 const migration = fs.readFileSync(
   'supabase/migrations/20261128170000_public_registration_push_gateway_user_agent_fix.sql',
