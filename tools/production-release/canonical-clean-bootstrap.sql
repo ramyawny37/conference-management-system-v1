@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict VsdAVLs755Iy00xv2ICZF1A7QSGI8MXdIHlyCO3qT5o54mQw3bdzQHK6JUewVif
+\restrict ghfa7Stno3w8BxbvWCG5ILuM3QhXqyMVVsRAGwlQq2yE4KmJbQQHvc92emc0fAw
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -9760,7 +9760,7 @@ declare
   actor uuid; operation_id uuid:=(p_args->>'p_operation_id')::uuid;
   collected numeric(18,2); non_refundable numeric(18,2); refunded numeric(18,2);
   credited numeric(18,2); pending numeric(18,2); settlement_id uuid;
-  person_id uuid; credit_balance numeric(18,2); conference_id uuid;
+  v_person_id uuid; credit_balance numeric(18,2); v_conference_id uuid;
   participation_id uuid; participation_revision bigint; conference_result jsonb;
 begin
   perform platform_private.require_exact_jsonb_keys(p_args,array[
@@ -9809,17 +9809,17 @@ begin
      or non_refundable+refunded+credited+pending<>collected then
     raise exception 'RESERVATIONS_SETTLEMENT_ALLOCATION_INVALID' using errcode='23514';
   end if;
-  select participant.person_id into person_id from reservations.participants participant
+  select participant.person_id into v_person_id from reservations.participants participant
    where participant.id=booking.participant_id and participant.scope_partition_id=booking.scope_partition_id;
   actor:=(context->>'actorUserId')::uuid;
 
-  select event.conference_id into conference_id from reservations.events event
+  select event.conference_id into v_conference_id from reservations.events event
    where event.id=booking.event_id and event.scope_partition_id=booking.scope_partition_id
      and event.scope_type='conference';
-  if conference_id is not null then
+  if v_conference_id is not null then
     select participation.id,participation.revision into participation_id,participation_revision
       from public.conference_participations participation
-     where participation.conference_id=conference_id and participation.person_id=person_id
+     where participation.conference_id=v_conference_id and participation.person_id=v_person_id
        and participation.status='active' for update;
     if participation_id is not null then
       if exists(
@@ -9838,13 +9838,13 @@ begin
       update reservations.bookings child_booking set
         lifecycle_status='apologized',apologized_at=statement_timestamp(),
         apology_reason=btrim(p_args->>'p_reason'),apologized_by=actor,
-        apologized_by_device_id=p_device_id,revision=revision+1,
+        apologized_by_device_id=p_device_id,revision=target_booking.revision+1,
         updated_at=statement_timestamp(),updated_by=actor
       where child_booking.id<>booking.id and child_booking.lifecycle_status='active'
         and exists(
           select 1 from reservations.participants child_participant
           join public.conference_participations changed
-            on changed.person_id=child_participant.person_id and changed.conference_id=conference_id
+            on changed.person_id=child_participant.person_id and changed.conference_id=v_conference_id
           where child_participant.id=child_booking.participant_id
             and child_participant.scope_partition_id=child_booking.scope_partition_id
             and changed.id in (select value::uuid from jsonb_array_elements_text(conference_result->'changedParticipationIds'))
@@ -9852,18 +9852,18 @@ begin
     end if;
   end if;
 
-  update reservations.bookings set lifecycle_status='apologized',
+  update reservations.bookings as target_booking set lifecycle_status='apologized',
     apologized_at=statement_timestamp(),apology_reason=btrim(p_args->>'p_reason'),
     apologized_by=actor,apologized_by_device_id=p_device_id,
-    revision=revision+1,updated_at=statement_timestamp(),updated_by=actor
-  where id=booking.id returning revision into booking.revision;
+    revision=target_booking.revision+1,updated_at=statement_timestamp(),updated_by=actor
+  where target_booking.id=booking.id returning target_booking.revision into booking.revision;
   if collected>0 then
     insert into reservations.booking_cancellation_settlements(
     scope_partition_id,booking_id,person_id,collected_amount,non_refundable_amount,
     refunded_amount,credit_amount,pending_refund_amount,reason,created_by,
     created_by_device_id,operation_id
   ) values (
-    booking.scope_partition_id,booking.id,person_id,collected,non_refundable,
+    booking.scope_partition_id,booking.id,v_person_id,collected,non_refundable,
     refunded,credited,pending,btrim(p_args->>'p_reason'),actor,p_device_id,operation_id
   ) returning id into settlement_id;
     else
@@ -22729,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict VsdAVLs755Iy00xv2ICZF1A7QSGI8MXdIHlyCO3qT5o54mQw3bdzQHK6JUewVif
+\unrestrict ghfa7Stno3w8BxbvWCG5ILuM3QhXqyMVVsRAGwlQq2yE4KmJbQQHvc92emc0fAw
