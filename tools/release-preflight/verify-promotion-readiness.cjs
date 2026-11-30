@@ -37,15 +37,16 @@ function parseArgs(argv){const options={promotion:false};for(let index=0;index<a
 function verifyManifest(revision){
   const controlled=revision?JSON.parse(sourceAt(revision,'tools/production-release/controlled-production-manifest.json')):manifest;
   const requirements=controlled.releaseRequirements;
-  if(!requirements||!Array.isArray(requirements.requiredMigrationFiles)||!Array.isArray(requirements.developmentOnlyMigrationFiles))fail('RELEASE_REQUIREMENTS_MISSING');
+  if(!requirements||!Array.isArray(requirements.requiredMigrationFiles)||!Array.isArray(requirements.requiredHistoricalSourceFiles)||!Array.isArray(requirements.developmentOnlyMigrationFiles))fail('RELEASE_REQUIREMENTS_MISSING');
   for(const file of requirements.requiredMigrationFiles){if(!file.startsWith('supabase/migrations/'))fail(`REQUIRED_PRODUCTION_MIGRATION_MISSING:${file}`);if(revision)sourceAt(revision,file);else if(!fs.existsSync(path.join(root,file)))fail(`REQUIRED_PRODUCTION_MIGRATION_MISSING:${file}`);}
+  for(const file of requirements.requiredHistoricalSourceFiles){if(!file.startsWith('supabase/migration-archive/'))fail(`REQUIRED_HISTORICAL_SOURCE_INVALID:${file}`);if(revision)sourceAt(revision,file);else if(!fs.existsSync(path.join(root,file)))fail(`REQUIRED_HISTORICAL_SOURCE_MISSING:${file}`);}
   for(const file of requirements.developmentOnlyMigrationFiles){if(!file.startsWith('supabase/migrations/'))fail(`DEVELOPMENT_ONLY_MIGRATION_MISSING:${file}`);if(revision)sourceAt(revision,file);else if(!fs.existsSync(path.join(root,file)))fail(`DEVELOPMENT_ONLY_MIGRATION_MISSING:${file}`);if(requirements.requiredMigrationFiles.includes(file))fail(`DEVELOPMENT_ONLY_MIGRATION_INCLUDED:${file}`);}
   if(!requirements.edge||requirements.edge.slug!=='platform-device-operation'||requirements.edge.verifyJwt!==true)fail('EDGE_RELEASE_CONTRACT_MISSING');
   if(revision)sourceAt(revision,requirements.edge.sourceFile);else if(!fs.existsSync(path.join(root,requirements.edge.sourceFile)))fail('EDGE_RELEASE_CONTRACT_MISSING');
   const model=controlled.packageModel;
   if(!model||model.purpose!=='HISTORICAL_BOOTSTRAP_REPLAY_AND_INCREMENTAL_PROMOTION'||!Array.isArray(model.establishedProductionHistory)||!Array.isArray(model.futureIncrementalPromotion?.entries))fail('CONTROLLED_PACKAGE_MODEL_MISSING');
   const establishedSources=model.establishedProductionHistory.filter(entry=>entry.sourceFile).map(entry=>entry.sourceFile);
-  for(const file of requirements.requiredMigrationFiles)if(!establishedSources.includes(file))fail(`APPROVED_PRODUCTION_HISTORY_UNREPRESENTED:${file}`);
+  for(const file of [...requirements.requiredMigrationFiles,...requirements.requiredHistoricalSourceFiles])if(!establishedSources.includes(file))fail(`APPROVED_PRODUCTION_HISTORY_UNREPRESENTED:${file}`);
   for(const entry of model.establishedProductionHistory){if(entry.executable!==false)fail(`ESTABLISHED_PRODUCTION_HISTORY_MUST_NOT_EXECUTE:${entry.version}`);if(entry.sourceFile){const body=revision?sourceBytesAt(revision,entry.sourceFile):fs.readFileSync(path.join(root,entry.sourceFile));const digest=require('node:crypto').createHash('sha256').update(body).digest('hex');if(digest!==entry.sourceSha256)fail(`ESTABLISHED_PRODUCTION_SOURCE_HASH_MISMATCH:${entry.version}`);}}
   const incrementalFiles=model.futureIncrementalPromotion.entries.map(entry=>entry.sourceFile);
   for(const file of requirements.developmentOnlyMigrationFiles)if(incrementalFiles.includes(file))fail(`DEVELOPMENT_ONLY_MIGRATION_INCLUDED:${file}`);
