@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict R3z2YAeUJ4ynPc5wvT4NUf39GMDysdljS1qhlB60ilQ0xlAQokDjjaUuzCRrmNB
+\restrict hQ9BlNHDiebAIJ2hFx202cBperj92Z7fO3aD7muYPpb5fUPoadVErBlavfQVq2X
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -7992,8 +7992,8 @@ begin
   perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId','trackingSecretDigest']);
   return reservations.public_registration_status_family((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
  elsif p_operation='recover_family' then
-  perform platform_private.require_exact_jsonb_keys(p_args,array['dateOfBirth','fingerprintDigest','fullName','newTrackingSecretDigest','phone','publicId']);
-  return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
+  perform platform_private.require_exact_jsonb_keys(p_args,array['auth','dateOfBirth','endpoint','fingerprintDigest','fullName','newTrackingSecretDigest','p256dh','phone','publicId']);
+  return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,p_args->>'endpoint',p_args->>'p256dh',p_args->>'auth',decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
  elsif p_operation='submit_family' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','members','publicId','submitOperationId','trackingSecretDigest']);
   return reservations.public_registration_submit_family((p_args->>'publicId')::uuid,(p_args->>'submitOperationId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),p_args->'members');
@@ -9306,22 +9306,62 @@ end $$;
 
 
 --
--- Name: public_registration_recover_family("uuid", "text", "text", "date", "bytea", "bytea"); Type: FUNCTION; Schema: reservations; Owner: -
+-- Name: public_registration_recover_family("uuid", "text", "text", "date", "text", "text", "text", "bytea", "bytea"); Type: FUNCTION; Schema: reservations; Owner: -
 --
 
-CREATE FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") RETURNS "jsonb"
+CREATE FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
-    AS $$declare v_channel reservations.public_registration_channels%rowtype;v_request reservations.public_registration_requests%rowtype;v_matches integer;begin
- if nullif(btrim(p_full_name),'') is null or char_length(btrim(p_full_name))>200 or nullif(btrim(p_phone),'') is null or p_date_of_birth is null or p_new_tracking_secret_digest is null or octet_length(p_new_tracking_secret_digest)<>32 then raise exception 'PUBLIC_REGISTRATION_RECOVERY_INVALID' using errcode='22023';end if;
- select * into v_channel from reservations.public_registration_channels where public_id=p_public_id and enabled for key share;if not found then raise exception 'PUBLIC_REGISTRATION_NOT_FOUND' using errcode='P0002';end if;
+    AS $$
+declare
+ v_channel reservations.public_registration_channels%rowtype;
+ v_request reservations.public_registration_requests%rowtype;
+ v_matches integer;
+begin
+ if nullif(btrim(p_full_name),'') is null or char_length(btrim(p_full_name))>200
+    or nullif(btrim(p_phone),'') is null or p_date_of_birth is null
+    or char_length(coalesce(p_endpoint,'')) not between 20 and 4096
+    or char_length(coalesce(p_p256dh,'')) not between 20 and 512
+    or char_length(coalesce(p_auth,'')) not between 8 and 256
+    or p_new_tracking_secret_digest is null or octet_length(p_new_tracking_secret_digest)<>32
+ then raise exception 'PUBLIC_REGISTRATION_RECOVERY_INVALID' using errcode='22023'; end if;
+
+ select * into v_channel from reservations.public_registration_channels
+ where public_id=p_public_id and enabled for key share;
+ if not found then raise exception 'PUBLIC_REGISTRATION_NOT_FOUND' using errcode='P0002'; end if;
  perform reservations_private.public_registration_rate_limit(v_channel.id,p_fingerprint_digest,8);
- select count(*) into v_matches from reservations.public_registration_requests where channel_id=v_channel.id and platform_private.person_name_key(submitted_full_name)=platform_private.person_name_key(p_full_name) and platform_private.person_phone_key(submitted_phone)=platform_private.person_phone_key(p_phone) and submitted_date_of_birth=p_date_of_birth;
- if v_matches<>1 then raise exception 'PUBLIC_REGISTRATION_RECOVERY_NOT_FOUND' using errcode='P0002';end if;
- select * into v_request from reservations.public_registration_requests where channel_id=v_channel.id and platform_private.person_name_key(submitted_full_name)=platform_private.person_name_key(p_full_name) and platform_private.person_phone_key(submitted_phone)=platform_private.person_phone_key(p_phone) and submitted_date_of_birth=p_date_of_birth for update;
- update reservations.public_registration_requests set tracking_secret_digest=p_new_tracking_secret_digest,updated_at=statement_timestamp() where id=v_request.id;
+
+ select count(*) into v_matches
+ from reservations.public_registration_requests r
+ where r.channel_id=v_channel.id
+   and platform_private.person_name_key(r.submitted_full_name)=platform_private.person_name_key(p_full_name)
+   and platform_private.person_phone_key(r.submitted_phone)=platform_private.person_phone_key(p_phone)
+   and r.submitted_date_of_birth=p_date_of_birth;
+ if v_matches<>1 then raise exception 'PUBLIC_REGISTRATION_RECOVERY_NOT_FOUND' using errcode='P0002'; end if;
+
+ select r.* into v_request
+ from reservations.public_registration_requests r
+ where r.channel_id=v_channel.id
+   and platform_private.person_name_key(r.submitted_full_name)=platform_private.person_name_key(p_full_name)
+   and platform_private.person_phone_key(r.submitted_phone)=platform_private.person_phone_key(p_phone)
+   and r.submitted_date_of_birth=p_date_of_birth
+ for update;
+
+ if not exists(
+   select 1 from platform.notification_applicant_push_subscriptions s
+   where s.request_id=v_request.id and s.active
+     and s.endpoint=p_endpoint and s.p256dh=p_p256dh and s.auth_secret=p_auth
+ ) then
+   raise exception 'PUBLIC_REGISTRATION_RECOVERY_POSSESSION_REQUIRED' using errcode='42501';
+ end if;
+
+ update reservations.public_registration_requests
+ set tracking_secret_digest=p_new_tracking_secret_digest,updated_at=statement_timestamp()
+ where id=v_request.id;
+
  return jsonb_build_object('reference',v_request.request_reference,'state',v_request.state,'eventId',v_request.event_id);
-end$$;
+end
+$$;
 
 
 --
@@ -22106,10 +22146,10 @@ GRANT ALL ON FUNCTION "reservations"."public_registration_read"("p_public_id" "u
 
 
 --
--- Name: FUNCTION "public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea"); Type: ACL; Schema: reservations; Owner: -
+-- Name: FUNCTION "public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea"); Type: ACL; Schema: reservations; Owner: -
 --
 
-REVOKE ALL ON FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") FROM PUBLIC;
+REVOKE ALL ON FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") FROM PUBLIC;
 
 
 --
@@ -22839,4 +22879,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict R3z2YAeUJ4ynPc5wvT4NUf39GMDysdljS1qhlB60ilQ0xlAQokDjjaUuzCRrmNB
+\unrestrict hQ9BlNHDiebAIJ2hFx202cBperj92Z7fO3aD7muYPpb5fUPoadVErBlavfQVq2X
