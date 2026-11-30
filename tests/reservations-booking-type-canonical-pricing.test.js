@@ -12,8 +12,8 @@ const migration=path.join(root,'supabase/migrations/20261104181547_reservations_
 const sql=fs.readFileSync(migration,'utf8');
 const runtime=fs.readFileSync(path.join(root,'modules/reservations/reservations-module.js'),'utf8');
 
-test('canonical pricing rewrites the existing readers without adding a writer or snapshot synchronization',()=>{
-  assert.match(sql,/booking_type\.price as price_snapshot/);
+test('canonical pricing preserves each booking snapshot without adding a writer or snapshot synchronization',()=>{
+  assert.match(sql,/booking\.price_snapshot/);
   assert.match(sql,/booking_type\.event_id=booking\.event_id/);
   assert.match(sql,/booking_type\.scope_partition_id=booking\.scope_partition_id/);
   assert.match(sql,/reservations\.bookings_operational b/);
@@ -35,7 +35,7 @@ function command(name,args,options={}){
 }
 function query(statement){return command('psql',['-X','-v','ON_ERROR_STOP=1','-At','-d',database,'-c',statement]);}
 
-test('price changes immediately recalculate old and new bookings while preserving payments and event isolation',()=>{
+test('price changes preserve historical booking snapshots while new bookings use their captured price',()=>{
   command('createdb',[database]);
   try{
     query(`
@@ -117,9 +117,9 @@ test('price changes immediately recalculate old and new bookings while preservin
     query("update reservations.booking_types set price=700 where id='10000000-0000-4000-8000-000000000001'");
     const first=JSON.parse(query("select reservations_private.read_scoped(gen_random_uuid(),'list',jsonb_build_object('eventId','20000000-0000-4000-8000-000000000001'))"));
     const byNumber=Object.fromEntries(first.map(row=>[row.booking_number,row]));
-    assert.deepEqual(byNumber.NONE,{booking_number:'NONE',price_snapshot:700,total_paid:0,remaining_balance:700,overpaid_amount:0,payment_status:'unpaid'});
-    assert.deepEqual(byNumber.PARTIAL,{booking_number:'PARTIAL',price_snapshot:700,total_paid:200,remaining_balance:500,overpaid_amount:0,payment_status:'partial'});
-    assert.deepEqual(byNumber.FULL,{booking_number:'FULL',price_snapshot:700,total_paid:750,remaining_balance:0,overpaid_amount:50,payment_status:'paid'});
+    assert.deepEqual(byNumber.NONE,{booking_number:'NONE',price_snapshot:750,total_paid:0,remaining_balance:750,overpaid_amount:0,payment_status:'unpaid'});
+    assert.deepEqual(byNumber.PARTIAL,{booking_number:'PARTIAL',price_snapshot:750,total_paid:200,remaining_balance:550,overpaid_amount:0,payment_status:'partial'});
+    assert.deepEqual(byNumber.FULL,{booking_number:'FULL',price_snapshot:750,total_paid:750,remaining_balance:0,overpaid_amount:0,payment_status:'paid'});
     assert.equal(byNumber['OTHER-TYPE'].price_snapshot,900);
     assert.equal(query("select price_snapshot from reservations.bookings where booking_number='FULL'"),'750.00');
     assert.equal(query("select md5(string_agg(row_to_json(payment)::text,'|' order by payment.id)) from reservations.payments payment"),paymentState);
@@ -133,10 +133,11 @@ test('price changes immediately recalculate old and new bookings while preservin
       'A',700,gen_random_uuid(),gen_random_uuid(),'30000000-0000-4000-8000-000000000001'
     )`);
     query("update reservations.booking_types set price=800 where id='10000000-0000-4000-8000-000000000001'");
-    assert.equal(query("select count(*) from reservations.bookings_operational where booking_type_id='10000000-0000-4000-8000-000000000001' and price_snapshot=800"),'4');
+    assert.equal(query("select count(*) from reservations.bookings_operational where booking_type_id='10000000-0000-4000-8000-000000000001' and price_snapshot=750"),'3');
+    assert.equal(query("select price_snapshot from reservations.bookings_operational where booking_number='NEW'"),'700.00');
     assert.equal(query("select price_snapshot from reservations.bookings_operational where booking_number='OTHER-EVENT'"),'600.00');
     const participationBookings=JSON.parse(query("select public.list_conference_participations(gen_random_uuid(),'20000000-0000-4000-8000-000000000001')::text"));
-    assert.equal(participationBookings.find(row=>row.bookingNumber==='FULL').priceSnapshot,800);
+    assert.equal(participationBookings.find(row=>row.bookingNumber==='FULL').priceSnapshot,750);
     assert.equal(query("select not has_table_privilege('anon','reservations.bookings_operational','select') and not has_table_privilege('authenticated','reservations.bookings_operational','select') and not has_table_privilege('service_role','reservations.bookings_operational','select')"),'t');
     assert.equal(query("select md5(string_agg(row_to_json(payment)::text,'|' order by payment.id)) from reservations.payments payment"),paymentState);
   }finally{

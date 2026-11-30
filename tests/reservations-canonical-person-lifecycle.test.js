@@ -38,11 +38,11 @@ test('booking-only edit is distinct from explicit revision-guarded canonical upd
   assert.doesNotMatch(runtime,/window\.prompt/);
 });
 
-test('historical commercial and demographic state is not rewritten implicitly',()=>{
-  assert.match(migration,/booking_type_id=v_type\.id,booking_type_name_snapshot=v_type\.name,notes=/);
-  assert.doesNotMatch(migration,/new_text:='booking_type_id=v_type\.id,booking_type_name_snapshot=v_type\.name,price_snapshot=/);
-  assert.match(runtime,/يظل السعر التاريخي للحجز محفوظًا عند تغيير النوع/);
+test('booking type changes recapture commercial price while demographic snapshots stay explicit',()=>{
   assert.match(runtime,/min:\s*"0"/);
+  const editMigration=fs.readFileSync(path.join(root,'supabase/migrations/20261130012000_reservations_booking_type_change_reprices_booking.sql'),'utf8');
+  assert.match(editMigration,/booking_type_id=v_type\.id,booking_type_name_snapshot=v_type\.name,price_snapshot=v_type\.price/);
+  assert.doesNotMatch(editMigration,/update\s+reservations\.payments/i);
 });
 
 test('partial source notifications merge loaded fields instead of erasing them',()=>{

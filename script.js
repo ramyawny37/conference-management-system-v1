@@ -2470,17 +2470,22 @@ function refreshCanonicalConferenceOperationalDependencies(conferenceId,generati
     if(activeTab===tabId)return Promise.resolve();
     return hydrateConferenceTabDataOnDemand(activeTab).then(function(){validateScope();return currentTab===activeTab?null:awaitActiveTab();});
   }
-  var flight=runConferenceHydrators(conferenceId,[
-    hydrateCanonicalConferenceAccommodation,
-    hydrateCanonicalConferenceTransport,
-    hydrateCanonicalConferenceRestaurant
-  ].concat(getConferenceTabHydrators(tabId))).then(function(results){
-    validateScope();
-    if(invalidation!==getConferenceTabHydrationInvalidation(conferenceId,tabId))throw {code:'CANONICAL_CONFERENCE_HYDRATION_STALE'};
-    conferenceTabHydrationStates[key]={status:'ready',conferenceId:String(conferenceId),tabId:tabId,generation:generation,invalidation:invalidation,error:null};
-    if(currentTab===tabId)renderReadyConferenceTab(tabId,conferenceId,generation,invalidation);
-    return awaitActiveTab().then(function(){return results;});
-  }).catch(function(error){
+  function hydrateLatest(){
+    var attemptInvalidation=getConferenceTabHydrationInvalidation(conferenceId,tabId);
+    return runConferenceHydrators(conferenceId,[
+      hydrateCanonicalConferenceAccommodation,
+      hydrateCanonicalConferenceTransport,
+      hydrateCanonicalConferenceRestaurant
+    ].concat(getConferenceTabHydrators(tabId))).then(function(results){
+      validateScope();
+      if(attemptInvalidation!==getConferenceTabHydrationInvalidation(conferenceId,tabId))return hydrateLatest();
+      invalidation=attemptInvalidation;
+      conferenceTabHydrationStates[key]={status:'ready',conferenceId:String(conferenceId),tabId:tabId,generation:generation,invalidation:invalidation,error:null};
+      if(currentTab===tabId)renderReadyConferenceTab(tabId,conferenceId,generation,invalidation);
+      return awaitActiveTab().then(function(){return results;});
+    });
+  }
+  var flight=hydrateLatest().catch(function(error){
     if(generation===conferenceTabHydrationGeneration&&invalidation===getConferenceTabHydrationInvalidation(conferenceId,tabId)){
       conferenceTabHydrationStates[key]={status:isConferenceHydrationDenied(error)?'denied':'error',conferenceId:String(conferenceId),tabId:tabId,generation:generation,invalidation:invalidation,error:String(error&&error.code||error&&error.message||'CANONICAL_CONFERENCE_HYDRATION_FAILED')};
       var current=getCurrentConference();

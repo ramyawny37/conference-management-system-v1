@@ -159,3 +159,16 @@ test('administrative removal is truthful and remains distinct from participation
   assert.match(removal,/ACCOMMODATION_REMOVAL_NOT_APPLIED/);
   assert.doesNotMatch(removal,/cleanup_conference_transport_for_participation/);
 });
+
+test('participation deletion removes every occupancy while apology preserves effective-day stay history',()=>{
+  const migration=fs.readFileSync('supabase/migrations/20261130073000_conference_participation_accommodation_cleanup_canonical_definition.sql','utf8');
+  const bodyStart=migration.indexOf('AS $function$');
+  const bodyEnd=migration.indexOf('end $function$',bodyStart);
+  const cleanup=bodyStart>=0&&bodyEnd>bodyStart?migration.slice(bodyStart,bodyEnd+'end $function$'.length):'';
+  assert.ok(cleanup);
+  assert.match(cleanup,/if p_cause in\('accommodation_removed','participation_deleted'\) then\s+delete from public\.conference_accommodation_occupancies/);
+  assert.match(cleanup,/elsif item\.arrival_day>=effective_day then/);
+  assert.match(cleanup,/elsif coalesce\(item\.leave_day,conference_days\+1\)>effective_day then\s+update public\.conference_accommodation_occupancies/);
+  assert.match(cleanup,/participation_apologized/);
+  assert.match(migration,/CONFERENCE_PARTICIPATION_ACCOMMODATION_CLEANUP_CANONICAL_DEFINITION_FAILED/);
+});

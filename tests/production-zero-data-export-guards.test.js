@@ -188,7 +188,7 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural parity is pinned to the canonical family booking read model', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',325::bigint,'67487b64735f2c29bcb25e2f9de46c3a'\)/);
+  assert.match(parity, /\('functions',325::bigint,'220f2c7a903a813ea24e71807ebad501'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
   assert.match(accessParity, /actual_count<>343/);
   assert.match(accessParity, /776b72d882dd7a7df141dd4f5024a2d0/);

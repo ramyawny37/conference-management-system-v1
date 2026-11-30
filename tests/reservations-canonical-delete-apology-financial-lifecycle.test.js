@@ -33,3 +33,54 @@ test('private writer stays fail-closed',()=>{
   assert.match(sql,/revoke all on function reservations_private\.delete_booking_scoped/);
   assert.match(sql,/grant execute on function reservations_private\.delete_booking_scoped\(uuid,jsonb\) to service_role/);
 });
+const ambiguityRepair=fs.readFileSync('supabase/migrations/20261130090000_reservations_cancel_booking_revision_ambiguity_reconciliation.sql','utf8');
+test('cancel booking revision writer is explicitly qualified against PL/pgSQL ambiguity',()=>{
+  assert.match(ambiguityRepair,/update reservations\.bookings as target_booking/);
+  assert.match(ambiguityRepair,/revision=target_booking\.revision\+1/);
+  assert.match(ambiguityRepair,/returning target_booking\.revision into booking\.revision/);
+  assert.match(ambiguityRepair,/RESERVATIONS_CANCEL_BOOKING_AMBIGUITY_RECONCILIATION_FAILED/);
+  assert.doesNotMatch(ambiguityRepair,/drop function|disable trigger|grant all/i);
+});
+
+const personAmbiguityRepair=fs.readFileSync('supabase/migrations/20261130090500_reservations_cancel_booking_person_id_ambiguity_reconciliation.sql','utf8');
+test('cancel booking uses a distinct local person identity variable',()=>{
+  assert.match(personAmbiguityRepair,/v_person_id uuid/);
+  assert.match(personAmbiguityRepair,/participation\.person_id=v_person_id/);
+  assert.match(personAmbiguityRepair,/booking\.scope_partition_id,booking\.id,v_person_id,collected/);
+  assert.match(personAmbiguityRepair,/RESERVATIONS_CANCEL_BOOKING_PERSON_ID_RECONCILIATION_FAILED/);
+  assert.doesNotMatch(personAmbiguityRepair,/drop function|disable trigger|grant all/i);
+});
+
+const canonicalCancel=fs.readFileSync('supabase/migrations/20261130071000_reservations_cancel_booking_canonical_definition.sql','utf8');
+test('cancel booking canonical definition qualifies each booking update by its own alias',()=>{
+  assert.match(canonicalCancel,/revision=target_booking\.revision\+1/);
+  assert.match(canonicalCancel,/revision=child_booking\.revision\+1/);
+  assert.match(canonicalCancel,/participation\.person_id=v_person_id/);
+  assert.match(canonicalCancel,/returning target_booking\.revision into booking\.revision/);
+  const bodyStart=canonicalCancel.indexOf('AS $function$');
+  const bodyEnd=canonicalCancel.indexOf('end $function$',bodyStart);
+  const functionBody=bodyStart>=0 && bodyEnd>bodyStart ? canonicalCancel.slice(bodyStart,bodyEnd+'end $function$'.length) : '';
+  assert.ok(functionBody);
+  assert.doesNotMatch(functionBody,/revision=revision\+1/);
+  const childUpdate=functionBody.match(/update reservations\.bookings child_booking set[\s\S]*?where child_booking\.id<>booking\.id/i)?.[0] ?? '';
+  assert.match(childUpdate,/revision=child_booking\.revision\+1/);
+  assert.doesNotMatch(childUpdate,/target_booking\.revision/);
+  assert.match(canonicalCancel,/RESERVATIONS_CANCEL_BOOKING_CANONICAL_DEFINITION_FAILED/);
+});
+
+const canonicalDelete=fs.readFileSync('supabase/migrations/20261130072000_reservations_delete_booking_canonical_definition.sql','utf8');
+test('delete booking canonical definition qualifies every booking revision writer and preserves lifecycle owners',()=>{
+  assert.match(canonicalDelete,/revision=child_booking\.revision\+1/);
+  assert.match(canonicalDelete,/update reservations\.bookings as target_booking set/);
+  assert.match(canonicalDelete,/revision=target_booking\.revision\+1/);
+  assert.match(canonicalDelete,/returning target_booking\.revision into v_revision/);
+  const bodyStart=canonicalDelete.indexOf('AS $function$');
+  const bodyEnd=canonicalDelete.indexOf('end\n$function$',bodyStart);
+  const functionBody=bodyStart>=0 && bodyEnd>bodyStart ? canonicalDelete.slice(bodyStart,bodyEnd+'end\n$function$'.length) : '';
+  assert.ok(functionBody);
+  assert.doesNotMatch(functionBody,/revision=revision\+1/);
+  assert.match(functionBody,/public\.delete_conference_participation/);
+  assert.match(functionBody,/v_booking\.lifecycle_status='active' and v_collected>0/);
+  assert.match(functionBody,/RESERVATIONS_CHILD_BOOKING_SETTLEMENT_REQUIRED/);
+  assert.match(canonicalDelete,/RESERVATIONS_DELETE_BOOKING_CANONICAL_DEFINITION_FAILED/);
+});
