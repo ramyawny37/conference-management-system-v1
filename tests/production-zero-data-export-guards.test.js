@@ -185,10 +185,10 @@ test('disposable rehearsal covers old platform state and operational business da
   assert.ok(rehearsal.indexOf('legacy_conference_operational_data') < rehearsal.indexOf('prepare-canonical-application-replacement.sql'));
 });
 
-test('zero-data structural parity is pinned to the canonical communication review foundation', () => {
+test('zero-data structural parity is pinned to the canonical business communication foundation', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',335::bigint,'1a8dbe6d78541d65b9be3d0caba11241'\)/);
+  assert.match(parity, /\('functions',336::bigint,'4e41794c1e7d6eb43d622ae2fcb93f43'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
   assert.match(accessParity, /actual_count<>344/);
   assert.match(accessParity, /dcd4f1bbc681a79f5ba00824d5c3be23/);
