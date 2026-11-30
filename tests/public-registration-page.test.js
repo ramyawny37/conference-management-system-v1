@@ -138,7 +138,7 @@ test('tracking page renders only server-projected optional financial and accommo
 });
 
 test('tracking page identifies the request owner without exposing primary-booking internals',()=>{
-  assert.match(js,/طلب التسجيل باسم/);
+  assert.match(js,/<span>مقدم الطلب<\/span>/);
   assert.match(js,/x\.role==='primary'/);
   assert.match(js,/أفراد الطلب/);
   assert.match(js,/x\.role!=='primary'/);
