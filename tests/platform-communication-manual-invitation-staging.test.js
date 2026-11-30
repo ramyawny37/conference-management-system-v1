@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const m=fs.readFileSync('supabase/migrations/20261201014500_platform_communication_manual_invitation_staging.sql','utf8');
+assert.match(m,/stage_public_registration_invitation/);
+assert.match(m,/resolve_event_scope\(p_device_id,p_event_id,'reservations\.communication\.manage'\)/);
+assert.match(m,/communication_source_snapshot\('event_invitation'/);
+assert.match(m,/render_current_communication_draft\('event_invitation'/);
+assert.match(m,/create_staged_communication_intent/);
+assert.match(m,/'whatsapp','invitation\.manual'/);
+assert.match(m,/inviteImagePath/);
+assert.doesNotMatch(m,/notification_channel_deliveries/);
+assert.doesNotMatch(m,/notification_external_outbox/);
+assert.match(m,/when \\'stage_public_registration_invitation\\' then/);
+console.log('manual invitation communication staging contract: ok');
