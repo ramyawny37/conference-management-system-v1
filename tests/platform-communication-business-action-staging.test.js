@@ -1,0 +1,10 @@
+const fs=require('fs');const assert=require('assert');
+const sql=fs.readFileSync('supabase/migrations/20261201003000_platform_communication_business_action_staging.sql','utf8');
+assert.match(sql,/stage_reservations_business_communication/);
+for(const op of ['update_participant_booking','record_payment','cancel_booking']) assert.match(sql,new RegExp(op));
+assert.match(sql,/communicationIntentId/);
+assert.match(sql,/booking\.apologized/);
+assert.match(sql,/operation_identity|p_operation_id/);
+assert.doesNotMatch(sql,/notification_external_outbox/);
+assert.doesNotMatch(sql,/insert into platform\.notification_channel_deliveries[\s\S]*whatsapp/i);
+console.log('platform communication business-action staging contract: ok');
