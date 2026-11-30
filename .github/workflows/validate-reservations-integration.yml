@@ -82,6 +82,10 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y postgresql-client
       - name: Conference Development platform regression tests
         run: node --test $(find tests -maxdepth 1 -name 'platform-*.test.js' ! -name 'platform-promotion-readiness.test.js' -print | sort)
+      - name: Controlled Production manifest is generator-clean
+        run: |
+          npm run generate:controlled-production-manifest
+          git diff --exit-code -- tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.0.json
       - name: Promotion readiness regression
         run: npm run check:promotion
       - name: Conference canonical ownership regression
