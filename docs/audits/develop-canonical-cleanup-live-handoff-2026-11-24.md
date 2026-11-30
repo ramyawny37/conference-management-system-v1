@@ -996,3 +996,19 @@ The internal notification system is not declared CLOSED until all of the followi
 - This UI-only correction changes no schema, Edge Function, Reservations artifact, or Supabase data. A new zero-data/bootstrap generation is therefore not required for this correction; the existing canonical database bootstrap evidence remains unchanged.
 - Main, Production, Supabase Production, and Vercel remain untouched.
 - Next acceptance gate: verify the public tracking page now displays «تم الحجز», then exercise waitlist → approval and confirm notification/read-state behavior remains stable. Only after that browser acceptance should final Promotion review be considered.
+
+
+## 2026-11-30 — UAT clarity + waitlist transition closure
+
+- Live UAT confirmed the public tracking approved state now renders «تم الحجز».
+- Tracking identity hierarchy was clarified at the Platform owner: the old visually ambiguous `طلب التسجيل باسم<name>` presentation is retired. The tracking status grid now presents `مقدم الطلب`, then the canonical request state, then the request reference and remaining projected fields. A regression guard rejects the retired label while preserving the no-primary-booking-internals contract.
+- Reservations source `develop` advanced to `dd55104548c14d7c89f6a636528d1381563453f7`. A request already in `waitlisted` remains actionable for approval/rejection/correction, but the repeated family-level «قائمة انتظار» action is no longer rendered. The backend state machine was not duplicated or weakened.
+- Reservations CI run `46462610612` SUCCESS and develop validation run `46462611037` SUCCESS on exact source head `dd55104548c14d7c89f6a636528d1381563453f7`.
+- Official Reservations artifact `15397814579` was integrated through the canonical approval/integration path. Platform policy now records revision `source-dd55104548c1` with JS SHA-256 `270d80fc0ee11a732a7d2e943a97a985e8e114fe8497b45af22477876eb1392c`, CSS SHA-256 `9151f9e5a3a7ef1740d5909abc8c7b6ef8dee08410872de373763525e2152b94`, and no pending approved integration.
+- A transient concurrent duplicate condition introduced while the official integration landed was immediately removed; exact artifact policy/source-boundary validation proves the runtime bytes match the verified artifact.
+- Final runtime Platform `develop` head for this acceptance slice: `b30a3b3ac369c7ffa0a636340267893ea997d731`.
+- Exact Platform integration run `46463334676` SUCCESS on that head, including artifact policy, generator-clean, Promotion readiness, public-registration live workflow, member lifecycle, and Development Preview validation.
+- Development Preview run `46463759335` SUCCESS. Its build log explicitly approved and published `PLATFORM_SOURCE_SHA=b30a3b3ac369c7ffa0a636340267893ea997d731`; 105 Platform preview test files PASS and Pages deploy completed successfully.
+- Notification unread semantics remain unchanged and canonical: request state transitions do not mark inbox items read. Bell-item opening or Browser Push opening owns the durable read transition.
+- Main, Production, Supabase Production, and Vercel remain untouched.
+- User acceptance remaining: visually confirm the clearer tracking header and verify a waitlisted request no longer offers «قائمة انتظار» again while still permitting approval/rejection.
