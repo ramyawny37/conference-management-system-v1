@@ -67,3 +67,20 @@ test('cancel booking canonical definition qualifies each booking update by its o
   assert.doesNotMatch(childUpdate,/target_booking\.revision/);
   assert.match(canonicalCancel,/RESERVATIONS_CANCEL_BOOKING_CANONICAL_DEFINITION_FAILED/);
 });
+
+const canonicalDelete=fs.readFileSync('supabase/migrations/20261130072000_reservations_delete_booking_canonical_definition.sql','utf8');
+test('delete booking canonical definition qualifies every booking revision writer and preserves lifecycle owners',()=>{
+  assert.match(canonicalDelete,/revision=child_booking\.revision\+1/);
+  assert.match(canonicalDelete,/update reservations\.bookings as target_booking set/);
+  assert.match(canonicalDelete,/revision=target_booking\.revision\+1/);
+  assert.match(canonicalDelete,/returning target_booking\.revision into v_revision/);
+  const bodyStart=canonicalDelete.indexOf('AS $function$');
+  const bodyEnd=canonicalDelete.indexOf('end\n$function$',bodyStart);
+  const functionBody=bodyStart>=0 && bodyEnd>bodyStart ? canonicalDelete.slice(bodyStart,bodyEnd+'end\n$function$'.length) : '';
+  assert.ok(functionBody);
+  assert.doesNotMatch(functionBody,/revision=revision\+1/);
+  assert.match(functionBody,/public\.delete_conference_participation/);
+  assert.match(functionBody,/v_booking\.lifecycle_status='active' and v_collected>0/);
+  assert.match(functionBody,/RESERVATIONS_CHILD_BOOKING_SETTLEMENT_REQUIRED/);
+  assert.match(canonicalDelete,/RESERVATIONS_DELETE_BOOKING_CANONICAL_DEFINITION_FAILED/);
+});
