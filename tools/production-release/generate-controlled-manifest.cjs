@@ -346,10 +346,10 @@ const packageModel=Object.freeze({
   }
 });
 const manifest={schemaVersion:3,packageId:'conference-controlled-production-fa7d7ba-v1',checkpointSha:'fa7d7ba81058190602bdd215e71006576a49a6ce',productionProjectRef:'mpezfbvcdfxpgflehuot',forbiddenProjectRefs:['gppwltrifgfxrkzvvxoe'],baseline:{version:'20260828150000',name:'production_webauthn_privileged_device_final_activation'},historyContract:{columns:['version','statements','name','created_by','idempotency_key','rollback'],primaryKey:'version',unique:'idempotency_key'},packageModel,executionOrder:entries.map(entry=>({version:entry.version,action:entry.action})),entries,releaseRequirements};
+if(require.main!==module){module.exports={apply,superseded,releaseRequirements,establishedProductionHistory,productionAppliedIncrementalMigrations,incrementalMigrationNames,incrementalMigrationClassification,incrementalEntries,edgeRelease,packageModel};}else{
 const output=path.join(__dirname,'controlled-production-manifest.json');
 fs.writeFileSync(output,JSON.stringify(manifest,null,2)+'\n');
 const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion:'3.6.0',releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
 fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.0.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
 console.log(output);
-
-module.exports={apply,superseded,releaseRequirements,establishedProductionHistory,productionAppliedIncrementalMigrations,incrementalMigrationNames,incrementalMigrationClassification,incrementalEntries,edgeRelease,packageModel};
+}
