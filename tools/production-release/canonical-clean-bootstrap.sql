@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY
+\restrict mlIhiR2ghiSTziv6D0UJs1rKNjMGx1BsUMwqWih6vWCBveH4ogeApmddqLyi3x8
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -9536,7 +9536,7 @@ begin
  if p_device_id is null or p_operation_id is null or p_request_id is null or p_member_key is null or p_choice not in('existing','new')or(p_choice='existing' and p_person_id is null)or(p_choice='new' and p_person_id is not null)then raise exception 'PUBLIC_REGISTRATION_MEMBER_RESOLUTION_REQUIRED' using errcode='22023';end if;
  select * into r from reservations.public_registration_requests where id=p_request_id for update;if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002';end if;
  ctx:=reservations_private.resolve_event_scope(p_device_id,r.event_id,'reservations.booking.create');actor:=(ctx->>'actorUserId')::uuid;
- select * into m from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key for update;if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002';end if;if m.role='adult' and char_length(v_phone) not between 7 and 20 then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_REQUIRED' using errcode='22023';end if;if m.role='adult' then if char_length(btrim(coalesce(m.phone,''))) not between 7 and 20 then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_REQUIRED' using errcode='22023';end if;select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;if platform_private.person_phone_key(m.phone)=platform_private.person_phone_key(v_primary_phone) then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';end if;v_booking_phone:=btrim(m.phone);elsif m.role='child_paid' then select nullif(btrim(g.phone),'') into v_guardian_phone from reservations.public_registration_request_members g where g.request_id=r.id and g.member_key=m.guardian_member_key and g.review_state='approved';v_booking_phone:=coalesce(nullif(btrim(m.phone),''),v_guardian_phone);if char_length(coalesce(v_booking_phone,'')) not between 7 and 20 then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_PHONE_REQUIRED' using errcode='22023';end if;else v_booking_phone:=m.phone;end if;
+ select * into m from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key for update;if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002';end if;if m.role='adult' then if char_length(btrim(coalesce(m.phone,''))) not between 7 and 20 then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_REQUIRED' using errcode='22023';end if;select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;if platform_private.person_phone_key(m.phone)=platform_private.person_phone_key(v_primary_phone) then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';end if;v_booking_phone:=btrim(m.phone);elsif m.role='child_paid' then select nullif(btrim(g.phone),'') into v_guardian_phone from reservations.public_registration_request_members g where g.request_id=r.id and g.member_key=m.guardian_member_key and g.review_state='approved';v_booking_phone:=coalesce(nullif(btrim(m.phone),''),v_guardian_phone);if char_length(coalesce(v_booking_phone,'')) not between 7 and 20 then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_PHONE_REQUIRED' using errcode='22023';end if;else v_booking_phone:=m.phone;end if;
  intent:=extensions.digest(convert_to(jsonb_build_object('requestId',r.id,'memberKey',m.member_key,'choice',p_choice,'personId',p_person_id,'reason',nullif(btrim(coalesce(p_reason,'')),''))::text,'UTF8'),'sha256');
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('public-registration-member-decision:'||p_operation_id::text,0));
  if m.review_state='approved' then if m.decision_operation_id=p_operation_id and m.decision_intent_digest=intent then return jsonb_build_object('memberKey',m.member_key,'reviewState','approved','resolvedPersonId',m.resolved_person_id,'bookingId',m.booking_id);end if;raise exception 'PUBLIC_REGISTRATION_MEMBER_STATE_CONFLICT' using errcode='40001';end if;
@@ -22729,4 +22729,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 0f6iqHzxk3ePhx6ps1nRbylLiZzhIWUCOM82schfQ9UVENYZs596CdNR6WiBpWY
+\unrestrict mlIhiR2ghiSTziv6D0UJs1rKNjMGx1BsUMwqWih6vWCBveH4ogeApmddqLyi3x8
