@@ -65,6 +65,7 @@ test('current main is an ancestor of the realigned develop history',()=>{
 
 test('controlled Production requirements include approved Reservations and Platform sources',()=>{
   for(const name of ['20260908153405_reservations_v1_foundation.sql','20260909120555_production_validated_phase1c_variable_disambiguation.sql','20260912192000_platform_module_entry_access_gate.sql','20260913173000_module_permission_catalog_arabic_labels.sql'])assert.ok(manifest.releaseRequirements.requiredMigrationFiles.includes(`supabase/migrations/${name}`));
+  assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql'));
   assert.ok(manifest.releaseRequirements.developmentOnlyMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'));
   assert.equal(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'),false);
   assert.equal(readiness.verifyManifest(),undefined);
