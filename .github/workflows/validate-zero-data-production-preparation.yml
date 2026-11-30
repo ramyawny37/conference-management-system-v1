@@ -31,6 +31,7 @@ on:
       - 'tests/fixtures/supabase-managed-foundation.sql'
       - 'tools/production-release/canonical-full-foundation-acceptance.sql'
       - '.github/workflows/validate-zero-data-production-preparation.yml'
+      - '.github/workflows/validate-reservations-integration.yml'
       - 'supabase/functions/**'
       - 'supabase/migrations/**'
 jobs:
