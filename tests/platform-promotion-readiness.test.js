@@ -99,7 +99,7 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.match(authority.rollbackPolicy,/STOP_ON_FAILURE_AT_TRANSACTION_BOUNDARY/);
   assert.deepEqual(incrementalPackage.migrationClassification,incremental.migrationClassification);
   assert.deepEqual(incremental.migrationClassification.filter(entry=>entry.classification==='ALREADY_REPRESENTED_OR_SUPERSEDED'),[{
-    sourceFile:'supabase/migrations/20260915201500_reservations_booking_create_read_path_reconciliation.sql',
+    sourceFile:'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915201500_reservations_booking_create_read_path_reconciliation.sql',
     classification:'ALREADY_REPRESENTED_OR_SUPERSEDED',
     supersededBy:'supabase/migrations/20260915210000_reservations_booking_create_contract_cleanup.sql'
   }]);
