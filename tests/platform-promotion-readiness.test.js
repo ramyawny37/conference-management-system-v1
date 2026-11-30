@@ -64,7 +64,7 @@ test('current main is an ancestor of the realigned develop history',()=>{
 });
 
 test('controlled Production requirements include approved Reservations and Platform sources',()=>{
-  assert.ok(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260908153405_reservations_v1_foundation.sql'));
+  assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260908153405_reservations_v1_foundation.sql'));
   for(const name of ['20260909120000_reservations_platform_tenant_boundary_reconciliation.sql','20260909120555_production_validated_phase1c_variable_disambiguation.sql','20260909160000_reservations_conference_lifecycle_round1.sql','20260910120000_reservations_conference_scope_reconciliation.sql','20260910150000_reservations_legacy_organization_scope_retirement.sql','20260911120000_reservations_scope_partition_integrity.sql','20260912192000_platform_module_entry_access_gate.sql','20260913173000_module_permission_catalog_arabic_labels.sql'])assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes(`supabase/migration-archive/development-pre-canonical-reconciliation-20261104/${name}`));
   assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql'));
   assert.ok(manifest.releaseRequirements.developmentOnlyMigrationFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260913141000_platform_private_recovery_rls_hardening.sql'));
@@ -101,7 +101,7 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.deepEqual(incremental.migrationClassification.filter(entry=>entry.classification==='ALREADY_REPRESENTED_OR_SUPERSEDED'),[{
     sourceFile:'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915201500_reservations_booking_create_read_path_reconciliation.sql',
     classification:'ALREADY_REPRESENTED_OR_SUPERSEDED',
-    supersededBy:'supabase/migrations/20260915210000_reservations_booking_create_contract_cleanup.sql'
+    supersededBy:'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260915210000_reservations_booking_create_contract_cleanup.sql'
   }]);
   assert.equal(incrementalPackage.establishedProductionHistoryVerification.every(entry=>entry.executable===false),true);
   for(const entry of manifest.packageModel.establishedProductionHistory){assert.equal(entry.executable,false);assert.equal(manifest.entries.some(controlled=>controlled.version===entry.version),false);}
