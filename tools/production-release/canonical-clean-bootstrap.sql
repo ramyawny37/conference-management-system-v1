@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict NFfwvYQGdTI1R4iQ8qz6PIhzWceV5DlvHheHpYhgJip3jcVVKwF33b6RihgNmCK
+\restrict tPh73Vgj3NcIz1gdUa1486LeaxUCeIdbSqmlK1mpACixfG1TqhF0HZYhLIq5Phf
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2895,16 +2895,49 @@ $_$;
 --
 
 CREATE FUNCTION "platform_private"."list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text" DEFAULT NULL::"text") RETURNS "jsonb"
-    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare context jsonb;result jsonb;
+declare
+  context jsonb;
+  result jsonb;
 begin
- context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
- select coalesce(jsonb_agg(jsonb_build_object('intentId',i.id,'notificationEventId',i.notification_event_id,'sourceAggregateType',i.source_aggregate_type,'sourceAggregateId',i.source_aggregate_id,'sourceRevision',i.source_revision,'dependencyFingerprint',i.dependency_fingerprint,'destination',i.normalized_destination,'channel',i.intended_channel,'messagePurpose',i.message_purpose,'draft',i.draft_render_data,'reviewState',i.review_state,'scheduledFor',i.scheduled_for,'policyVersion',i.policy_version,'reviewRevision',i.review_revision,'createdAt',i.created_at,'updatedAt',i.updated_at) order by i.created_at,i.id),'[]'::jsonb) into result
- from platform.communication_intents i where i.event_id=(context->>'eventId')::uuid and(p_state is null or i.review_state=p_state);
- return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
-end $$;
+  context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
+  perform platform_private.refresh_communication_intent_states((context->>'eventId')::uuid);
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'intentId',i.id,
+    'notificationEventId',i.notification_event_id,
+    'recipientName',case
+      when i.source_aggregate_type='public_registration_request' then
+        (select r.submitted_full_name from reservations.public_registration_requests r where r.id=i.source_aggregate_id::uuid)
+      when i.source_aggregate_type in('booking','booking_type','payment_state','accommodation') then
+        (select p.full_name from reservations.bookings b join reservations.participants p on p.id=b.participant_id where b.id=i.source_aggregate_id::uuid)
+      else null
+    end,
+    'sourceAggregateType',i.source_aggregate_type,
+    'sourceAggregateId',i.source_aggregate_id,
+    'sourceRevision',i.source_revision,
+    'dependencyFingerprint',i.dependency_fingerprint,
+    'destination',i.normalized_destination,
+    'channel',i.intended_channel,
+    'messagePurpose',i.message_purpose,
+    'draft',i.draft_render_data,
+    'reviewState',i.review_state,
+    'scheduledFor',i.scheduled_for,
+    'policyVersion',i.policy_version,
+    'reviewRevision',i.review_revision,
+    'createdAt',i.created_at,
+    'updatedAt',i.updated_at,
+    'reviewedAt',i.reviewed_at,
+    'cancelledAt',i.cancelled_at,
+    'cancellationReason',i.cancellation_reason
+  ) order by i.created_at desc,i.id),'[]'::jsonb) into result
+  from platform.communication_intents i
+  where i.event_id=(context->>'eventId')::uuid
+    and (p_state is null or i.review_state=p_state);
+  return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
+end
+$$;
 
 
 --
@@ -3124,6 +3157,58 @@ end; $$;
 
 
 --
+-- Name: refresh_communication_intent_states("uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."refresh_communication_intent_states"("p_event_id" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  i platform.communication_intents%rowtype;
+  snapshot jsonb;
+  v_state text;
+  v_reason text;
+begin
+  for i in
+    select * from platform.communication_intents
+    where event_id=p_event_id and review_state in('pending_review','postponed','ready')
+    order by id for update
+  loop
+    v_state:=i.review_state;
+    v_reason:=null;
+    if i.review_state='postponed' and i.scheduled_for<=statement_timestamp() then
+      v_state:='pending_review';
+      v_reason:='postpone_due';
+    end if;
+    if v_state in('pending_review','ready') then
+      snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
+      if (snapshot->>'revision')::bigint<>i.source_revision
+         or snapshot->>'fingerprint'<>i.dependency_fingerprint then
+        v_state:='stale';
+        v_reason:='source_stale';
+      end if;
+    end if;
+    if v_reason is not null then
+      update platform.communication_intents set review_state=v_state,scheduled_for=null,
+        review_revision=review_revision+1,updated_at=statement_timestamp(),updated_by=null,
+        reviewed_at=case when v_state='ready' then reviewed_at else null end,
+        reviewed_by=case when v_state='ready' then reviewed_by else null end
+      where id=i.id returning * into i;
+      insert into platform.communication_intent_versions(
+        intent_id,review_revision,review_state,source_revision,dependency_fingerprint,
+        draft_render_data,changed_by,change_reason
+      ) values(
+        i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,
+        i.draft_render_data,null,v_reason
+      );
+    end if;
+  end loop;
+end
+$$;
+
+
+--
 -- Name: release_resource_lease("uuid", "text", "text", "text", "text", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -3142,6 +3227,73 @@ begin
  delete from platform.resource_leases where module_id=p_module_id and resource_type=p_resource_type and resource_id=p_resource_id and scope=p_scope;
  return jsonb_build_object('status','released','owned',false,'serverNow',now_at);
 end $$;
+
+
+--
+-- Name: render_current_communication_draft("text", "text", "text", "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."render_current_communication_draft"("p_source_type" "text", "p_source_id" "text", "p_purpose" "text", "p_current_draft" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  r reservations.public_registration_requests%rowtype;
+  b reservations.bookings%rowtype;
+  v_public_id uuid;
+  v_participant_name text;
+  v_title text;
+  v_body text;
+  v_target text;
+begin
+  if p_source_type='public_registration_request' then
+    select * into r from reservations.public_registration_requests where id=p_source_id::uuid;
+    if not found then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002'; end if;
+    select c.public_id into v_public_id
+    from reservations.public_registration_channels c
+    where c.id=r.channel_id and c.event_id=r.event_id;
+    if v_public_id is null then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002'; end if;
+    v_title:=case r.state
+      when 'approved' then 'تم اعتماد طلب التسجيل'
+      when 'rejected' then 'تم رفض طلب التسجيل'
+      when 'waitlisted' then 'تم وضع طلب التسجيل في قائمة الانتظار'
+      else 'تم تحديث طلب التسجيل'
+    end;
+    v_body:=case r.state
+      when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.'
+      when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.'
+      when 'waitlisted' then 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.'
+      else 'تم تحديث حالة طلب التسجيل الخاص بك.'
+    end;
+    if p_purpose like 'registration.member.%' then
+      v_title:='تم تحديث حالة فرد من طلبك';
+      v_body:='تم تحديث حالة أحد الأفراد ضمن طلب التسجيل الخاص بك.';
+    end if;
+    v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||r.request_reference;
+  elsif p_source_type in('booking','booking_type','payment_state','accommodation') then
+    select * into b from reservations.bookings where id=p_source_id::uuid;
+    if not found then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002'; end if;
+    select participant.full_name into v_participant_name
+    from reservations.participants participant where participant.id=b.participant_id;
+    if v_participant_name is null then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002'; end if;
+    v_title:=case p_source_type
+      when 'payment_state' then 'تحديث حالة الدفعة'
+      when 'accommodation' then 'تحديث بيانات التسكين'
+      else 'تحديث بيانات الحجز'
+    end;
+    v_body:=case p_source_type
+      when 'payment_state' then 'تم تحديث حالة الدفعات للحجز رقم '||b.booking_number||' باسم '||v_participant_name||'.'
+      when 'accommodation' then 'تم تحديث بيانات التسكين للحجز رقم '||b.booking_number||' باسم '||v_participant_name||'.'
+      else 'تم تحديث الحجز رقم '||b.booking_number||' إلى نوع '||b.booking_type_name_snapshot||'.'
+    end;
+    v_target:='./?module=reservations&route=participants/'||b.id::text;
+  else
+    raise exception 'COMMUNICATION_RENDERER_UNSUPPORTED' using errcode='22023';
+  end if;
+  return coalesce(p_current_draft,'{}'::jsonb)
+    || jsonb_build_object('title',v_title,'body',v_body,'targetUrl',v_target);
+end
+$$;
 
 
 --
@@ -4444,23 +4596,88 @@ CREATE FUNCTION "platform_private"."transition_communication_intent"("p_intent_i
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare i platform.communication_intents%rowtype;snapshot jsonb;target_state text;next_draft jsonb;
+declare
+  i platform.communication_intents%rowtype;
+  snapshot jsonb;
+  target_state text;
+  next_draft jsonb;
+  v_cancellation_reason text;
 begin
- select * into i from platform.communication_intents where id=p_intent_id for update;if not found then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002';end if;
- if i.review_revision<>p_expected_revision then raise exception 'COMMUNICATION_INTENT_REVISION_CONFLICT' using errcode='40001';end if;snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
- if p_action='approve' then if i.review_state<>'pending_review' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;if (snapshot->>'revision')::bigint<>i.source_revision or snapshot->>'fingerprint'<>i.dependency_fingerprint then target_state:='stale';else target_state:='ready';end if;
- elsif p_action='postpone' then if i.review_state<>'pending_review' or p_scheduled_for is null or p_scheduled_for<=statement_timestamp() then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='postponed';
- elsif p_action='resume' then if i.review_state<>'postponed' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
- elsif p_action='cancel' then if i.review_state not in('pending_review','postponed','ready','stale') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='cancelled';
- elsif p_action='regenerate' then if i.review_state<>'stale' or jsonb_typeof(p_draft)<>'object' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
- else raise exception 'COMMUNICATION_REVIEW_ACTION_INVALID' using errcode='22023';end if;
- next_draft:=case when p_action='regenerate' then p_draft else i.draft_render_data end;
- update platform.communication_intents set review_state=target_state,scheduled_for=case when target_state='postponed' then p_scheduled_for else null end,source_revision=case when p_action='regenerate' then (snapshot->>'revision')::bigint else source_revision end,
- dependency_fingerprint=case when p_action='regenerate' then snapshot->>'fingerprint' else dependency_fingerprint end,draft_render_data=next_draft,review_revision=review_revision+1,updated_at=statement_timestamp(),updated_by=p_actor,
- reviewed_at=case when target_state='ready' then statement_timestamp() else reviewed_at end,reviewed_by=case when target_state='ready' then p_actor else reviewed_by end,cancelled_at=case when target_state='cancelled' then statement_timestamp() else null end,cancellation_reason=case when target_state='cancelled' then 'review_cancelled' else null end where id=i.id returning * into i;
- insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,changed_by,change_reason) values(i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,p_actor,p_action);
- return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision);
-end $$;
+  select * into i from platform.communication_intents where id=p_intent_id for update;
+  if not found then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002'; end if;
+  if i.review_revision<>p_expected_revision then raise exception 'COMMUNICATION_INTENT_REVISION_CONFLICT' using errcode='40001'; end if;
+  if i.review_state='cancelled' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
+  snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
+
+  if p_action='approve' then
+    if i.review_state<>'pending_review' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
+    if (snapshot->>'revision')::bigint<>i.source_revision or snapshot->>'fingerprint'<>i.dependency_fingerprint then
+      target_state:='stale';
+    else
+      target_state:='ready';
+    end if;
+  elsif p_action='edit' then
+    if i.review_state not in('pending_review','ready') or jsonb_typeof(p_draft)<>'object'
+       or nullif(btrim(p_draft->>'body'),'') is null then
+      raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';
+    end if;
+    target_state:='pending_review';
+  elsif p_action='postpone' then
+    if i.review_state not in('pending_review','ready') or p_scheduled_for is null
+       or p_scheduled_for<=statement_timestamp() then
+      raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';
+    end if;
+    target_state:='postponed';
+  elsif p_action='resume' then
+    if i.review_state<>'postponed' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
+    target_state:='pending_review';
+  elsif p_action='cancel' then
+    if i.review_state not in('pending_review','postponed','ready','stale') then
+      raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';
+    end if;
+    v_cancellation_reason:=nullif(btrim(p_draft->>'cancellationReason'),'');
+    if v_cancellation_reason is null or char_length(v_cancellation_reason)>240 then
+      raise exception 'COMMUNICATION_CANCELLATION_REASON_REQUIRED' using errcode='22023';
+    end if;
+    target_state:='cancelled';
+  elsif p_action='regenerate' then
+    if i.review_state<>'stale' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
+    target_state:='pending_review';
+  else
+    raise exception 'COMMUNICATION_REVIEW_ACTION_INVALID' using errcode='22023';
+  end if;
+
+  next_draft:=case
+    when p_action='edit' then p_draft
+    when p_action='regenerate' then platform_private.render_current_communication_draft(
+      i.source_aggregate_type,i.source_aggregate_id,i.message_purpose,i.draft_render_data
+    )
+    else i.draft_render_data
+  end;
+  update platform.communication_intents set
+    review_state=target_state,
+    scheduled_for=case when target_state='postponed' then p_scheduled_for else null end,
+    source_revision=case when p_action='regenerate' then (snapshot->>'revision')::bigint else source_revision end,
+    dependency_fingerprint=case when p_action='regenerate' then snapshot->>'fingerprint' else dependency_fingerprint end,
+    draft_render_data=next_draft,
+    review_revision=review_revision+1,
+    updated_at=statement_timestamp(),
+    updated_by=p_actor,
+    reviewed_at=case when target_state='ready' then statement_timestamp() when target_state='pending_review' then null else reviewed_at end,
+    reviewed_by=case when target_state='ready' then p_actor when target_state='pending_review' then null else reviewed_by end,
+    cancelled_at=case when target_state='cancelled' then statement_timestamp() else null end,
+    cancellation_reason=case when target_state='cancelled' then v_cancellation_reason else null end
+  where id=i.id returning * into i;
+  insert into platform.communication_intent_versions(
+    intent_id,review_revision,review_state,source_revision,dependency_fingerprint,
+    draft_render_data,changed_by,change_reason
+  ) values(
+    i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,
+    i.draft_render_data,p_actor,p_action
+  );
+  return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision);
+end
+$$;
 
 
 --
@@ -21465,10 +21682,24 @@ REVOKE ALL ON FUNCTION "platform_private"."provision_auth_user"() FROM PUBLIC;
 
 
 --
+-- Name: FUNCTION "refresh_communication_intent_states"("p_event_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."refresh_communication_intent_states"("p_event_id" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "release_resource_lease"("p_actor_device_id" "uuid", "p_module_id" "text", "p_resource_type" "text", "p_resource_id" "text", "p_scope" "text", "p_lease_token" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."release_resource_lease"("p_actor_device_id" "uuid", "p_module_id" "text", "p_resource_type" "text", "p_resource_id" "text", "p_scope" "text", "p_lease_token" "uuid") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "render_current_communication_draft"("p_source_type" "text", "p_source_id" "text", "p_purpose" "text", "p_current_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."render_current_communication_draft"("p_source_type" "text", "p_source_id" "text", "p_purpose" "text", "p_current_draft" "jsonb") FROM PUBLIC;
 
 
 --
@@ -23512,4 +23743,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict NFfwvYQGdTI1R4iQ8qz6PIhzWceV5DlvHheHpYhgJip3jcVVKwF33b6RihgNmCK
+\unrestrict tPh73Vgj3NcIz1gdUa1486LeaxUCeIdbSqmlK1mpACixfG1TqhF0HZYhLIq5Phf
