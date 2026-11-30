@@ -26,7 +26,7 @@ function candidateCommit(base,replacements={}){
 }
 const releaseBase=()=>candidateCommit(git(['rev-parse','HEAD']),{
   'tools/production-release/controlled-production-manifest.json':()=>fs.readFileSync(path.join(root,'tools/production-release/controlled-production-manifest.json'),'utf8'),
-  'supabase/migrations/20260920221928_canonical_platform_device_authority_reconciliation.sql':()=>fs.readFileSync(path.join(root,'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260920221928_canonical_platform_device_authority_reconciliation.sql'),'utf8'),
+  'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260920221928_canonical_platform_device_authority_reconciliation.sql':()=>fs.readFileSync(path.join(root,'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260920221928_canonical_platform_device_authority_reconciliation.sql'),'utf8'),
   'js/supabase/public-config.js':()=>fs.readFileSync(path.join(root,'js/supabase/public-config.js'),'utf8'),
   'service-worker.js':()=>fs.readFileSync(path.join(root,'service-worker.js'),'utf8'),
   'version.js':()=>fs.readFileSync(path.join(root,'version.js'),'utf8')
@@ -67,7 +67,7 @@ test('controlled Production requirements include approved Reservations and Platf
   assert.ok(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260908153405_reservations_v1_foundation.sql'));
   for(const name of ['20260909120000_reservations_platform_tenant_boundary_reconciliation.sql','20260909120555_production_validated_phase1c_variable_disambiguation.sql','20260909160000_reservations_conference_lifecycle_round1.sql','20260910120000_reservations_conference_scope_reconciliation.sql','20260910150000_reservations_legacy_organization_scope_retirement.sql','20260911120000_reservations_scope_partition_integrity.sql','20260912192000_platform_module_entry_access_gate.sql','20260913173000_module_permission_catalog_arabic_labels.sql'])assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes(`supabase/migration-archive/development-pre-canonical-reconciliation-20261104/${name}`));
   assert.ok(manifest.releaseRequirements.requiredHistoricalSourceFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260909120000_reservations_platform_tenant_boundary_reconciliation.sql'));
-  assert.ok(manifest.releaseRequirements.developmentOnlyMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'));
+  assert.ok(manifest.releaseRequirements.developmentOnlyMigrationFiles.includes('supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260913141000_platform_private_recovery_rls_hardening.sql'));
   assert.equal(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'),false);
   assert.equal(readiness.verifyManifest(),undefined);
 });
@@ -91,7 +91,7 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.deepEqual(incrementalPackage.executionEntries,incremental.entries);
   assert.equal(incrementalPackage.executionEntries.length,6);
   const authority=incrementalPackage.executionEntries.at(-1);
-  assert.equal(authority.sourceFile,'supabase/migrations/20260920221928_canonical_platform_device_authority_reconciliation.sql');
+  assert.equal(authority.sourceFile,'supabase/migration-archive/development-pre-canonical-reconciliation-20261104/20260920221928_canonical_platform_device_authority_reconciliation.sql');
   assert.match(authority.preconditionSql,/device_security_credentials_authorization_fk/);
   assert.match(authority.verificationSql,/device_security_credentials_platform_authorization_fk/);
   assert.match(authority.verificationSql,/device_authorization_admin_replacement_platform_device_fk' and not convalidated/);
