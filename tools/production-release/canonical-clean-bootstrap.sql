@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict OL52tTIJV6g4QJ0svuNMiK1owLFE8PgSPqX2Xk33eDFfUINtDVE3kZrmjbENMeh
+\restrict JkiJOOKq0lFDfKnRq8DEs6EyevMF8QdnIqQ7ocd6bMhdtvWenbN1OO5e2H071qf
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -944,6 +944,15 @@ when 'upsert_notification_push_subscription' then
     when 'update_public_registration_member_profile' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_expected_revision','p_member_key','p_full_name','p_phone','p_gender','p_date_of_birth','p_governorate','p_church','p_city_or_village','p_service_sector','p_service_sector_other']);
       return reservations_private.update_public_registration_member_profile(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_member_key')::uuid,p_args->>'p_full_name',p_args->>'p_phone',p_args->>'p_gender',nullif(p_args->>'p_date_of_birth','')::date,p_args->>'p_governorate',p_args->>'p_church',p_args->>'p_city_or_village',p_args->>'p_service_sector',p_args->>'p_service_sector_other');
+    when 'list_communication_intents' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id'],array['p_state']);
+      return platform_private.list_communication_intents(v_session.device_id,(p_args->>'p_event_id')::uuid,p_args->>'p_state');
+    when 'review_communication_intent' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_intent_id','p_expected_revision','p_action'],array['p_scheduled_for','p_draft']);
+      return platform_private.review_communication_intent(v_session.device_id,(p_args->>'p_intent_id')::uuid,(p_args->>'p_expected_revision')::bigint,p_args->>'p_action',nullif(p_args->>'p_scheduled_for','')::timestamptz,p_args->'p_draft');
+    when 'configure_communication_event_policy' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_expected_version','p_enabled','p_message_policy']);
+      return platform_private.configure_communication_event_policy(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_expected_version')::integer,(p_args->>'p_enabled')::boolean,p_args->'p_message_policy');
     when 'decide_public_registration_added_member' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_member_key','p_decision'],array['p_person_id','p_reason']);
       return reservations_private.decide_public_registration_added_member(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_member_key')::uuid,p_args->>'p_decision',nullif(p_args->>'p_person_id','')::uuid,p_args->>'p_reason');
@@ -1985,6 +1994,32 @@ end $$;
 
 
 --
+-- Name: communication_source_snapshot("text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."communication_source_snapshot"("p_source_type" "text", "p_source_id" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare payload jsonb;revision_value bigint;
+begin
+ if p_source_type='public_registration_request' then
+  select r.revision,jsonb_build_object('state',r.state,'decisionReason',r.decision_reason,'submittedPhone',r.submitted_phone,'bookingTypeId',r.booking_type_id) into revision_value,payload from reservations.public_registration_requests r where r.id=p_source_id::uuid;
+ elsif p_source_type in('booking','booking_type','payment_state','accommodation') then
+  select b.revision,jsonb_build_object('bookingTypeId',b.booking_type_id,'bookingTypeName',b.booking_type_name_snapshot,'price',b.price_snapshot,'lifecycleStatus',b.lifecycle_status,
+   'paymentState',(select jsonb_build_object('count',count(*),'amount',coalesce(sum(p.amount) filter(where p.status='active'),0),'latestChange',greatest(max(p.created_at),max(p.voided_at))) from reservations.payments p where p.booking_id=b.id),
+   'accommodation',(select coalesce(jsonb_agg(jsonb_build_object('roomId',o.room_id,'revision',o.revision) order by o.room_id),'[]'::jsonb)
+    from reservations.participants rp join public.conference_participations cp on cp.person_id=rp.person_id
+    join reservations.events re on re.id=b.event_id and re.conference_id=cp.conference_id
+    left join public.conference_accommodation_occupancies o on o.participation_id=cp.id where rp.id=b.participant_id))
+  into revision_value,payload from reservations.bookings b where b.id=p_source_id::uuid;
+ else raise exception 'COMMUNICATION_SOURCE_TYPE_UNSUPPORTED' using errcode='22023';end if;
+ if payload is null then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002';end if;
+ return jsonb_build_object('revision',revision_value,'fingerprint',encode(extensions.digest(convert_to(payload::text,'UTF8'),'sha256'),'hex'),'dependencies',payload);
+end $$;
+
+
+--
 -- Name: conference_accommodation_duration("uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2162,6 +2197,49 @@ CREATE FUNCTION "platform_private"."conference_room_is_assigned"("p_conference" 
     AS $$
  select exists(select 1 from public.conference_room_assignments a where a.conference_id=p_conference and a.room_id=p_room)
 $$;
+
+
+--
+-- Name: configure_communication_event_policy("uuid", "uuid", integer, boolean, "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."configure_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid", "p_expected_version" integer, "p_enabled" boolean, "p_message_policy" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare context jsonb;actor uuid;result platform.communication_event_policies%rowtype;
+begin
+ if jsonb_typeof(p_message_policy)<>'object' then raise exception 'COMMUNICATION_POLICY_INVALID' using errcode='22023';end if;
+ context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.configure');actor:=(context->>'actorUserId')::uuid;
+ insert into platform.communication_event_policies(event_id,enabled,review_required,auto_send,policy_version,message_policy,created_by,updated_by)
+ values((context->>'eventId')::uuid,p_enabled,true,false,1,p_message_policy,actor,actor)
+ on conflict(event_id) do update set enabled=excluded.enabled,review_required=true,auto_send=false,policy_version=platform.communication_event_policies.policy_version+1,message_policy=excluded.message_policy,updated_at=statement_timestamp(),updated_by=actor
+ where platform.communication_event_policies.policy_version=p_expected_version returning * into result;
+ if result.event_id is null then raise exception 'COMMUNICATION_POLICY_REVISION_CONFLICT' using errcode='40001';end if;
+ return jsonb_build_object('eventId',result.event_id,'enabled',result.enabled,'reviewRequired',result.review_required,'autoSend',result.auto_send,'policyVersion',result.policy_version,'messagePolicy',result.message_policy);
+end $$;
+
+
+--
+-- Name: create_communication_intent("uuid", "uuid", "text", "text", "text", "uuid", "text", "text", "text", "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") RETURNS "uuid"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare snapshot jsonb;intent_id uuid;version_value integer;
+begin
+ if p_channel not in('whatsapp','sms','email') or jsonb_typeof(p_draft)<>'object' then raise exception 'COMMUNICATION_INTENT_INVALID' using errcode='22023';end if;
+ snapshot:=platform_private.communication_source_snapshot(p_source_type,p_source_id);select coalesce(policy_version,1) into version_value from platform.communication_event_policies where event_id=p_event_id;version_value:=coalesce(version_value,1);
+ insert into platform.communication_intents(event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,source_revision,dependency_fingerprint,operation_identity,normalized_destination,intended_channel,message_purpose,draft_render_data,policy_version)
+ values(p_event_id,p_notification_event_id,p_destination_id,p_source_type,p_source_id,(snapshot->>'revision')::bigint,snapshot->>'fingerprint',p_operation_identity,lower(btrim(p_normalized_destination)),p_channel,p_purpose,p_draft,version_value)
+ on conflict(notification_event_id,normalized_destination,intended_channel,policy_version) do nothing returning id into intent_id;
+ if intent_id is null then select id into intent_id from platform.communication_intents where notification_event_id=p_notification_event_id and normalized_destination=lower(btrim(p_normalized_destination)) and intended_channel=p_channel and policy_version=version_value;end if;
+ insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason)
+ select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,'created' from platform.communication_intents i where i.id=intent_id on conflict do nothing;
+ return intent_id;
+end $$;
 
 
 --
@@ -2704,6 +2782,23 @@ CREATE FUNCTION "platform_private"."is_prepared_jpeg_data_url"("p_value" "text")
   select p_value~'^data:image/jpeg;base64,[A-Za-z0-9+/]+={0,2}$'
     and length(p_value)<=2097180
 $_$;
+
+
+--
+-- Name: list_communication_intents("uuid", "uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text" DEFAULT NULL::"text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare context jsonb;result jsonb;
+begin
+ context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
+ select coalesce(jsonb_agg(jsonb_build_object('intentId',i.id,'notificationEventId',i.notification_event_id,'sourceAggregateType',i.source_aggregate_type,'sourceAggregateId',i.source_aggregate_id,'sourceRevision',i.source_revision,'dependencyFingerprint',i.dependency_fingerprint,'destination',i.normalized_destination,'channel',i.intended_channel,'messagePurpose',i.message_purpose,'draft',i.draft_render_data,'reviewState',i.review_state,'scheduledFor',i.scheduled_for,'policyVersion',i.policy_version,'reviewRevision',i.review_revision,'createdAt',i.created_at,'updatedAt',i.updated_at) order by i.created_at,i.id),'[]'::jsonb) into result
+ from platform.communication_intents i where i.event_id=(context->>'eventId')::uuid and(p_state is null or i.review_state=p_state);
+ return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
+end $$;
 
 
 --
@@ -3568,6 +3663,24 @@ end$$;
 
 
 --
+-- Name: review_communication_intent("uuid", "uuid", bigint, "text", timestamp with time zone, "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."review_communication_intent"("p_device_id" "uuid", "p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_scheduled_for" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_draft" "jsonb" DEFAULT NULL::"jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare event_value uuid;context jsonb;permission_value text;
+begin
+ select event_id into event_value from platform.communication_intents where id=p_intent_id;
+ if event_value is null then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002';end if;
+ permission_value:=case when p_action='approve' then 'reservations.communication.send' else 'reservations.communication.manage' end;
+ context:=reservations_private.resolve_event_scope(p_device_id,event_value,permission_value);
+ return platform_private.transition_communication_intent(p_intent_id,p_expected_revision,p_action,(context->>'actorUserId')::uuid,p_scheduled_for,p_draft);
+end $$;
+
+
+--
 -- Name: revoke_permission_grant("uuid", "uuid", "uuid", "text", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -3988,21 +4101,13 @@ CREATE FUNCTION "platform_private"."stage_public_registration_decision_notificat
     AS $$
 declare v_event_id uuid;v_title text;v_body text;v_target text;v_dedupe text;v_destination_id uuid;v_public_id uuid;
 begin
- if new.state not in('approved','rejected','waitlisted') or new.state is not distinct from old.state then return new;end if;
- select c.public_id into v_public_id from reservations.public_registration_channels c where c.id=new.channel_id;
- v_title:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;
- v_body:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
- v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||new.request_reference;
- v_dedupe:='public-registration-decision:'||new.id::text||':'||new.revision::text;
+ if new.state not in('approved','rejected','waitlisted') or new.state is not distinct from old.state then return new;end if;select c.public_id into v_public_id from reservations.public_registration_channels c where c.id=new.channel_id;
+ v_title:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل' when 'rejected' then 'تم رفض طلب التسجيل' else 'تم وضع طلب التسجيل في قائمة الانتظار' end;v_body:=case new.state when 'approved' then 'تم اعتماد طلب التسجيل الخاص بك.' when 'rejected' then 'تم رفض طلب التسجيل الخاص بك.' else 'تم وضع طلب التسجيل الخاص بك في قائمة الانتظار.' end;
+ v_target:='./public-registration.html?event='||v_public_id::text||'&requestReference='||new.request_reference;v_dedupe:='public-registration-decision:'||new.id::text||':'||new.revision::text;
  insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key) values('public_registration.decision','reservations','public_registration_request',new.id::text,'event',new.event_id::text,v_title,v_body,v_target,v_dedupe) on conflict(dedupe_key) do update set dedupe_key=excluded.dedupe_key returning id into v_event_id;
- insert into platform.notification_destinations(notification_event_id,destination_kind,destination) values(v_event_id,'phone',new.submitted_phone) on conflict do nothing;
- select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=new.submitted_phone;
- insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel) values(v_event_id,v_destination_id,'whatsapp'),(v_event_id,v_destination_id,'sms') on conflict do nothing;
- insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id)
- select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=new.id and s.active on conflict do nothing;
- insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)
- select v_event_id,d.id,'web_push' from platform.notification_destinations d where d.notification_event_id=v_event_id and d.destination_kind='applicant_push_subscription' on conflict do nothing;
- return new;
+ if nullif(btrim(new.submitted_phone),'') is not null then insert into platform.notification_destinations(notification_event_id,destination_kind,destination) values(v_event_id,'phone',new.submitted_phone) on conflict do nothing;select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=new.submitted_phone;perform platform_private.create_communication_intent(v_event_id,new.event_id,'public_registration_request',new.id::text,v_dedupe,v_destination_id,new.submitted_phone,'whatsapp','registration.'||new.state,jsonb_build_object('title',v_title,'body',v_body,'targetUrl',v_target));end if;
+ insert into platform.notification_destinations(notification_event_id,destination_kind,applicant_push_subscription_id) select v_event_id,'applicant_push_subscription',s.id from platform.notification_applicant_push_subscriptions s where s.request_id=new.id and s.active on conflict do nothing;
+ insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel) select v_event_id,d.id,'web_push' from platform.notification_destinations d where d.notification_event_id=v_event_id and d.destination_kind='applicant_push_subscription' on conflict do nothing;return new;
 end $$;
 
 
@@ -4154,6 +4259,33 @@ begin
     end loop;
   end if;
   return new;
+end $$;
+
+
+--
+-- Name: transition_communication_intent("uuid", bigint, "text", "uuid", timestamp with time zone, "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."transition_communication_intent"("p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_actor" "uuid", "p_scheduled_for" timestamp with time zone DEFAULT NULL::timestamp with time zone, "p_draft" "jsonb" DEFAULT NULL::"jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare i platform.communication_intents%rowtype;snapshot jsonb;target_state text;next_draft jsonb;
+begin
+ select * into i from platform.communication_intents where id=p_intent_id for update;if not found then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002';end if;
+ if i.review_revision<>p_expected_revision then raise exception 'COMMUNICATION_INTENT_REVISION_CONFLICT' using errcode='40001';end if;snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
+ if p_action='approve' then if i.review_state<>'pending_review' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;if (snapshot->>'revision')::bigint<>i.source_revision or snapshot->>'fingerprint'<>i.dependency_fingerprint then target_state:='stale';else target_state:='ready';end if;
+ elsif p_action='postpone' then if i.review_state<>'pending_review' or p_scheduled_for is null or p_scheduled_for<=statement_timestamp() then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='postponed';
+ elsif p_action='resume' then if i.review_state<>'postponed' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
+ elsif p_action='cancel' then if i.review_state not in('pending_review','postponed','ready','stale') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='cancelled';
+ elsif p_action='regenerate' then if i.review_state<>'stale' or jsonb_typeof(p_draft)<>'object' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
+ else raise exception 'COMMUNICATION_REVIEW_ACTION_INVALID' using errcode='22023';end if;
+ next_draft:=case when p_action='regenerate' then p_draft else i.draft_render_data end;
+ update platform.communication_intents set review_state=target_state,scheduled_for=case when target_state='postponed' then p_scheduled_for else null end,source_revision=case when p_action='regenerate' then (snapshot->>'revision')::bigint else source_revision end,
+ dependency_fingerprint=case when p_action='regenerate' then snapshot->>'fingerprint' else dependency_fingerprint end,draft_render_data=next_draft,review_revision=review_revision+1,updated_at=statement_timestamp(),updated_by=p_actor,
+ reviewed_at=case when target_state='ready' then statement_timestamp() else reviewed_at end,reviewed_by=case when target_state='ready' then p_actor else reviewed_by end,cancelled_at=case when target_state='cancelled' then statement_timestamp() else null end,cancellation_reason=case when target_state='cancelled' then 'review_cancelled' else null end where id=i.id returning * into i;
+ insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,changed_by,change_reason) values(i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,p_actor,p_action);
+ return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision);
 end $$;
 
 
@@ -11838,6 +11970,105 @@ CREATE TABLE "platform"."audit_events" (
 
 
 --
+-- Name: communication_event_policies; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."communication_event_policies" (
+    "event_id" "uuid" NOT NULL,
+    "enabled" boolean DEFAULT false NOT NULL,
+    "review_required" boolean DEFAULT true NOT NULL,
+    "auto_send" boolean DEFAULT false NOT NULL,
+    "policy_version" integer DEFAULT 1 NOT NULL,
+    "message_policy" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "created_by" "uuid",
+    "updated_by" "uuid",
+    CONSTRAINT "communication_event_policies_check" CHECK (("review_required" AND (NOT "auto_send"))),
+    CONSTRAINT "communication_event_policies_message_policy_check" CHECK (("jsonb_typeof"("message_policy") = 'object'::"text")),
+    CONSTRAINT "communication_event_policies_policy_version_check" CHECK (("policy_version" >= 1))
+);
+
+ALTER TABLE ONLY "platform"."communication_event_policies" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: communication_intent_versions; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."communication_intent_versions" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "intent_id" "uuid" NOT NULL,
+    "review_revision" bigint NOT NULL,
+    "review_state" "text" NOT NULL,
+    "source_revision" bigint NOT NULL,
+    "dependency_fingerprint" "text" NOT NULL,
+    "draft_render_data" "jsonb" NOT NULL,
+    "changed_by" "uuid",
+    "change_reason" "text" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    CONSTRAINT "communication_intent_versions_change_reason_check" CHECK ((("char_length"("change_reason") >= 1) AND ("char_length"("change_reason") <= 240))),
+    CONSTRAINT "communication_intent_versions_dependency_fingerprint_check" CHECK (("dependency_fingerprint" ~ '^[0-9a-f]{64}$'::"text")),
+    CONSTRAINT "communication_intent_versions_draft_render_data_check" CHECK (("jsonb_typeof"("draft_render_data") = 'object'::"text")),
+    CONSTRAINT "communication_intent_versions_review_revision_check" CHECK (("review_revision" >= 1)),
+    CONSTRAINT "communication_intent_versions_review_state_check" CHECK (("review_state" = ANY (ARRAY['pending_review'::"text", 'postponed'::"text", 'stale'::"text", 'ready'::"text", 'cancelled'::"text"]))),
+    CONSTRAINT "communication_intent_versions_source_revision_check" CHECK (("source_revision" >= 1))
+);
+
+ALTER TABLE ONLY "platform"."communication_intent_versions" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: communication_intents; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."communication_intents" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "event_id" "uuid" NOT NULL,
+    "notification_event_id" "uuid" NOT NULL,
+    "destination_id" "uuid",
+    "source_aggregate_type" "text" NOT NULL,
+    "source_aggregate_id" "text" NOT NULL,
+    "source_revision" bigint NOT NULL,
+    "dependency_fingerprint" "text" NOT NULL,
+    "operation_identity" "text" NOT NULL,
+    "normalized_destination" "text" NOT NULL,
+    "intended_channel" "text" NOT NULL,
+    "message_purpose" "text" NOT NULL,
+    "draft_render_data" "jsonb" NOT NULL,
+    "review_state" "text" DEFAULT 'pending_review'::"text" NOT NULL,
+    "scheduled_for" timestamp with time zone,
+    "policy_version" integer DEFAULT 1 NOT NULL,
+    "review_revision" bigint DEFAULT 1 NOT NULL,
+    "created_by" "uuid",
+    "updated_by" "uuid",
+    "reviewed_by" "uuid",
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "reviewed_at" timestamp with time zone,
+    "cancelled_at" timestamp with time zone,
+    "cancellation_reason" "text",
+    CONSTRAINT "communication_intents_cancellation_reason_check" CHECK ((("cancellation_reason" IS NULL) OR (("char_length"("cancellation_reason") >= 1) AND ("char_length"("cancellation_reason") <= 240)))),
+    CONSTRAINT "communication_intents_check" CHECK ((("review_state" = 'postponed'::"text") = ("scheduled_for" IS NOT NULL))),
+    CONSTRAINT "communication_intents_check1" CHECK ((("review_state" = 'cancelled'::"text") = ("cancelled_at" IS NOT NULL))),
+    CONSTRAINT "communication_intents_dependency_fingerprint_check" CHECK (("dependency_fingerprint" ~ '^[0-9a-f]{64}$'::"text")),
+    CONSTRAINT "communication_intents_draft_render_data_check" CHECK (("jsonb_typeof"("draft_render_data") = 'object'::"text")),
+    CONSTRAINT "communication_intents_intended_channel_check" CHECK (("intended_channel" = ANY (ARRAY['whatsapp'::"text", 'sms'::"text", 'email'::"text"]))),
+    CONSTRAINT "communication_intents_message_purpose_check" CHECK (("message_purpose" ~ '^[a-z][a-z0-9_.-]{2,80}$'::"text")),
+    CONSTRAINT "communication_intents_normalized_destination_check" CHECK ((("char_length"("normalized_destination") >= 3) AND ("char_length"("normalized_destination") <= 320))),
+    CONSTRAINT "communication_intents_operation_identity_check" CHECK ((("char_length"("operation_identity") >= 1) AND ("char_length"("operation_identity") <= 240))),
+    CONSTRAINT "communication_intents_policy_version_check" CHECK (("policy_version" >= 1)),
+    CONSTRAINT "communication_intents_review_revision_check" CHECK (("review_revision" >= 1)),
+    CONSTRAINT "communication_intents_review_state_check" CHECK (("review_state" = ANY (ARRAY['pending_review'::"text", 'postponed'::"text", 'stale'::"text", 'ready'::"text", 'cancelled'::"text"]))),
+    CONSTRAINT "communication_intents_source_aggregate_id_check" CHECK ((("char_length"("source_aggregate_id") >= 1) AND ("char_length"("source_aggregate_id") <= 200))),
+    CONSTRAINT "communication_intents_source_aggregate_type_check" CHECK (("source_aggregate_type" ~ '^[a-z][a-z0-9_.-]{2,80}$'::"text")),
+    CONSTRAINT "communication_intents_source_revision_check" CHECK (("source_revision" >= 1))
+);
+
+ALTER TABLE ONLY "platform"."communication_intents" FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: device_key_bindings; Type: TABLE; Schema: platform; Owner: -
 --
 
@@ -11935,10 +12166,12 @@ CREATE TABLE "platform"."notification_channel_deliveries" (
     "last_error_code" "text",
     "provider_message_id" "text",
     "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "cancelled_at" timestamp with time zone,
+    "cancellation_reason" "text",
     CONSTRAINT "notification_channel_deliveries_attempt_count_check" CHECK (("attempt_count" >= 0)),
     CONSTRAINT "notification_channel_deliveries_channel_check" CHECK (("channel" = ANY (ARRAY['web_push'::"text", 'whatsapp'::"text", 'sms'::"text", 'email'::"text"]))),
     CONSTRAINT "notification_channel_deliveries_check" CHECK ((("lease_token" IS NULL) = ("lease_expires_at" IS NULL))),
-    CONSTRAINT "notification_channel_deliveries_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'failed'::"text", 'expired'::"text"])))
+    CONSTRAINT "notification_channel_deliveries_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'failed'::"text", 'expired'::"text", 'cancelled'::"text"])))
 );
 
 ALTER TABLE ONLY "platform"."notification_channel_deliveries" FORCE ROW LEVEL SECURITY;
@@ -14395,6 +14628,54 @@ ALTER TABLE ONLY "platform"."audit_events"
 
 
 --
+-- Name: communication_event_policies communication_event_policies_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_event_policies"
+    ADD CONSTRAINT "communication_event_policies_pkey" PRIMARY KEY ("event_id");
+
+
+--
+-- Name: communication_intent_versions communication_intent_versions_intent_id_review_revision_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intent_versions"
+    ADD CONSTRAINT "communication_intent_versions_intent_id_review_revision_key" UNIQUE ("intent_id", "review_revision");
+
+
+--
+-- Name: communication_intent_versions communication_intent_versions_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intent_versions"
+    ADD CONSTRAINT "communication_intent_versions_pkey" PRIMARY KEY ("id");
+
+
+--
+-- Name: communication_intents communication_intents_notification_event_id_normalized_dest_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_notification_event_id_normalized_dest_key" UNIQUE ("notification_event_id", "normalized_destination", "intended_channel", "policy_version");
+
+
+--
+-- Name: communication_intents communication_intents_operation_identity_normalized_destina_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_operation_identity_normalized_destina_key" UNIQUE ("operation_identity", "normalized_destination", "intended_channel", "policy_version");
+
+
+--
+-- Name: communication_intents communication_intents_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_pkey" PRIMARY KEY ("id");
+
+
+--
 -- Name: device_key_bindings device_key_bindings_device_id_public_key_thumbprint_key; Type: CONSTRAINT; Schema: platform; Owner: -
 --
 
@@ -16080,6 +16361,20 @@ CREATE INDEX "audit_events_entity_time_idx" ON "platform"."audit_events" USING "
 
 
 --
+-- Name: communication_intents_event_review_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "communication_intents_event_review_idx" ON "platform"."communication_intents" USING "btree" ("event_id", "review_state", "scheduled_for", "created_at");
+
+
+--
+-- Name: communication_intents_source_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "communication_intents_source_idx" ON "platform"."communication_intents" USING "btree" ("source_aggregate_type", "source_aggregate_id");
+
+
+--
 -- Name: device_authorizations_device_idx; Type: INDEX; Schema: platform; Owner: -
 --
 
@@ -17025,6 +17320,94 @@ ALTER TABLE ONLY "platform"."audit_events"
 
 ALTER TABLE ONLY "platform"."audit_events"
     ADD CONSTRAINT "audit_events_subject_user_id_fkey" FOREIGN KEY ("subject_user_id") REFERENCES "platform"."profiles"("user_id") ON DELETE SET NULL;
+
+
+--
+-- Name: communication_event_policies communication_event_policies_created_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_event_policies"
+    ADD CONSTRAINT "communication_event_policies_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_event_policies communication_event_policies_event_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_event_policies"
+    ADD CONSTRAINT "communication_event_policies_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "reservations"."events"("id") ON DELETE CASCADE;
+
+
+--
+-- Name: communication_event_policies communication_event_policies_updated_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_event_policies"
+    ADD CONSTRAINT "communication_event_policies_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intent_versions communication_intent_versions_changed_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intent_versions"
+    ADD CONSTRAINT "communication_intent_versions_changed_by_fkey" FOREIGN KEY ("changed_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intent_versions communication_intent_versions_intent_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intent_versions"
+    ADD CONSTRAINT "communication_intent_versions_intent_id_fkey" FOREIGN KEY ("intent_id") REFERENCES "platform"."communication_intents"("id") ON DELETE CASCADE;
+
+
+--
+-- Name: communication_intents communication_intents_created_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_created_by_fkey" FOREIGN KEY ("created_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intents communication_intents_destination_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_destination_id_fkey" FOREIGN KEY ("destination_id") REFERENCES "platform"."notification_destinations"("id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intents communication_intents_event_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "reservations"."events"("id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intents communication_intents_notification_event_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_notification_event_id_fkey" FOREIGN KEY ("notification_event_id") REFERENCES "platform"."notification_events"("id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intents communication_intents_reviewed_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_reviewed_by_fkey" FOREIGN KEY ("reviewed_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: communication_intents communication_intents_updated_by_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."communication_intents"
+    ADD CONSTRAINT "communication_intents_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
 
 
 --
@@ -19521,6 +19904,24 @@ CREATE POLICY "audit_events_select_platform_auditor" ON "platform"."audit_events
 
 
 --
+-- Name: communication_event_policies; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."communication_event_policies" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: communication_intent_versions; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."communication_intent_versions" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: communication_intents; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."communication_intents" ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: user_device_authorizations device_authorizations_select_self_or_platform_viewer; Type: POLICY; Schema: platform; Owner: -
 --
 
@@ -20549,6 +20950,13 @@ REVOKE ALL ON FUNCTION "platform_private"."clear_conference_room_key_on_stay_mov
 
 
 --
+-- Name: FUNCTION "communication_source_snapshot"("p_source_type" "text", "p_source_id" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."communication_source_snapshot"("p_source_type" "text", "p_source_id" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "conference_accommodation_duration"("p_conference" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -20616,6 +21024,20 @@ REVOKE ALL ON FUNCTION "platform_private"."conference_room_has_capacity"("p_conf
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."conference_room_is_assigned"("p_conference" "uuid", "p_room" "uuid") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "configure_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid", "p_expected_version" integer, "p_enabled" boolean, "p_message_policy" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."configure_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid", "p_expected_version" integer, "p_enabled" boolean, "p_message_policy" "jsonb") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") FROM PUBLIC;
 
 
 --
@@ -20773,6 +21195,13 @@ REVOKE ALL ON FUNCTION "platform_private"."is_canonical_platform_owner"("p_user_
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."is_prepared_jpeg_data_url"("p_value" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text") FROM PUBLIC;
 
 
 --
@@ -21043,6 +21472,13 @@ REVOKE ALL ON FUNCTION "platform_private"."retire_notification_push_subscription
 
 
 --
+-- Name: FUNCTION "review_communication_intent"("p_device_id" "uuid", "p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_scheduled_for" timestamp with time zone, "p_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."review_communication_intent"("p_device_id" "uuid", "p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_scheduled_for" timestamp with time zone, "p_draft" "jsonb") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "revoke_permission_grant"("p_actor" "uuid", "p_device" "uuid", "p_grant" "uuid", "p_reason" "text", "p_operation_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -21118,6 +21554,13 @@ REVOKE ALL ON FUNCTION "platform_private"."stage_public_registration_request_not
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."sync_guardian_linked_child_stays"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "transition_communication_intent"("p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_actor" "uuid", "p_scheduled_for" timestamp with time zone, "p_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."transition_communication_intent"("p_intent_id" "uuid", "p_expected_revision" bigint, "p_action" "text", "p_actor" "uuid", "p_scheduled_for" timestamp with time zone, "p_draft" "jsonb") FROM PUBLIC;
 
 
 --
@@ -22879,4 +23322,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict OL52tTIJV6g4QJ0svuNMiK1owLFE8PgSPqX2Xk33eDFfUINtDVE3kZrmjbENMeh
+\unrestrict JkiJOOKq0lFDfKnRq8DEs6EyevMF8QdnIqQ7ocd6bMhdtvWenbN1OO5e2H071qf
