@@ -1012,3 +1012,20 @@ The internal notification system is not declared CLOSED until all of the followi
 - Notification unread semantics remain unchanged and canonical: request state transitions do not mark inbox items read. Bell-item opening or Browser Push opening owns the durable read transition.
 - Main, Production, Supabase Production, and Vercel remain untouched.
 - User acceptance remaining: visually confirm the clearer tracking header and verify a waitlisted request no longer offers «قائمة انتظار» again while still permitting approval/rejection.
+
+
+## 2026-12-01 — Canonical communication phone destination normalization
+
+- Scope remains Development only. `main` and Production were not touched.
+- Supabase Development project: `gppwltrifgfxrkzvvxoe`.
+- Added migration `20261201051039_platform_communication_phone_destination_normalization.sql`.
+- Person Bank contract is unchanged: `platform_private.person_phone_key(text)` still preserves business values and does not infer country codes.
+- External communication destinations now use `platform_private.normalize_communication_phone_destination(text)` before invitation destination/intent creation.
+- Egyptian local mobile input is accepted canonically: `01277818064`, `201277818064`, `+201277818064`, `00201277818064`, and Arabic-digit `٠١٢٧٧٨١٨٠٦٤` all normalize to `+201277818064`.
+- Helper EXECUTE is revoked from `PUBLIC`, `anon`, and `authenticated`; `service_role` retains execution for the protected backend route.
+- `stage_public_registration_invitation` stores the canonical destination in `notification_destinations` and passes the same canonical value to `communication_intents`.
+- Reservations UI accepts the natural local form and displays placeholder `01XXXXXXXXX`.
+- Reservations source commits in this unit: `269f28bb0b28b33928ecbfccdac105612d731681`, `0bc2115064345d9ca13c883e1573c0650ea9af46`.
+- Platform commits before this handoff entry: migration `e0ff8346c1581df05f1601ad529194011af1298a`, regression `e5a792f3e0aee0a2716c860533b3093ad0a789dd`.
+- Live normalization and ACL verification passed. Security Advisor reported the existing RLS-with-no-direct-policy pattern and pre-existing public SECURITY DEFINER warnings; no new finding was introduced by this helper.
+- CI/official Reservations artifact/Development Preview are intentionally NOT claimed complete yet: GitHub Actions did not create workflow runs for the connector-created commits in this session. Do not integrate a generated Reservations artifact or promote Preview until exact-SHA CI provenance exists.
