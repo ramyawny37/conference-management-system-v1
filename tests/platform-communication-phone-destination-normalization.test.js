@@ -1,0 +1,10 @@
+const fs=require('fs');const assert=require('assert');
+const sql=fs.readFileSync('supabase/migrations/20261201051039_platform_communication_phone_destination_normalization.sql','utf8');
+assert.match(sql,/normalize_communication_phone_destination/);
+assert.match(sql,/\^01\[0125\]\[0-9\]\{8\}\$/);
+assert.match(sql,/v_value:='\+20'\|\|pg_catalog\.substr\(v_value,2\)/);
+assert.match(sql,/v_phone:=platform_private\.normalize_communication_phone_destination\(p_phone\)/);
+assert.match(sql,/notification_destinations\(notification_event_id,destination_kind,destination\)[\s\S]*v_phone/);
+assert.match(sql,/create_staged_communication_intent[\s\S]*v_phone,'whatsapp'/);
+assert.match(sql,/revoke all on function platform_private\.normalize_communication_phone_destination\(text\) from public,anon,authenticated/);
+console.log('communication phone destination normalization contract: ok');
