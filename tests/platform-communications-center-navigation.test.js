@@ -5,6 +5,6 @@ const module=fs.readFileSync('modules/reservations/reservations-module.js','utf8
 assert.match(html,/data-platform-route="\/reservations\/communications">مركز التواصل<\/button>/);
 assert.match(module,/\/communications/);
 assert.match(module,/data-ui:"communications-center"|communications-center/);
-assert.match(sw,/development-source-4a37a598fec0-communications-center-v1/);
+assert.match(sw,/development-source-4a37a598fec0-design-foundation-v1/);
 assert.match(sw,/\.\/index\.html/);
 console.log('platform communications center navigation contract passed');
