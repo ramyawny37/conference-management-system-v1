@@ -4,7 +4,7 @@ begin;
 set local session_replication_role=replica;
 
 insert into platform.profiles(user_id,display_name,account_status)
-values('40000000-0000-0000-0000-000000000002','Phase 1 reviewer','active');
+values('40000000-0000-0000-0000-000000000002','Phase 1 reviewer','approved');
 
 insert into reservations.events(
   id,name,start_date,end_date,created_by,updated_by,conference_id,scope_type,scope_partition_id
