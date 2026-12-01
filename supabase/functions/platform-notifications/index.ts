@@ -16,7 +16,7 @@ async function handleMetaWebhook(req:Request){
   const ts=String(s?.timestamp||'').trim(),providerTimestamp=/^\d+$/.test(ts)?new Date(Number(ts)*1000).toISOString():'',errorCode=String(s?.errors?.[0]?.code||'');
   const fingerprint=await sha256Hex(raw+'|'+providerMessageId+'|'+providerStatus+'|'+ts);
   const r=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId,providerStatus,providerTimestamp,errorCode,payloadFingerprint:fingerprint}});
-  if(r.error){if(String(r.error.code||'')==='P0002'){ignored++;continue}throw r.error}recorded++;
+  if(r.error){if(String(r.error.code||'')==='P0002')return json(503,{ok:false,error:{code:'META_WHATSAPP_RECEIPT_NOT_LINKED'}});throw r.error}recorded++;
  }
  return json(200,{ok:true,data:{recorded,ignored}});
 }
