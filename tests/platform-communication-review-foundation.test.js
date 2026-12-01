@@ -29,5 +29,5 @@ assert.doesNotMatch(operations,/grant execute .*anon|grant execute .*authenticat
 assert.match(foundationGate,/\('platform',23,0\)/);
 assert.match(parityGate,/\('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'\)/);
 assert.match(parityGate,/\('columns',1322::bigint,'bba3cf20824fdc28972bc80012182b80'\)/);
-assert.match(parityGate,/\('functions',338::bigint,'299da7481a06e37b06579d952395e745'\)/);
+assert.match(parityGate,/\('functions',338::bigint,'028040ca2750e73e8cdfff36be04902f'\)/);
 console.log('platform communication review foundation contract: PASS');

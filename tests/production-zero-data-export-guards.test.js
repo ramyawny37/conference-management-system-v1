@@ -188,7 +188,7 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural and access parity are pinned to canonical communication phone normalization', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',338::bigint,'299da7481a06e37b06579d952395e745'\)/);
+  assert.match(parity, /\('functions',338::bigint,'028040ca2750e73e8cdfff36be04902f'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
   assert.match(accessParity, /actual_count<>345/);
   assert.match(accessParity, /74511700a15aaa330dc26da2096242aa/);
