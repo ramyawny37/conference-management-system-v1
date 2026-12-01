@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261201170000_platform_communication_delivery_tracking_projection.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261201155102_platform_communication_delivery_tracking_projection.sql','utf8');
 assert.match(migration,/left join lateral/);
 for(const field of ['deliveryStatus','deliveryAttemptCount','sentAt','deliveredAt','readAt','deliveryErrorCode'])assert.match(migration,new RegExp("'" + field + "'"));
 assert.match(migration,/d\.notification_event_id=i\.notification_event_id/);
