@@ -34,9 +34,9 @@ BEGIN
     UNION ALL SELECT 'policies',count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) FROM policies
   ), expected(kind,objects,digest) AS (
     VALUES
-    ('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'),
-    ('columns',1322::bigint,'bba3cf20824fdc28972bc80012182b80'),
-    ('functions',337::bigint,'b55fd376fc0a297239c55581aba27cee'),
+    ('relations',104::bigint,'cf051d68e58f200c5bd6ce9b633e7caf'),
+    ('columns',1330::bigint,'ebc6003da66d54a13872c64c366c50ce'),
+    ('functions',337::bigint,'cb0fe9d98df7e3475db55e2f2c6563d4'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')

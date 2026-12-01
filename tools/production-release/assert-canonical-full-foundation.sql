@@ -1,6 +1,6 @@
 -- FAIL-CLOSED, read-only verification. Run with psql -v ON_ERROR_STOP=1.
 -- Only after a clean bootstrap in a disposable Supabase-compatible database.
--- Expected counts are current Development foundation counts; platform=23 includes the canonical communication review tables. Structural fingerprints remain authoritative and are updated with the same Development schema change.
+-- Expected counts are current Development foundation counts; platform=24 includes the canonical communication review tables. Structural fingerprints remain authoritative and are updated with the same Development schema change.
 DO $foundation_acceptance$
 DECLARE
   mismatch_count integer;
@@ -8,7 +8,7 @@ DECLARE
   unprotected_tables text;
 BEGIN
   WITH expected(schema_name,tables,views) AS (
-    VALUES ('public',46,0),('platform',23,0),('platform_private',11,0),
+    VALUES ('public',46,0),('platform',24,0),('platform_private',11,0),
            ('reservations',20,2),('reservations_private',1,0)
   ), actual AS (
     SELECT n.nspname::text schema_name,
