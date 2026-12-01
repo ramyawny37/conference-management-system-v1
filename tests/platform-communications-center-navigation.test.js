@@ -1,4 +1,5 @@
-const fs=require('fs'),assert=require('assert');
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
 const sw=fs.readFileSync('service-worker.js','utf8');
 const module=fs.readFileSync('modules/reservations/reservations-module.js','utf8');
