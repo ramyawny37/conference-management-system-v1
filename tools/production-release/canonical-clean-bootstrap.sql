@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict QFvewMtHCIkoje7OB96hFYcK7XadjnipUYSWaRARQfZhuFOq946wk2PgxyTvYbC
+\restrict B68rSwwAyVhnxTrLlIk9AgJYAKfC8KhDPRnkj6rtRHPFkapahLKSkFWTyynbdCA
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2880,6 +2880,32 @@ $_$;
 
 
 --
+-- Name: hold_uncertain_whatsapp_submission(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."hold_uncertain_whatsapp_submission"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if new.channel='whatsapp'
+     and new.lease_token is not null
+     and old.lease_token is null
+     and old.status in('pending','failed') then
+    new.status:='submission_uncertain';
+    new.next_attempt_at:=null;
+  elsif new.channel='whatsapp'
+     and new.status='failed'
+     and new.last_error_code='META_WHATSAPP_SUBMISSION_UNCERTAIN' then
+    new.status:='submission_uncertain';
+    new.next_attempt_at:=null;
+  end if;
+  return new;
+end
+$$;
+
+
+--
 -- Name: inherit_conference_accommodation_arrival(); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2960,6 +2986,7 @@ declare
 begin
   context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
   perform platform_private.refresh_communication_intent_states((context->>'eventId')::uuid);
+
   select coalesce(jsonb_agg(jsonb_build_object(
     'intentId',i.id,
     'notificationEventId',i.notification_event_id,
@@ -2986,11 +3013,28 @@ begin
     'updatedAt',i.updated_at,
     'reviewedAt',i.reviewed_at,
     'cancelledAt',i.cancelled_at,
-    'cancellationReason',i.cancellation_reason
-  ) order by i.created_at desc,i.id),'[]'::jsonb) into result
+    'cancellationReason',i.cancellation_reason,
+    'deliveryStatus',delivery.status,
+    'deliveryAttemptCount',coalesce(delivery.attempt_count,0),
+    'sentAt',delivery.sent_at,
+    'deliveredAt',delivery.delivered_at,
+    'readAt',delivery.read_at,
+    'deliveryErrorCode',delivery.last_error_code
+  ) order by i.created_at desc,i.id),'[]'::jsonb)
+  into result
   from platform.communication_intents i
+  left join lateral (
+    select d.status,d.attempt_count,d.sent_at,d.delivered_at,d.read_at,d.last_error_code
+    from platform.notification_channel_deliveries d
+    where d.notification_event_id=i.notification_event_id
+      and d.destination_id=i.destination_id
+      and d.channel=i.intended_channel
+    order by d.created_at desc,d.id
+    limit 1
+  ) delivery on true
   where i.event_id=(context->>'eventId')::uuid
     and (p_state is null or i.review_state=p_state);
+
   return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
 end
 $$;
@@ -3230,6 +3274,59 @@ begin
   on conflict(user_id) do nothing;
   return new;
 end; $$;
+
+
+--
+-- Name: reconcile_notification_provider_receipt(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."reconcile_notification_provider_receipt"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  latest_status text;
+  latest_error text;
+  sent_time timestamptz;
+  delivered_time timestamptz;
+  read_time timestamptz;
+begin
+  select r.provider_status,r.error_code
+    into latest_status,latest_error
+  from platform.notification_delivery_provider_receipts r
+  where r.delivery_id=new.delivery_id
+  order by coalesce(r.provider_timestamp,r.created_at) desc,
+    case r.provider_status when 'read' then 4 when 'delivered' then 3 when 'sent' then 2 when 'failed' then 1 else 0 end desc,
+    r.created_at desc,r.id desc
+  limit 1;
+
+  select
+    min(coalesce(r.provider_timestamp,r.created_at)) filter(where r.provider_status in('sent','delivered','read')),
+    min(coalesce(r.provider_timestamp,r.created_at)) filter(where r.provider_status in('delivered','read')),
+    min(coalesce(r.provider_timestamp,r.created_at)) filter(where r.provider_status='read')
+  into sent_time,delivered_time,read_time
+  from platform.notification_delivery_provider_receipts r
+  where r.delivery_id=new.delivery_id;
+
+  update platform.notification_channel_deliveries d
+  set status=case
+        when d.status in('cancelled','expired','read') then d.status
+        when d.status='delivered' and latest_status<>'read' then 'delivered'
+        else latest_status
+      end,
+      sent_at=coalesce(d.sent_at,sent_time),
+      delivered_at=coalesce(d.delivered_at,delivered_time),
+      read_at=coalesce(d.read_at,read_time),
+      last_error_code=case
+        when latest_status='failed' and d.status not in('cancelled','expired','delivered','read') then coalesce(latest_error,'WHATSAPP_PROVIDER_FAILED')
+        when latest_status in('sent','delivered','read') then null
+        else d.last_error_code
+      end
+  where d.id=new.delivery_id and d.channel='whatsapp';
+
+  return new;
+end
+$$;
 
 
 --
@@ -4615,6 +4712,38 @@ begin
   v_intent_id:=platform_private.create_staged_communication_intent(v_event_id,v_booking.event_id,v_source_type,v_booking.id::text,(v_snapshot->>'revision')::bigint,v_snapshot->>'fingerprint',p_operation_id::text,v_destination_id,v_phone,'whatsapp',v_purpose,v_draft);
   return v_intent_id;
 end $$;
+
+
+--
+-- Name: stamp_whatsapp_send_acceptance(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."stamp_whatsapp_send_acceptance"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if new.channel='whatsapp' then
+    -- A late HTTP response must never downgrade a provider-confirmed terminal
+    -- state, including when the webhook arrived before mark_external.
+    if old.status in('cancelled','expired') then
+      new.status:=old.status;
+    elsif old.status='read' then
+      new.status:='read';
+    elsif old.status='delivered' and new.status<>'read' then
+      new.status:='delivered';
+    end if;
+
+    if new.status='sent' and old.status is distinct from 'sent' then
+      new.sent_at:=coalesce(new.sent_at,statement_timestamp());
+      -- HTTP acceptance is not proof of delivery. Only a signed provider receipt
+      -- may populate delivered_at.
+      if old.delivered_at is null then new.delivered_at:=null; end if;
+    end if;
+  end if;
+  return new;
+end
+$$;
 
 
 --
@@ -12692,10 +12821,12 @@ CREATE TABLE "platform"."notification_channel_deliveries" (
     "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
     "cancelled_at" timestamp with time zone,
     "cancellation_reason" "text",
+    "sent_at" timestamp with time zone,
+    "read_at" timestamp with time zone,
     CONSTRAINT "notification_channel_deliveries_attempt_count_check" CHECK (("attempt_count" >= 0)),
     CONSTRAINT "notification_channel_deliveries_channel_check" CHECK (("channel" = ANY (ARRAY['web_push'::"text", 'whatsapp'::"text", 'sms'::"text", 'email'::"text"]))),
     CONSTRAINT "notification_channel_deliveries_check" CHECK ((("lease_token" IS NULL) = ("lease_expires_at" IS NULL))),
-    CONSTRAINT "notification_channel_deliveries_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'failed'::"text", 'expired'::"text", 'cancelled'::"text"])))
+    CONSTRAINT "notification_channel_deliveries_status_check" CHECK (("status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'delivered'::"text", 'read'::"text", 'failed'::"text", 'submission_uncertain'::"text", 'expired'::"text", 'cancelled'::"text"])))
 );
 
 ALTER TABLE ONLY "platform"."notification_channel_deliveries" FORCE ROW LEVEL SECURITY;
@@ -17483,10 +17614,31 @@ CREATE TRIGGER "devices_set_updated_at" BEFORE UPDATE ON "platform"."devices" FO
 
 
 --
+-- Name: notification_delivery_provider_receipts notification_provider_receipt_reconcile; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "notification_provider_receipt_reconcile" AFTER INSERT ON "platform"."notification_delivery_provider_receipts" FOR EACH ROW EXECUTE FUNCTION "platform_private"."reconcile_notification_provider_receipt"();
+
+
+--
 -- Name: notification_recipients notification_recipient_broadcast; Type: TRIGGER; Schema: platform; Owner: -
 --
 
 CREATE TRIGGER "notification_recipient_broadcast" AFTER INSERT OR UPDATE OF "read_at" ON "platform"."notification_recipients" FOR EACH ROW EXECUTE FUNCTION "platform_private"."broadcast_notification_recipient"();
+
+
+--
+-- Name: notification_channel_deliveries notification_whatsapp_send_acceptance_stamp; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "notification_whatsapp_send_acceptance_stamp" BEFORE UPDATE OF "status" ON "platform"."notification_channel_deliveries" FOR EACH ROW EXECUTE FUNCTION "platform_private"."stamp_whatsapp_send_acceptance"();
+
+
+--
+-- Name: notification_channel_deliveries notification_whatsapp_uncertain_submission_hold; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "notification_whatsapp_uncertain_submission_hold" BEFORE UPDATE ON "platform"."notification_channel_deliveries" FOR EACH ROW EXECUTE FUNCTION "platform_private"."hold_uncertain_whatsapp_submission"();
 
 
 --
@@ -21746,6 +21898,13 @@ REVOKE ALL ON FUNCTION "platform_private"."hash_device_secret"("p_secret" "text"
 
 
 --
+-- Name: FUNCTION "hold_uncertain_whatsapp_submission"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."hold_uncertain_whatsapp_submission"() FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "inherit_conference_accommodation_arrival"(); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -21856,6 +22015,13 @@ REVOKE ALL ON FUNCTION "platform_private"."prevent_conference_accommodation_occu
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."provision_auth_user"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "reconcile_notification_provider_receipt"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."reconcile_notification_provider_receipt"() FROM PUBLIC;
 
 
 --
@@ -22159,6 +22325,13 @@ REVOKE ALL ON FUNCTION "platform_private"."stage_public_registration_request_not
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."stage_reservations_business_communication"("p_operation" "text", "p_operation_id" "uuid", "p_args" "jsonb", "p_result" "jsonb") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "stamp_whatsapp_send_acceptance"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."stamp_whatsapp_send_acceptance"() FROM PUBLIC;
 
 
 --
@@ -23941,4 +24114,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict QFvewMtHCIkoje7OB96hFYcK7XadjnipUYSWaRARQfZhuFOq946wk2PgxyTvYbC
+\unrestrict B68rSwwAyVhnxTrLlIk9AgJYAKfC8KhDPRnkj6rtRHPFkapahLKSkFWTyynbdCA
