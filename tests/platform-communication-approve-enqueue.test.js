@@ -1,0 +1,13 @@
+const fs=require('fs'),assert=require('assert');
+const m=fs.readFileSync('supabase/migrations/20261201073500_platform_communication_approve_enqueue.sql','utf8');
+assert.match(m,/if i\.review_state in\('cancelled','ready'\)/);
+assert.match(m,/if target_state='ready' then/);
+assert.match(m,/insert into platform\.notification_channel_deliveries\(notification_event_id,destination_id,channel\)/);
+assert.match(m,/values\(i\.notification_event_id,i\.destination_id,i\.intended_channel\)/);
+assert.match(m,/on conflict do nothing/);
+assert.match(m,/'queuedDelivery',v_queued/);
+assert.match(m,/normalize_communication_phone_destination\(v_participant\.phone\)/);
+assert.match(m,/normalize_communication_phone_destination\(r\.submitted_phone\)/);
+assert.match(m,/UNREVIEWED_EXTERNAL_DELIVERY_PRESENT/);
+assert.doesNotMatch(m,/channel='web_push'/);
+console.log('platform communication approve enqueue contract passed');
