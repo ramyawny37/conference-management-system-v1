@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261201130000_platform_notification_provider_status_reconciliation.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql','utf8');
 const worker=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
 
 assert.match(migration,/add column if not exists sent_at timestamptz/);

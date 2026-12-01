@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261201160000_platform_notification_uncertain_submission_and_media_adapter.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql','utf8');
 const worker=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
 assert.match(migration,/submission_uncertain'::text/);
 assert.match(migration,/old\.lease_token is null/);
