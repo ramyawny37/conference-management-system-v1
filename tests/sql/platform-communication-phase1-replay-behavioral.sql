@@ -101,6 +101,27 @@ begin
 end
 $assertions$;
 
+select platform_private.transition_communication_intent(
+  (select id from platform.communication_intents where operation_identity='40000000-0000-0000-0000-000000000032'),
+  1,'approve','40000000-0000-0000-0000-000000000002',null,null
+);
+
+do $approve_assertions$
+declare v_intent platform.communication_intents%rowtype;
+begin
+  select * into v_intent from platform.communication_intents
+  where operation_identity='40000000-0000-0000-0000-000000000032';
+  if v_intent.review_state<>'ready' then raise exception 'CANONICAL_APPROVE_NOT_READY'; end if;
+  if v_intent.normalized_destination<> '+201000000000' then raise exception 'CANONICAL_APPROVE_PHONE_NOT_NORMALIZED'; end if;
+  if (select count(*) from platform.notification_channel_deliveries d
+      where d.notification_event_id=v_intent.notification_event_id
+        and d.destination_id=v_intent.destination_id and d.channel='whatsapp'
+        and d.status='pending' and d.attempt_count=0 and d.lease_token is null)<>1 then
+    raise exception 'CANONICAL_APPROVE_DELIVERY_NOT_QUEUED';
+  end if;
+end
+$approve_assertions$;
+
 select
   (select count(*) from platform.notification_outbox where operation_identity='40000000-0000-0000-0000-000000000032') as outbox_count,
   (select count(*) from platform.notification_events where dedupe_key like 'public-registration-decision:40000000-0000-0000-0000-000000000030:%') as event_count,
