@@ -188,7 +188,13 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural and access parity are pinned to canonical communication creator cleanup', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',337::bigint,'a62d84ef46f307169931e1b6d6b54dd4'\)/);
+  assert.match(parity, /\\('columns',1332::bigint,'64f7334f974b8f6170404c26ce544407'\\)/);
+  assert.match(parity, /\\('functions',340::bigint,'d8c6fed58611218d6a64f9b7ccabd4d8'\\)/);
+  const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
+  const uncertainSubmission = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql'), 'utf8');
+  assert.match(providerStatus, /stamp_whatsapp_send_acceptance/);
+  assert.match(providerStatus, /reconcile_notification_provider_receipt/);
+  assert.match(uncertainSubmission, /hold_uncertain_whatsapp_submission/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
   assert.match(accessParity, /actual_count<>347/);
   assert.match(accessParity, /c9e19cd0b364ab4eab6bd0264fdddec9/);
