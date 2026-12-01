@@ -5,8 +5,39 @@ function json(status:number,body:unknown){return new Response(JSON.stringify(bod
 function service(){const key=JSON.parse(required('SUPABASE_SECRET_KEYS'))['default'];if(!key)throw new Error('MISSING_SUPABASE_SECRET_KEYS');return createClient(required('SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}})}
 async function sha256Hex(value:string){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function validMetaSignature(raw:string,signature:string){if(!signature.startsWith('sha256='))return false;const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(required('META_WHATSAPP_APP_SECRET')),{name:'HMAC',hash:'SHA-256'},false,['sign']);const mac=await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(raw));const expected='sha256='+[...new Uint8Array(mac)].map(x=>x.toString(16).padStart(2,'0')).join('');if(expected.length!==signature.length)return false;let diff=0;for(let i=0;i<expected.length;i++)diff|=expected.charCodeAt(i)^signature.charCodeAt(i);return diff===0}
-type TemplateConfig={name:string;language:string;bodyKeys?:string[]};
+type TemplateConfig={name:string;language:string;bodyKeys?:string[];header?:{type:'image'|'document';key:string;bucket?:string};urlButtons?:Array<{index:string|number;key:string;prefix?:string}>};
 function templateMap(){const parsed=JSON.parse(required('META_WHATSAPP_TEMPLATE_MAP'));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('META_WHATSAPP_TEMPLATE_MAP_INVALID');return parsed as Record<string,TemplateConfig>}
+function templateComponents(db:any,item:any,cfg:TemplateConfig){
+ const components:any[]=[];
+ if(cfg.header){
+  if(!['image','document'].includes(cfg.header.type)||!cfg.header.key)throw new Error('META_WHATSAPP_TEMPLATE_HEADER_CONFIG_INVALID');
+  const mediaPath=String(item.draftRenderData?.[cfg.header.key]??'').trim();
+  if(!mediaPath||mediaPath.startsWith('/')||mediaPath.split('/').includes('..'))throw new Error('META_WHATSAPP_TEMPLATE_MEDIA_MISSING');
+  const bucket=String(cfg.header.bucket||'public-registration-invites').trim();
+  const publicUrl=String(db.storage.from(bucket).getPublicUrl(mediaPath).data?.publicUrl||'');
+  if(!publicUrl.startsWith('https://'))throw new Error('META_WHATSAPP_TEMPLATE_MEDIA_URL_INVALID');
+  components.push({type:'header',parameters:[{type:cfg.header.type,[cfg.header.type]:{link:publicUrl}}]});
+ }
+ const bodyKeys=Array.isArray(cfg.bodyKeys)?cfg.bodyKeys:[];
+ const bodyParameters=bodyKeys.map(key=>{
+  const value=String(item.draftRenderData?.[key]??'').trim();
+  if(!value)throw new Error('META_WHATSAPP_TEMPLATE_BODY_PARAMETER_MISSING');
+  return {type:'text',text:value};
+ });
+ if(bodyParameters.length)components.push({type:'body',parameters:bodyParameters});
+ for(const button of Array.isArray(cfg.urlButtons)?cfg.urlButtons:[]){
+  const index=String(button.index);
+  if(!/^\d+$/.test(index)||!button.key)throw new Error('META_WHATSAPP_TEMPLATE_URL_BUTTON_CONFIG_INVALID');
+  let value=String(item.draftRenderData?.[button.key]??'').trim();
+  if(button.prefix){
+   if(!value.startsWith(button.prefix))throw new Error('META_WHATSAPP_TEMPLATE_URL_BUTTON_PREFIX_INVALID');
+   value=value.slice(button.prefix.length);
+  }
+  if(!value)throw new Error('META_WHATSAPP_TEMPLATE_URL_BUTTON_PARAMETER_MISSING');
+  components.push({type:'button',sub_type:'url',index,parameters:[{type:'text',text:value}]});
+ }
+ return components;
+}
 async function handleMetaWebhook(req:Request){
  const raw=await req.text();if(!await validMetaSignature(raw,String(req.headers.get('x-hub-signature-256')||'')))return json(403,{ok:false,error:{code:'META_WHATSAPP_SIGNATURE_INVALID'}});
  let payload:any;try{payload=JSON.parse(raw)}catch{return json(400,{ok:false,error:{code:'META_WHATSAPP_WEBHOOK_INVALID'}})}
@@ -21,21 +52,39 @@ async function handleMetaWebhook(req:Request){
  return json(200,{ok:true,data:{recorded,ignored}});
 }
 async function sendWhatsapp(db:any){
- if(String(Deno.env.get('META_WHATSAPP_ENABLED')||'').trim().toLowerCase()!=='true')return {claimed:0,sent:0,failed:0};
+ if(String(Deno.env.get('META_WHATSAPP_ENABLED')||'').trim().toLowerCase()!=='true')return {claimed:0,sent:0,failed:0,uncertain:0};
  const token=required('META_WHATSAPP_ACCESS_TOKEN'),phoneId=required('META_WHATSAPP_PHONE_NUMBER_ID'),version=required('META_WHATSAPP_GRAPH_VERSION'),map=templateMap(),purposes=Object.keys(map);
  if(!purposes.length)throw new Error('META_WHATSAPP_TEMPLATE_MAP_INVALID');
  const pending=await db.schema('platform').rpc('notification_gateway',{p_operation:'claim_external',p_args:{channel:'whatsapp',limit:100,messagePurposes:purposes}});if(pending.error)throw pending.error;
- const deliveries=Array.isArray(pending.data)?pending.data:[];let sent=0,failed=0;
- for(const item of deliveries){let status='failed',errorCode='',providerMessageId='';try{
+ const deliveries=Array.isArray(pending.data)?pending.data:[];let sent=0,failed=0,uncertain=0;
+ for(const item of deliveries){
+  let status='failed',errorCode='',providerMessageId='',requestStarted=false,responseReceived=false,submissionUncertain=false;
+  try{
    const cfg=map[String(item.messagePurpose||'')];if(!cfg?.name||!cfg?.language)throw new Error('META_WHATSAPP_TEMPLATE_CONFIG_INVALID');
-   const bodyKeys=Array.isArray(cfg.bodyKeys)?cfg.bodyKeys:[],params=bodyKeys.map(k=>({type:'text',text:String(item.draftRenderData?.[k]??'')}));
-   const template:any={name:cfg.name,language:{code:cfg.language}};if(params.length)template.components=[{type:'body',parameters:params}];
+   const components=templateComponents(db,item,cfg);
+   const template:any={name:cfg.name,language:{code:cfg.language}};
+   if(components.length)template.components=components;
+   requestStarted=true;
    const res=await fetch('https://graph.facebook.com/'+encodeURIComponent(version)+'/'+encodeURIComponent(phoneId)+'/messages',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({messaging_product:'whatsapp',to:String(item.destination||'').replace(/^\+/,''),type:'template',template})});
-   const out=await res.json().catch(()=>({}));providerMessageId=String(out?.messages?.[0]?.id||'');if(!res.ok||!providerMessageId){errorCode=String(out?.error?.code||res.status||'META_WHATSAPP_SEND_FAILED');throw new Error('META_WHATSAPP_PROVIDER_REJECTED')}status='sent';sent++;
-  }catch(error){if(!errorCode)errorCode=String((error as {message?:unknown})?.message||'META_WHATSAPP_SEND_FAILED');failed++}
-  const marked=await db.schema('platform').rpc('notification_gateway',{p_operation:'mark_external',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode,providerMessageId}});if(marked.error)console.error(JSON.stringify({code:'PLATFORM_NOTIFICATION_EXTERNAL_MARK_FAILED',deliveryId:item.deliveryId}));
+   responseReceived=true;
+   const out=await res.json().catch(()=>null);
+   if(!res.ok){
+    errorCode=String(out?.error?.code||res.status||'META_WHATSAPP_SEND_FAILED');
+    if(res.status>=500){submissionUncertain=true;errorCode='META_WHATSAPP_SUBMISSION_UNCERTAIN';}
+    throw new Error('META_WHATSAPP_PROVIDER_REJECTED');
+   }
+   providerMessageId=String(out?.messages?.[0]?.id||'');
+   if(!providerMessageId){submissionUncertain=true;errorCode='META_WHATSAPP_SUBMISSION_UNCERTAIN';throw new Error('META_WHATSAPP_SUBMISSION_UNCERTAIN');}
+   status='sent';sent++;
+  }catch(error){
+   if(requestStarted&&!responseReceived){submissionUncertain=true;errorCode='META_WHATSAPP_SUBMISSION_UNCERTAIN';}
+   else if(!errorCode)errorCode=String((error as {message?:unknown})?.message||'META_WHATSAPP_SEND_FAILED');
+   if(submissionUncertain)uncertain++;else failed++;
+  }
+  const marked=await db.schema('platform').rpc('notification_gateway',{p_operation:'mark_external',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode,providerMessageId}});
+  if(marked.error)console.error(JSON.stringify({code:'PLATFORM_NOTIFICATION_EXTERNAL_MARK_FAILED',deliveryId:item.deliveryId}));
  }
- return {claimed:deliveries.length,sent,failed};
+ return {claimed:deliveries.length,sent,failed,uncertain};
 }
 Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});try{
  const url=new URL(req.url);
