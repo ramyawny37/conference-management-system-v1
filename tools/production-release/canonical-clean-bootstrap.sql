@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict eaUEQoKfObNf6idqIXkq3JyrfvWw1nPaiYPAqRIV3Ru2TCWKYZ287YfSRQEua9V
+\restrict QFvewMtHCIkoje7OB96hFYcK7XadjnipUYSWaRARQfZhuFOq946wk2PgxyTvYbC
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1440,14 +1440,16 @@ begin
   end if;
   return jsonb_build_object('deliveryId',delivery_id,'status',status_value);
  elsif p_operation='claim_external' then
-  perform platform_private.require_exact_jsonb_keys(p_args,array['channel','limit']);
+  perform platform_private.require_exact_jsonb_keys(p_args,array['channel','limit','messagePurposes']);
   if p_args->>'channel'<>'whatsapp' then raise exception 'PLATFORM_NOTIFICATION_EXTERNAL_CHANNEL_INVALID' using errcode='22023';end if;
+  if jsonb_typeof(p_args->'messagePurposes')<>'array' or jsonb_array_length(p_args->'messagePurposes')=0 then raise exception 'PLATFORM_NOTIFICATION_EXTERNAL_PURPOSES_REQUIRED' using errcode='22023';end if;
   lease:=extensions.gen_random_uuid();
   with candidates as(
     select d.id from platform.notification_channel_deliveries d
     join platform.notification_destinations nd on nd.id=d.destination_id
     join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel
     where d.channel=p_args->>'channel' and nd.destination_kind='phone' and i.review_state='ready'
+      and i.message_purpose in(select jsonb_array_elements_text(p_args->'messagePurposes'))
       and d.status in('pending','failed') and d.attempt_count<5
       and(d.next_attempt_at is null or d.next_attempt_at<=statement_timestamp())
       and(d.lease_expires_at is null or d.lease_expires_at<=statement_timestamp())
@@ -23939,4 +23941,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict eaUEQoKfObNf6idqIXkq3JyrfvWw1nPaiYPAqRIV3Ru2TCWKYZ287YfSRQEua9V
+\unrestrict QFvewMtHCIkoje7OB96hFYcK7XadjnipUYSWaRARQfZhuFOq946wk2PgxyTvYbC
