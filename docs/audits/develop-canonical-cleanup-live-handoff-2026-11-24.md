@@ -1029,3 +1029,12 @@ The internal notification system is not declared CLOSED until all of the followi
 - Platform commits before this handoff entry: migration `e0ff8346c1581df05f1601ad529194011af1298a`, regression `e5a792f3e0aee0a2716c860533b3093ad0a789dd`.
 - Live normalization and ACL verification passed. Security Advisor reported the existing RLS-with-no-direct-policy pattern and pre-existing public SECURITY DEFINER warnings; no new finding was introduced by this helper.
 - CI/official Reservations artifact/Development Preview are intentionally NOT claimed complete yet: GitHub Actions did not create workflow runs for the connector-created commits in this session. Do not integrate a generated Reservations artifact or promote Preview until exact-SHA CI provenance exists.
+
+
+### 2026-12-01 — Manual invitation gateway parity root fix
+
+- UAT surfaced «تعذر الاتصال بالخدمة. حاول مرة أخرى.» while staging a manual registration invitation.
+- Root cause is contract drift at the protected Platform gateway: Reservations source invokes `stage_public_registration_invitation` as a real device operation and the canonical DB dispatcher already routes it, but `platform-device-operation` omitted that operation from the Reservations Edge allowlist. The request therefore stopped before intent creation.
+- Platform `develop` commit `d877dfff005abb2cd574bce683fa8822ecfda110` adds only the missing canonical allowlist entry and extends `platform-communication-edge-dispatch-parity.test.js` so manual invitation staging must remain aligned across Edge and DB dispatcher.
+- No parallel route, legacy fallback, direct delivery path, or Production change was added. WhatsApp remains review-first and external sending remains disabled until provider activation.
+- CI, Development Edge deployment, live UAT, and Preview are pending verification after this entry; no PASS is claimed here.
