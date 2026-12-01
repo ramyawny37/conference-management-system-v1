@@ -190,8 +190,8 @@ test('zero-data structural and access parity are pinned to canonical communicati
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('functions',337::bigint,'cb0fe9d98df7e3475db55e2f2c6563d4'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
-  assert.match(accessParity, /actual_count<>345/);
-  assert.match(accessParity, /74511700a15aaa330dc26da2096242aa/);
+  assert.match(accessParity, /actual_count<>347/);
+  assert.match(accessParity, /c9e19cd0b364ab4eab6bd0264fdddec9/);
   assert.match(familyReadModel, /reservations_private\.booking_family_context/);
   assert.match(familyReadModel, /child_paid/);
   assert.match(familyReadModel, /child_dependent/);

@@ -32,7 +32,7 @@ assert.match(operations,/review_required=true,auto_send=false/);
 assert.match(operations,/platform\.execute_device_operation/);
 assert.match(operations,/revoke all on function platform_private\.review_communication_intent/);
 assert.doesNotMatch(operations,/grant execute .*anon|grant execute .*authenticated/i);
-assert.match(foundationGate,/\('platform',23,0\)/);
+assert.match(foundationGate,/\('platform',24,0\)/);
 assert.match(parityGate,/\('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'\)/);
 assert.match(parityGate,/\('columns',1322::bigint,'bba3cf20824fdc28972bc80012182b80'\)/);
 assert.match(parityGate,/\('functions',337::bigint,'b55fd376fc0a297239c55581aba27cee'\)/);
