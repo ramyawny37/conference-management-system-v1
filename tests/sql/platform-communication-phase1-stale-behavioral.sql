@@ -149,9 +149,15 @@ begin
     select 1 from platform.notification_channel_deliveries d
     where d.notification_event_id in(
       '20000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000002',
-      '20000000-0000-0000-0000-000000000003','20000000-0000-0000-0000-000000000004'
+      '20000000-0000-0000-0000-000000000003'
     ) and d.channel in('whatsapp','sms')
-  ) then raise exception 'EXTERNAL_DELIVERY_CREATED'; end if;
+  ) then raise exception 'STALE_EXTERNAL_DELIVERY_CREATED'; end if;
+  if (select count(*) from platform.notification_channel_deliveries d
+      where d.notification_event_id='20000000-0000-0000-0000-000000000004'
+        and d.destination_id='30000000-0000-0000-0000-000000000004'
+        and d.channel='whatsapp' and d.status='pending' and d.attempt_count=0 and d.lease_token is null)<>1 then
+    raise exception 'READY_EXTERNAL_DELIVERY_NOT_QUEUED';
+  end if;
 end
 $assertions$;
 
