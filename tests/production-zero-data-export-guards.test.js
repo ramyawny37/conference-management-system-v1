@@ -188,7 +188,7 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural and access parity are pinned to canonical communication creator cleanup', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('functions',337::bigint,'ce7b42ee8607f781ca117e0592dced8f'\)/);
+  assert.match(parity, /\('functions',337::bigint,'a62d84ef46f307169931e1b6d6b54dd4'\)/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
   assert.match(accessParity, /actual_count<>347/);
   assert.match(accessParity, /c9e19cd0b364ab4eab6bd0264fdddec9/);
