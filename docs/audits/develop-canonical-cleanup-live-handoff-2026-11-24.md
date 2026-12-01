@@ -715,7 +715,7 @@ Implementation SHA, final CI run IDs and exact Development Preview provenance ar
 - Web Push delivery is server-authoritative. Browser subscription alone is not treated as enabled unless the matching server registration is active.
 - Push concurrency is closed with atomic claim/lease, `FOR UPDATE ... SKIP LOCKED`, a two-minute lease token and lease-protected mark. The old plain pending consumer is not used.
 - Push failure lifecycle is closed: retryable failures use `next_attempt_at` exponential backoff (30 seconds increasing to a 30-minute cap, maximum five attempts); HTTP 404/410-style expired deliveries deactivate the dead subscription so future events do not keep targeting it.
-- Applicant decision notifications are intentionally NOT part of the internal Platform inbox because applicants are not Platform users. Decision transitions to approved/rejected/waitlisted are transactionally staged in the separate external outbox for future WhatsApp/SMS provider delivery. That external sending layer is explicitly deferred until the internal notification system is fully accepted; no provider delivery is claimed.
+- Historical note (superseded by the 2026-11-27 canonical channel cutover below): applicant decisions were temporarily staged in a separate external outbox. That runtime path was later migrated and removed; it must not be restored or treated as current architecture.
 - Public request recovery/tracking no longer requires retaining the request reference. Canonical recovery uses full name + phone/WhatsApp + DOB within the public registration channel, requires exactly one identity match, preserves rate limiting and rotates the tracking secret. Direct helper execution remains revoked.
 
 ### Current Development proof

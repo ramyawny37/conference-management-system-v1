@@ -72,16 +72,18 @@ from generate_series(1,4) n;
 
 insert into platform.notification_destinations(id,notification_event_id,destination_kind,destination)
 select ('30000000-0000-0000-0000-00000000000'||n)::uuid,
-       ('20000000-0000-0000-0000-00000000000'||n)::uuid,'phone','01000000000'
+       ('20000000-0000-0000-0000-00000000000'||n)::uuid,'phone','+201000000000'
 from generate_series(1,4) n;
 
 set local session_replication_role=origin;
 
 -- Room 203 -> 305.
-select platform_private.create_communication_intent(
+select platform_private.create_staged_communication_intent(
   '20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001',
-  'accommodation','10000000-0000-0000-0000-000000000030','phase1-room',
-  '30000000-0000-0000-0000-000000000001','01000000000','whatsapp','booking.room','{}'
+  'accommodation','10000000-0000-0000-0000-000000000030',
+  (platform_private.communication_source_snapshot('accommodation','10000000-0000-0000-0000-000000000030')->>'revision')::bigint,
+  platform_private.communication_source_snapshot('accommodation','10000000-0000-0000-0000-000000000030')->>'fingerprint','phase1-room',
+  '30000000-0000-0000-0000-000000000001','+201000000000','whatsapp','booking.room','{}'
 );
 set local session_replication_role=replica;
 update public.conference_accommodation_occupancies
@@ -93,10 +95,12 @@ select platform_private.transition_communication_intent(
 );
 
 -- Payment correction A -> B.
-select platform_private.create_communication_intent(
+select platform_private.create_staged_communication_intent(
   '20000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',
-  'payment_state','10000000-0000-0000-0000-000000000030','phase1-payment',
-  '30000000-0000-0000-0000-000000000002','01000000000','whatsapp','booking.payment','{}'
+  'payment_state','10000000-0000-0000-0000-000000000030',
+  (platform_private.communication_source_snapshot('payment_state','10000000-0000-0000-0000-000000000030')->>'revision')::bigint,
+  platform_private.communication_source_snapshot('payment_state','10000000-0000-0000-0000-000000000030')->>'fingerprint','phase1-payment',
+  '30000000-0000-0000-0000-000000000002','+201000000000','whatsapp','booking.payment','{}'
 );
 set local session_replication_role=replica;
 update reservations.payments set amount=75 where id='10000000-0000-0000-0000-000000000040';
@@ -106,10 +110,12 @@ select platform_private.transition_communication_intent(
 );
 
 -- Canonical booking source changes from type A to type B.
-select platform_private.create_communication_intent(
+select platform_private.create_staged_communication_intent(
   '20000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000001',
-  'booking_type','10000000-0000-0000-0000-000000000030','phase1-booking-type',
-  '30000000-0000-0000-0000-000000000003','01000000000','whatsapp','booking.type','{}'
+  'booking_type','10000000-0000-0000-0000-000000000030',
+  (platform_private.communication_source_snapshot('booking_type','10000000-0000-0000-0000-000000000030')->>'revision')::bigint,
+  platform_private.communication_source_snapshot('booking_type','10000000-0000-0000-0000-000000000030')->>'fingerprint','phase1-booking-type',
+  '30000000-0000-0000-0000-000000000003','+201000000000','whatsapp','booking.type','{}'
 );
 set local session_replication_role=replica;
 update reservations.bookings
@@ -122,10 +128,12 @@ select platform_private.transition_communication_intent(
 );
 
 -- Unchanged source is allowed to become ready.
-select platform_private.create_communication_intent(
+select platform_private.create_staged_communication_intent(
   '20000000-0000-0000-0000-000000000004','10000000-0000-0000-0000-000000000001',
-  'booking','10000000-0000-0000-0000-000000000030','phase1-unchanged',
-  '30000000-0000-0000-0000-000000000004','01000000000','whatsapp','booking.unchanged','{}'
+  'booking','10000000-0000-0000-0000-000000000030',
+  (platform_private.communication_source_snapshot('booking','10000000-0000-0000-0000-000000000030')->>'revision')::bigint,
+  platform_private.communication_source_snapshot('booking','10000000-0000-0000-0000-000000000030')->>'fingerprint','phase1-unchanged',
+  '30000000-0000-0000-0000-000000000004','+201000000000','whatsapp','booking.unchanged','{}'
 );
 select platform_private.transition_communication_intent(
   (select id from platform.communication_intents where operation_identity='phase1-unchanged'),1,'approve',null

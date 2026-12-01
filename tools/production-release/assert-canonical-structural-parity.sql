@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after canonical communication phone destination normalization; no data is read or copied.
+-- Structural fingerprints captured from current Development after retiring the consumer-free legacy communication intent creator; no data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -36,7 +36,7 @@ BEGIN
     VALUES
     ('relations',103::bigint,'ca0ec61bff5d95f23b4ad60a1b3f92e0'),
     ('columns',1322::bigint,'bba3cf20824fdc28972bc80012182b80'),
-    ('functions',338::bigint,'028040ca2750e73e8cdfff36be04902f'),
+    ('functions',337::bigint,'b55fd376fc0a297239c55581aba27cee'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')

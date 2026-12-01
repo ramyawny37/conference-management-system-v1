@@ -2227,28 +2227,6 @@ end $$;
 
 
 --
--- Name: create_communication_intent("uuid", "uuid", "text", "text", "text", "uuid", "text", "text", "text", "jsonb"); Type: FUNCTION; Schema: platform_private; Owner: -
---
-
-CREATE FUNCTION "platform_private"."create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") RETURNS "uuid"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare snapshot jsonb;intent_id uuid;version_value integer;
-begin
- if p_channel not in('whatsapp','sms','email') or jsonb_typeof(p_draft)<>'object' then raise exception 'COMMUNICATION_INTENT_INVALID' using errcode='22023';end if;
- snapshot:=platform_private.communication_source_snapshot(p_source_type,p_source_id);select coalesce(policy_version,1) into version_value from platform.communication_event_policies where event_id=p_event_id;version_value:=coalesce(version_value,1);
- insert into platform.communication_intents(event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,source_revision,dependency_fingerprint,operation_identity,normalized_destination,intended_channel,message_purpose,draft_render_data,policy_version)
- values(p_event_id,p_notification_event_id,p_destination_id,p_source_type,p_source_id,(snapshot->>'revision')::bigint,snapshot->>'fingerprint',p_operation_identity,lower(btrim(p_normalized_destination)),p_channel,p_purpose,p_draft,version_value)
- on conflict(notification_event_id,normalized_destination,intended_channel,policy_version) do nothing returning id into intent_id;
- if intent_id is null then select id into intent_id from platform.communication_intents where notification_event_id=p_notification_event_id and normalized_destination=lower(btrim(p_normalized_destination)) and intended_channel=p_channel and policy_version=version_value;end if;
- insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason)
- select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,'created' from platform.communication_intents i where i.id=intent_id on conflict do nothing;
- return intent_id;
-end $$;
-
-
---
 -- Name: create_conference_branding_default(); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -21483,13 +21461,6 @@ REVOKE ALL ON FUNCTION "platform_private"."conference_room_is_assigned"("p_confe
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."configure_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid", "p_expected_version" integer, "p_enabled" boolean, "p_message_policy" "jsonb") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform_private"."create_communication_intent"("p_notification_event_id" "uuid", "p_event_id" "uuid", "p_source_type" "text", "p_source_id" "text", "p_operation_identity" "text", "p_destination_id" "uuid", "p_normalized_destination" "text", "p_channel" "text", "p_purpose" "text", "p_draft" "jsonb") FROM PUBLIC;
 
 
 --
