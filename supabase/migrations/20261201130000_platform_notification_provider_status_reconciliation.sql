@@ -19,11 +19,23 @@ security definer
 set search_path=''
 as $function$
 begin
-  if new.channel='whatsapp' and new.status='sent' and old.status is distinct from 'sent' then
-    new.sent_at:=coalesce(new.sent_at,statement_timestamp());
-    -- HTTP acceptance is not proof of delivery. Only a signed provider receipt
-    -- may populate delivered_at.
-    if old.delivered_at is null then new.delivered_at:=null; end if;
+  if new.channel='whatsapp' then
+    -- A late HTTP response must never downgrade a provider-confirmed terminal
+    -- state, including when the webhook arrived before mark_external.
+    if old.status in('cancelled','expired') then
+      new.status:=old.status;
+    elsif old.status='read' then
+      new.status:='read';
+    elsif old.status='delivered' and new.status<>'read' then
+      new.status:='delivered';
+    end if;
+
+    if new.status='sent' and old.status is distinct from 'sent' then
+      new.sent_at:=coalesce(new.sent_at,statement_timestamp());
+      -- HTTP acceptance is not proof of delivery. Only a signed provider receipt
+      -- may populate delivered_at.
+      if old.delivered_at is null then new.delivered_at:=null; end if;
+    end if;
   end if;
   return new;
 end
