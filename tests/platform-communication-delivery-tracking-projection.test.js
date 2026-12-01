@@ -1,0 +1,10 @@
+const fs=require('fs'),assert=require('assert');
+const migration=fs.readFileSync('supabase/migrations/20261201170000_platform_communication_delivery_tracking_projection.sql','utf8');
+assert.match(migration,/left join lateral/);
+for(const field of ['deliveryStatus','deliveryAttemptCount','sentAt','deliveredAt','readAt','deliveryErrorCode'])assert.match(migration,new RegExp("'" + field + "'"));
+assert.match(migration,/d\.notification_event_id=i\.notification_event_id/);
+assert.match(migration,/d\.destination_id=i\.destination_id/);
+assert.match(migration,/d\.channel=i\.intended_channel/);
+assert.match(migration,/reservations_private\.resolve_event_scope/);
+assert.match(migration,/refresh_communication_intent_states/);
+console.log('communication delivery tracking projection contract passed');
