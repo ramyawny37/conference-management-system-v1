@@ -1,0 +1,12 @@
+const fs=require('fs'),assert=require('assert');
+const source=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
+const testRoute=source.slice(source.indexOf("body?.operation==='gupshup_test'"),source.indexOf("const serviceKey=",source.indexOf("body?.operation==='gupshup_test'")));
+assert.match(testRoute,/SUPABASE_SECRET_KEYS/);
+assert.match(testRoute,/req\.headers\.get\('apikey'\)/);
+assert.match(testRoute,/suppliedInternalKey!==internalKey/);
+assert.doesNotMatch(testRoute,/GUPSHUP_API_KEY/);
+assert.doesNotMatch(testRoute,/x-gupshup-test-key/);
+assert.match(source,/async function sendGupshupTest\(\)/);
+assert.match(source,/https:\/\/api\.gupshup\.io\/wa\/api\/v1\/msg/);
+assert.doesNotMatch(source.slice(source.indexOf('async function sendGupshupTest'),source.indexOf('async function sendGupshup(db')),/templateMap\(/);
+console.log('Gupshup test route uses backend-only authentication and bypasses template approval');
