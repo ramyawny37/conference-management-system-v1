@@ -11,7 +11,14 @@
       "sha256": "d202be299bae5bfc2281852bf010ac45ebd5796a2456d3915d2a15a9d12f90b1"
     }
   },
-  "approvedIntegrations": [],
+  "approvedIntegrations": [
+    {
+      "sourceCommit": "d874001c2ae3d8ad1294c75e00ba0acf482d7b85",
+      "runId": 46933176558,
+      "artifactId": 15637110118,
+      "reason": "Canonical per-purpose messaging policy controls and postponed send-now lifecycle; exact-SHA Reservations CI succeeded."
+    }
+  ],
   "rejectedArtifacts": [
     {
       "sourceCommit": "c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9",
