@@ -10,7 +10,7 @@ const edge=fs.readFileSync('supabase/functions/platform-notifications/index.ts',
  "Array.isArray(event?.entry)",
  "Array.isArray(change?.value?.statuses)",
  "GUPSHUP_APP_ID",
- "providerStatus:status",
+ "providerStatus:receipt.status",
  "p_operation:'record_provider_receipt'",
  "return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});",
  "if(req.method==='POST'&&req.headers.has('x-gupshup-webhook-token'))return await handleGupshupWebhook(req)"
