@@ -22,7 +22,7 @@ assert.doesNotMatch(migration,/wa\\.me|graph\\.facebook|meta[_-]?token/i);
 assert.match(worker,/GUPSHUP_ENABLED/);
 assert.match(worker,/claim_external/);assert.match(worker,/mark_external/);
 assert.match(worker,/x-gupshup-webhook-token/);assert.match(worker,/GUPSHUP_WEBHOOK_SECRET/);
-assert.match(worker,/GUPSHUP_TEMPLATE_MAP/);assert.match(worker,/api\\.gupshup\\.io/);assert.doesNotMatch(worker,/META_WHATSAPP|graph\\.facebook\\.com/);assert.doesNotMatch(worker,/EA[A-Za-z0-9]{20,}/);
+assert.match(worker,/GUPSHUP_TEMPLATE_MAP/);assert.match(worker,/api\.gupshup\.io/);assert.doesNotMatch(worker,/META_WHATSAPP|graph\\.facebook\\.com/);assert.doesNotMatch(worker,/EA[A-Za-z0-9]{20,}/);
 assert.doesNotMatch(worker,/phone_number_id\\s*[:=]\\s*['"][0-9]+['"]/i);
 assert.doesNotMatch(worker,/8500aa2a-f805-4b02-81d0-24865b429eb2/);
 assert.match(operations,/resolve_event_scope\(p_device_id,p_event_id,'reservations\.communication\.view'\)/);
