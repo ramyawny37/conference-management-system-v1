@@ -16,7 +16,7 @@ assert.match(migration,/when d\.status in\('cancelled','expired','read'\) then d
 assert.match(migration,/when d\.status='delivered' and latest_status<>'read' then 'delivered'/);
 assert.match(migration,/read_at=coalesce\(d\.read_at,read_time\)/);
 assert.match(worker,/GUPSHUP_WEBHOOK_UNLINKED_MESSAGE/);
-assert.match(worker,/return json\(503,/);
+assert.match(worker,/return new Response\(null,\{status:503/);
 assert.doesNotMatch(worker,/if\(String\(r\.error\.code\|\|' '\)===/);
 assert.doesNotMatch(worker,/if\(String\(r\.error\.code\|\|''\)==='P0002'\)\{ignored\+\+;continue\}/);
 console.log('provider status reconciliation contract passed');
