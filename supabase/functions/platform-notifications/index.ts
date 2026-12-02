@@ -51,6 +51,23 @@ async function handleMetaWebhook(req:Request){
  }
  return json(200,{ok:true,data:{recorded,ignored}});
 }
+async function sendGupshupTest(){
+ const apiKey=required('GUPSHUP_API_KEY');
+ const source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/^\\+/, '');
+ const appName=required('GUPSHUP_APP_NAME');
+ const destination=required('GUPSHUP_TEST_DESTINATION').replace(/^\\+/, '');
+ if(!/^20\\d{10}$/.test(source)||destination!=='201277818064'||!/^20\\d{10}$/.test(destination))throw new Error('GUPSHUP_TEST_PHONE_CONFIG_INVALID');
+ const form=new URLSearchParams();
+ form.set('channel','whatsapp');form.set('source',source);form.set('destination',destination);form.set('src.name',appName);
+ form.set('message',JSON.stringify({type:'text',text:'مرحباً! هذه رسالة اختبار من نظام إدارة المؤتمرات – إرسالية اصنع فرق ❤️'}));
+ const response=await fetch('https://api.gupshup.io/wa/api/v1/msg',{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
+ const raw=await response.text();let payload:any=null;try{payload=JSON.parse(raw)}catch{}
+ if(!response.ok||String(payload?.status||'').toLowerCase()!=='submitted'||!payload?.messageId){
+  console.error(JSON.stringify({code:'GUPSHUP_TEST_SEND_REJECTED',httpStatus:response.status,providerCode:payload?.code||null}));
+  throw new Error('GUPSHUP_TEST_SEND_REJECTED');
+ }
+ return {status:'submitted',providerMessageId:String(payload.messageId),destination};
+}
 async function sendWhatsapp(db:any){
  if(String(Deno.env.get('META_WHATSAPP_ENABLED')||'').trim().toLowerCase()!=='true')return {claimed:0,sent:0,failed:0,uncertain:0};
  const token=required('META_WHATSAPP_ACCESS_TOKEN'),phoneId=required('META_WHATSAPP_PHONE_NUMBER_ID'),version=required('META_WHATSAPP_GRAPH_VERSION'),map=templateMap(),purposes=Object.keys(map);
@@ -93,7 +110,7 @@ Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response(null,{statu
  if(req.method==='GET'){if(req.headers.get('Origin')!==ORIGIN)throw new Error('PLATFORM_NOTIFICATION_ORIGIN_DENIED');return json(200,{ok:true,data:{vapidPublicKey:required('PLATFORM_WEB_PUSH_VAPID_PUBLIC_KEY')}})}
  if(req.method!=='POST')return json(405,{ok:false,error:{code:'METHOD_NOT_ALLOWED'}});
  const serviceKey=JSON.parse(required('SUPABASE_SECRET_KEYS'))['default'];if(!serviceKey)throw new Error('MISSING_SUPABASE_SECRET_KEYS');const apiKey=String(req.headers.get('apikey')||'').trim();if(apiKey!==serviceKey)throw new Error('PLATFORM_NOTIFICATION_BACKEND_REQUIRED');
- const body=await req.json();if(!body||!['emit','flush'].includes(String(body.operation||''))||(body.operation==='emit'&&(!body.event||typeof body.event!=='object')))throw new Error('PLATFORM_NOTIFICATION_ARGUMENT_INVALID');
+ const body=await req.json();if(body?.operation==='gupshup_test'){const result=await sendGupshupTest();return json(200,{ok:true,data:result});}if(!body||!['emit','flush'].includes(String(body.operation||''))||(body.operation==='emit'&&(!body.event||typeof body.event!=='object')))throw new Error('PLATFORM_NOTIFICATION_ARGUMENT_INVALID');
  const db=service();let queued:any=null;if(body.operation==='emit'){queued=await db.schema('platform').rpc('notification_gateway',{p_operation:'enqueue',p_args:body.event});if(queued.error)throw queued.error}
  const staged=await db.schema('platform').rpc('dispatch_notification_outbox',{p_limit:100});if(staged.error)throw staged.error;
  const pending=await db.schema('platform').rpc('notification_gateway',{p_operation:'claim',p_args:{limit:100}});if(pending.error)throw pending.error;
