@@ -53,10 +53,10 @@ async function handleMetaWebhook(req:Request){
 }
 async function sendGupshupTest(){
  const apiKey=required('GUPSHUP_API_KEY');
- const source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/^\\+/, '');
+ const source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/[^0-9]/g, '');
  const appName=required('GUPSHUP_APP_NAME');
- const destination=required('GUPSHUP_TEST_DESTINATION').replace(/^\\+/, '');
- if(!/^20\\d{10}$/.test(source)||destination!=='201277818064'||!/^20\\d{10}$/.test(destination))throw new Error('GUPSHUP_TEST_PHONE_CONFIG_INVALID');
+ const destination=required('GUPSHUP_TEST_DESTINATION').replace(/[^0-9]/g, '');
+ if(!/^20[0-9]{10}$/.test(source)||destination!=='201277818064'||!/^20[0-9]{10}$/.test(destination))throw new Error('GUPSHUP_TEST_PHONE_CONFIG_INVALID');
  const form=new URLSearchParams();
  form.set('channel','whatsapp');form.set('source',source);form.set('destination',destination);form.set('src.name',appName);
  form.set('message',JSON.stringify({type:'text',text:'مرحباً! هذه رسالة اختبار من نظام إدارة المؤتمرات – إرسالية اصنع فرق ❤️'}));
