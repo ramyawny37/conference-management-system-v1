@@ -63,7 +63,8 @@ test('Reservations generated runtime remains governed by the artifact policy', (
   assert.ok(policy.approvedIntegrations.length <= 1);
   for (const entry of policy.approvedIntegrations) {
     assert.match(entry.sourceCommit, /^[0-9a-f]{40}$/);
-    assert.deepEqual(Object.keys(entry).sort(), ['sourceCommit']);
+    assert.deepEqual(Object.keys(entry).sort(), ['artifactId', 'sourceCommit']);
+    assert.equal(Number.isSafeInteger(entry.artifactId) && entry.artifactId > 0, true);
   }
   assert.ok(policy.rejectedArtifacts.some((entry) => entry.sourceCommit === 'c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9'));
   assert.equal(read('modules/reservations/reservations-module.js').includes('PlatformIntegration'), true);
