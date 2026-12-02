@@ -51,6 +51,34 @@ async function handleMetaWebhook(req:Request){
  }
  return json(200,{ok:true,data:{recorded,ignored}});
 }
+async function handleGupshupWebhook(req:Request){
+ const raw=await req.text();
+ const supplied=String(req.headers.get('x-gupshup-webhook-token')||'').trim();
+ const expected=required('GUPSHUP_WEBHOOK_SECRET');
+ if(!supplied||supplied.length!==expected.length) return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
+ let mismatch=0;for(let i=0;i<expected.length;i++)mismatch|=expected.charCodeAt(i)^supplied.charCodeAt(i);
+ if(mismatch!==0)return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
+ let event:any;try{event=JSON.parse(raw)}catch{return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}})}
+ if(String(event?.app||'')!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+ if(String(event?.type||'')!=='message-event')return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+ const item=event?.payload&&typeof event.payload==='object'?event.payload:{};
+ const status=String(item.type||'').toLowerCase();
+ if(!['sent','delivered','read','failed'].includes(status))return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+ const providerMessageId=String((status==='sent'||status==='delivered'||status==='read'?(item.gsId||item.id):(item.id||item.gsId))||'').trim();
+ if(!providerMessageId)return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}});
+ const nestedTs=String(item.payload?.ts||'').trim(),outerTs=String(event.timestamp||'').trim();
+ const timestamp=/^\\d+$/.test(nestedTs)?new Date(Number(nestedTs)*1000).toISOString():/^\\d+$/.test(outerTs)?new Date(Number(outerTs)).toISOString():'';
+ const errorCode=status==='failed'?[item.payload?.code,item.payload?.reason,item.code,item.reason].filter(Boolean).map(String).join(': ').slice(0,240):'';
+ const fingerprint=await sha256Hex(raw+'|'+providerMessageId+'|'+status+'|'+timestamp);
+ const db=service();
+ const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId,providerStatus:status,providerTimestamp:timestamp,errorCode,payloadFingerprint:fingerprint}});
+ if(result.error){
+  if(String(result.error.code||'')==='P0002')return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+  console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:status}));
+  return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
+ }
+ return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+}
 async function sendGupshupTest(){
  const apiKey=required('GUPSHUP_API_KEY');
  const source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/[^0-9]/g, '');
@@ -107,6 +135,7 @@ Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response(null,{statu
  const url=new URL(req.url);
  if(req.method==='GET'&&url.searchParams.get('hub.mode')==='subscribe'){const token=url.searchParams.get('hub.verify_token')||'',challenge=url.searchParams.get('hub.challenge')||'';if(token!==required('META_WHATSAPP_VERIFY_TOKEN'))return new Response('Forbidden',{status:403,headers:{'Cache-Control':'no-store'}});return new Response(challenge,{status:200,headers:{'Content-Type':'text/plain','Cache-Control':'no-store'}})}
  if(req.method==='POST'&&req.headers.has('x-hub-signature-256'))return await handleMetaWebhook(req);
+ if(req.method==='POST'&&req.headers.has('x-gupshup-webhook-token'))return await handleGupshupWebhook(req);
  if(req.method==='GET'){if(req.headers.get('Origin')!==ORIGIN)throw new Error('PLATFORM_NOTIFICATION_ORIGIN_DENIED');return json(200,{ok:true,data:{vapidPublicKey:required('PLATFORM_WEB_PUSH_VAPID_PUBLIC_KEY')}})}
  if(req.method!=='POST')return json(405,{ok:false,error:{code:'METHOD_NOT_ALLOWED'}});
  const body=await req.json();if(body?.operation==='gupshup_test'){const suppliedTestKey=String(req.headers.get('x-gupshup-test-key')||'').trim();if(!suppliedTestKey||suppliedTestKey!==required('GUPSHUP_API_KEY'))throw new Error('GUPSHUP_TEST_AUTH_REQUIRED');const result=await sendGupshupTest();return json(200,{ok:true,data:result});}
