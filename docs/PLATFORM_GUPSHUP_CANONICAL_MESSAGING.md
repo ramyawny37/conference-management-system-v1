@@ -10,13 +10,14 @@
 
 ## مسار الإرسال
 
-1. الإجراء التجاري ينشئ Communication Intent.
-2. لا يرسل النظام قبل مراجعة واعتماد الـIntent، وتكون حالته `ready`.
-3. `claim_external` يحجز تسليم WhatsApp المعتمد فقط.
-4. `platform-notifications` يرسل قالب Gupshup المعتمد عبر `/wa/api/v1/template/msg`.
-5. يُحفظ Gupshup `messageId` في سجل التسليم.
-6. Webhook يسجل حالات `sent` و`delivered` و`read` و`failed` عبر `record_provider_receipt`.
-7. إذا تعذر معرفة نتيجة طلب الإرسال، تصبح الحالة `submission_uncertain` ولا يعاد الإرسال تلقائيًا لتجنب التكرار.
+1. الإجراء التجاري يطبق سياسة الفعالية الخاصة بـ `messagePurpose`: `auto` أو `ask` أو `off`.
+2. في `auto` يصبح الـIntent `ready` ويُدرج في التسليم تلقائيًا. في `ask` يختار المسؤول إرسال الآن أو لاحقًا أو إلغاء. في `off` لا يُنشأ Intent تشغيلي لهذا الحدث.
+3. الرسالة المؤجلة يمكن إرسالها مباشرة لاحقًا عبر `send_now` دون إنشاء مسار أو نسخة ثانية.
+4. `claim_external` يحجز تسليم WhatsApp الذي أصبح `ready` فقط.
+5. `platform-notifications` يرسل قالب Gupshup المعتمد عبر `/wa/api/v1/template/msg`.
+6. يُحفظ Gupshup `messageId` في سجل التسليم.
+7. Webhook يسجل حالات `sent` و`delivered` و`read` و`failed` عبر `record_provider_receipt`.
+8. إذا تعذر معرفة نتيجة طلب الإرسال، تصبح الحالة `submission_uncertain` ولا يعاد الإرسال تلقائيًا لتجنب التكرار.
 
 ## إعدادات Supabase Development
 
@@ -81,3 +82,12 @@
 - نجاح الاختبار النصي لا يثبت اعتماد القالب أو صحة معاملات القالب.
 - لا يبدأ الإرسال التشغيلي إلا بعد اعتماد قوالب كل `messagePurpose` المطلوب، وضبط `GUPSHUP_TEMPLATE_MAP`، ثم تفعيل `GUPSHUP_ENABLED` في Development.
 - لا يتم نقل أي شيء إلى `main` أو Production ضمن هذه المرحلة.
+
+
+## سياسة الإرسال لكل فعالية
+
+- الإعداد Canonical محفوظ في `platform.communication_event_policies.message_policy`.
+- كل غرض رسالة يحدد `mode`: `auto` للإرسال التلقائي، `ask` لقرار المسؤول، أو `off` لتعطيل الرسالة.
+- تغيير سياسة الدفعات لا يغيّر سياسة تعديل الحجز أو قرارات التسجيل؛ كل غرض مستقل.
+- الدعوة اليدوية `invitation.manual` تظل فعلًا صريحًا من المسؤول ولا تعتمد على إرسال تلقائي ضمن واجهة الدعوة.
+- مركز التواصل هو مكان المتابعة والإرسال اللاحق وحالات المزود، وليس مسار نقل موازٍ.
