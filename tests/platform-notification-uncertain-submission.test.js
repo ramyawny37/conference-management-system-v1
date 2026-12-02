@@ -1,12 +1,11 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261202140000_platform_gupshup_submission_state.sql','utf8');
 const worker=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
-assert.match(migration,/submission_uncertain'::text/);
+assert.match(migration,/status_value not in\('sent','failed','submission_uncertain'\)/);
 assert.match(migration,/old\.lease_token is null/);
 assert.match(migration,/old\.status in\('pending','failed'\)/);
-assert.match(migration,/new\.last_error_code='META_WHATSAPP_SUBMISSION_UNCERTAIN'/);
+assert.doesNotMatch(migration,/META_WHATSAPP/);
 assert.match(worker,/requestStarted&&!responseReceived/);
-assert.match(worker,/return \{claimed:deliveries\.length,sent,failed,uncertain\}/);
-assert.match(worker,/getPublicUrl\(mediaPath\)/);
-assert.match(worker,/sub_type:'url'/);
-console.log('uncertain WhatsApp submission contract passed');
+assert.match(worker,/status='submission_uncertain'/);
+assert.match(worker,/WHATSAPP_SUBMISSION_UNCERTAIN/);
+console.log('provider-neutral uncertain submission contract: PASS');
