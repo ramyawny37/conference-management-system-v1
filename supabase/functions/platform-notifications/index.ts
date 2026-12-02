@@ -4,8 +4,10 @@ function required(name:string){const v=String(Deno.env.get(name)||'').trim();if(
 function json(status:number,body:unknown){return new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}})}
 function service(){const key=JSON.parse(required('SUPABASE_SECRET_KEYS'))['default'];if(!key)throw new Error('MISSING_SUPABASE_SECRET_KEYS');return createClient(required('SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}})}
 async function sha256Hex(value:string){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-type GupshupTemplateConfig={id:string;paramKeys?:string[];media?:{type:'image'|'video'|'document';key:string;bucket?:string}};
-function templateMap(){const parsed=JSON.parse(required('GUPSHUP_TEMPLATE_MAP'));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('GUPSHUP_TEMPLATE_MAP_INVALID');for(const [purpose,cfg] of Object.entries(parsed as Record<string,GupshupTemplateConfig>)){if(!cfg?.id||!Array.isArray(cfg.paramKeys||[])||!(cfg.paramKeys||[]).every(k=>typeof k==='string'&&k.trim()))throw new Error('GUPSHUP_TEMPLATE_CONFIG_INVALID_'+purpose);if(cfg.media&&(!['image','video','document'].includes(cfg.media.type)||!cfg.media.key))throw new Error('GUPSHUP_TEMPLATE_MEDIA_CONFIG_INVALID_'+purpose);}return parsed as Record<string,GupshupTemplateConfig>}
+type GupshupTemplateParam=string|{key:string;prefix?:string};
+type GupshupTemplateConfig={id:string;paramKeys?:GupshupTemplateParam[];media?:{type:'image'|'video'|'document';key:string;bucket?:string}};
+function templateMap(){const parsed=JSON.parse(required('GUPSHUP_TEMPLATE_MAP'));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('GUPSHUP_TEMPLATE_MAP_INVALID');for(const [purpose,cfg] of Object.entries(parsed as Record<string,GupshupTemplateConfig>)){if(!cfg?.id||!Array.isArray(cfg.paramKeys||[])||!(cfg.paramKeys||[]).every(p=>typeof p==='string'?!!p.trim():!!p&&typeof p.key==='string'&&!!p.key.trim()))throw new Error('GUPSHUP_TEMPLATE_CONFIG_INVALID_'+purpose);if(cfg.media&&(!['image','video','document'].includes(cfg.media.type)||!cfg.media.key))throw new Error('GUPSHUP_TEMPLATE_MEDIA_CONFIG_INVALID_'+purpose);}return parsed as Record<string,GupshupTemplateConfig>}
+function gupshupTemplateParams(item:any,cfg:GupshupTemplateConfig){return (cfg.paramKeys||[]).map(parameter=>{const key=typeof parameter==='string'?parameter:parameter.key;let value=String(item.draftRenderData?.[key]??'').trim();if(!value)throw new Error('GUPSHUP_TEMPLATE_PARAMETER_MISSING');if(typeof parameter!=='string'&&parameter.prefix){if(!value.startsWith(parameter.prefix))throw new Error('GUPSHUP_TEMPLATE_PARAMETER_PREFIX_INVALID');value=value.slice(parameter.prefix.length);if(!value)throw new Error('GUPSHUP_TEMPLATE_PARAMETER_MISSING');}return value;});}
 async function handleGupshupWebhook(req:Request){
  const raw=await req.text();
  const supplied=String(req.headers.get('x-gupshup-webhook-token')||'').trim();
@@ -79,7 +81,7 @@ async function sendGupshup(db:any){
   let status='failed',errorCode='',providerMessageId='',requestStarted=false,responseReceived=false,submissionUncertain=false;
   try{
    const cfg=map[String(item.messagePurpose||'')];if(!cfg?.id)throw new Error('GUPSHUP_TEMPLATE_CONFIG_MISSING');
-   const params=(cfg.paramKeys||[]).map(key=>{const value=String(item.draftRenderData?.[key]??'').trim();if(!value)throw new Error('GUPSHUP_TEMPLATE_PARAMETER_MISSING');return value;});
+   const params=gupshupTemplateParams(item,cfg);
    const form=new URLSearchParams();form.set('channel','whatsapp');form.set('source',source);form.set('destination',String(item.destination||'').replace(/[^0-9]/g,''));form.set('src.name',appName);form.set('template',JSON.stringify({id:cfg.id,params}));
    if(cfg.media){
     if(!['image','video','document'].includes(cfg.media.type)||!cfg.media.key)throw new Error('GUPSHUP_TEMPLATE_MEDIA_CONFIG_INVALID');
