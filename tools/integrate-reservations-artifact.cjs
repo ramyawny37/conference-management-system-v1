@@ -52,6 +52,7 @@ try {
   if (!Array.isArray(policy.approvedIntegrations) || policy.approvedIntegrations.length !== 1) throw new Error('RESERVATIONS_ARTIFACT_NOT_APPROVED:' + JSON.stringify(actualHashes));
   const approved = policy.approvedIntegrations[0];
   if (!/^[0-9a-f]{40}$/.test(approved.sourceCommit || '')) throw new Error('Approved source commit is invalid');
+  if (contract.sourceCommit !== approved.sourceCommit) throw new Error('RESERVATIONS_ARTIFACT_SOURCE_MISMATCH:' + String(contract.sourceCommit || 'missing') + ':' + approved.sourceCommit);
   const approvedRevision = 'source-' + approved.sourceCommit.slice(0, 12);
   for (const name of artifactNames) {
     const currentPath = path.join(root, 'modules', 'reservations', name);
