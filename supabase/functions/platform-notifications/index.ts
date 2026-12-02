@@ -6,7 +6,6 @@ function service(){const key=JSON.parse(required('SUPABASE_SECRET_KEYS'))['defau
 async function sha256Hex(value:string){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 type GupshupTemplateConfig={id:string;paramKeys?:string[];media?:{type:'image'|'video'|'document';key:string;bucket?:string}};
 function templateMap(){const parsed=JSON.parse(required('GUPSHUP_TEMPLATE_MAP'));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('GUPSHUP_TEMPLATE_MAP_INVALID');for(const [purpose,cfg] of Object.entries(parsed as Record<string,GupshupTemplateConfig>)){if(!cfg?.id||!Array.isArray(cfg.paramKeys||[])||!(cfg.paramKeys||[]).every(k=>typeof k==='string'&&k.trim()))throw new Error('GUPSHUP_TEMPLATE_CONFIG_INVALID_'+purpose);if(cfg.media&&(!['image','video','document'].includes(cfg.media.type)||!cfg.media.key))throw new Error('GUPSHUP_TEMPLATE_MEDIA_CONFIG_INVALID_'+purpose);}return parsed as Record<string,GupshupTemplateConfig>}
-function gupshupTemplatePayload(item:any,cfg:GupshupTemplateConfig){const params=(cfg.paramKeys||[]).map(key=>{const value=String(item.draftRenderData?.[key]??'').trim();if(!value)throw new Error('GUPSHUP_TEMPLATE_PARAMETER_MISSING');return value;});const payload:Record<string,unknown>={template:{id:cfg.id,params}};if(cfg.media){const path=String(item.draftRenderData?.[cfg.media.key]??'').trim();if(!path||path.startsWith('/')||path.split('/').includes('..'))throw new Error('GUPSHUP_TEMPLATE_MEDIA_MISSING');const bucket=String(cfg.media.bucket||'public-registration-invites').trim();const url=String(item.db?.storage?.from?.(bucket)?.getPublicUrl?.(path)?.data?.publicUrl||'');if(!url.startsWith('https://'))throw new Error('GUPSHUP_TEMPLATE_MEDIA_URL_INVALID');payload.message={type:cfg.media.type,[cfg.media.type]:{link:url}};}return payload}
 async function handleGupshupWebhook(req:Request){
  const raw=await req.text();
  const supplied=String(req.headers.get('x-gupshup-webhook-token')||'').trim();
@@ -40,7 +39,7 @@ async function sendGupshupTest(){
  const source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/[^0-9]/g, '');
  const appName=required('GUPSHUP_APP_NAME');
  const destination=required('GUPSHUP_TEST_DESTINATION').replace(/[^0-9]/g, '');
- if(!/^20[0-9]{10}$/.test(source)||destination!=='201277818064'||!/^20[0-9]{10}$/.test(destination))throw new Error('GUPSHUP_TEST_PHONE_CONFIG_INVALID');
+ if(!/^20[0-9]{10}$/.test(source)||!/^20[0-9]{10}$/.test(destination))throw new Error('GUPSHUP_TEST_PHONE_CONFIG_INVALID');
  const form=new URLSearchParams();
  form.set('channel','whatsapp');form.set('source',source);form.set('destination',destination);form.set('src.name',appName);
  form.set('message',JSON.stringify({type:'text',text:'مرحباً! هذه رسالة اختبار من نظام إدارة المؤتمرات – إرسالية اصنع فرق ❤️'}));
