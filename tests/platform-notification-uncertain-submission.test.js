@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261202140000_platform_gupshup_submission_state.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261202120945_platform_gupshup_submission_state.sql','utf8');
 const worker=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
 assert.match(migration,/status_value not in\('sent','failed','submission_uncertain'\)/);
 assert.match(migration,/old\.lease_token is null/);
