@@ -67,7 +67,7 @@ async function handleGupshupWebhook(req:Request){
  const providerMessageId=String((status==='sent'||status==='delivered'||status==='read'?(item.gsId||item.id):(item.id||item.gsId))||'').trim();
  if(!providerMessageId)return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}});
  const nestedTs=String(item.payload?.ts||'').trim(),outerTs=String(event.timestamp||'').trim();
- const timestamp=/^\\d+$/.test(nestedTs)?new Date(Number(nestedTs)*1000).toISOString():/^\\d+$/.test(outerTs)?new Date(Number(outerTs)).toISOString():'';
+ const timestamp=/^\d+$/.test(nestedTs)?new Date(Number(nestedTs)*1000).toISOString():/^\d+$/.test(outerTs)?new Date(Number(outerTs)).toISOString():'';
  const errorCode=status==='failed'?[item.payload?.code,item.payload?.reason,item.code,item.reason].filter(Boolean).map(String).join(': ').slice(0,240):'';
  const fingerprint=await sha256Hex(raw+'|'+providerMessageId+'|'+status+'|'+timestamp);
  const db=service();
