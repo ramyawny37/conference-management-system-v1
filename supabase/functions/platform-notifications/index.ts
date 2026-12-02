@@ -10,27 +10,45 @@ async function handleGupshupWebhook(req:Request){
  const raw=await req.text();
  const supplied=String(req.headers.get('x-gupshup-webhook-token')||'').trim();
  const expected=required('GUPSHUP_WEBHOOK_SECRET');
- if(!supplied||supplied.length!==expected.length) return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
+ if(!supplied||supplied.length!==expected.length)return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
  let mismatch=0;for(let i=0;i<expected.length;i++)mismatch|=expected.charCodeAt(i)^supplied.charCodeAt(i);
  if(mismatch!==0)return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
  let event:any;try{event=JSON.parse(raw)}catch{return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}})}
- if(String(event?.app||'')!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
- if(String(event?.type||'')!=='message-event')return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
- const item=event?.payload&&typeof event.payload==='object'?event.payload:{};
- const status=String(item.type||'').toLowerCase();
- if(!['sent','delivered','read','failed'].includes(status))return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
- const providerMessageId=String((status==='sent'||status==='delivered'||status==='read'?(item.gsId||item.id):(item.id||item.gsId))||'').trim();
- if(!providerMessageId)return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}});
- const nestedTs=String(item.payload?.ts||'').trim(),outerTs=String(event.timestamp||'').trim();
- const timestamp=/^\d+$/.test(nestedTs)?new Date(Number(nestedTs)*1000).toISOString():/^\d+$/.test(outerTs)?new Date(Number(outerTs)).toISOString():'';
- const errorCode=status==='failed'?[item.payload?.code,item.payload?.reason,item.code,item.reason].filter(Boolean).map(String).join(': ').slice(0,240):'';
- const fingerprint=await sha256Hex(raw+'|'+providerMessageId+'|'+status+'|'+timestamp);
+ const receipts:Array<{id:string;status:string;timestamp:string;errorCode:string}>=[];
+ if(String(event?.type||'')==='message-event'){
+  if(String(event?.app||'')!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+  const item=event?.payload&&typeof event.payload==='object'?event.payload:{};
+  const status=String(item.type||'').toLowerCase();
+  if(['sent','delivered','read','failed'].includes(status)){
+   const id=String(item.gsId||item.id||'').trim();
+   const nestedTs=String(item.payload?.ts||'').trim(),outerTs=String(event.timestamp||'').trim();
+   const rawTs=nestedTs||outerTs,number=Number(rawTs);
+   const timestamp=Number.isFinite(number)&&number>0?new Date(number<(1e12)?number*1000:number).toISOString():'';
+   const errorCode=status==='failed'?[item.payload?.code,item.payload?.reason,item.code,item.reason].filter(Boolean).map(String).join(': ').slice(0,240):'';
+   if(id)receipts.push({id,status,timestamp,errorCode});
+  }
+ }else if(Array.isArray(event?.entry)){
+  const expectedAppId=String(Deno.env.get('GUPSHUP_APP_ID')||'').trim();
+  if(expectedAppId&&String(event?.gs_app_id||'')!==expectedAppId)return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+  for(const entry of event.entry)for(const change of Array.isArray(entry?.changes)?entry.changes:[])for(const item of Array.isArray(change?.value?.statuses)?change.value.statuses:[]){
+   const status=String(item?.status||'').toLowerCase();
+   if(!['sent','delivered','read','failed'].includes(status))continue;
+   const id=String(item?.gs_id||item?.gsId||item?.id||'').trim(),number=Number(item?.timestamp||'');
+   const timestamp=Number.isFinite(number)&&number>0?new Date(number<(1e12)?number*1000:number).toISOString():'';
+   const errorCode=status==='failed'?(Array.isArray(item?.errors)?item.errors:[]).map((e:any)=>[e?.code,e?.title,e?.message].filter(Boolean).join(': ')).filter(Boolean).join('; ').slice(0,240):'';
+   if(id)receipts.push({id,status,timestamp,errorCode});
+  }
+ }
+ if(!receipts.length)return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
  const db=service();
- const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId,providerStatus:status,providerTimestamp:timestamp,errorCode,payloadFingerprint:fingerprint}});
- if(result.error){
-  if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:status}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});}
-  console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:status}));
-  return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
+ for(const receipt of receipts){
+  const fingerprint=await sha256Hex(raw+'|'+receipt.id+'|'+receipt.status+'|'+receipt.timestamp);
+  const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId:receipt.id,providerStatus:receipt.status,providerTimestamp:receipt.timestamp,errorCode:receipt.errorCode,payloadFingerprint:fingerprint}});
+  if(result.error){
+   if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:receipt.status}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});}
+   console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:receipt.status}));
+   return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
+  }
  }
  return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
 }
