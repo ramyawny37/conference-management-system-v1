@@ -73,7 +73,7 @@ async function handleGupshupWebhook(req:Request){
  const db=service();
  const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId,providerStatus:status,providerTimestamp:timestamp,errorCode,payloadFingerprint:fingerprint}});
  if(result.error){
-  if(String(result.error.code||'')==='P0002')return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+  if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:status}));return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});}
   console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:status}));
   return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
  }
