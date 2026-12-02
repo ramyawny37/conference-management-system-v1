@@ -114,7 +114,7 @@ begin
   return jsonb_build_object('deliveryId',delivery_id,'providerMessageId',provider_id,'providerStatus',status_value);
  else raise exception 'PLATFORM_NOTIFICATION_OPERATION_NOT_ALLOWED' using errcode='42501';end if;
 end $function$
-
+;
 
 create or replace function platform_private.hold_uncertain_whatsapp_submission()
 returns trigger
