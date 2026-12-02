@@ -11,8 +11,10 @@ test('manual invitation WhatsApp handoff is present in the canonical Reservation
   assert.match(runtime, /https:\/\/wa\.me\//);
   assert.match(runtime, /conferenceInvitationWhatsApp/);
   assert.match(runtime, /manual-whatsapp-invitation-share/);
-  assert.match(runtime, /إعادة نسخ النص/);
-  assert.match(runtime, /لا يمكن إرفاق صورة الدعوة تلقائيًا عبر Click to Chat/);
+  assert.match(runtime, /إعادة نسخ الصورة/);
+  assert.match(runtime, /ClipboardItem/);
+  assert.match(runtime, /image\/png/);
+  assert.match(runtime, /الصق الصورة داخل المحادثة ثم أرسل/);
 });
 
 test('Conference card sharing delegates Egyptian phone normalization to one canonical owner', () => {
