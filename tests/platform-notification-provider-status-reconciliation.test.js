@@ -15,7 +15,7 @@ assert.match(migration,/coalesce\(r\.provider_timestamp,r\.created_at\) desc/);
 assert.match(migration,/when d\.status in\('cancelled','expired','read'\) then d\.status/);
 assert.match(migration,/when d\.status='delivered' and latest_status<>'read' then 'delivered'/);
 assert.match(migration,/read_at=coalesce\(d\.read_at,read_time\)/);
-assert.match(worker,/META_WHATSAPP_RECEIPT_NOT_LINKED/);
+assert.match(worker,/GUPSHUP_WEBHOOK_UNLINKED_MESSAGE/);
 assert.match(worker,/return json\(503,/);
 assert.doesNotMatch(worker,/if\(String\(r\.error\.code\|\|' '\)===/);
 assert.doesNotMatch(worker,/if\(String\(r\.error\.code\|\|''\)==='P0002'\)\{ignored\+\+;continue\}/);
