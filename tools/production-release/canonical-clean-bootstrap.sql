@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict BibHe9IniaBiqDFOcmLoWYQ72HGYKaYfEjcsryhNpiMKiDkAKXdhBhT8xBDqoxx
+\restrict 4QwPdcY5We9dT4fsfysm79h3bkzFemo7WPGhNMd0EOXx9LupsfMDzRfmWYBZFm4
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -942,6 +942,9 @@ when 'upsert_notification_push_subscription' then
     when 'stage_public_registration_invitation' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_phone','p_custom_message']);
       return platform_private.stage_public_registration_invitation(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_event_id')::uuid,p_args->>'p_phone',p_args->>'p_custom_message');
+    when 'get_communication_event_policy' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id']);
+      return platform_private.get_communication_event_policy(v_session.device_id,(p_args->>'p_event_id')::uuid);
     when 'list_communication_intents' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id'],array['p_state']);
       return platform_private.list_communication_intents(v_session.device_id,(p_args->>'p_event_id')::uuid,p_args->>'p_state');
@@ -1469,7 +1472,7 @@ begin
  elsif p_operation='mark_external' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['deliveryId','leaseToken','status','errorCode','providerMessageId']);
   delivery_id:=(p_args->>'deliveryId')::uuid;lease:=(p_args->>'leaseToken')::uuid;status_value:=p_args->>'status';provider_id:=nullif(btrim(p_args->>'providerMessageId'),'');
-  if status_value not in('sent','failed') then raise exception 'PLATFORM_NOTIFICATION_DELIVERY_STATUS_INVALID' using errcode='22023';end if;
+  if status_value not in('sent','failed','submission_uncertain') then raise exception 'PLATFORM_NOTIFICATION_DELIVERY_STATUS_INVALID' using errcode='22023';end if;
   if status_value='sent' and provider_id is null then raise exception 'PLATFORM_NOTIFICATION_PROVIDER_MESSAGE_ID_REQUIRED' using errcode='22023';end if;
   update platform.notification_channel_deliveries set status=status_value,attempt_count=attempt_count+1,last_attempt_at=statement_timestamp(),
     last_error_code=nullif(p_args->>'errorCode',''),provider_message_id=case when status_value='sent' then provider_id else provider_message_id end,
@@ -2084,6 +2087,25 @@ end $$;
 
 
 --
+-- Name: communication_policy_mode("uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."communication_policy_mode"("p_event_id" "uuid", "p_purpose" "text") RETURNS "text"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_enabled boolean;v_policy jsonb;v_mode text;
+begin
+ select enabled,message_policy into v_enabled,v_policy from platform.communication_event_policies where event_id=p_event_id;
+ if not found then return 'ask';end if;
+ if not v_enabled then return 'off';end if;
+ v_mode:=coalesce(v_policy->p_purpose->>'mode','ask');
+ if v_mode not in('ask','auto','off') then raise exception 'COMMUNICATION_POLICY_INVALID' using errcode='22023';end if;
+ return v_mode;
+end $$;
+
+
+--
 -- Name: communication_source_snapshot("text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2305,16 +2327,22 @@ CREATE FUNCTION "platform_private"."configure_communication_event_policy"("p_dev
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare context jsonb;actor uuid;result platform.communication_event_policies%rowtype;
+declare context jsonb;actor uuid;result platform.communication_event_policies%rowtype;kv record;
 begin
  if jsonb_typeof(p_message_policy)<>'object' then raise exception 'COMMUNICATION_POLICY_INVALID' using errcode='22023';end if;
+ for kv in select key,value from jsonb_each(p_message_policy) loop
+  if kv.key not in('registration.approved','registration.rejected','registration.waitlisted','booking.updated','booking.apologized','payment.updated','accommodation.updated','invitation.manual')
+     or jsonb_typeof(kv.value)<>'object' or coalesce(kv.value->>'mode','') not in('ask','auto','off')
+  then raise exception 'COMMUNICATION_POLICY_INVALID' using errcode='22023';end if;
+ end loop;
  context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.configure');actor:=(context->>'actorUserId')::uuid;
  insert into platform.communication_event_policies(event_id,enabled,review_required,auto_send,policy_version,message_policy,created_by,updated_by)
  values((context->>'eventId')::uuid,p_enabled,true,false,1,p_message_policy,actor,actor)
- on conflict(event_id) do update set enabled=excluded.enabled,review_required=true,auto_send=false,policy_version=platform.communication_event_policies.policy_version+1,message_policy=excluded.message_policy,updated_at=statement_timestamp(),updated_by=actor
+ on conflict(event_id) do update set enabled=excluded.enabled,review_required=true,auto_send=false,
+ policy_version=platform.communication_event_policies.policy_version+1,message_policy=excluded.message_policy,updated_at=statement_timestamp(),updated_by=actor
  where platform.communication_event_policies.policy_version=p_expected_version returning * into result;
  if result.event_id is null then raise exception 'COMMUNICATION_POLICY_REVISION_CONFLICT' using errcode='40001';end if;
- return jsonb_build_object('eventId',result.event_id,'enabled',result.enabled,'reviewRequired',result.review_required,'autoSend',result.auto_send,'policyVersion',result.policy_version,'messagePolicy',result.message_policy);
+ return jsonb_build_object('eventId',result.event_id,'enabled',result.enabled,'policyVersion',result.policy_version,'messagePolicy',result.message_policy);
 end $$;
 
 
@@ -2428,42 +2456,28 @@ CREATE FUNCTION "platform_private"."create_staged_communication_intent"("p_notif
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $_$
-declare
-  v_intent_id uuid;
-  v_policy_version integer;
+declare v_intent_id uuid;v_policy_version integer;v_mode text;
 begin
-  if p_channel not in('whatsapp','sms','email') or jsonb_typeof(p_draft)<>'object'
-     or p_source_revision<1 or p_dependency_fingerprint!~'^[0-9a-f]{64}$' then
-    raise exception 'COMMUNICATION_INTENT_INVALID' using errcode='22023';
-  end if;
-  select coalesce(policy_version,1) into v_policy_version
-  from platform.communication_event_policies where event_id=p_event_id;
-  v_policy_version:=coalesce(v_policy_version,1);
-  insert into platform.communication_intents(
-    event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,
-    source_revision,dependency_fingerprint,operation_identity,normalized_destination,
-    intended_channel,message_purpose,draft_render_data,policy_version
-  ) values(
-    p_event_id,p_notification_event_id,p_destination_id,p_source_type,p_source_id,
-    p_source_revision,p_dependency_fingerprint,p_operation_identity,lower(btrim(p_normalized_destination)),
-    p_channel,p_purpose,p_draft,v_policy_version
-  ) on conflict(notification_event_id,normalized_destination,intended_channel,policy_version)
-    do nothing returning id into v_intent_id;
-  if v_intent_id is null then
-    select id into v_intent_id from platform.communication_intents
-    where notification_event_id=p_notification_event_id
-      and normalized_destination=lower(btrim(p_normalized_destination))
-      and intended_channel=p_channel and policy_version=v_policy_version;
-  end if;
-  insert into platform.communication_intent_versions(
-    intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason
-  ) select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,
-      i.draft_render_data,'created'
-    from platform.communication_intents i where i.id=v_intent_id
-  on conflict do nothing;
-  return v_intent_id;
-end
-$_$;
+ if p_channel not in('whatsapp','sms','email') or jsonb_typeof(p_draft)<>'object' or p_source_revision<1 or p_dependency_fingerprint!~'^[0-9a-f]{64}$'
+ then raise exception 'COMMUNICATION_INTENT_INVALID' using errcode='22023';end if;
+ v_mode:=platform_private.communication_policy_mode(p_event_id,p_purpose);
+ if v_mode='off' then return null;end if;
+ select coalesce(policy_version,1) into v_policy_version from platform.communication_event_policies where event_id=p_event_id;v_policy_version:=coalesce(v_policy_version,1);
+ insert into platform.communication_intents(event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,source_revision,dependency_fingerprint,operation_identity,normalized_destination,intended_channel,message_purpose,draft_render_data,policy_version)
+ values(p_event_id,p_notification_event_id,p_destination_id,p_source_type,p_source_id,p_source_revision,p_dependency_fingerprint,p_operation_identity,lower(btrim(p_normalized_destination)),p_channel,p_purpose,p_draft,v_policy_version)
+ on conflict(notification_event_id,normalized_destination,intended_channel,policy_version) do nothing returning id into v_intent_id;
+ if v_intent_id is null then select id into v_intent_id from platform.communication_intents where notification_event_id=p_notification_event_id and normalized_destination=lower(btrim(p_normalized_destination)) and intended_channel=p_channel and policy_version=v_policy_version;end if;
+ insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason)
+ select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,'created' from platform.communication_intents i where i.id=v_intent_id on conflict do nothing;
+ if v_mode='auto' then
+  update platform.communication_intents set review_state='ready',review_revision=review_revision+1,reviewed_at=statement_timestamp(),updated_at=statement_timestamp() where id=v_intent_id and review_state='pending_review';
+  insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel) values(p_notification_event_id,p_destination_id,p_channel) on conflict do nothing;
+  insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,change_reason)
+  select i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,'policy_auto_send' from platform.communication_intents i where i.id=v_intent_id on conflict do nothing;
+  return null;
+ end if;
+ return v_intent_id;
+end $_$;
 
 
 --
@@ -2739,6 +2753,23 @@ $_$;
 
 
 --
+-- Name: get_communication_event_policy("uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."get_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare context jsonb;p platform.communication_event_policies%rowtype;
+begin
+ context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
+ select * into p from platform.communication_event_policies where event_id=(context->>'eventId')::uuid;
+ if not found then return jsonb_build_object('eventId',(context->>'eventId')::uuid,'enabled',true,'policyVersion',0,'messagePolicy','{}'::jsonb);end if;
+ return jsonb_build_object('eventId',p.event_id,'enabled',p.enabled,'policyVersion',p.policy_version,'messagePolicy',p.message_policy);
+end $$;
+
+
+--
 -- Name: get_notification_push_subscription_state("uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2892,11 +2923,6 @@ begin
      and new.lease_token is not null
      and old.lease_token is null
      and old.status in('pending','failed') then
-    new.status:='submission_uncertain';
-    new.next_attempt_at:=null;
-  elsif new.channel='whatsapp'
-     and new.status='failed'
-     and new.last_error_code='META_WHATSAPP_SUBMISSION_UNCERTAIN' then
     new.status:='submission_uncertain';
     new.next_attempt_at:=null;
   end if;
@@ -4083,7 +4109,7 @@ declare event_value uuid;context jsonb;permission_value text;
 begin
  select event_id into event_value from platform.communication_intents where id=p_intent_id;
  if event_value is null then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002';end if;
- permission_value:=case when p_action='approve' then 'reservations.communication.send' else 'reservations.communication.manage' end;
+ permission_value:=case when p_action in('approve','send_now') then 'reservations.communication.send' else 'reservations.communication.manage' end;
  context:=reservations_private.resolve_event_scope(p_device_id,event_value,permission_value);
  return platform_private.transition_communication_intent(p_intent_id,p_expected_revision,p_action,(context->>'actorUserId')::uuid,p_scheduled_for,p_draft);
 end $$;
@@ -4847,89 +4873,45 @@ CREATE FUNCTION "platform_private"."transition_communication_intent"("p_intent_i
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare
-  i platform.communication_intents%rowtype;
-  snapshot jsonb;
-  target_state text;
-  next_draft jsonb;
-  v_cancellation_reason text;
-  v_queued boolean:=false;
+declare i platform.communication_intents%rowtype;snapshot jsonb;target_state text;next_draft jsonb;v_cancellation_reason text;v_queued boolean:=false;
 begin
-  select * into i from platform.communication_intents where id=p_intent_id for update;
-  if not found then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002'; end if;
-  if i.review_revision<>p_expected_revision then raise exception 'COMMUNICATION_INTENT_REVISION_CONFLICT' using errcode='40001'; end if;
-  if i.review_state in('cancelled','ready') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
-  snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
-
-  if p_action='approve' then
-    if i.review_state<>'pending_review' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
-    if (snapshot->>'revision')::bigint<>i.source_revision or snapshot->>'fingerprint'<>i.dependency_fingerprint then target_state:='stale';
-    else target_state:='ready'; end if;
-  elsif p_action='edit' then
-    if i.review_state<>'pending_review' or jsonb_typeof(p_draft)<>'object'
-       or nullif(btrim(p_draft->>'body'),'') is null then
-      raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';
-    end if;
-    target_state:='pending_review';
-  elsif p_action='postpone' then
-    if i.review_state<>'pending_review' or p_scheduled_for is null or p_scheduled_for<=statement_timestamp() then
-      raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';
-    end if;
-    target_state:='postponed';
-  elsif p_action='resume' then
-    if i.review_state<>'postponed' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
-    target_state:='pending_review';
-  elsif p_action='cancel' then
-    if i.review_state not in('pending_review','postponed','stale') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
-    v_cancellation_reason:=nullif(btrim(p_draft->>'cancellationReason'),'');
-    if v_cancellation_reason is null or char_length(v_cancellation_reason)>240 then
-      raise exception 'COMMUNICATION_CANCELLATION_REASON_REQUIRED' using errcode='22023';
-    end if;
-    target_state:='cancelled';
-  elsif p_action='regenerate' then
-    if i.review_state<>'stale' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023'; end if;
-    target_state:='pending_review';
-  else raise exception 'COMMUNICATION_REVIEW_ACTION_INVALID' using errcode='22023'; end if;
-
-  next_draft:=case
-    when p_action='edit' then p_draft
-    when p_action='regenerate' then platform_private.render_current_communication_draft(
-      i.source_aggregate_type,i.source_aggregate_id,i.message_purpose,i.draft_render_data)
-    else i.draft_render_data end;
-
-  update platform.communication_intents set
-    review_state=target_state,
-    scheduled_for=case when target_state='postponed' then p_scheduled_for else null end,
-    source_revision=case when p_action='regenerate' then (snapshot->>'revision')::bigint else source_revision end,
-    dependency_fingerprint=case when p_action='regenerate' then snapshot->>'fingerprint' else dependency_fingerprint end,
-    draft_render_data=next_draft,review_revision=review_revision+1,updated_at=statement_timestamp(),updated_by=p_actor,
-    reviewed_at=case when target_state='ready' then statement_timestamp() when target_state='pending_review' then null else reviewed_at end,
-    reviewed_by=case when target_state='ready' then p_actor when target_state='pending_review' then null else reviewed_by end,
-    cancelled_at=case when target_state='cancelled' then statement_timestamp() else null end,
-    cancellation_reason=case when target_state='cancelled' then v_cancellation_reason else null end
-  where id=i.id returning * into i;
-
-  if target_state='ready' then
-    if i.destination_id is null or i.intended_channel not in('whatsapp','sms','email') then
-      raise exception 'COMMUNICATION_DELIVERY_TARGET_INVALID' using errcode='22023';
-    end if;
-    insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)
-    values(i.notification_event_id,i.destination_id,i.intended_channel)
-    on conflict do nothing;
-    select exists(
-      select 1 from platform.notification_channel_deliveries d
-      where d.notification_event_id=i.notification_event_id
-        and d.destination_id=i.destination_id and d.channel=i.intended_channel
-        and d.status in('pending','failed','sent')
-    ) into v_queued;
-    if not v_queued then raise exception 'COMMUNICATION_DELIVERY_ENQUEUE_FAILED' using errcode='40001'; end if;
-  end if;
-
-  insert into platform.communication_intent_versions(
-    intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,changed_by,change_reason
-  ) values(i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,p_actor,p_action);
-
-  return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision,'queuedDelivery',v_queued);
+ select * into i from platform.communication_intents where id=p_intent_id for update;
+ if not found then raise exception 'COMMUNICATION_INTENT_NOT_FOUND' using errcode='P0002';end if;
+ if i.review_revision<>p_expected_revision then raise exception 'COMMUNICATION_INTENT_REVISION_CONFLICT' using errcode='40001';end if;
+ if i.review_state in('cancelled','ready') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;
+ snapshot:=platform_private.communication_source_snapshot(i.source_aggregate_type,i.source_aggregate_id);
+ if p_action in('approve','send_now') then
+  if (p_action='approve' and i.review_state<>'pending_review') or (p_action='send_now' and i.review_state not in('pending_review','postponed')) then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;
+  if (snapshot->>'revision')::bigint<>i.source_revision or snapshot->>'fingerprint'<>i.dependency_fingerprint then target_state:='stale';else target_state:='ready';end if;
+ elsif p_action='edit' then
+  if i.review_state<>'pending_review' or jsonb_typeof(p_draft)<>'object' or nullif(btrim(p_draft->>'body'),'') is null then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
+ elsif p_action='postpone' then
+  if i.review_state<>'pending_review' or p_scheduled_for is null or p_scheduled_for<=statement_timestamp() then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='postponed';
+ elsif p_action='resume' then
+  if i.review_state<>'postponed' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
+ elsif p_action='cancel' then
+  if i.review_state not in('pending_review','postponed','stale') then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;
+  v_cancellation_reason:=nullif(btrim(p_draft->>'cancellationReason'),'');
+  if v_cancellation_reason is null or char_length(v_cancellation_reason)>240 then raise exception 'COMMUNICATION_CANCELLATION_REASON_REQUIRED' using errcode='22023';end if;target_state:='cancelled';
+ elsif p_action='regenerate' then
+  if i.review_state<>'stale' then raise exception 'COMMUNICATION_REVIEW_TRANSITION_INVALID' using errcode='22023';end if;target_state:='pending_review';
+ else raise exception 'COMMUNICATION_REVIEW_ACTION_INVALID' using errcode='22023';end if;
+ next_draft:=case when p_action='edit' then p_draft when p_action='regenerate' then platform_private.render_current_communication_draft(i.source_aggregate_type,i.source_aggregate_id,i.message_purpose,i.draft_render_data) else i.draft_render_data end;
+ update platform.communication_intents set review_state=target_state,scheduled_for=case when target_state='postponed' then p_scheduled_for else null end,
+ source_revision=case when p_action='regenerate' then (snapshot->>'revision')::bigint else source_revision end,dependency_fingerprint=case when p_action='regenerate' then snapshot->>'fingerprint' else dependency_fingerprint end,
+ draft_render_data=next_draft,review_revision=review_revision+1,updated_at=statement_timestamp(),updated_by=p_actor,
+ reviewed_at=case when target_state='ready' then statement_timestamp() when target_state='pending_review' then null else reviewed_at end,
+ reviewed_by=case when target_state='ready' then p_actor when target_state='pending_review' then null else reviewed_by end,
+ cancelled_at=case when target_state='cancelled' then statement_timestamp() else null end,cancellation_reason=case when target_state='cancelled' then v_cancellation_reason else null end
+ where id=i.id returning * into i;
+ if target_state='ready' then
+  insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel) values(i.notification_event_id,i.destination_id,i.intended_channel) on conflict do nothing;
+  select exists(select 1 from platform.notification_channel_deliveries d where d.notification_event_id=i.notification_event_id and d.destination_id=i.destination_id and d.channel=i.intended_channel and d.status in('pending','failed','sent')) into v_queued;
+  if not v_queued then raise exception 'COMMUNICATION_DELIVERY_ENQUEUE_FAILED' using errcode='40001';end if;
+ end if;
+ insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,changed_by,change_reason)
+ values(i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,p_actor,p_action);
+ return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision,'queuedDelivery',v_queued);
 end $$;
 
 
@@ -12637,8 +12619,8 @@ CREATE TABLE "platform"."communication_event_policies" (
     "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
     "created_by" "uuid",
     "updated_by" "uuid",
-    CONSTRAINT "communication_event_policies_check" CHECK (("review_required" AND (NOT "auto_send"))),
     CONSTRAINT "communication_event_policies_message_policy_check" CHECK (("jsonb_typeof"("message_policy") = 'object'::"text")),
+    CONSTRAINT "communication_event_policies_mode_check" CHECK ((NOT ("review_required" AND "auto_send"))),
     CONSTRAINT "communication_event_policies_policy_version_check" CHECK (("policy_version" >= 1))
 );
 
@@ -21671,6 +21653,13 @@ REVOKE ALL ON FUNCTION "platform_private"."clear_conference_room_key_on_stay_mov
 
 
 --
+-- Name: FUNCTION "communication_policy_mode"("p_event_id" "uuid", "p_purpose" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."communication_policy_mode"("p_event_id" "uuid", "p_purpose" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "communication_source_snapshot"("p_source_type" "text", "p_source_id" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -21845,6 +21834,13 @@ GRANT ALL ON FUNCTION "platform_private"."enqueue_notification"("p_event_type" "
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."enqueue_notification_core"("p_event_type" "text", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text", "p_scope_type" "text", "p_scope_id" "text", "p_title" "text", "p_body" "text", "p_target_url" "text", "p_dedupe_key" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "get_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."get_communication_event_policy"("p_device_id" "uuid", "p_event_id" "uuid") FROM PUBLIC;
 
 
 --
@@ -24114,4 +24110,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict BibHe9IniaBiqDFOcmLoWYQ72HGYKaYfEjcsryhNpiMKiDkAKXdhBhT8xBDqoxx
+\unrestrict 4QwPdcY5We9dT4fsfysm79h3bkzFemo7WPGhNMd0EOXx9LupsfMDzRfmWYBZFm4
