@@ -13,8 +13,8 @@
   },
   "approvedIntegrations": [
     {
-      "sourceCommit": "c9f0795ecd8401a30f1fa0069208bd207ce4cff5",
-      "artifactId": 15635866063
+      "artifactId": 15635866063,
+      "sourceCommit": "c9f0795ecd8401a30f1fa0069208bd207ce4cff5"
     }
   ],
   "rejectedArtifacts": [
