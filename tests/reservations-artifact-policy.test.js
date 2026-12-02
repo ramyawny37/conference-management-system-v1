@@ -54,3 +54,9 @@ test('notification refresh is source-owned and timer polling is forbidden', () =
   assert.match(runtime, /platform-notification/);
   assert.doesNotMatch(runtime, /setInterval\([^,]+,15000\)/);
 });
+
+
+test('integrator binds approved source commit to artifact contract provenance', () => {
+  assert.match(integrator, /contract\.sourceCommit !== approved\.sourceCommit/);
+  assert.match(integrator, /RESERVATIONS_ARTIFACT_SOURCE_MISMATCH/);
+});
