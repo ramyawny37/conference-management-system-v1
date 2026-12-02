@@ -5723,14 +5723,8 @@ function getShareCenterCard(){
   return CardEngine.getCardByKey(shareCenterCardKey);
 }
 function normalizePhoneNumber(phone){
-  var arabicDigits='٠١٢٣٤٥٦٧٨٩';
-  var easternDigits='۰۱۲۳۴۵۶۷۸۹';
-  var normalized=String(phone||'').trim().replace(/[٠-٩]/g,function(digit){return arabicDigits.indexOf(digit)}).replace(/[۰-۹]/g,function(digit){return easternDigits.indexOf(digit)}).replace(/[\s()\-]/g,'').replace(/[^0-9+]/g,'');
-  if(normalized.indexOf('0020')===0)normalized=normalized.substring(2);
-  else if(normalized.indexOf('+20')===0)normalized=normalized.substring(1);
-  normalized=normalized.replace(/\D/g,'');
-  if(/^01\d{9}$/.test(normalized))normalized='20'+normalized.substring(1);
-  return normalized;
+  if(typeof window.PlatformReservationsNormalizeEgyptianWhatsAppNumber!=='function')return '';
+  return window.PlatformReservationsNormalizeEgyptianWhatsAppNumber(phone);
 }
 function buildConferenceCardShareMessage(card){
   if(card&&card.type==='room'){
