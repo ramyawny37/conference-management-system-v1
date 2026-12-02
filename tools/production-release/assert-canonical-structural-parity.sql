@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones and uncertain-submission guards were added; the two delivery timestamp columns and three provider reconciliation trigger functions are included. No data is read or copied.
+-- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, uncertain-submission guards, and per-purpose communication policy functions were added. No data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -36,7 +36,7 @@ BEGIN
     VALUES
     ('relations',104::bigint,'cf051d68e58f200c5bd6ce9b633e7caf'),
     ('columns',1332::bigint,'64f7334f974b8f6170404c26ce544407'),
-    ('functions',340::bigint,'d8c6fed58611218d6a64f9b7ccabd4d8'),
+    ('functions',342::bigint,'73df0ae3b5d56edef78c0b49b0214327'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
