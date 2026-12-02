@@ -38,7 +38,8 @@ test('integration is fail closed and permits at most one explicitly approved art
   assert.ok(policy.approvedIntegrations.length <= 1);
   for (const entry of policy.approvedIntegrations) {
     assert.match(entry.sourceCommit, /^[0-9a-f]{40}$/);
-    assert.deepEqual(Object.keys(entry).sort(), ['sourceCommit']);
+    assert.deepEqual(Object.keys(entry).sort(), ['artifactId', 'sourceCommit']);
+    assert.equal(Number.isSafeInteger(entry.artifactId) && entry.artifactId > 0, true);
   }
   assert.match(integrator, /CURRENT_RESERVATIONS_RUNTIME_DRIFT/);
   assert.match(integrator, /const approvedRevision = 'source-' \+ approved\.sourceCommit\.slice\(0, 12\)/);
@@ -59,4 +60,12 @@ test('notification refresh is source-owned and timer polling is forbidden', () =
 test('integrator binds approved source commit to artifact contract provenance', () => {
   assert.match(integrator, /contract\.sourceCommit !== approved\.sourceCommit/);
   assert.match(integrator, /RESERVATIONS_ARTIFACT_SOURCE_MISMATCH/);
+});
+
+
+test('preflight downloads the explicitly approved artifact id instead of trusting run-list discovery', () => {
+  const workflow = fs.readFileSync('.github/workflows/reservations-artifact-preflight.yml', 'utf8');
+  assert.match(workflow, /approvedIntegrations\[0\]\.artifactId/);
+  assert.match(workflow, /actions\/artifacts\/\$ARTIFACT_ID\/zip/);
+  assert.doesNotMatch(workflow, /actions\/runs\?branch=develop/);
 });
