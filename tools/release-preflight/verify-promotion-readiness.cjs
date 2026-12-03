@@ -61,7 +61,7 @@ function verifyManifest(revision){
     if(digest!==entry.sourceSha256)fail(`INCREMENTAL_SOURCE_HASH_MISMATCH:${entry.sourceFile}`);
   }
   const edges=model.futureIncrementalPromotion.edgeRelease;
-  if(!Array.isArray(edges)||edges.length!==5)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
+  if(!Array.isArray(edges)||edges.length!==2)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
   const expectedEdges=new Map([
     ['platform-device-operation',[17,75,true]],
     ['platform-notifications',[7,49,false]]
