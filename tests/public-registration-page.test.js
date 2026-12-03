@@ -212,3 +212,14 @@ test('other service sector explains explicit no-service value',()=>{
   assert.match(js,/إذا كنت تخدم في خدمة معينة اكتب اسمها، وإذا لم توجد خدمة اكتب «لا يوجد»/);
   assert.match(js,/placeholder="اكتب الخدمة، وإذا لم توجد خدمة اكتب: لا يوجد"/);
 });
+
+ 
+test('approved Gupshup preview URL forwards only production-only event IDs to the production registration page',()=>{
+  assert.match(js,/function redirectMissingProductionEvent\(error\)/);
+  assert.match(js,/error\.message!=='PUBLIC_REGISTRATION_NOT_FOUND'/);
+  assert.match(js,/location\.pathname!=='\/conference-management-system-development-preview\/public-registration\.html'/);
+  assert.match(js,/new URL\('\/conference-management-system-v1\/public-registration\.html',location\.origin\)/);
+  assert.match(js,/destination\.search=location\.search/);
+  assert.match(js,/location\.replace\(destination\.toString\(\)\)/);
+  assert.match(js,/if\(redirectMissingProductionEvent\(e\)\)return;showError\(e\)/);
+});
