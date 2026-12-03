@@ -33,6 +33,7 @@ async function main() {
     }
     // Replay the current manual-retry eligibility contract after the attempt-history foundation.
     sql(fs.readFileSync('supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql', 'utf8'));
+    sql(fs.readFileSync('supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql', 'utf8'));
     const fixture = fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql', 'utf8');
     sql(fixture);
     const setup = fixture.slice(0, fixture.indexOf('do $$declare claimed'));
