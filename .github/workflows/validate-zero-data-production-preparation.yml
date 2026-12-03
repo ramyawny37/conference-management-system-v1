@@ -24,6 +24,7 @@ on:
       - 'tools/production-release/generate-controlled-manifest.cjs'
       - 'tools/release-preflight/verify-promotion-readiness.cjs'
       - 'tools/production-release/canonical-function-semantic-fingerprint.sql'
+      - 'tools/production-release/canonical-function-semantic-fingerprint-detail.sql'
       - 'tools/production-release/assert-first-owner-device-security.sql'
       - 'tools/production-release/assert-canonical-access-parity.sql'
       - 'tools/production-release/assert-canonical-ambient-grants.sql'
@@ -81,6 +82,7 @@ jobs:
         shell: bash
         env:
           PGPASSWORD: ci_disposable_only
+          DEVELOPMENT_DATABASE_URL: ${{ secrets.DEVELOPMENT_DATABASE_URL }}
         run: |
           set -euo pipefail
           docker run -d --rm --name release-rehearsal-pg -e POSTGRES_USER=supabase_admin -e POSTGRES_PASSWORD=ci_disposable_only -p 55432:5432 supabase/postgres:17.6.1.136
@@ -89,10 +91,22 @@ jobs:
             if /usr/lib/postgresql/17/bin/pg_isready -h 127.0.0.1 -p 55432 -U supabase_admin -d postgres >/dev/null 2>&1; then break; fi
             sleep 1
           done
+          /usr/lib/postgresql/17/bin/createdb -h 127.0.0.1 -p 55432 -U supabase_admin -O supabase_admin release_rehearsal_baseline
           /usr/lib/postgresql/17/bin/createdb -h 127.0.0.1 -p 55432 -U supabase_admin -O supabase_admin release_rehearsal_ci
           RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
+          bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/tools/production-release/canonical-clean-bootstrap.sql"
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
+          /usr/lib/postgresql/17/bin/psql -X -qAt -F '|' -v ON_ERROR_STOP=1 \
+          -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/baseline-functions.tsv
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
+          RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
           bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/.release-local/development-application-schema-only.sql"
+          DEVELOPMENT_DATABASE_URL: ${{ secrets.DEVELOPMENT_DATABASE_URL }}
+          psql "$DEVELOPMENT_DATABASE_URL" -X -qAt -F '|' -v ON_ERROR_STOP=1 \
+          -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/development-functions.tsv
+          echo 'Changed function semantic fingerprints (signature and digest only):'
+          diff -u /tmp/baseline-functions.tsv /tmp/development-functions.tsv || true
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
           /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 \
           -f tests/sql/platform-communication-phase1-replay-behavioral.sql
