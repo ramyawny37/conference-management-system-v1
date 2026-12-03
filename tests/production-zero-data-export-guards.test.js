@@ -189,7 +189,7 @@ test('zero-data structural parity includes canonical WhatsApp delivery tracking 
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('columns',1332::bigint,'64f7334f974b8f6170404c26ce544407'\)/);
-  assert.match(parity, /\('functions',342::bigint,'73df0ae3b5d56edef78c0b49b0214327'\)/);
+  assert.match(parity, /\('functions',342::bigint,'c9d5713839333ddb7d9785c2c723d3f6'\)/);
   const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
   const uncertainSubmission = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql'), 'utf8');
   assert.match(providerStatus, /add column if not exists sent_at timestamptz/);
