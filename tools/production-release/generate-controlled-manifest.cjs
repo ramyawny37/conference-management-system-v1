@@ -110,7 +110,7 @@ const releaseRequirements=Object.freeze({
     '20260909004500_phase1c_dispatch_context_reconciliation.sql',
     '20260913141000_platform_private_recovery_rls_hardening.sql'
   ].map(migration).map(canonicalSource),
-  edge:{slug:'platform-device-operation',sourceFile:'supabase/functions/platform-device-operation/index.ts',sourceSha256:sha('supabase/functions/platform-device-operation/index.ts'),releaseSha:'9e35e7a5f0c4b36f529f481b5261814feea12ffb',currentProductionVersion:3,approvedDevelopmentVersion:16,verifyJwt:true,promotionRequired:false}
+  edge:{slug:'platform-device-operation',sourceFile:'supabase/functions/platform-device-operation/index.ts',sourceSha256:sha('supabase/functions/platform-device-operation/index.ts'),verifyJwt:true}
 });
 const establishedProductionHistory=[
   '20260908153405_reservations_v1_foundation.sql',
