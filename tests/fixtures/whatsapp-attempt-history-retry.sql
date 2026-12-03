@@ -30,7 +30,7 @@ update platform.communication_intents set dependency_fingerprint=platform_privat
 insert into platform.notification_channel_deliveries(id,notification_event_id,destination_id,channel)
 values('a0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000004','whatsapp');
 
-do $$declare claimed jsonb;marked jsonb;n integer;delivery uuid:='a0000000-0000-4000-8000-000000000005';operation uuid:=gen_random_uuid();before_count integer;
+do $$declare claimed jsonb;marked jsonb;n integer;delivery uuid:='a0000000-0000-4000-8000-000000000005';operation uuid:=gen_random_uuid();before_count integer;debug_state text;
 begin
  begin
   perform platform.execute_device_operation('a0000000-0000-4000-8000-000000000001',gen_random_uuid(),decode(repeat('00',32),'hex'),'reservations','retry_communication_delivery',jsonb_build_object('p_delivery_id',delivery,'p_expected_cycle',1,'p_operation_id',operation));
@@ -73,6 +73,8 @@ begin
   raise exception 'unauthorized accepted';
  exception when insufficient_privilege then null;end;
  perform set_config('test.retry_authorized','yes',true);
+ select format('status=%s;error=%s;attempt=%s;cycle=%s;next=%s;lease=%s;delay=%s;eligible=%s;review=%s',d.status,d.last_error_code,d.attempt_count,d.retry_cycle,d.next_attempt_at,d.lease_expires_at,platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count),platform_private.communication_delivery_retry_eligible(d),i.review_state) into debug_state from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery;
+ raise notice 'RETRY_STATE %',debug_state;
  marked:=platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
  perform pg_temp.check_true(marked->>'retryCycle'='2','new cycle');
  marked:=platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
