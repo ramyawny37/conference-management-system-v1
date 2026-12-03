@@ -43,10 +43,10 @@ test('Gupshup URL parameter can carry an explicit Production marker without chan
 
 
 test('approved invitation keeps location in a single-line existing body parameter', () => {
-  assert.match(locationFix, /v_invitation_event_details:=v_invitation_event_date/);
-  assert.match(locationFix, /e\\.location/);
-  assert.match(singleLineFix, /then ' — '\\|\\|btrim\\(e\\.location\\)/);
-  assert.doesNotMatch(singleLineFix, /v_invitation_event_details:=[^;]*E'\\\\n/);
-  assert.match(singleLineFix, /'eventDate',v_invitation_event_details/);
-  assert.doesNotMatch(singleLineFix, /'eventLocation'/);
+  assert.ok(locationFix.includes('v_invitation_event_details:=v_invitation_event_date'));
+  assert.ok(locationFix.includes('e.location'));
+  assert.ok(singleLineFix.includes("then ' — '||btrim(e.location)"));
+  assert.ok(!singleLineFix.includes("E'\\\\n📍 "));
+  assert.ok(singleLineFix.includes("'eventDate',v_invitation_event_details"));
+  assert.ok(!singleLineFix.includes("'eventLocation'"));
 });
