@@ -1,6 +1,14 @@
 const fs=require('fs'),assert=require('assert');
 const migration=fs.readFileSync('supabase/migrations/20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql','utf8');
 const gateway=fs.readFileSync('supabase/migrations/20261201102000_platform_notification_external_delivery_gateway.sql','utf8');
+const retryEligibility=fs.readFileSync('supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql','utf8');
+const attemptFixture=fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql','utf8');
+assert.match(retryEligibility,/platform_private\\.whatsapp_retry_delay\\(d\\.last_error_code,d\\.attempt_count\\) is not null/);
+assert.match(attemptFixture,/permanent template rejection cannot be retried manually/);
+assert.match(attemptFixture,/permanent recipient rejection cannot be retried manually/);
+assert.match(attemptFixture,/unknown provider rejection fails closed for manual retry/);
+assert.match(attemptFixture,/known transient provider rejection remains manually retryable after review/);
+
 
 assert.match(migration,/d\.attempt_count<5/);
 assert.match(migration,/d\.status='pending' and d\.next_attempt_at is null/);
