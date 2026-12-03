@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const test = require('node:test');
 
+const edge = fs.readFileSync('supabase/functions/platform-notifications/index.ts', 'utf8');
 const migration = fs.readFileSync(
   'supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql',
   'utf8',
@@ -25,4 +26,9 @@ test('manual invitation retains the canonical public registration id and image s
   assert.match(migration, /v_target:='\.\/public-registration\.html\?event='\\|\\|c\.public_id::text/);
   assert.match(migration, /'targetUrl',v_target/);
   assert.match(migration, /return coalesce\(p_current_draft,'\{\}'::jsonb\)/);
+});
+
+test('Gupshup URL parameter can carry an explicit Production marker without changing the approved template URL', () => {
+  assert.match(edge, /type GupshupTemplateParam=string\|\{key:string;prefix\?:string;prepend\?:string\}/);
+  assert.match(edge, /typeof parameter\.prepend==='string'\)value=parameter\.prepend\+value/);
 });
