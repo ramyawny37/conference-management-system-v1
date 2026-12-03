@@ -5,4 +5,4 @@ test('communication policy supports canonical per-purpose modes',()=>{for(const 
 test('postponed lifecycle supports direct send now and still enqueues canonically',()=>{assert.match(sql,/p_action in\('approve','send_now'\)/);assert.match(sql,/notification_channel_deliveries/);assert.match(sql,/COMMUNICATION_DELIVERY_ENQUEUE_FAILED/);});
 test('policy stays on protected device dispatch',()=>{assert.match(sql,/get_communication_event_policy/);assert.match(sql,/resolve_event_scope/);assert.match(sql,/reservations\.communication\.configure/);});
 
-test('policy read operation is exposed by the canonical protected Edge allowlist',()=>{assert.match(edge,/reservations\.add\('get_communication_event_policy'\)/);assert.match(edge,/reservations\.add\('configure_communication_event_policy'\)/);});
+test('policy read operation is exposed by the canonical protected Edge allowlist',()=>{assert.match(edge,/\['stage_public_registration_invitation','list_communication_intents','review_communication_intent','get_communication_event_policy','configure_communication_event_policy'\]/);});
