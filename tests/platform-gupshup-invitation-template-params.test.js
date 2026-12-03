@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const test = require('node:test');
 
 const migration = fs.readFileSync(
-  'supabase/migrations/20261203112000_platform_gupshup_invitation_template_parameters.sql',
+  'supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql',
   'utf8',
 );
 
