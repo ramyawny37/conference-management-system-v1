@@ -99,13 +99,13 @@ jobs:
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
           /usr/lib/postgresql/17/bin/psql -X -qAt -F '|' -v ON_ERROR_STOP=1 \
           -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/baseline-functions.tsv
-          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
-          RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
-          bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/.release-local/development-application-schema-only.sql"
           psql "$DEVELOPMENT_DATABASE_URL" -X -qAt -F '|' -v ON_ERROR_STOP=1 \
           -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/development-functions.tsv
           echo 'Changed function semantic fingerprints (signature and digest only):'
           diff -u /tmp/baseline-functions.tsv /tmp/development-functions.tsv || true
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
+          RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
+          bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/.release-local/development-application-schema-only.sql"
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
           /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 \
           -f tests/sql/platform-communication-phase1-replay-behavioral.sql
