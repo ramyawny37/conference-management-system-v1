@@ -16,9 +16,9 @@ test('manual invitation renderer provides the exact approved template body param
   assert.match(migration, /'greeting',v_invitation_greeting/);
   assert.match(migration, /'eventName',v_invitation_event_name/);
   assert.match(migration, /'eventDate',v_invitation_event_date/);
-  assert.match(migration, /'أهلاً '\\|\\|v_invitation_greeting/);
-  assert.match(migration, /'يسعدنا دعوتك للمشاركة في '\\|\\|v_invitation_event_name/);
-  assert.match(migration, /'موعد الفعالية: '\\|\\|v_invitation_event_date/);
+  assert.ok(migration.includes("'أهلاً '||v_invitation_greeting"));
+  assert.ok(migration.includes("'يسعدنا دعوتك للمشاركة في '||v_invitation_event_name"));
+  assert.ok(migration.includes("'موعد الفعالية: '||v_invitation_event_date"));
 });
 
 test('manual invitation retains the canonical public registration id and image source', () => {
