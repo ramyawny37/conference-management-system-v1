@@ -163,9 +163,7 @@ const incrementalMigrationNames=[
   '20261203143000_flatten_gupshup_invitation_location_parameter.sql',
   '20261203154030_canonical_whatsapp_attempt_history_retry.sql',
   '20261203161700_whatsapp_manual_retry_fail_closed.sql',
-  '20261203165200_whatsapp_manual_retry_dispatcher_route.sql',
-  '20261203174621_20261203193000_whatsapp_delivery_status_auto_refresh.sql',
-  '20261203180000_whatsapp_retry_read_projection_permission.sql'
+  '20261203165200_whatsapp_manual_retry_dispatcher_route.sql'
 ];
 const incrementalMigrationClassification=incrementalMigrationNames
   .map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_1_RUNTIME'}))
