@@ -42,7 +42,7 @@ async function main() {
     sql(realSecuritySetup + fs.readFileSync('tests/fixtures/whatsapp-retry-device-security.sql', 'utf8') + '\nrollback;');
     sql(fixture.slice(0, fixture.indexOf('do $$declare claimed')) + '\ncommit;');
     const id = 'a0000000-0000-4000-8000-000000000005';
-    sql(`update platform.notification_channel_deliveries set status='failed',attempt_count=5 where id='${id}';`);
+    sql(`update platform.notification_channel_deliveries set status='failed',attempt_count=5,last_error_code='131000',next_attempt_at=null,lease_token=null,lease_expires_at=null where id='${id}';`);
     const request = (op) => `begin;select set_config('test.retry_authorized','yes',true);select platform_private.retry_communication_delivery('a0000000-0000-4000-8000-000000000001','${id}',1,'${op}');commit;`;
     const results = await Promise.all([
       concurrent(request('a0000000-0000-4000-8000-000000000010')),
