@@ -13,6 +13,10 @@ const locationFix = fs.readFileSync(
   'supabase/migrations/20261203130000_restore_invitation_location_in_approved_template.sql',
   'utf8',
 );
+const singleLineFix = fs.readFileSync(
+  'supabase/migrations/20261203143000_flatten_gupshup_invitation_location_parameter.sql',
+  'utf8',
+);
 
 test('manual invitation renderer provides the exact approved template body parameters', () => {
   assert.match(migration, /v_invitation_greeting:='بيك في بيتك'/);
@@ -38,10 +42,11 @@ test('Gupshup URL parameter can carry an explicit Production marker without chan
 });
 
 
-test('approved invitation keeps location without adding a fourth body parameter', () => {
+test('approved invitation keeps location in a single-line existing body parameter', () => {
   assert.match(locationFix, /v_invitation_event_details:=v_invitation_event_date/);
-  assert.match(locationFix, /e\.location/);
-  assert.ok(locationFix.includes("E'\\n📍 '||btrim(e.location)"));
-  assert.match(locationFix, /'eventDate',v_invitation_event_details/);
-  assert.doesNotMatch(locationFix, /'eventLocation'/);
+  assert.match(locationFix, /e\\.location/);
+  assert.match(singleLineFix, /then ' — '\\|\\|btrim\\(e\\.location\\)/);
+  assert.doesNotMatch(singleLineFix, /v_invitation_event_details:=[^;]*E'\\\\n/);
+  assert.match(singleLineFix, /'eventDate',v_invitation_event_details/);
+  assert.doesNotMatch(singleLineFix, /'eventLocation'/);
 });
