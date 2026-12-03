@@ -61,3 +61,15 @@ test('approved invitation keeps location in a single-line existing body paramete
   assert.ok(singleLineFix.includes("'eventDate',v_invitation_event_details"));
   assert.ok(!singleLineFix.includes("'eventLocation'"));
 });
+
+const externalRetryFix = fs.readFileSync(
+  'supabase/migrations/20261203170000_fix_whatsapp_external_terminal_rejections.sql',
+  'utf8',
+);
+
+test('WhatsApp external delivery does not retry permanent Meta rejections', () => {
+  assert.ok(externalRetryFix.includes("d.status='failed' and d.next_attempt_at is not null and d.next_attempt_at<=statement_timestamp()"));
+  assert.ok(externalRetryFix.includes("left(coalesce(p_args->>'errorCode',''),6) not in('131049','131050','131026','132018')"));
+  assert.ok(externalRetryFix.includes("WHATSAPP_EXTERNAL_CLAIM_PREDICATE_NOT_FOUND"));
+  assert.ok(externalRetryFix.includes("WHATSAPP_EXTERNAL_RETRY_EXPRESSION_NOT_FOUND"));
+});
