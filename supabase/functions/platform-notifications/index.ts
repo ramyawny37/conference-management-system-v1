@@ -47,7 +47,7 @@ async function handleGupshupWebhook(req:Request){
   const fingerprint=await sha256Hex(raw+'|'+receipt.id+'|'+receipt.status+'|'+receipt.timestamp);
   const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId:receipt.id,providerStatus:receipt.status,providerTimestamp:receipt.timestamp,errorCode:receipt.errorCode,payloadFingerprint:fingerprint}});
   if(result.error){
-   if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:receipt.status,providerErrorCode:receipt.errorCode||null}));if(receipt.status==='failed')return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});}
+   if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:receipt.status,providerErrorCode:receipt.errorCode||null}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});}
    console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:receipt.status}));
    return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
   }
@@ -79,6 +79,7 @@ async function sendGupshup(db:any){
  const deliveries=Array.isArray(pending.data)?pending.data:[];let sent=0,failed=0,uncertain=0;
  for(const item of deliveries){
   let status='failed',errorCode='',providerMessageId='',requestStarted=false,responseReceived=false,submissionUncertain=false;
+  let providerResponse:{httpStatus?:number;description?:string}={};
   try{
    const cfg=map[String(item.messagePurpose||'')];if(!cfg?.id)throw new Error('GUPSHUP_TEMPLATE_CONFIG_MISSING');
    const params=gupshupTemplateParams(item,cfg);
@@ -93,6 +94,7 @@ async function sendGupshup(db:any){
    requestStarted=true;
    const res=await fetch('https://api.gupshup.io/wa/api/v1/template/msg',{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
    responseReceived=true;const raw=await res.text();let out:any=null;try{out=JSON.parse(raw)}catch{}
+   providerResponse={httpStatus:res.status,description:String(out?.message||out?.error?.message||'').slice(0,1000)};
    if(!res.ok||String(out?.status||'').toLowerCase()!=='submitted'||!out?.messageId){
     errorCode=String(out?.code||out?.message||res.status||'GUPSHUP_SEND_REJECTED');
     if(res.status>=500||res.ok&&!out?.messageId){submissionUncertain=true;errorCode='WHATSAPP_SUBMISSION_UNCERTAIN';}
@@ -104,7 +106,7 @@ async function sendGupshup(db:any){
    else if(!errorCode)errorCode=String((error as {message?:unknown})?.message||'GUPSHUP_SEND_FAILED');
    if(submissionUncertain){status='submission_uncertain';uncertain++;}else failed++;
   }
-  const marked=await db.schema('platform').rpc('notification_gateway',{p_operation:'mark_external',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode,providerMessageId}});
+  const marked=await db.schema('platform').rpc('notification_gateway',{p_operation:'mark_external',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode,providerMessageId,providerResponse}});
   if(marked.error)console.error(JSON.stringify({code:'PLATFORM_NOTIFICATION_EXTERNAL_MARK_FAILED',deliveryId:item.deliveryId}));
  }
  return {claimed:deliveries.length,sent,failed,uncertain};

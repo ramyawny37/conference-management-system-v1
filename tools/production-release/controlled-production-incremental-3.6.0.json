@@ -352,7 +352,7 @@
   "edgeRelease": {
     "slug": "platform-device-operation",
     "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-    "sourceSha256": "5edb33f82401e00d79870ab99fd56a3189539cc5ed2ef75ae9abaab8e8dfdb27",
+    "sourceSha256": "d729c969c34215a8006195e95bcf34d0f06a830fd627bbe5ca2fd661dcd0c071",
     "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
     "currentProductionVersion": 3,
     "approvedDevelopmentVersion": 16,

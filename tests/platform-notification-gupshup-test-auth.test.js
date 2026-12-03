@@ -12,6 +12,6 @@ assert.doesNotMatch(source.slice(source.indexOf('async function sendGupshupTest'
 console.log('Gupshup test route uses backend-only authentication and bypasses template approval');
 const webhookUnlinked=source.slice(source.indexOf("if(String(result.error.code||'')==='P0002')"),source.indexOf("console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED'"));
 assert.match(webhookUnlinked,/providerErrorCode:receipt\.errorCode\|\|null/);
-assert.match(webhookUnlinked,/receipt\.status==='failed'\)return new Response\(null,\{status:200/);
+assert.doesNotMatch(webhookUnlinked,/receipt\.status==='failed'\)return new Response\(null,\{status:200/);
 assert.match(webhookUnlinked,/status:503/);
-console.log('Gupshup terminal failure webhook is logged and acknowledged without retry storms');
+console.log('Unlinked failure receipts remain retryable until the submission is recorded');
