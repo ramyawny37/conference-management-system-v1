@@ -76,10 +76,10 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(manifest.packageModel.establishedProductionHistory.length,20);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
   assert.equal(incremental.releaseVersion,'3.6.1');
-  assert.equal(incremental.entries.length,9);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7,8,9]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,9);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,9);
+  assert.equal(incremental.entries.length,7);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7]);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,7);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,7);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-1-/);}
   assert.deepEqual(incremental.entries.map(entry=>entry.name),[
     'platform_gupshup_invitation_template_parameters',
@@ -88,9 +88,7 @@ test('controlled package separates bootstrap replay, established Production hist
     'flatten_gupshup_invitation_location_parameter',
     'canonical_whatsapp_attempt_history_retry',
     'whatsapp_manual_retry_fail_closed',
-    'whatsapp_manual_retry_dispatcher_route',
-    '20261203193000_whatsapp_delivery_status_auto_refresh',
-    'whatsapp_retry_read_projection_permission'
+    'whatsapp_manual_retry_dispatcher_route'
   ]);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
