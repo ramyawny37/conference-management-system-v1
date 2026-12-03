@@ -18,12 +18,15 @@ insert into auth.users(id,email) values('a0000000-0000-4000-8000-000000000001','
 insert into platform.profiles(user_id,display_name) values('a0000000-0000-4000-8000-000000000001','Retry fixture') on conflict do nothing;
 insert into reservations.events(id,name,start_date,end_date,created_by,updated_by,scope_type,scope_partition_id)
 values('a0000000-0000-4000-8000-000000000002','Retry fixture','2026-12-03','2026-12-04','a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001','standalone','a0000000-0000-4000-8000-000000000002');
+insert into reservations.public_registration_channels(event_id,public_id,enabled,created_by,updated_by)
+values('a0000000-0000-4000-8000-000000000002',gen_random_uuid(),true,'a0000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000001');
 insert into platform.notification_events(id,event_type,module_key,resource_type,resource_id,title,body,target_url,dedupe_key,scope_type,scope_id)
 values('a0000000-0000-4000-8000-000000000003','reservations.invitation_candidate','reservations','event','a0000000-0000-4000-8000-000000000002','fixture','fixture','./','retry-fixture','event','a0000000-0000-4000-8000-000000000002');
 insert into platform.notification_destinations(id,notification_event_id,destination_kind,destination)
 values('a0000000-0000-4000-8000-000000000004','a0000000-0000-4000-8000-000000000003','phone','201000000000');
 insert into platform.communication_intents(event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,source_revision,dependency_fingerprint,operation_identity,normalized_destination,intended_channel,message_purpose,draft_render_data,review_state)
 values('a0000000-0000-4000-8000-000000000002','a0000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000004','event_invitation','a0000000-0000-4000-8000-000000000002',1,repeat('a',64),'retry-fixture','201000000000','whatsapp','invitation.manual','{}','ready');
+update platform.communication_intents set dependency_fingerprint=platform_private.communication_source_snapshot(source_aggregate_type,source_aggregate_id)->>'fingerprint';
 insert into platform.notification_channel_deliveries(id,notification_event_id,destination_id,channel)
 values('a0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000004','whatsapp');
 
@@ -95,6 +98,9 @@ begin
  exception when invalid_parameter_value then null;end;
  perform pg_temp.check_true(not has_function_privilege('authenticated','platform_private.retry_communication_delivery(uuid,uuid,integer,uuid)','execute'),'no direct retry privilege');
  perform pg_temp.check_true(not has_table_privilege('authenticated','platform.notification_delivery_provider_receipts','select'),'history is protected');
+ marked:=platform_private.list_communication_intents(gen_random_uuid(),'a0000000-0000-4000-8000-000000000002',null)->'intents'->0;
+ perform pg_temp.check_true(marked->>'deliveryId'=delivery::text and marked->>'retryCycle'='2','review projection uses the same delivery and retry cycle');
+ perform pg_temp.check_true(marked->>'canRetry'='false' and jsonb_array_length(marked->'deliveryHistory')>10,'complete history and terminal eligibility reach the UI contract');
  raise notice 'PASS: bounded retries, sync/async outcomes, history, manual cycles, idempotency and protected grants';
 end $$;
 rollback;
