@@ -14,7 +14,7 @@ update platform_private.device_session_challenges set consumed_at=now(),session_
 insert into platform.permissions(code,domain,allowed_scope_mode,allowed_resource_type)
 values('reservations.communication.send','reservations','resource','event');
 select set_config('request.jwt.claim.sub','a0000000-0000-4000-8000-000000000001',true);
-update platform.notification_channel_deliveries set status='failed',attempt_count=5 where id='a0000000-0000-4000-8000-000000000005';
+update platform.notification_channel_deliveries set status='failed',attempt_count=5,last_error_code='131000' where id='a0000000-0000-4000-8000-000000000005';
 do $$declare args jsonb:=jsonb_build_object('p_delivery_id','a0000000-0000-4000-8000-000000000005','p_expected_cycle',1,'p_operation_id',gen_random_uuid());result jsonb;
 begin
  begin

@@ -30,7 +30,7 @@ update platform.communication_intents set dependency_fingerprint=platform_privat
 insert into platform.notification_channel_deliveries(id,notification_event_id,destination_id,channel)
 values('a0000000-0000-4000-8000-000000000005','a0000000-0000-4000-8000-000000000003','a0000000-0000-4000-8000-000000000004','whatsapp');
 
-do $$declare claimed jsonb;marked jsonb;n integer;delivery uuid:='a0000000-0000-4000-8000-000000000005';operation uuid:=gen_random_uuid();before_count integer;debug_state text;
+do $$declare claimed jsonb;marked jsonb;n integer;delivery uuid:='a0000000-0000-4000-8000-000000000005';operation uuid:=gen_random_uuid();before_count integer;
 begin
  begin
   perform platform.execute_device_operation('a0000000-0000-4000-8000-000000000001',gen_random_uuid(),decode(repeat('00',32),'hex'),'reservations','retry_communication_delivery',jsonb_build_object('p_delivery_id',delivery,'p_expected_cycle',1,'p_operation_id',operation));
@@ -68,17 +68,14 @@ begin
  perform pg_temp.check_true(platform.notification_gateway('claim_external','{"channel":"whatsapp","limit":1,"messagePurposes":["invitation.manual"]}')='[]','five attempt limit');
  select count(*) into before_count from platform.notification_delivery_provider_receipts where delivery_id=delivery;
  perform pg_temp.check_true(before_count=10,'every attempt and submission journalled');
- select format('status=%s;error=%s;attempt=%s;cycle=%s;next=%s;lease=%s;delay=%s;eligible=%s;review=%s',d.status,d.last_error_code,d.attempt_count,d.retry_cycle,d.next_attempt_at,d.lease_expires_at,platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count),platform_private.communication_delivery_retry_eligible(d),i.review_state) into debug_state from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery;
- perform pg_temp.check_true(platform_private.communication_delivery_retry_eligible((select d from platform.notification_channel_deliveries d where d.id=delivery)),'actual failed row eligible after five attempts: '||debug_state);
- perform pg_temp.check_true((select d.retry_cycle=1 and i.review_state='ready' from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery),'manual retry cycle/review state mismatch: '||debug_state);
+ perform pg_temp.check_true(platform_private.communication_delivery_retry_eligible((select d from platform.notification_channel_deliveries d where d.id=delivery)),'actual failed row eligible after five attempts');
+ perform pg_temp.check_true((select d.retry_cycle=1 and i.review_state='ready' from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery),'manual retry cycle/review state matches');
 
  begin
   perform platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
   raise exception 'unauthorized accepted';
  exception when insufficient_privilege then null;end;
  perform set_config('test.retry_authorized','yes',true);
- select format('status=%s;error=%s;attempt=%s;cycle=%s;next=%s;lease=%s;delay=%s;eligible=%s;review=%s',d.status,d.last_error_code,d.attempt_count,d.retry_cycle,d.next_attempt_at,d.lease_expires_at,platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count),platform_private.communication_delivery_retry_eligible(d),i.review_state) into debug_state from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery;
- raise notice 'RETRY_STATE %',debug_state;
  marked:=platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
  perform pg_temp.check_true(marked->>'retryCycle'='2','new cycle');
  marked:=platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
