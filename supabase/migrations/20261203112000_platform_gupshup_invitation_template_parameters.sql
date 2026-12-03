@@ -65,7 +65,7 @@ begin
     end;
     v_target:='./public-registration.html?event='||c.public_id::text;
     v_title:='دعوة – '||e.name;
-    v_body:=concat_ws(E'\\n',
+    v_body:=concat_ws(E'\n',
       'أهلاً '||v_invitation_greeting||' 🌷',
       'يسعدنا دعوتك للمشاركة في '||e.name||'.',
       'موعد الفعالية: '||v_invitation_event_date,
