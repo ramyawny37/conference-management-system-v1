@@ -43,7 +43,7 @@ begin
  perform pg_temp.check_true(platform_private.whatsapp_retry_delay('132018: format',1) is null,'permanent format failure');
  perform pg_temp.check_true(platform_private.whatsapp_retry_delay('131050',1) is null,'opt out never retries');
  perform pg_temp.check_true(platform_private.whatsapp_retry_delay('unknown',1) is null,'unknown fail closed');
- update platform.notification_channel_deliveries set last_error_code='132018: format',last_attempt_at=statement_timestamp()-interval '30 days' where id=delivery;
+ update platform.notification_channel_deliveries set last_error_code='132018: format',last_attempt_at=statement_timestamp()-interval '30 days',lease_expires_at=statement_timestamp()-interval '1 second' where id=delivery;
  perform pg_temp.check_true(not (select platform_private.communication_delivery_retry_eligible(d) from platform.notification_channel_deliveries d where d.id=delivery),'permanent template rejection cannot be retried manually');
  update platform.notification_channel_deliveries set last_error_code='131026: undeliverable' where id=delivery;
  perform pg_temp.check_true(not (select platform_private.communication_delivery_retry_eligible(d) from platform.notification_channel_deliveries d where d.id=delivery),'permanent recipient rejection cannot be retried manually');
