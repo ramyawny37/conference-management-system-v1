@@ -50,11 +50,12 @@
   "invitation.manual": {
     "id": "<approved-gupshup-template-id>",
     "paramKeys": [
-      "title",
-      "body",
+      "greeting",
+      "eventName",
+      "eventDate",
       {
         "key": "targetUrl",
-        "prefix": "<exact-static-url-prefix-defined-in-approved-template>"
+        "prefix": "./public-registration.html?event="
       }
     ],
     "media": {
@@ -69,6 +70,8 @@
 - `id` هو Template ID الفعلي المعتمد من Gupshup.
 - `paramKeys` ترتب قيم المتغيرات بنفس ترتيب ظهورها في القالب المعتمد. كل قيمة نصية تشير إلى مفتاح داخل `draftRenderData`.
 - عند استخدام زر URL ديناميكي، يمكن استخدام `{ "key": "...", "prefix": "..." }` لإرسال الجزء المتغير فقط بعد التحقق من البادئة الثابتة للقالب.
+- قالب الدعوة المعتمد الحالي يحتوي ثلاثة متغيرات Body ثم متغير URL للزر؛ لذلك تكون `paramKeys` بالترتيب `greeting`, `eventName`, `eventDate`, ثم الجزء المتغير من `targetUrl`. قيمة التحية الحالية `بيك في بيتك`، ولا تُرسل أسماء الأشخاص.
+- `targetUrl` الذي ينتجه الـRenderer نسبي (`./public-registration.html?event=<public_id>`)، لذلك تكون بادئة التحقق في الخريطة هي `./public-registration.html?event=`؛ يرسل الـAdapter قيمة `public_id` وحدها كمتغير زر URL، بينما يظل النطاق والمسار الثابتان داخل القالب المعتمد كما هما.
 - `media` اختياري ويستخدم فقط عندما يكون القالب معتمدًا برأس صورة أو فيديو أو مستند. يجب أن يكون مسار الملف داخل Storage وليس رابطًا حرًا من المستخدم.
 - لا نضع Template IDs أو قيم أسرار حقيقية في Git.
 
