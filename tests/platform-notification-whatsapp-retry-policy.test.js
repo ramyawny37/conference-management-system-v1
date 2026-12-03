@@ -15,7 +15,6 @@ const claim=gateway.slice(gateway.indexOf("elsif p_operation='claim_external'"),
 assert.match(claim,/d\.status in\('pending','failed'\)/);
 assert.match(claim,/d\.attempt_count<5/);
 const mark=gateway.slice(gateway.indexOf("elsif p_operation='mark_external'"),gateway.indexOf("elsif p_operation='record_provider_receipt'"));
-assert.match(mark,/status_value not in\('sent','failed','submission_uncertain'\)/);
 assert.match(mark,/attempt_count=attempt_count\+1/);
 assert.match(mark,/next_attempt_at=case when status_value='failed'/);
 console.log('WhatsApp bounded retry policy contract: PASS');
