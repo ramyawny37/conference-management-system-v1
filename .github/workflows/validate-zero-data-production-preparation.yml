@@ -93,9 +93,10 @@ jobs:
           done
           /usr/lib/postgresql/17/bin/createdb -h 127.0.0.1 -p 55432 -U supabase_admin -O supabase_admin release_rehearsal_baseline
           /usr/lib/postgresql/17/bin/createdb -h 127.0.0.1 -p 55432 -U supabase_admin -O supabase_admin release_rehearsal_ci
-          RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
-          bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/tools/production-release/canonical-clean-bootstrap.sql"
+          /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 -f tests/fixtures/supabase-managed-foundation.sql
+          PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
+          /usr/lib/postgresql/17/bin/psql -X -v ON_ERROR_STOP=1 -f tools/production-release/canonical-clean-bootstrap.sql
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_baseline \
           /usr/lib/postgresql/17/bin/psql -X -qAt -F '|' -v ON_ERROR_STOP=1 \
           -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/baseline-functions.tsv
