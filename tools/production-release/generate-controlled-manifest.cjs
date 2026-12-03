@@ -153,24 +153,28 @@ const productionAppliedIncrementalMigrations=[
   sourcePolicy:'Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed.'
 }));
 establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
+const releaseVersion='3.6.1';
+const releaseSha='b51e75ebf222cb5ef5772de68175f340bc935cb9';
+const releaseTag='3-6-1-b51e75eb';
 const incrementalMigrationNames=[
-  '20260915190000_reservations_organization_booking_access_reconciliation.sql',
-  '20260915210000_reservations_booking_create_contract_cleanup.sql',
-  '20260915220000_reservations_authorization_architecture_reconciliation.sql',
-  '20260916120000_generic_module_permission_resource_administration.sql',
-  '20260920120000_reservations_report_event_authorization_scope.sql',
-  '20260920221928_canonical_platform_device_authority_reconciliation.sql'
+  '20261203110559_platform_gupshup_invitation_template_parameters.sql',
+  '20261203130000_restore_invitation_location_in_approved_template.sql',
+  '20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql',
+  '20261203143000_flatten_gupshup_invitation_location_parameter.sql',
+  '20261203154030_canonical_whatsapp_attempt_history_retry.sql',
+  '20261203161700_whatsapp_manual_retry_fail_closed.sql',
+  '20261203165200_whatsapp_manual_retry_dispatcher_route.sql',
+  '20261203174621_20261203193000_whatsapp_delivery_status_auto_refresh.sql',
+  '20261203180000_whatsapp_retry_read_projection_permission.sql'
 ];
-const incrementalMigrationClassification=[
-  ...productionAppliedIncrementalMigrations.map(entry=>({sourceFile:entry.sourceFile,classification:'ESTABLISHED_PRODUCTION_HISTORY',productionVersion:entry.version,logicalSourceVersion:entry.logicalSourceVersion,executable:false})),
-  ...incrementalMigrationNames.map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_RUNTIME'})),
-  {sourceFile:canonicalSource(migration('20260915201500_reservations_booking_create_read_path_reconciliation.sql')),classification:'ALREADY_REPRESENTED_OR_SUPERSEDED',supersededBy:canonicalSource(migration('20260915210000_reservations_booking_create_contract_cleanup.sql'))}
-].sort((left,right)=>left.sourceFile.localeCompare(right.sourceFile));
+const incrementalMigrationClassification=incrementalMigrationNames
+  .map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_1_RUNTIME'}))
+  .sort((left,right)=>left.sourceFile.localeCompare(right.sourceFile));
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
   const sourceFile=canonicalSource(logicalSourceFile);
   const body=read(logicalSourceFile).toString('utf8');
-  const entry={
+  return {
     order:index+1,
     version:version(name),
     name:name.replace(/^\d+_|\.sql$/g,''),
@@ -178,31 +182,31 @@ function incrementalEntry(name,index){
     sourceSha256:sha(logicalSourceFile),
     action:'APPLY_ONCE',
     executable:true,
-    idempotencyKey:`cms-production-3-6-0-9e35e7a:${name.replace(/\.sql$/,'')}`,
+    idempotencyKey:`cms-production-${releaseTag}:${name.replace(/\.sql$/,'')}`,
     transaction:{
       startsExplicitly:/^\s*begin\s*;/i.test(body),
       commitsExplicitly:/commit\s*;\s*$/i.test(body)
     },
     executionPolicy:'Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key.'
   };
-  if(name==='20260920221928_canonical_platform_device_authority_reconciliation.sql'){
-    entry.preconditionSql="select (to_regprocedure('platform_private.require_canonical_device_authorization(uuid,uuid,boolean)') is null and exists(select 1 from pg_constraint where conname='device_security_credentials_authorization_fk'))::text";
-    entry.verificationSql="select (to_regprocedure('platform_private.require_canonical_device_authorization(uuid,uuid,boolean)') is not null and exists(select 1 from pg_constraint where conname='device_security_credentials_platform_authorization_fk' and not convalidated) and exists(select 1 from pg_constraint where conname='device_authorization_admin_replacement_platform_device_fk' and not convalidated) and exists(select 1 from pg_constraint where conname='system_owner_credential_recovery_platform_device_fk' and convalidated) and not has_function_privilege('authenticated','public.register_or_refresh_current_device(uuid,text,text)','EXECUTE') and not has_function_privilege('authenticated','public.request_current_device_authorization(uuid,uuid)','EXECUTE'))::text";
-    entry.rollbackPolicy='STOP_ON_FAILURE_AT_TRANSACTION_BOUNDARY; no automatic rollback after committed canonical authority use; require separately reviewed forward reconciliation.';
-  }
-  return entry;
 }
 const incrementalEntries=incrementalMigrationNames.map(incrementalEntry);
-const edgeRelease={
-  slug:'platform-device-operation',
-  sourceFile:'supabase/functions/platform-device-operation/index.ts',
-  sourceSha256:sha('supabase/functions/platform-device-operation/index.ts'),
-  releaseSha:'9e35e7a5f0c4b36f529f481b5261814feea12ffb',
-  currentProductionVersion:3,
-  approvedDevelopmentVersion:16,
-  verifyJwt:true,
-  promotionRequired:false
-};
+const edgeRelease=[
+  ['platform-device-operation',24,25],
+  ['platform-notifications',27,34],
+  ['public-registration',19,21],
+  ['public-registration-notifications',9,11],
+  ['reservations-v1',7,8]
+].map(([slug,currentProductionVersion,approvedDevelopmentVersion])=>({
+  slug,
+  sourceFile:`supabase/functions/${slug}/index.ts`,
+  sourceSha256:sha(`supabase/functions/${slug}/index.ts`),
+  releaseSha,
+  currentProductionVersion,
+  approvedDevelopmentVersion,
+  verifyJwt:slug!=='public-registration',
+  promotionRequired:true
+}));
 function semanticExpression(name){
   const checks={
     '20260829120000':'to_regclass(\'public.module_permission_grants\') is not null and to_regclass(\'public.module_grant_operations\') is not null',
@@ -336,9 +340,9 @@ const packageModel=Object.freeze({
   historicalBootstrapReplay:{entryCount:entries.length,applyCount:apply.length,supersededCount:Object.keys(superseded).length,terminalVersion:version(apply.at(-1)),executionSource:'entries'},
   establishedProductionHistory,
   futureIncrementalPromotion:{
-    releaseVersion:'3.6.0',
-    releaseSha:'9e35e7a5f0c4b36f529f481b5261814feea12ffb',
-    packageId:'conference-controlled-production-3-6-0-9e35e7a-v1',
+    releaseVersion,
+    releaseSha,
+    packageId:`conference-controlled-production-${releaseTag}-v1`,
     entries:incrementalEntries,
     migrationClassification:incrementalMigrationClassification,
     edgeRelease,
@@ -349,7 +353,7 @@ const manifest={schemaVersion:3,packageId:'conference-controlled-production-fa7d
 if(require.main!==module){module.exports={apply,superseded,releaseRequirements,establishedProductionHistory,productionAppliedIncrementalMigrations,incrementalMigrationNames,incrementalMigrationClassification,incrementalEntries,edgeRelease,packageModel};}else{
 const output=path.join(__dirname,'controlled-production-manifest.json');
 fs.writeFileSync(output,JSON.stringify(manifest,null,2)+'\n');
-const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion:'3.6.0',releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
-fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.0.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
+const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion,releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
+fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.1.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
 console.log(output);
 }
