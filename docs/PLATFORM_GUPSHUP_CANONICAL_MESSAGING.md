@@ -19,6 +19,15 @@
 7. Webhook يسجل حالات `sent` و`delivered` و`read` و`failed` عبر `record_provider_receipt`.
 8. إذا تعذر معرفة نتيجة طلب الإرسال، تصبح الحالة `submission_uncertain` ولا يعاد الإرسال تلقائيًا لتجنب التكرار.
 
+## رابط قالب الدعوة المعتمد بين Development وProduction
+
+- رابط زر القالب المعتمد حاليًا ثابت على صفحة `public-registration.html` في Development Preview، بينما قيمة `event` ديناميكية وتحمل `public_id` لقناة التسجيل الخاصة بالفعالية.
+- لا نعدّل القالب المعتمد ولا ننشئ قالبًا لكل فعالية. تظل قيمة `event` هي المعرّف العام الذي ينتجه مسار الدعوة الحالي.
+- عند فتح رابط Preview، تحاول صفحة التسجيل أولًا تحميل الفعالية من Supabase Development. إذا أعادت عملية `event` الخطأ المحدد `PUBLIC_REGISTRATION_NOT_FOUND` فقط، وكان المسار هو صفحة التسجيل في Preview، تُحوّل الصفحة كامل query string إلى صفحة التسجيل المقابلة في Production.
+- إذا كانت الفعالية موجودة في Development تظل الصفحة في Preview. وأي خطأ آخر لا يؤدي إلى التحويل، بل يعرض الخطأ الأصلي؛ لا يوجد تحويل شامل لكل روابط التسجيل.
+- صفحة Production تستخدم إعداد Supabase Production الموجود في `js/supabase/public-config.js` وفق مسارها، ولا نضيف مفاتيح Production إلى Preview.
+- يجب اختبار event ID من كل بيئة قبل تفعيل الإرسال التشغيلي. تمت مقارنة معرّفات قنوات التسجيل الحالية في Development وProduction ولم يظهر تطابق بينها وقت الفحص.
+
 ## إعدادات Supabase Development
 
 كل القيم التالية تحفظ كـ Edge Function Secrets، ولا تحفظ في المستودع:
