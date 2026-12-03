@@ -190,19 +190,16 @@ function incrementalEntry(name,index){
 }
 const incrementalEntries=incrementalMigrationNames.map(incrementalEntry);
 const edgeRelease=[
-  ['platform-device-operation',24,25],
-  ['platform-notifications',27,34],
-  ['public-registration',19,21],
-  ['public-registration-notifications',9,11],
-  ['reservations-v1',7,8]
-].map(([slug,currentProductionVersion,approvedDevelopmentVersion])=>({
+  ['platform-device-operation',17,75,true],
+  ['platform-notifications',7,49,false]
+].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
   sourceSha256:sha(`supabase/functions/${slug}/index.ts`),
   releaseSha,
   currentProductionVersion,
   approvedDevelopmentVersion,
-  verifyJwt:slug!=='public-registration',
+  verifyJwt,
   promotionRequired:true
 }));
 function semanticExpression(name){
