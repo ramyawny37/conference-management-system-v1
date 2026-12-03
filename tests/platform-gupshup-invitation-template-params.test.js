@@ -9,6 +9,10 @@ const migration = fs.readFileSync(
   'supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql',
   'utf8',
 );
+const locationFix = fs.readFileSync(
+  'supabase/migrations/20261203130000_restore_invitation_location_in_approved_template.sql',
+  'utf8',
+);
 
 test('manual invitation renderer provides the exact approved template body parameters', () => {
   assert.match(migration, /v_invitation_greeting:='بيك في بيتك'/);
@@ -31,4 +35,13 @@ test('manual invitation retains the canonical public registration id and image s
 test('Gupshup URL parameter can carry an explicit Production marker without changing the approved template URL', () => {
   assert.match(edge, /type GupshupTemplateParam=string\|\{key:string;prefix\?:string;prepend\?:string\}/);
   assert.match(edge, /typeof parameter\.prepend==='string'\)value=parameter\.prepend\+value/);
+});
+
+
+test('approved invitation keeps location without adding a fourth body parameter', () => {
+  assert.match(locationFix, /v_invitation_event_details:=v_invitation_event_date/);
+  assert.match(locationFix, /e\.location/);
+  assert.ok(locationFix.includes("E'\\n📍 '||btrim(e.location)"));
+  assert.match(locationFix, /'eventDate',v_invitation_event_details/);
+  assert.doesNotMatch(locationFix, /'eventLocation'/);
 });
