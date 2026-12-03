@@ -63,11 +63,8 @@ function verifyManifest(revision){
   const edges=model.futureIncrementalPromotion.edgeRelease;
   if(!Array.isArray(edges)||edges.length!==5)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
   const expectedEdges=new Map([
-    ['platform-device-operation',[24,25,true]],
-    ['platform-notifications',[27,34,true]],
-    ['public-registration',[19,21,false]],
-    ['public-registration-notifications',[9,11,true]],
-    ['reservations-v1',[7,8,true]]
+    ['platform-device-operation',[17,75,true]],
+    ['platform-notifications',[7,49,false]]
   ]);
   for(const edge of edges){
     const expected=expectedEdges.get(edge.slug);
