@@ -380,7 +380,7 @@
       "edgeRelease": {
         "slug": "platform-device-operation",
         "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-        "sourceSha256": "117ee07211f387b574ef9ed5b6b720d7903ae309c2be8f6fa5a53de122c37e94",
+        "sourceSha256": "5edb33f82401e00d79870ab99fd56a3189539cc5ed2ef75ae9abaab8e8dfdb27",
         "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
         "currentProductionVersion": 3,
         "approvedDevelopmentVersion": 16,
@@ -1894,7 +1894,7 @@
     "edge": {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "117ee07211f387b574ef9ed5b6b720d7903ae309c2be8f6fa5a53de122c37e94",
+      "sourceSha256": "5edb33f82401e00d79870ab99fd56a3189539cc5ed2ef75ae9abaab8e8dfdb27",
       "releaseSha": "9e35e7a5f0c4b36f529f481b5261814feea12ffb",
       "currentProductionVersion": 3,
       "approvedDevelopmentVersion": 16,
