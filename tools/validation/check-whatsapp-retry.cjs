@@ -31,6 +31,8 @@ async function main() {
     if (sql("select exists(select 1 from information_schema.columns where table_schema='platform' and table_name='notification_channel_deliveries' and column_name='retry_cycle');").trim() === 'f') {
       sql(fs.readFileSync('supabase/migrations/20261203154030_canonical_whatsapp_attempt_history_retry.sql', 'utf8'));
     }
+    // Replay the current manual-retry eligibility contract after the attempt-history foundation.
+    sql(fs.readFileSync('supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql', 'utf8'));
     const fixture = fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql', 'utf8');
     sql(fixture);
     const setup = fixture.slice(0, fixture.indexOf('do $$declare claimed'));
