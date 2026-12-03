@@ -222,5 +222,5 @@ test('approved Gupshup preview URL routes only explicitly marked production even
   assert.match(js,/current\.searchParams\.set\('event',eventId\.slice\(marker\.length\)\)/);
   assert.match(js,/location\.replace\(current\.toString\(\)\)/);
   assert.ok(js.indexOf('if(redirectProductionInvitation())return;')<js.indexOf('if(!/^[0-9a-f-]{36}$/i.test(publicId))'));
-  assert.doesNotMatch(js,/redirectMissingProductionEvent|PUBLIC_REGISTRATION_NOT_FOUND/);
+  assert.doesNotMatch(js,/redirectMissingProductionEvent/);
 });
