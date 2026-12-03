@@ -70,6 +70,7 @@ begin
  perform pg_temp.check_true(before_count=10,'every attempt and submission journalled');
  select format('status=%s;error=%s;attempt=%s;cycle=%s;next=%s;lease=%s;delay=%s;eligible=%s;review=%s',d.status,d.last_error_code,d.attempt_count,d.retry_cycle,d.next_attempt_at,d.lease_expires_at,platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count),platform_private.communication_delivery_retry_eligible(d),i.review_state) into debug_state from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery;
  perform pg_temp.check_true(platform_private.communication_delivery_retry_eligible((select d from platform.notification_channel_deliveries d where d.id=delivery)),'actual failed row eligible after five attempts: '||debug_state);
+ perform pg_temp.check_true((select d.retry_cycle=1 and i.review_state='ready' from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel where d.id=delivery),'manual retry cycle/review state mismatch: '||debug_state);
 
  begin
   perform platform_private.retry_communication_delivery(gen_random_uuid(),delivery,1,operation);
