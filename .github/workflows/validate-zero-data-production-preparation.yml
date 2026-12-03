@@ -102,7 +102,6 @@ jobs:
           PGHOST=127.0.0.1 PGPORT=55432 PGUSER=supabase_admin PGDATABASE=release_rehearsal_ci \
           RELEASE_DISPOSABLE_REHEARSAL=I_UNDERSTAND_DISPOSABLE_ONLY \
           bash tools/production-release/rehearse-clean-bootstrap.sh "$PWD/.release-local/development-application-schema-only.sql"
-          DEVELOPMENT_DATABASE_URL: ${{ secrets.DEVELOPMENT_DATABASE_URL }}
           psql "$DEVELOPMENT_DATABASE_URL" -X -qAt -F '|' -v ON_ERROR_STOP=1 \
           -f tools/production-release/canonical-function-semantic-fingerprint-detail.sql > /tmp/development-functions.tsv
           echo 'Changed function semantic fingerprints (signature and digest only):'
