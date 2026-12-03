@@ -214,12 +214,13 @@ test('other service sector explains explicit no-service value',()=>{
 });
 
  
-test('approved Gupshup preview URL forwards only production-only event IDs to the production registration page',()=>{
-  assert.match(js,/function redirectMissingProductionEvent\(error\)/);
-  assert.match(js,/error\.message!=='PUBLIC_REGISTRATION_NOT_FOUND'/);
-  assert.match(js,/location\.pathname!=='\/conference-management-system-development-preview\/public-registration\.html'/);
-  assert.match(js,/new URL\('\/conference-management-system-v1\/public-registration\.html',location\.origin\)/);
-  assert.match(js,/destination\.search=location\.search/);
-  assert.match(js,/location\.replace\(destination\.toString\(\)\)/);
-  assert.match(js,/if\(redirectMissingProductionEvent\(e\)\)return;showError\(e\)/);
+test('approved Gupshup preview URL routes only explicitly marked production event IDs',()=>{
+  assert.match(js,/function redirectProductionInvitation\(\)/);
+  assert.match(js,/marker='prod-'/);
+  assert.match(js,/eventId\.startsWith\(marker\)/);
+  assert.match(js,/current\.pathname='\/conference-management-system-v1\/public-registration\.html'/);
+  assert.match(js,/current\.searchParams\.set\('event',eventId\.slice\(marker\.length\)\)/);
+  assert.match(js,/location\.replace\(current\.toString\(\)\)/);
+  assert.match(js,/async function start\(\)\{if\(redirectProductionInvitation\(\)\)return;if\(!\/\^\[0-9a-f-\]\{36\}\$\/i\.test\(publicId\)\)/);
+  assert.doesNotMatch(js,/redirectMissingProductionEvent|PUBLIC_REGISTRATION_NOT_FOUND/);
 });
