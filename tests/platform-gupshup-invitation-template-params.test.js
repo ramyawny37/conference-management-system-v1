@@ -42,6 +42,17 @@ test('Gupshup URL parameter can carry an explicit Production marker without chan
 });
 
 
+const retryPolicy = fs.readFileSync(
+  'supabase/migrations/20261203152000_stop_retrying_permanent_whatsapp_rejections.sql',
+  'utf8',
+);
+
+test('permanent Meta delivery rejections are not automatically retried', () => {
+  assert.ok(retryPolicy.includes("left(coalesce(p_args->>'errorCode',''),6) not in('131049','131050','131026','132018')"));
+  assert.ok(retryPolicy.includes("d.status='failed' and d.next_attempt_at is not null and d.next_attempt_at<=statement_timestamp()"));
+  assert.ok(retryPolicy.includes("d.status='pending' and d.next_attempt_at is null"));
+});
+
 test('approved invitation keeps location in a single-line existing body parameter', () => {
   assert.ok(locationFix.includes('v_invitation_event_details:=v_invitation_event_date'));
   assert.ok(locationFix.includes('e.location'));
