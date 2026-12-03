@@ -1,0 +1,21 @@
+const fs=require('fs'),assert=require('assert');
+const migration=fs.readFileSync('supabase/migrations/20261203170000_fix_whatsapp_external_terminal_rejections.sql','utf8');
+const gateway=fs.readFileSync('supabase/migrations/20261201102000_platform_notification_external_delivery_gateway.sql','utf8');
+
+assert.match(migration,/d\.attempt_count<5/);
+assert.match(migration,/d\.status='pending' and d\.next_attempt_at is null/);
+assert.match(migration,/d\.status='failed' and d\.next_attempt_at is not null and d\.next_attempt_at<=statement_timestamp\(\)/);
+assert.match(migration,/status_value='failed' and left\(coalesce\(p_args->>'errorCode',''\),6\) not in\('131050','131026','132018'\)/);
+assert.doesNotMatch(migration,/not in\('131049','131050','131026','132018'\) then statement_timestamp\(\)\+make_interval/);
+assert.match(migration,/v_old_retry_base/);
+assert.match(migration,/v_old_retry_terminal/);
+assert.match(migration,/elsif position\(v_new_retry in v_definition\)=0 then/);
+
+const claim=gateway.slice(gateway.indexOf("elsif p_operation='claim_external'"),gateway.indexOf("elsif p_operation='mark_external'"));
+assert.match(claim,/d\.status in\('pending','failed'\)/);
+assert.match(claim,/d\.attempt_count<5/);
+const mark=gateway.slice(gateway.indexOf("elsif p_operation='mark_external'"),gateway.indexOf("elsif p_operation='record_provider_receipt'"));
+assert.match(mark,/status_value not in\('sent','failed','submission_uncertain'\)/);
+assert.match(mark,/attempt_count=attempt_count\+1/);
+assert.match(mark,/next_attempt_at=case when status_value='failed'/);
+console.log('WhatsApp bounded retry policy contract: PASS');
