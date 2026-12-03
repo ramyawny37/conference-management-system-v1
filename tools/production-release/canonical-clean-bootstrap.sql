@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict cXSVQqerdBpNVpzJwvXrfZiqvJU6G5P46wOnrhtEcdcbj9VUNBZhjEHaohyA2Zk
+\restrict XbqnJdOrlTZGk2idPZPEaCYcdBhJXvlEtqOQlmlfVkjkrUVXPHSGshCNQlvfbpN
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2168,13 +2168,23 @@ CREATE FUNCTION "platform_private"."communication_delivery_retry_eligible"("d" "
     LANGUAGE "sql" STABLE
     SET "search_path" TO ''
     AS $$
- select coalesce(d.channel='whatsapp' and d.status='failed' and d.next_attempt_at is null
+ select coalesce(
+  d.channel='whatsapp'
+  and d.status='failed'
+  and d.next_attempt_at is null
   and (d.lease_expires_at is null or d.lease_expires_at<=statement_timestamp())
-  and left(coalesce(d.last_error_code,''),6) not in('131050','130403','130472')
-  and (left(coalesce(d.last_error_code,''),6)<>'131049' or statement_timestamp()>=greatest(d.last_attempt_at,
-   (select max(greatest(r.created_at,r.provider_timestamp)) from platform.notification_delivery_provider_receipts r
-    where r.delivery_id=d.id and r.provider_status='failed' and (r.retry_cycle=d.retry_cycle or r.retry_cycle is null)))
-   +platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count)),false)
+  and platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count) is not null
+  and (
+   left(coalesce(d.last_error_code,''),6)<>'131049'
+   or statement_timestamp()>=greatest(
+    d.last_attempt_at,
+    (select max(greatest(r.created_at,r.provider_timestamp))
+     from platform.notification_delivery_provider_receipts r
+     where r.delivery_id=d.id and r.provider_status='failed'
+      and (r.retry_cycle=d.retry_cycle or r.retry_cycle is null))
+   )+platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count)
+  ),
+ false)
 $$;
 
 
@@ -24288,4 +24298,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict cXSVQqerdBpNVpzJwvXrfZiqvJU6G5P46wOnrhtEcdcbj9VUNBZhjEHaohyA2Zk
+\unrestrict XbqnJdOrlTZGk2idPZPEaCYcdBhJXvlEtqOQlmlfVkjkrUVXPHSGshCNQlvfbpN
