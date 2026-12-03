@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261203170000_fix_whatsapp_external_terminal_rejections.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql','utf8');
 const gateway=fs.readFileSync('supabase/migrations/20261201102000_platform_notification_external_delivery_gateway.sql','utf8');
 
 assert.match(migration,/d\.attempt_count<5/);
