@@ -108,6 +108,26 @@ test('canonical version markers remain internally consistent',()=>{
   assert.match(appVersion,/^\d+\.\d+\.\d+$/);assert.equal(appVersion,releaseVersion);
   assert.equal(readiness.isGreater('3.4.1','3.4.0'),true);assert.equal(readiness.isGreater('3.4.0','3.4.0'),false);assert.equal(readiness.isGreater('3.3.9','3.4.0'),false);
 });
+test('ordinary Development updates keep the Production release markers unchanged',()=>{
+  const base=releaseBase(),candidate=candidateCommit(base);
+  assert.doesNotThrow(()=>readiness.verifyRepository(candidate,base,false));
+});
+test('ordinary Development updates reject application version bumps outside controlled promotion',()=>{
+  const base=releaseBase(),markers=readiness.extractMarkers(base),next=nextPatch(markers.appVersion);
+  const candidate=candidateCommit(base,{
+    'service-worker.js':source=>source.replace(`const APP_VERSION = '${markers.appVersion}';`,`const APP_VERSION = '${next}';`),
+    'version.js':source=>source.replace(`version: '${markers.appVersion}'`,`version: '${next}'`)
+  });
+  assert.throws(()=>readiness.verifyRepository(candidate,base,false),/DEVELOPMENT_APPLICATION_VERSION_CHANGED_OUTSIDE_PROMOTION/);
+});
+test('ordinary Development updates reject Production cache bumps outside controlled promotion',()=>{
+  const base=releaseBase(),markers=readiness.extractMarkers(base),nextCache=`${markers.productionCacheRevision}-unexpected`;
+  const candidate=candidateCommit(base,{
+    'service-worker.js':source=>source.replace(`: '${markers.productionCacheRevision}';`,` : '${nextCache}';`),
+    'index.html':source=>source.replace(`: '${markers.shellRevision}';`,` : '${nextCache}';`)
+  });
+  assert.throws(()=>readiness.verifyRepository(candidate,base,false),/DEVELOPMENT_PRODUCTION_CACHE_CHANGED_OUTSIDE_PROMOTION/);
+});
 test('verifyRepository rejects an application version that was not advanced',()=>{
   const base=releaseBase(),candidate=candidateCommit(base);
   assert.throws(()=>readiness.verifyRepository(candidate,base,true),/PROMOTION_APPLICATION_VERSION_NOT_ADVANCED/);
@@ -131,7 +151,7 @@ test('verifyRepository rejects an unchanged shell revision',()=>{
 test('preflight has no network, credential, or deployment path',()=>{
   const source=fs.readFileSync(path.join(root,'tools/release-preflight/verify-promotion-readiness.cjs'),'utf8');
   assert.doesNotMatch(source,/globalThis\.fetch|https\.request|process\.env|supabase db push|deploy/i);
-  assert.match(source,/PROMOTION_APPLICATION_VERSION_NOT_ADVANCED/);
+  assert.match(source,/PROMOTION_APPLICATION_VERSION_NOT_ADVANCED/);\n  assert.match(source,/DEVELOPMENT_APPLICATION_VERSION_CHANGED_OUTSIDE_PROMOTION/);\n  assert.match(source,/DEVELOPMENT_PRODUCTION_CACHE_CHANGED_OUTSIDE_PROMOTION/);
   assert.match(source,/BASE_NOT_ANCESTOR_OF_CANDIDATE/);
   assert.match(source,/npm',\['run','check'\]/);
   assert.match(source,/reservations-reconciliation-rejected-architecture-guard/);
