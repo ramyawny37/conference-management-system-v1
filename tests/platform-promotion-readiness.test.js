@@ -151,7 +151,9 @@ test('verifyRepository rejects an unchanged shell revision',()=>{
 test('preflight has no network, credential, or deployment path',()=>{
   const source=fs.readFileSync(path.join(root,'tools/release-preflight/verify-promotion-readiness.cjs'),'utf8');
   assert.doesNotMatch(source,/globalThis\.fetch|https\.request|process\.env|supabase db push|deploy/i);
-  assert.match(source,/PROMOTION_APPLICATION_VERSION_NOT_ADVANCED/);\n  assert.match(source,/DEVELOPMENT_APPLICATION_VERSION_CHANGED_OUTSIDE_PROMOTION/);\n  assert.match(source,/DEVELOPMENT_PRODUCTION_CACHE_CHANGED_OUTSIDE_PROMOTION/);
+  assert.match(source,/PROMOTION_APPLICATION_VERSION_NOT_ADVANCED/);
+  assert.match(source,/DEVELOPMENT_APPLICATION_VERSION_CHANGED_OUTSIDE_PROMOTION/);
+  assert.match(source,/DEVELOPMENT_PRODUCTION_CACHE_CHANGED_OUTSIDE_PROMOTION/);
   assert.match(source,/BASE_NOT_ANCESTOR_OF_CANDIDATE/);
   assert.match(source,/npm',\['run','check'\]/);
   assert.match(source,/reservations-reconciliation-rejected-architecture-guard/);
