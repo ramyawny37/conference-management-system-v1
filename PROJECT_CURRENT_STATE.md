@@ -1,59 +1,52 @@
 # Project Current State — Conference Management System
 
-Last verified handoff: 2026-11-09 (Africa/Cairo)
+Last verified handoff: 2026-12-05 (Africa/Cairo)
 Repository: `ramyawny37/conference-management-system-v1`
 
-## Source control and delivery
-- Development work only on `develop`; never modify `main` or Production.
-- Last validated application-code SHA: `1b91e21729fd600b65833e05be31a6480220b368`.
-- Commits after that SHA in the current handoff sequence are documentation-only; no application source was changed after the validated code SHA.
-- `main` remains identical to production baseline `0751b53d622a35a980f50ccb5b8c9ed9ce8afcbf`.
-- Development Preview uses the existing isolated GitHub Pages repository: `ramyawny37/conference-management-system-development-preview`.
-- Vercel is retired and is not part of the application, hosting, Preview, or release path. Do not add Vercel/Gateway dependencies or require Vercel authorization.
-- Supabase Development project: `gppwltrifgfxrkzvvxoe`. Never touch Production.
+## Canonical source-control state
+- Work remains `develop` first. Do not modify `main` or Production until the controlled-promotion gates are fully green.
+- Current verified Platform `develop` HEAD: `806e0611264b49f21790cf6f2a6ddc88f8ac43f8`.
+- `806e0611...` is the workflow-generated `release: record proven canonical clean bootstrap` commit. It changes only `tools/production-release/canonical-clean-bootstrap.sql` and `canonical-clean-bootstrap-evidence.json`.
+- The application/test SHA that proved this bootstrap is `5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce`.
+- `main` and Supabase Production were not touched in this round.
+- Supabase Development: `gppwltrifgfxrkzvvxoe`. Supabase Production: `mpezfbvcdfxpgflehuot` (promotion target only; no write in this round).
 
-## Latest application changes
-- `ee0b207c881cae5bee61e20dda198aa0dad0a8ee`: service-worker revision for shared Reservations/accommodation financial-cache assets.
-- `ea72d0553b7f6e4410649ea7e2c83920b211f055`: dashboard uses payment-enriched booking rows for collected totals.
-- `1b91e21729fd600b65833e05be31a6480220b368`: regression test for dashboard payment source.
-- User manually confirmed the dashboard correction.
+## 3.6.1 release direction
+- Target release: 3.6.1, using controlled promotion only after exact-source CI, Development Preview, database/release checks, and remaining acceptance gates pass.
+- One canonical implementation only: no legacy or parallel communication/release paths, no workaround migrations, and no weakening tests or security guards.
+- Current major scope includes public registration, reservations lifecycle, event-scoped financial reporting, accommodation, notifications, and Unified Messaging with WhatsApp first. SMS remains deferred by product decision.
 
-## CI and Preview evidence
-- GitHub Actions run `42615328898` (run 752), SHA `ea72d0553b7f6e4410649ea7e2c83920b211f055`: **SUCCESS**.
-- GitHub Actions run `42615343730` (run 753), SHA `1b91e21729fd600b65833e05be31a6480220b368`: **SUCCESS**. Every job step passed, including apology/refund regressions, platform regressions, identity replay, and local Development Preview validation.
-- Local Development Preview validation passed 85 platform test files.
-- Repeated failures immediately before these successes shared one cause: a literal escaped newline in `tests/reservations-detail-payment-cache-invalidation.test.js` caused `SyntaxError: Invalid or unexpected token`. Commit `cde054126a4363771ed86b2d59a0b3535034decb` corrected the test formatting; subsequent validation runs passed.
-- GitHub Pages deployment run `42615914678`: **SUCCESS**. Its build log explicitly approved and checked out Platform SHA `1b91e21729fd600b65833e05be31a6480220b368`, passed 85-file validation and artifact guards, and deployed successfully.
-- Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/
-- Live browser acceptance of the remaining refund/rebooking UI is **UNVERIFIED**; deployment success is not a substitute for manual workflow acceptance.
+## Unified Messaging / accommodation communication
+- Canonical communication intents, review, delivery attempts/retry history, current-workspace projection, and accommodation communication preparation are part of the current Development foundation.
+- `20261204223000_communication_current_workspace_dedupe.sql` defines the latest logical-intent projection and accommodation idempotency behavior.
+- `20261204224500_communication_accommodation_prepare_canonical_definition.sql` replaces baseline-dependent accommodation patching with a full canonical definition.
+- `20261204225500_canonical_platform_owner_helper_reconciliation.sql` contains the canonical owner-helper reconciliation. During the parity investigation, the Development helper definition was verified to match the intended canonical definition.
+- Product rules remain: successful deliveries must not be resent; failed deliveries may follow bounded automatic retry and reviewed manual retry; status should update without manual refresh; accommodation communication may be prepared individually or in bulk without creating duplicate current intents for an unchanged source fingerprint.
 
-## Supabase Development read-only audit
-- No SQL writes, migrations, or data mutations were performed during this audit.
-- Required canonical objects exist: bookings, payments, cancellation settlements, refund disbursements, event-scoped credit tables, operational booking view, and scoped writers.
-- Aggregate Development state observed: 12 active bookings, 2 apologized, 1 deleted; 3 settlement rows, 1 refund disbursement, and 1 settlement with pending refund.
-- Integrity checks: **0** settlement allocation mismatches; **0** refund-ledger vs settlement refunded-amount mismatches; no settlement over-refunded.
-- Event-scope audit observed 1 conference-scoped event and 4 standalone events; each had its own scope partition in the inspected Development data.
-- RLS is enabled on audited financial tables; no direct SELECT/INSERT grants to anon, authenticated, or service_role were present.
-- Canonical payment record/void lock the booking row; cancellation locks booking and active payment rows; refund payout locks booking and settlement rows.
-- Refund writer supports dated partial/multiple payouts, caps each payout at remaining pending plus retained non-refundable amount, records payment method/reference/reason/executor, and uses operation idempotency/audit. Reporting reads actual refunds from the disbursement ledger and scopes by event.
+## Structural-parity incident and root fix — 2026-12-04/05
+- Zero-data Production Preparation initially failed only in `development-schema-export` while `zero-data-guards` and `disposable-catalog-replay` passed.
+- Failure had 347 functions on both sides but an obsolete expected aggregate fingerprint `a2bd93f71d73b8500530bf88622561e0` versus the verified current fingerprint `91eaf70cae5918944001b52ab730e016`.
+- Per-function semantic comparison isolated exactly two intentional Development differences from the older canonical bootstrap: `platform_private.list_communication_intents(uuid,uuid,text)` and `platform_private.prepare_accommodation_communications(uuid,uuid,uuid,uuid)`. Both correspond to reviewed current-workspace/accommodation migrations above.
+- Commit `45aae4debb3ecc867e9f9e88e0fafd96e0fc42c0` aligned the structural parity baseline to the reviewed definitions.
+- The next CI run correctly caught a stale regression assertion still pinning the obsolete fingerprint. Commit `5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce` updated that existing guard test to the same reviewed fingerprint; the guard itself was not removed or weakened.
 
-## Deferred by product decision — credit lifecycle
-- The current apology UI offers only “لا يُرد حاليًا” and “مع استرداد”; it does not offer credit.
-- `cancel_booking_scoped` rejects positive `credit_amount` with `RESERVATIONS_EVENT_CREDIT_ISOLATION_REQUIRED`.
-- `redeem_person_credit_scoped` is fail-closed with `RESERVATIONS_CREDIT_DESTINATION_REQUIRED`; there is no atomic destination-booking payment path.
-- Event-scoped credit account/entry tables are empty. No credit balance has been issued or redeemed.
-- Product decision on 2026-11-09: future credit/transfer to another booking is OUT OF SCOPE for the current release. Events have defined start and end dates. Keep the existing fail-closed protections; do not implement or activate credit now.
+## Verified CI evidence
+- SHA `5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce` — Reservations Integration run `47440617420`: **SUCCESS**.
+- Same SHA — Zero-data Production Preparation run `47440617410`: **SUCCESS**.
+- Run `47440617410` jobs: `zero-data-guards` **SUCCESS**; `disposable-catalog-replay` **SUCCESS**; `development-schema-export` including extracted-schema rehearsal on disposable PostgreSQL 17 **SUCCESS**.
+- The successful run generated current `develop` HEAD `806e0611...` as the proven canonical clean-bootstrap evidence commit.
 
-## Next actions
-1. Complete live UI acceptance for apology with no refund, pending refund, later partial/full payout (including after the event end date), deletion financial history, and same-event rebooking without manual refresh.
-2. Confirm financial reports separate active booking collections, retained apology income, actual refund payouts by disbursement date, and net collections for the selected event.
-3. Keep using the existing GitHub Pages Development Preview workflow. No new hosting provider or parallel path.
-4. Leave credit inactive and out of scope. Record exact run IDs, Preview source SHA, test evidence, and blockers in this file and `WORK_LOG.md`.
+## Current release boundary / next actions
+1. Treat `806e0611...` as the current Development source baseline produced by the proven bootstrap run.
+2. Verify the Development Preview source/deployment against the current baseline and run any required downstream exact-SHA checks.
+3. Reconcile Development migration/Edge Function/release-package evidence needed for 3.6.1; do not apply a migration merely to make migration history look aligned.
+4. Complete remaining operational acceptance for current registration, messaging, accommodation, and reporting behavior.
+5. Only after all gates are green, prepare controlled fast-forward/promotion to `main`, apply the reviewed Production migration delta, deploy the reviewed Edge Function delta, and verify post-promotion parity. Production remains untouched until that point.
 
 ## Product and architecture rules
-- Arabic, non-React SPA; one canonical implementation only.
-- Each event is fully standalone in people, bookings, accounts, payments, refunds/credits, accommodation, transport, dashboards, and reports.
-- Apology preserves history and allows same-event rebooking; deletion removes event operations but preserves central person identity and financial history.
-- Apologized participants remain visible as “معتذر”, are excluded from active counts and completion, and open read-only details.
-- No legacy/parallel path, demo data for acceptance, Production changes, or manual-refresh dependency.
-- Completion requires root-cause fix, Development database verification, frontend state update, regression tests, successful Actions for exact application SHA, matching GitHub Pages Preview, and live operational acceptance.
+- Arabic SPA; one canonical implementation only.
+- Each event is standalone in people, bookings, accounts, payments/refunds, accommodation, transport, dashboards, reports, and communication scope.
+- Apology remains visible for history but excluded from active operational counts/accommodation; deletion removes event operations while preserving central identity and required financial history.
+- Participant list must not auto-open the first preview; row click opens preview and preview has a close action. New participant numbering uses the last available sequence position.
+- Public registration approval moves the accepted booking into normal participant/reservation operations; request tracking uses “تم الحجز” for the booked state.
+- Completion requires root-cause correction, regression coverage, successful CI for the exact source, matching Development Preview, Development database/release verification, and controlled Production promotion. Deployment success alone is not operational acceptance.
