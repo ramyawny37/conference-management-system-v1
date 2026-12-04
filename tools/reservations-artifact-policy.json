@@ -11,7 +11,13 @@
       "sha256": "3f025e63745ee7f79358e78b424983a6670799672f457fcd40637d94721f7e61"
     }
   },
-  "approvedIntegrations": [],
+  "approvedIntegrations": [
+    {
+      "sourceCommit": "ea753913d88e9f7cf4b25d9eae936866ca0b16f3",
+      "artifactDigest": "sha256:b6289a0f1329c05144aacbd653454a0e1bfc2efe3566ba97f9c509d6d7e16e97",
+      "workflowRunId": 47389471506
+    }
+  ],
   "rejectedArtifacts": [
     {
       "sourceCommit": "c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9",
