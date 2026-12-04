@@ -1,0 +1,11 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const sql=fs.readFileSync('supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql','utf8');
+assert.match(sql,/dependency_fingerprint=v_snapshot->>\\'fingerprint\\'/);
+assert.match(sql,/review_state<>\\'cancelled\\'/);
+assert.match(sql,/d\.status not in\(\\'cancelled\\',\\'expired\\'\)/);
+assert.match(sql,/row_number\(\) over/);
+assert.match(sql,/p_state='history'/);
+assert.match(sql,/logical_rank=1/);
+assert.doesNotMatch(sql,/delete from platform\.communication_intents/i);
+assert.doesNotMatch(sql,/insert into platform\.notification_channel_deliveries/i);
+console.log('communication current workspace dedupe contract: ok');
