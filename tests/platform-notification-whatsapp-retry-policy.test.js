@@ -5,6 +5,7 @@ const retryEligibility=fs.readFileSync('supabase/migrations/20261203161700_whats
 const attemptFixture=fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql','utf8');
 const retryRunner=fs.readFileSync('tools/validation/check-whatsapp-retry.cjs','utf8');
 const dispatcherMigration=fs.readFileSync('supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql','utf8');
+const gupshup4003Retry=fs.readFileSync('supabase/migrations/20261204111500_gupshup_4003_manual_retry_after_review.sql','utf8');
 assert.ok(retryEligibility.includes('platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count) is not null'));
 assert.ok(retryRunner.includes('20261203161700_whatsapp_manual_retry_fail_closed.sql'));
 assert.ok(retryRunner.includes('20261203165200_whatsapp_manual_retry_dispatcher_route.sql'));
@@ -16,6 +17,9 @@ assert.match(attemptFixture,/permanent template rejection cannot be retried manu
 assert.match(attemptFixture,/permanent recipient rejection cannot be retried manually/);
 assert.match(attemptFixture,/unknown provider rejection fails closed for manual retry/);
 assert.match(attemptFixture,/known transient provider rejection remains manually retryable after review/);
+assert.match(gupshup4003Retry,/substring\(coalesce\(d\.last_error_code,''\) from '\^\(\[0-9\]\+\)'\)='4003'/);
+assert.match(attemptFixture,/Gupshup 4003 never schedules automatic retry/);
+assert.match(attemptFixture,/reviewed Gupshup 4003 remains manually retryable after configuration correction/);
 
 
 assert.match(migration,/d\.attempt_count<5/);
