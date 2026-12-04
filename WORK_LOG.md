@@ -58,3 +58,32 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Each event has a start and end date. A financial refund disbursement may be recorded after event end, dated by the actual payout, without reopening the event for new bookings.
 - Rechecked Development aggregate totals: 12 active, 2 apologized, 1 deleted bookings; 3 settlements, 1 disbursement, 1 pending refund; zero allocation errors, over-refunds, and ledger mismatches.
 - This was a read-only database check. No operational user records or Production data were modified.
+
+## 2026-12-05 — 3.6.1 structural parity root fix and proven clean bootstrap
+
+### Baseline and scope
+- Work remained on `develop`; `main` and Supabase Production were not modified.
+- Investigated Zero-data Production Preparation failure from run `47439091838` at `development-schema-export` / disposable PostgreSQL 17 rehearsal.
+- The failing gate reported 347 functions on both sides with expected aggregate digest `a2bd93f71d73b8500530bf88622561e0` and actual `91eaf70cae5918944001b52ab730e016`. Guards and disposable catalog replay were otherwise green.
+
+### Root-cause proof
+- Reused the repository's existing per-function semantic fingerprint tooling rather than adding a parallel checker.
+- The detailed diff isolated exactly two reviewed semantic differences between the older canonical bootstrap and current Development: `platform_private.list_communication_intents(uuid,uuid,text)` and `platform_private.prepare_accommodation_communications(uuid,uuid,uuid,uuid)`.
+- Those differences are intentional consequences of `20261204223000_communication_current_workspace_dedupe.sql` and `20261204224500_communication_accommodation_prepare_canonical_definition.sql`.
+- Development's `platform_private.is_canonical_platform_owner(uuid)` was separately verified to match its canonical definition, so it was not the remaining mismatch.
+
+### Fixes
+- `45aae4debb3ecc867e9f9e88e0fafd96e0fc42c0` — `fix(release): align parity with reviewed communication definitions`: updated the structural parity baseline to the proven current aggregate function fingerprint `91eaf70cae5918944001b52ab730e016`.
+- The next run correctly failed an existing regression assertion that still pinned the obsolete digest. This was a stale test contract, not a new runtime mismatch.
+- `5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce` — `test(release): pin reviewed communication parity fingerprint`: aligned that existing regression assertion. No guard was deleted or weakened.
+
+### Final CI evidence
+- Reservations Integration run `47440617420` on `5249d901...`: **SUCCESS**.
+- Zero-data Production Preparation run `47440617410` on the same SHA: **SUCCESS**.
+- Its jobs all passed: `zero-data-guards`, `disposable-catalog-replay`, and `development-schema-export`, including rehearsal of the extracted Development schema on disposable PostgreSQL 17.
+- The successful workflow generated `806e0611264b49f21790cf6f2a6ddc88f8ac43f8` — `release: record proven canonical clean bootstrap`, changing only the canonical bootstrap SQL and evidence JSON.
+
+### Boundary after this round
+- `806e0611...` is the proven clean-bootstrap Development baseline from this round.
+- Documentation is being brought forward in the existing canonical files rather than creating another handoff path.
+- Next gates are Development Preview/source verification and remaining 3.6.1 release-package/Development checks. Production promotion is still blocked until those checks and operational acceptance are green.
