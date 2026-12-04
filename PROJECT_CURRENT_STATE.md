@@ -4,17 +4,22 @@ Last verified handoff: 2026-12-05 (Africa/Cairo)
 Repository: `ramyawny37/conference-management-system-v1`
 
 ## Canonical source-control state
-- Work remains `develop` first. Do not modify `main` or Production until the controlled-promotion gates are fully green.
-- Current verified Platform `develop` HEAD: `806e0611264b49f21790cf6f2a6ddc88f8ac43f8`.
-- `806e0611...` is the workflow-generated `release: record proven canonical clean bootstrap` commit. It changes only `tools/production-release/canonical-clean-bootstrap.sql` and `canonical-clean-bootstrap-evidence.json`.
-- The application/test SHA that proved this bootstrap is `5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce`.
-- `main` and Supabase Production were not touched in this round.
-- Supabase Development: `gppwltrifgfxrkzvvxoe`. Supabase Production: `mpezfbvcdfxpgflehuot` (promotion target only; no write in this round).
+- Controlled Production promotion completed successfully for release **3.6.2**.
+- Platform `develop` and `main` runtime release SHA: `d9cf1f61ee0b0c50b2903a07612e6f73b87ec642`.
+- Release 3.6.2 was required because Production `main` already carried version 3.6.1 at `9c3006f4dc0e5f814fd94b175d83a6f11fc439ea`; reusing 3.6.1 would have violated the promotion/version guard.
+- Supabase Development: `gppwltrifgfxrkzvvxoe`. Supabase Production: `mpezfbvcdfxpgflehuot`.
+- Development Preview run `47444680279`: **SUCCESS**, exact Platform source `d9cf1f61...`, including fail-closed artifact guard.
+- Production GitHub Pages run `47444876610`: **SUCCESS**, exact Platform source `d9cf1f61...`.
+- Production database structural parity and access parity both passed after the controlled migration delta.
+- Production `platform-device-operation` is ACTIVE version 28 with deployed source hash `57a1a48121e0a4fa9bcc085b5962038e8a8d5c8f1e9ab75a902523492c7ccb43`.
+- Production `platform-notifications` remained verify-only because its source already matched Development; it is ACTIVE version 17 with hash `0654d2fb5232181326ff64c4fb5b8d2e32cac44957ca06e55695c6ca3f6fd702`.
 
-## 3.6.1 release direction
-- Target release: 3.6.1, using controlled promotion only after exact-source CI, Development Preview, database/release checks, and remaining acceptance gates pass.
-- One canonical implementation only: no legacy or parallel communication/release paths, no workaround migrations, and no weakening tests or security guards.
-- Current major scope includes public registration, reservations lifecycle, event-scoped financial reporting, accommodation, notifications, and Unified Messaging with WhatsApp first. SMS remains deferred by product decision.
+## 3.6.2 release closure
+- Production received exactly five new migrations: customer communication rendering, accommodation communication preparation, late-link dependent scope rekey, current-workspace communication dedupe, and the canonical accommodation prepare definition.
+- Previously applied WhatsApp/retry migrations were treated as established Production history and were not replayed.
+- `20261204225500_canonical_platform_owner_helper_reconciliation.sql` was not applied merely to align history because Development and Production already had the same canonical helper definition and ACL.
+- SMS remains deferred by product decision. WhatsApp remains the first external messaging channel.
+- Canonical rules remain: one communication path, bounded failed-only retry, reviewed manual retry for failed deliveries, no resend of successful deliveries, live status projection, and accommodation communication prepared from the current source fingerprint.
 
 ## Unified Messaging / accommodation communication
 - Canonical communication intents, review, delivery attempts/retry history, current-workspace projection, and accommodation communication preparation are part of the current Development foundation.
@@ -37,11 +42,9 @@ Repository: `ramyawny37/conference-management-system-v1`
 - The successful run generated current `develop` HEAD `806e0611...` as the proven canonical clean-bootstrap evidence commit.
 
 ## Current release boundary / next actions
-1. Treat `806e0611...` as the current Development source baseline produced by the proven bootstrap run.
-2. Verify the Development Preview source/deployment against the current baseline and run any required downstream exact-SHA checks.
-3. Reconcile Development migration/Edge Function/release-package evidence needed for 3.6.1; do not apply a migration merely to make migration history look aligned.
-4. Complete remaining operational acceptance for current registration, messaging, accommodation, and reporting behavior.
-5. Only after all gates are green, prepare controlled fast-forward/promotion to `main`, apply the reviewed Production migration delta, deploy the reviewed Edge Function delta, and verify post-promotion parity. Production remains untouched until that point.
+1. Release 3.6.2 controlled promotion is closed technically: exact-source CI, Development Preview, Production migrations, Edge delta, structural/access parity, and Production Pages all passed.
+2. Continue normal product acceptance on Production using the existing canonical flows; do not introduce a parallel messaging/accommodation path.
+3. Future changes return to `develop` first and require a new version/cache revision before the next controlled promotion.
 
 ## Product and architecture rules
 - Arabic SPA; one canonical implementation only.

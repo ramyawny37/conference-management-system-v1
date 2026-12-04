@@ -87,3 +87,17 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - `806e0611...` is the proven clean-bootstrap Development baseline from this round.
 - Documentation is being brought forward in the existing canonical files rather than creating another handoff path.
 - Next gates are Development Preview/source verification and remaining 3.6.1 release-package/Development checks. Production promotion is still blocked until those checks and operational acceptance are green.
+
+
+## 2026-12-05 — Release 3.6.2 controlled Production promotion closure
+- Root release-package drift was corrected: already-applied Production migrations were moved to established history; the current delta was reduced to five reviewed migrations.
+- Production already carried application version 3.6.1, so the new post-3.6.1 work was advanced to 3.6.2 rather than bypassing the version guard.
+- Final Development runtime/test SHA: `d9cf1f61ee0b0c50b2903a07612e6f73b87ec642`.
+- Reservations Integration run `47444518296`: **SUCCESS**, including Platform regression tests, WhatsApp retry concurrency, generator-clean release package, promotion readiness, accommodation, public registration, and Development preview validation.
+- Zero-data Production Preparation on runtime release predecessor `bcb588f49c743b5469adff412275588763615ce1`: **SUCCESS**; it generated clean-bootstrap evidence commit `e899f11e4ce73d5893d7d296d71cfa5366df0338`. Subsequent changes to `d9cf1f61...` were regression-test expectation corrections only.
+- Development Preview run `47444680279`: **SUCCESS** from exact Platform SHA `d9cf1f61...`; source provenance, Development Supabase identity, fail-closed artifact guard, build, and Pages deployment all passed.
+- Platform `main` fast-forwarded from `9c3006f4...` to `d9cf1f61...` only after all Development gates passed.
+- Production migrations applied successfully: `customer_communication_rendering_contract`, `accommodation_communication_prepare`, `reservations_late_link_dependent_scope_rekey`, `communication_current_workspace_dedupe`, `communication_accommodation_prepare_canonical_definition`.
+- Production `platform-device-operation` deployed ACTIVE version 28; `platform-notifications` was not redeployed because its source was already identical.
+- Post-promotion canonical structural parity: **PASS**. Canonical access parity: **PASS**.
+- Production GitHub Pages run `47444876610`: **SUCCESS** on exact SHA `d9cf1f61...`.
