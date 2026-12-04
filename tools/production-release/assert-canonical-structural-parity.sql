@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, Gupshup 4003 reviewed manual-retry policy in platform_private.communication_delivery_retry_eligible, customer communication rendering contract, and on-demand accommodation communication preparation. No data is read or copied.
+-- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, Gupshup 4003 reviewed manual-retry policy in platform_private.communication_delivery_retry_eligible, customer communication rendering contract, on-demand accommodation communication preparation, and current-workspace communication dedupe. No data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
