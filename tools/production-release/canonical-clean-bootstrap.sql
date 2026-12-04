@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict TtIFhvBNSOtRo05KAcI8xHeFcoymTLG63cnto8FjC4hmcUUKjThGcapdBYMiqCa
+\restrict xcrb9YxJDtW1t2n1p4WOAOaMfkXp2zhZOfPfrtNG631eByHIQzibFF05ij3aV20
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -3112,6 +3112,21 @@ begin
   context:=reservations_private.resolve_event_scope(p_device_id,p_event_id,'reservations.communication.view');
   perform platform_private.refresh_communication_intent_states((context->>'eventId')::uuid);
 
+  with ranked as (
+    select i.*,
+      row_number() over(
+        partition by i.event_id,i.source_aggregate_type,i.source_aggregate_id,
+                     i.message_purpose,i.normalized_destination,i.intended_channel
+        order by i.created_at desc,i.id desc
+      ) as logical_rank
+    from platform.communication_intents i
+    where i.event_id=(context->>'eventId')::uuid
+  ),
+  visible as (
+    select * from ranked
+    where (p_state='history' or logical_rank=1)
+      and (p_state is null or p_state='history' or review_state=p_state)
+  )
   select coalesce(jsonb_agg(jsonb_build_object(
     'intentId',i.id,
     'notificationEventId',i.notification_event_id,
@@ -3150,7 +3165,7 @@ begin
     'deliveryErrorCode',delivery.last_error_code
   ) order by i.created_at desc,i.id),'[]'::jsonb)
   into result
-  from platform.communication_intents i
+  from visible i
   left join lateral (
     select d.*,platform_private.communication_delivery_retry_eligible(d) as retry_eligible
     from platform.notification_channel_deliveries d
@@ -3159,9 +3174,7 @@ begin
       and d.channel=i.intended_channel
     order by d.created_at desc,d.id
     limit 1
-  ) delivery on true
-  where i.event_id=(context->>'eventId')::uuid
-    and (p_state is null or i.review_state=p_state);
+  ) delivery on true;
 
   return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
 end
@@ -3310,7 +3323,17 @@ begin
    begin v_phone:=platform_private.normalize_communication_phone_destination(v_participant.phone);exception when sqlstate '22023' then v_phone:=null;end;
    if v_phone is null then v_status:='invalid_phone';v_invalid_phone:=v_invalid_phone+1;
    else
-    select i.dependency_fingerprint into v_last_fingerprint from platform.communication_intents i join platform.notification_channel_deliveries d on d.notification_event_id=i.notification_event_id and d.destination_id=i.destination_id and d.channel=i.intended_channel where i.event_id=v_event.id and i.source_aggregate_type='accommodation' and i.source_aggregate_id=v_booking.id::text and i.message_purpose='accommodation.updated' and d.status in('sent','delivered','read') order by coalesce(d.read_at,d.delivered_at,d.sent_at,d.created_at) desc,d.id desc limit 1;
+    select i.dependency_fingerprint into v_last_fingerprint
+    from platform.communication_intents i
+    left join platform.notification_channel_deliveries d on d.notification_event_id=i.notification_event_id and d.destination_id=i.destination_id and d.channel=i.intended_channel
+    where i.event_id=v_event.id and i.source_aggregate_type='accommodation' and i.source_aggregate_id=v_booking.id::text
+      and i.message_purpose='accommodation.updated' and i.dependency_fingerprint=v_snapshot->>'fingerprint'
+      and i.review_state<>'cancelled'
+      and (d.id is null or d.status not in('cancelled','expired'))
+    order by i.created_at desc,i.id desc limit 1;
+    if v_last_fingerprint is null then
+      select i.dependency_fingerprint into v_last_fingerprint from platform.communication_intents i join platform.notification_channel_deliveries d on d.notification_event_id=i.notification_event_id and d.destination_id=i.destination_id and d.channel=i.intended_channel where i.event_id=v_event.id and i.source_aggregate_type='accommodation' and i.source_aggregate_id=v_booking.id::text and i.message_purpose='accommodation.updated' and d.status in('sent','delivered','read') order by coalesce(d.read_at,d.delivered_at,d.sent_at,d.created_at) desc,d.id desc limit 1;
+    end if;
     if v_last_fingerprint=v_snapshot->>'fingerprint' then v_status:='up_to_date';v_up_to_date:=v_up_to_date+1;
     else
      v_draft:=platform_private.render_current_communication_draft('accommodation',v_booking.id::text,'accommodation.updated','{}'::jsonb);v_dedupe:='communication-accommodation:'||p_operation_id::text||':'||v_booking.id::text||':whatsapp';
@@ -24451,4 +24474,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict TtIFhvBNSOtRo05KAcI8xHeFcoymTLG63cnto8FjC4hmcUUKjThGcapdBYMiqCa
+\unrestrict xcrb9YxJDtW1t2n1p4WOAOaMfkXp2zhZOfPfrtNG631eByHIQzibFF05ij3aV20
