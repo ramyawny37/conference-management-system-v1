@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "packageId": "conference-controlled-production-3-6-1-5249d901-v1",
-  "releaseVersion": "3.6.1",
-  "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+  "packageId": "conference-controlled-production-3-6-2-c2f623c7-v1",
+  "releaseVersion": "3.6.2",
+  "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
   "productionProjectRef": "mpezfbvcdfxpgflehuot",
   "forbiddenProjectRefs": [
     "gppwltrifgfxrkzvvxoe"
@@ -292,7 +292,7 @@
       "sourceSha256": "35f6b20ac45c74676fe287724dc5ca7a664bfad5f3a3f76cacaea53486940c89",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-1-5249d901:20261204193000_customer_communication_rendering_contract",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204193000_customer_communication_rendering_contract",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -307,7 +307,7 @@
       "sourceSha256": "c373a9cc95497df3159ac62214f1ec33ddaaf35beb7f7eea9b49d91b73fc5df5",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-1-5249d901:20261204203000_accommodation_communication_prepare",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204203000_accommodation_communication_prepare",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -322,7 +322,7 @@
       "sourceSha256": "c3d953a9d345af20e07e3784687dcb51c75a69169227e9a4d1f95b1434b9f957",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-1-5249d901:20261204210000_reservations_late_link_dependent_scope_rekey",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204210000_reservations_late_link_dependent_scope_rekey",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -337,7 +337,7 @@
       "sourceSha256": "b134ecf7466d7ba98977e443e4eb7310b24fd7fa9c2f374e405ca26f8cf3d45e",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-1-5249d901:20261204223000_communication_current_workspace_dedupe",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204223000_communication_current_workspace_dedupe",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -352,7 +352,7 @@
       "sourceSha256": "7024b97645bb545d047aa51bda139971096316feae1a650c5e30a0b58678c92f",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-1-5249d901:20261204224500_communication_accommodation_prepare_canonical_definition",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204224500_communication_accommodation_prepare_canonical_definition",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -365,7 +365,7 @@
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
       "sourceSha256": "d62d45df247578aa87275dfc0c1f1dc8f9b86713b955826504944ac80f1a3ab0",
-      "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+      "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
       "currentProductionVersion": 27,
       "approvedDevelopmentVersion": 76,
       "verifyJwt": true,
@@ -375,7 +375,7 @@
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
       "sourceSha256": "18413b5c3a25d7f5d6f80a1afd5d95c70f0ef2abc325aaa24e23b576033314be",
-      "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+      "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
       "currentProductionVersion": 17,
       "approvedDevelopmentVersion": 49,
       "verifyJwt": false,

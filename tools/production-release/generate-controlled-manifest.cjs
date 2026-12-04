@@ -161,9 +161,9 @@ const productionAppliedIncrementalMigrations=[
   sourcePolicy:'Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed.'
 }));
 establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
-const releaseVersion='3.6.1';
-const releaseSha='5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce';
-const releaseTag='3-6-1-5249d901';
+const releaseVersion='3.6.2';
+const releaseSha='c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b';
+const releaseTag='3-6-2-c2f623c7';
 const incrementalMigrationNames=[
   '20261204193000_customer_communication_rendering_contract.sql',
   '20261204203000_accommodation_communication_prepare.sql',
@@ -355,6 +355,6 @@ if(require.main!==module){module.exports={apply,superseded,releaseRequirements,e
 const output=path.join(__dirname,'controlled-production-manifest.json');
 fs.writeFileSync(output,JSON.stringify(manifest,null,2)+'\n');
 const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion,releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
-fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.1.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
+fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.2.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
 console.log(output);
 }

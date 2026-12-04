@@ -8,7 +8,7 @@ const test=require('node:test');
 const vm=require('node:vm');
 const readiness=require('../tools/release-preflight/verify-promotion-readiness.cjs');
 const manifest=require('../tools/production-release/controlled-production-manifest.json');
-const incrementalPackage=require('../tools/production-release/controlled-production-incremental-3.6.1.json');
+const incrementalPackage=require('../tools/production-release/controlled-production-incremental-3.6.2.json');
 const root=path.resolve(__dirname,'..');
 const git=(args,options={})=>childProcess.execFileSync('git',args,{cwd:root,encoding:'utf8',...options}).trim();
 function candidateCommit(base,replacements={}){
@@ -71,16 +71,16 @@ test('controlled Production requirements include approved Reservations and Platf
   assert.equal(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'),false);
   assert.equal(readiness.verifyManifest(),undefined);
 });
-test('controlled package separates bootstrap replay, established Production history, and 3.6.1 promotion',()=>{
+test('controlled package separates bootstrap replay, established Production history, and 3.6.2 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
   assert.equal(manifest.packageModel.establishedProductionHistory.length,28);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
-  assert.equal(incremental.releaseVersion,'3.6.1');
+  assert.equal(incremental.releaseVersion,'3.6.2');
   assert.equal(incremental.entries.length,5);
   assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5]);
   assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,5);
   assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,5);
-  for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-1-/);}
+  for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
   assert.deepEqual(incremental.entries.map(entry=>entry.name),[
     'customer_communication_rendering_contract',
     'accommodation_communication_prepare',
