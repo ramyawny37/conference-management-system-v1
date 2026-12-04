@@ -203,22 +203,102 @@
         "sourceSha256": "b9236078eb4f9f2d27a8a74007af80feb3f1d829eb0c669a791dc8cd7adcee86",
         "executable": false,
         "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194141",
+        "logicalSourceVersion": "20261203110559",
+        "name": "platform_gupshup_invitation_template_parameters",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql",
+        "sourceSha256": "3593d6c5f7a2f33ee020d92d92dc7553fc13040f9529de4a23320502e3998bc0",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194144",
+        "logicalSourceVersion": "20261203130000",
+        "name": "restore_invitation_location_in_approved_template",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203130000_restore_invitation_location_in_approved_template.sql",
+        "sourceSha256": "1bab73b7b6459f162f7abbf101a709c265d60788bfc6677d8953b4dd6e2d4814",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194146",
+        "logicalSourceVersion": "20261203135903",
+        "name": "20261203170000_fix_whatsapp_external_terminal_rejections",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql",
+        "sourceSha256": "e968db17ec398c875e934d7b64f6890c48e9200dffa11481c67f2652894ea067",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194148",
+        "logicalSourceVersion": "20261203143000",
+        "name": "flatten_gupshup_invitation_location_parameter",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203143000_flatten_gupshup_invitation_location_parameter.sql",
+        "sourceSha256": "35675d32a0fd9a92b3940a82e60a259620a5a63d4a497f60b7859a4123dd4a27",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194151",
+        "logicalSourceVersion": "20261203154030",
+        "name": "canonical_whatsapp_attempt_history_retry",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203154030_canonical_whatsapp_attempt_history_retry.sql",
+        "sourceSha256": "c9b5925c928be11a8b5eee3f3a5ded90588901648e2429accf53de8878050607",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194153",
+        "logicalSourceVersion": "20261203161700",
+        "name": "whatsapp_manual_retry_fail_closed",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql",
+        "sourceSha256": "aabe1aa2c8231da7a81b4bf8398437963c030d80930ce81d7b6aceeb2829c3ff",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261203194156",
+        "logicalSourceVersion": "20261203165200",
+        "name": "whatsapp_manual_retry_dispatcher_route",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql",
+        "sourceSha256": "6d52f536c615271d51fe9a326f6092e0123de5189ec39745a647c33265d6d0f8",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261204111424",
+        "logicalSourceVersion": "20261204111500",
+        "name": "gupshup_4003_manual_retry_after_review",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204111500_gupshup_4003_manual_retry_after_review.sql",
+        "sourceSha256": "63f8cf3aa2c7772c931b0ca7921331cdde060858c62a6a90a48864758e516028",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       }
     ],
     "futureIncrementalPromotion": {
       "releaseVersion": "3.6.1",
-      "releaseSha": "b51e75ebf222cb5ef5772de68175f340bc935cb9",
-      "packageId": "conference-controlled-production-3-6-1-b51e75eb-v1",
+      "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+      "packageId": "conference-controlled-production-3-6-1-5249d901-v1",
       "entries": [
         {
           "order": 1,
-          "version": "20261203110559",
-          "name": "platform_gupshup_invitation_template_parameters",
-          "sourceFile": "supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql",
-          "sourceSha256": "3593d6c5f7a2f33ee020d92d92dc7553fc13040f9529de4a23320502e3998bc0",
+          "version": "20261204193000",
+          "name": "customer_communication_rendering_contract",
+          "sourceFile": "supabase/migrations/20261204193000_customer_communication_rendering_contract.sql",
+          "sourceSha256": "35f6b20ac45c74676fe287724dc5ca7a664bfad5f3a3f76cacaea53486940c89",
           "action": "APPLY_ONCE",
           "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203110559_platform_gupshup_invitation_template_parameters",
+          "idempotencyKey": "cms-production-3-6-1-5249d901:20261204193000_customer_communication_rendering_contract",
           "transaction": {
             "startsExplicitly": true,
             "commitsExplicitly": true
@@ -227,13 +307,13 @@
         },
         {
           "order": 2,
-          "version": "20261203130000",
-          "name": "restore_invitation_location_in_approved_template",
-          "sourceFile": "supabase/migrations/20261203130000_restore_invitation_location_in_approved_template.sql",
-          "sourceSha256": "1bab73b7b6459f162f7abbf101a709c265d60788bfc6677d8953b4dd6e2d4814",
+          "version": "20261204203000",
+          "name": "accommodation_communication_prepare",
+          "sourceFile": "supabase/migrations/20261204203000_accommodation_communication_prepare.sql",
+          "sourceSha256": "c373a9cc95497df3159ac62214f1ec33ddaaf35beb7f7eea9b49d91b73fc5df5",
           "action": "APPLY_ONCE",
           "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203130000_restore_invitation_location_in_approved_template",
+          "idempotencyKey": "cms-production-3-6-1-5249d901:20261204203000_accommodation_communication_prepare",
           "transaction": {
             "startsExplicitly": true,
             "commitsExplicitly": true
@@ -242,13 +322,13 @@
         },
         {
           "order": 3,
-          "version": "20261203135903",
-          "name": "20261203170000_fix_whatsapp_external_terminal_rejections",
-          "sourceFile": "supabase/migrations/20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql",
-          "sourceSha256": "e968db17ec398c875e934d7b64f6890c48e9200dffa11481c67f2652894ea067",
+          "version": "20261204210000",
+          "name": "reservations_late_link_dependent_scope_rekey",
+          "sourceFile": "supabase/migrations/20261204210000_reservations_late_link_dependent_scope_rekey.sql",
+          "sourceSha256": "c3d953a9d345af20e07e3784687dcb51c75a69169227e9a4d1f95b1434b9f957",
           "action": "APPLY_ONCE",
           "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections",
+          "idempotencyKey": "cms-production-3-6-1-5249d901:20261204210000_reservations_late_link_dependent_scope_rekey",
           "transaction": {
             "startsExplicitly": true,
             "commitsExplicitly": true
@@ -257,13 +337,13 @@
         },
         {
           "order": 4,
-          "version": "20261203143000",
-          "name": "flatten_gupshup_invitation_location_parameter",
-          "sourceFile": "supabase/migrations/20261203143000_flatten_gupshup_invitation_location_parameter.sql",
-          "sourceSha256": "35675d32a0fd9a92b3940a82e60a259620a5a63d4a497f60b7859a4123dd4a27",
+          "version": "20261204223000",
+          "name": "communication_current_workspace_dedupe",
+          "sourceFile": "supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql",
+          "sourceSha256": "b134ecf7466d7ba98977e443e4eb7310b24fd7fa9c2f374e405ca26f8cf3d45e",
           "action": "APPLY_ONCE",
           "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203143000_flatten_gupshup_invitation_location_parameter",
+          "idempotencyKey": "cms-production-3-6-1-5249d901:20261204223000_communication_current_workspace_dedupe",
           "transaction": {
             "startsExplicitly": true,
             "commitsExplicitly": true
@@ -272,43 +352,13 @@
         },
         {
           "order": 5,
-          "version": "20261203154030",
-          "name": "canonical_whatsapp_attempt_history_retry",
-          "sourceFile": "supabase/migrations/20261203154030_canonical_whatsapp_attempt_history_retry.sql",
-          "sourceSha256": "c9b5925c928be11a8b5eee3f3a5ded90588901648e2429accf53de8878050607",
+          "version": "20261204224500",
+          "name": "communication_accommodation_prepare_canonical_definition",
+          "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
+          "sourceSha256": "7024b97645bb545d047aa51bda139971096316feae1a650c5e30a0b58678c92f",
           "action": "APPLY_ONCE",
           "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203154030_canonical_whatsapp_attempt_history_retry",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 6,
-          "version": "20261203161700",
-          "name": "whatsapp_manual_retry_fail_closed",
-          "sourceFile": "supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql",
-          "sourceSha256": "aabe1aa2c8231da7a81b4bf8398437963c030d80930ce81d7b6aceeb2829c3ff",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203161700_whatsapp_manual_retry_fail_closed",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 7,
-          "version": "20261203165200",
-          "name": "whatsapp_manual_retry_dispatcher_route",
-          "sourceFile": "supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql",
-          "sourceSha256": "6d52f536c615271d51fe9a326f6092e0123de5189ec39745a647c33265d6d0f8",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-1-b51e75eb:20261203165200_whatsapp_manual_retry_dispatcher_route",
+          "idempotencyKey": "cms-production-3-6-1-5249d901:20261204224500_communication_accommodation_prepare_canonical_definition",
           "transaction": {
             "startsExplicitly": true,
             "commitsExplicitly": true
@@ -318,31 +368,23 @@
       ],
       "migrationClassification": [
         {
-          "sourceFile": "supabase/migrations/20261203110559_platform_gupshup_invitation_template_parameters.sql",
+          "sourceFile": "supabase/migrations/20261204193000_customer_communication_rendering_contract.sql",
           "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
         },
         {
-          "sourceFile": "supabase/migrations/20261203130000_restore_invitation_location_in_approved_template.sql",
+          "sourceFile": "supabase/migrations/20261204203000_accommodation_communication_prepare.sql",
           "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
         },
         {
-          "sourceFile": "supabase/migrations/20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql",
+          "sourceFile": "supabase/migrations/20261204210000_reservations_late_link_dependent_scope_rekey.sql",
           "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
         },
         {
-          "sourceFile": "supabase/migrations/20261203143000_flatten_gupshup_invitation_location_parameter.sql",
+          "sourceFile": "supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql",
           "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
         },
         {
-          "sourceFile": "supabase/migrations/20261203154030_canonical_whatsapp_attempt_history_retry.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql",
+          "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
           "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
         }
       ],
@@ -351,9 +393,9 @@
           "slug": "platform-device-operation",
           "sourceFile": "supabase/functions/platform-device-operation/index.ts",
           "sourceSha256": "d62d45df247578aa87275dfc0c1f1dc8f9b86713b955826504944ac80f1a3ab0",
-          "releaseSha": "b51e75ebf222cb5ef5772de68175f340bc935cb9",
-          "currentProductionVersion": 17,
-          "approvedDevelopmentVersion": 75,
+          "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+          "currentProductionVersion": 27,
+          "approvedDevelopmentVersion": 76,
           "verifyJwt": true,
           "promotionRequired": true
         },
@@ -361,11 +403,11 @@
           "slug": "platform-notifications",
           "sourceFile": "supabase/functions/platform-notifications/index.ts",
           "sourceSha256": "18413b5c3a25d7f5d6f80a1afd5d95c70f0ef2abc325aaa24e23b576033314be",
-          "releaseSha": "b51e75ebf222cb5ef5772de68175f340bc935cb9",
-          "currentProductionVersion": 7,
+          "releaseSha": "5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce",
+          "currentProductionVersion": 17,
           "approvedDevelopmentVersion": 49,
           "verifyJwt": false,
-          "promotionRequired": true
+          "promotionRequired": false
         }
       ],
       "executionPolicy": "Execute exactly these entries once in order after verification of establishedProductionHistory; establishedProductionHistory and historicalBootstrapReplay are verification-only for this incremental release and must never be replayed."

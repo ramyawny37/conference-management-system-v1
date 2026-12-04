@@ -63,12 +63,12 @@ function verifyManifest(revision){
   const edges=model.futureIncrementalPromotion.edgeRelease;
   if(!Array.isArray(edges)||edges.length!==2)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
   const expectedEdges=new Map([
-    ['platform-device-operation',[17,75,true]],
-    ['platform-notifications',[7,49,false]]
+    ['platform-device-operation',[27,76,true,true]],
+    ['platform-notifications',[17,49,false,false]]
   ]);
   for(const edge of edges){
     const expected=expectedEdges.get(edge.slug);
-    if(!expected||edge.releaseSha!==model.futureIncrementalPromotion.releaseSha||edge.currentProductionVersion!==expected[0]||edge.approvedDevelopmentVersion!==expected[1]||edge.verifyJwt!==expected[2]||edge.promotionRequired!==true)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
+    if(!expected||edge.releaseSha!==model.futureIncrementalPromotion.releaseSha||edge.currentProductionVersion!==expected[0]||edge.approvedDevelopmentVersion!==expected[1]||edge.verifyJwt!==expected[2]||edge.promotionRequired!==expected[3])fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
     const edgeBody=revision?sourceBytesAt(revision,edge.sourceFile):fs.readFileSync(path.join(root,edge.sourceFile));
     if(require('node:crypto').createHash('sha256').update(edgeBody).digest('hex')!==edge.sourceSha256)fail(`INCREMENTAL_EDGE_SOURCE_HASH_MISMATCH:${edge.slug}`);
     expectedEdges.delete(edge.slug);

@@ -141,7 +141,15 @@ const productionAppliedIncrementalMigrations=[
   ['20260914151500_reservations_payment_history_relink_guard_fix.sql','20260914174644'],
   ['20260914151500_reservations_create_booking_conference_projection_fix.sql','20260914174659'],
   ['20260914152500_reservations_booking_projection_self_heal.sql','20260914174722'],
-  ['20260914164500_reservations_link_backfill_conference_people.sql','20260914174748']
+  ['20260914164500_reservations_link_backfill_conference_people.sql','20260914174748'],
+  ['20261203110559_platform_gupshup_invitation_template_parameters.sql','20261203194141'],
+  ['20261203130000_restore_invitation_location_in_approved_template.sql','20261203194144'],
+  ['20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql','20261203194146'],
+  ['20261203143000_flatten_gupshup_invitation_location_parameter.sql','20261203194148'],
+  ['20261203154030_canonical_whatsapp_attempt_history_retry.sql','20261203194151'],
+  ['20261203161700_whatsapp_manual_retry_fail_closed.sql','20261203194153'],
+  ['20261203165200_whatsapp_manual_retry_dispatcher_route.sql','20261203194156'],
+  ['20261204111500_gupshup_4003_manual_retry_after_review.sql','20261204111424']
 ].map(([name,productionVersion])=>({
   version:productionVersion,
   logicalSourceVersion:version(name),
@@ -154,16 +162,14 @@ const productionAppliedIncrementalMigrations=[
 }));
 establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
 const releaseVersion='3.6.1';
-const releaseSha='b51e75ebf222cb5ef5772de68175f340bc935cb9';
-const releaseTag='3-6-1-b51e75eb';
+const releaseSha='5249d901be1f867c8ba20b0c3bf7cc6eefebf9ce';
+const releaseTag='3-6-1-5249d901';
 const incrementalMigrationNames=[
-  '20261203110559_platform_gupshup_invitation_template_parameters.sql',
-  '20261203130000_restore_invitation_location_in_approved_template.sql',
-  '20261203135903_20261203170000_fix_whatsapp_external_terminal_rejections.sql',
-  '20261203143000_flatten_gupshup_invitation_location_parameter.sql',
-  '20261203154030_canonical_whatsapp_attempt_history_retry.sql',
-  '20261203161700_whatsapp_manual_retry_fail_closed.sql',
-  '20261203165200_whatsapp_manual_retry_dispatcher_route.sql'
+  '20261204193000_customer_communication_rendering_contract.sql',
+  '20261204203000_accommodation_communication_prepare.sql',
+  '20261204210000_reservations_late_link_dependent_scope_rekey.sql',
+  '20261204223000_communication_current_workspace_dedupe.sql',
+  '20261204224500_communication_accommodation_prepare_canonical_definition.sql'
 ];
 const incrementalMigrationClassification=incrementalMigrationNames
   .map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_1_RUNTIME'}))
@@ -190,9 +196,9 @@ function incrementalEntry(name,index){
 }
 const incrementalEntries=incrementalMigrationNames.map(incrementalEntry);
 const edgeRelease=[
-  ['platform-device-operation',17,75,true],
-  ['platform-notifications',7,49,false]
-].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt])=>({
+  ['platform-device-operation',27,76,true,true],
+  ['platform-notifications',17,49,false,false]
+].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt,promotionRequired])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
   sourceSha256:sha(`supabase/functions/${slug}/index.ts`),
@@ -200,7 +206,7 @@ const edgeRelease=[
   currentProductionVersion,
   approvedDevelopmentVersion,
   verifyJwt,
-  promotionRequired:true
+  promotionRequired
 }));
 function semanticExpression(name){
   const checks={
