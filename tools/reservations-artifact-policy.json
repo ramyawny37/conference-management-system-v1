@@ -14,8 +14,7 @@
   "approvedIntegrations": [
     {
       "sourceCommit": "ea753913d88e9f7cf4b25d9eae936866ca0b16f3",
-      "artifactDigest": "sha256:b6289a0f1329c05144aacbd653454a0e1bfc2efe3566ba97f9c509d6d7e16e97",
-      "workflowRunId": 47389471506
+      "artifactId": 15870086230
     }
   ],
   "rejectedArtifacts": [
