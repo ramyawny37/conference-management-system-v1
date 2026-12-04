@@ -73,22 +73,20 @@ test('controlled Production requirements include approved Reservations and Platf
 });
 test('controlled package separates bootstrap replay, established Production history, and 3.6.1 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
-  assert.equal(manifest.packageModel.establishedProductionHistory.length,20);
+  assert.equal(manifest.packageModel.establishedProductionHistory.length,28);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
   assert.equal(incremental.releaseVersion,'3.6.1');
-  assert.equal(incremental.entries.length,7);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,7);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,7);
+  assert.equal(incremental.entries.length,5);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5]);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,5);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,5);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-1-/);}
   assert.deepEqual(incremental.entries.map(entry=>entry.name),[
-    'platform_gupshup_invitation_template_parameters',
-    'restore_invitation_location_in_approved_template',
-    '20261203170000_fix_whatsapp_external_terminal_rejections',
-    'flatten_gupshup_invitation_location_parameter',
-    'canonical_whatsapp_attempt_history_retry',
-    'whatsapp_manual_retry_fail_closed',
-    'whatsapp_manual_retry_dispatcher_route'
+    'customer_communication_rendering_contract',
+    'accommodation_communication_prepare',
+    'reservations_late_link_dependent_scope_rekey',
+    'communication_current_workspace_dedupe',
+    'communication_accommodation_prepare_canonical_definition'
   ]);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
@@ -97,8 +95,8 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(incrementalPackage.establishedProductionHistoryVerification.every(entry=>entry.executable===false),true);
   assert.equal(Array.isArray(incremental.edgeRelease),true);
   assert.deepEqual(incremental.edgeRelease.map(edge=>[edge.slug,edge.currentProductionVersion,edge.approvedDevelopmentVersion,edge.promotionRequired]),[
-    ['platform-device-operation',17,75,true],
-    ['platform-notifications',7,49,true]
+    ['platform-device-operation',27,76,true],
+    ['platform-notifications',17,49,false]
   ]);
   for(const entry of manifest.packageModel.establishedProductionHistory){assert.equal(entry.executable,false);assert.equal(manifest.entries.some(controlled=>controlled.version===entry.version),false);}
 });
