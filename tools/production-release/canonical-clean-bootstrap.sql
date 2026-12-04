@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict F6kD12rSdKfc51ZT2PecaS9IB2UfMd3Uehcv6c94GhAgYcbxs8Bl0cjCAgbd91Z
+\restrict TtIFhvBNSOtRo05KAcI8xHeFcoymTLG63cnto8FjC4hmcUUKjThGcapdBYMiqCa
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -11991,6 +11991,11 @@ begin
   update reservations.attendance_records set scope_partition_id=v_new_partition where scope_partition_id=v_old_partition;
   update reservations.operational_reviews set scope_partition_id=v_new_partition where scope_partition_id=v_old_partition;
   update reservations.booking_number_counters set scope_partition_id=v_new_partition where scope_partition_id=v_old_partition;
+  update reservations.event_guardian_children set scope_partition_id=v_new_partition where event_id=v_event_id and scope_partition_id=v_old_partition;
+  update reservations.booking_cancellation_settlements s set scope_partition_id=v_new_partition where s.scope_partition_id=v_old_partition and exists(select 1 from reservations.bookings b where b.id=s.booking_id and b.event_id=v_event_id);
+  update reservations.person_credit_accounts set scope_partition_id=v_new_partition where event_id=v_event_id and scope_partition_id=v_old_partition;
+  update reservations.person_credit_entries set scope_partition_id=v_new_partition where event_id=v_event_id and scope_partition_id=v_old_partition;
+  update reservations.refund_disbursements set scope_partition_id=v_new_partition where event_id=v_event_id and scope_partition_id=v_old_partition;
   insert into reservations.scope_partition_links(
     old_scope_partition_id,new_scope_partition_id,event_id,conference_id,operation_id,linked_by
   ) values(v_old_partition,v_new_partition,v_event_id,v_conference_id,v_operation_id,v_actor);
@@ -20397,7 +20402,7 @@ ALTER TABLE ONLY "reservations"."bookings"
 --
 
 ALTER TABLE ONLY "reservations"."event_guardian_children"
-    ADD CONSTRAINT "event_guardian_children_booking_fk" FOREIGN KEY ("scope_partition_id", "child_booking_id") REFERENCES "reservations"."bookings"("scope_partition_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "event_guardian_children_booking_fk" FOREIGN KEY ("scope_partition_id", "child_booking_id") REFERENCES "reservations"."bookings"("scope_partition_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20421,7 +20426,7 @@ ALTER TABLE ONLY "reservations"."event_guardian_children"
 --
 
 ALTER TABLE ONLY "reservations"."event_guardian_children"
-    ADD CONSTRAINT "event_guardian_children_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "event_guardian_children_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20581,7 +20586,7 @@ ALTER TABLE ONLY "reservations"."payments"
 --
 
 ALTER TABLE ONLY "reservations"."person_credit_accounts"
-    ADD CONSTRAINT "person_credit_accounts_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "person_credit_accounts_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20613,7 +20618,7 @@ ALTER TABLE ONLY "reservations"."person_credit_entries"
 --
 
 ALTER TABLE ONLY "reservations"."person_credit_entries"
-    ADD CONSTRAINT "person_credit_entries_event_account_fk" FOREIGN KEY ("scope_partition_id", "event_id", "person_id") REFERENCES "reservations"."person_credit_accounts"("scope_partition_id", "event_id", "person_id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "person_credit_entries_event_account_fk" FOREIGN KEY ("scope_partition_id", "event_id", "person_id") REFERENCES "reservations"."person_credit_accounts"("scope_partition_id", "event_id", "person_id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20621,7 +20626,7 @@ ALTER TABLE ONLY "reservations"."person_credit_entries"
 --
 
 ALTER TABLE ONLY "reservations"."person_credit_entries"
-    ADD CONSTRAINT "person_credit_entries_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "person_credit_entries_event_fk" FOREIGN KEY ("scope_partition_id", "event_id") REFERENCES "reservations"."events"("scope_partition_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20765,7 +20770,7 @@ ALTER TABLE ONLY "reservations"."refund_disbursements"
 --
 
 ALTER TABLE ONLY "reservations"."refund_disbursements"
-    ADD CONSTRAINT "refund_disbursements_event_booking_fk" FOREIGN KEY ("scope_partition_id", "event_id", "booking_id") REFERENCES "reservations"."bookings"("scope_partition_id", "event_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "refund_disbursements_event_booking_fk" FOREIGN KEY ("scope_partition_id", "event_id", "booking_id") REFERENCES "reservations"."bookings"("scope_partition_id", "event_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -20781,7 +20786,7 @@ ALTER TABLE ONLY "reservations"."refund_disbursements"
 --
 
 ALTER TABLE ONLY "reservations"."refund_disbursements"
-    ADD CONSTRAINT "refund_disbursements_settlement_booking_fk" FOREIGN KEY ("scope_partition_id", "booking_id", "settlement_id") REFERENCES "reservations"."booking_cancellation_settlements"("scope_partition_id", "booking_id", "id") ON DELETE RESTRICT;
+    ADD CONSTRAINT "refund_disbursements_settlement_booking_fk" FOREIGN KEY ("scope_partition_id", "booking_id", "settlement_id") REFERENCES "reservations"."booking_cancellation_settlements"("scope_partition_id", "booking_id", "id") ON DELETE RESTRICT DEFERRABLE;
 
 
 --
@@ -24446,4 +24451,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict F6kD12rSdKfc51ZT2PecaS9IB2UfMd3Uehcv6c94GhAgYcbxs8Bl0cjCAgbd91Z
+\unrestrict TtIFhvBNSOtRo05KAcI8xHeFcoymTLG63cnto8FjC4hmcUUKjThGcapdBYMiqCa
