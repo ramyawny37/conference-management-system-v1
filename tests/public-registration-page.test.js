@@ -102,7 +102,7 @@ test('family summary uses canonical event booking type prices and dependent chil
   assert.match(js,/الإجمالي/);
 });
 
-test('public share URL stays stable while tracking is kept locally and recovery remains available',()=>{
+test('tracking view survives refresh in the same tab without exposing the tracking secret in the URL',()=>{\n  assert.match(js,/function activeTrackingKey\\(\\)\\{return'public-registration-active-track:'\\+publicId;\\}/);\n  assert.match(js,/sessionStorage\\.setItem\\(activeTrackingKey\\(\\),tracking\\)/);\n  assert.match(js,/var active=activeTracking\\(\\);if\\(active\\)\\{tracking=active;await showStatus\\(\\);return;\\}/);\n  const statusBody=js.slice(js.indexOf('async function showStatus()'),js.indexOf('function activeTrackingKey()'));\n  assert.match(statusBody,/rememberActiveTracking\\(\\)/);\n  assert.doesNotMatch(js,/searchParams\\.set\\('track'/);\n});\n\ntest('public share URL stays stable while tracking is kept locally and recovery remains available',()=>{
   assert.doesNotMatch(js,/searchParams\.set\('track'/);
   assert.match(js,/localStorage\.setItem\(trackingKey\(\),value\)/);
   assert.match(js,/trackingSecret:tracking/);
