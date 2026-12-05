@@ -370,7 +370,7 @@
           "version": "20261205190000",
           "name": "reservations_link_excludes_deleted_bookings",
           "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
-          "sourceSha256": "0587684084c161cd9984a5f52e2563f514ccfff09d47b5626f489b243d574d08",
+          "sourceSha256": "cca32ab4736eb8f68c25dcf7aef02a8a1b1d2af457aa685d0223c5e114def0a6",
           "action": "APPLY_ONCE",
           "executable": true,
           "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205190000_reservations_link_excludes_deleted_bookings",
