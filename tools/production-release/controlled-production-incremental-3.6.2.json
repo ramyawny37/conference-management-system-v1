@@ -281,6 +281,10 @@
     {
       "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
       "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
+    },
+    {
+      "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
+      "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
     }
   ],
   "executionEntries": [
@@ -353,6 +357,21 @@
       "action": "APPLY_ONCE",
       "executable": true,
       "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204224500_communication_accommodation_prepare_canonical_definition",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 6,
+      "version": "20261205190000",
+      "name": "reservations_link_excludes_deleted_bookings",
+      "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
+      "sourceSha256": "0587684084c161cd9984a5f52e2563f514ccfff09d47b5626f489b243d574d08",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205190000_reservations_link_excludes_deleted_bookings",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
