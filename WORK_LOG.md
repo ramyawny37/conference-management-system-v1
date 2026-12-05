@@ -184,3 +184,11 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Post-fix Production check: three previously deleted test people remain absent. Active bookings 0005 and 0006 retain participation. Rami's old deleted booking 0001 shares his Person identity with active booking 0006, so retaining Rami's participation is expected.
 - Reservations integration run 47546877384 SUCCESS; PR validation run 47546882898 SUCCESS. PR #58 then synchronized main ancestry into develop with zero file changes (merge SHA 1df6b1dc4a8fc76741870be69bba145377297f60).
 - No Edge Function deployment or application version bump; release remains 3.6.2.
+
+
+## 2026-12-05 — Guardian/child late-link projection root fix (develop only)
+- Added canonical migration 20261205200000_reservations_late_link_guardian_children.sql. The late standalone-event link now projects event_guardian_children after existing booking projection.
+- Child-dependent gets a Conference Participation with the exact guardian relation and no booking/payment. Child-paid links only when its booking is active/apologized; deleted paid child booking remains excluded. Relationship assignment uses audited set_conference_participation_guardian with deterministic UUIDv5 operation IDs.
+- Missing guardian participation, missing paid-child participation, or conflicting guardian identity fails closed and rolls back the full link transaction.
+- Added regression test and seventh entry to controlled 3.6.2 incremental manifest/generator. No version bump.
+- Development migration successfully applied after correcting an overbroad precondition. No Production/main change. Real event data is not present in Development, so end-to-end live family UI test remains pending; CI and exact-SHA Preview must pass before promotion.
