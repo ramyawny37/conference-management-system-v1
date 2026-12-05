@@ -128,3 +128,25 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Platform `main` remained at `0852a88018a99b53c01ffa94ee8face805114dbb`; comparison shows Platform `develop` is 6 commits ahead, 0 behind. No Platform `main` or Production promotion occurred.
 - No Supabase migrations, Edge Function deployments, or Production data changes occurred in this round.
 - Manual visual acceptance in browser/device remains pending. Do not describe automated CI or Pages deployment as user visual acceptance.
+
+
+## 2026-12-05 — Communications center UX separation: exact-SHA integration and Preview publication
+
+### Reservations source and test corrections
+- Reservations UI source: `6c85ce528fc4601588e52141715cc605b0192e00`. Separated the accommodation message preparation/review workflow from all-message monitoring; added focused `accommodation.updated` review mode; clarified staged messages are not sent automatically; improved empty-state explanation; removed duplicate metric and clarified exceptional cases.
+- Initial CI surfaced stale test expectations for the new `purposeFilter` and staged-message copy. Updated the test expectations to the current component contract without removing or weakening tests. A subsequent regex escaping defect in one test was identified from CI logs and corrected.
+- Reservations CI and develop validation for source `6c85ce528fc4601588e52141715cc605b0192e00` completed successfully and published artifact `15909227082`.
+
+### Platform artifact integration
+- Initial artifact preflight rejected extra metadata fields in `approvedIntegrations`; corrected the policy entry to the exact supported `{artifactId, sourceCommit}` shape, preserving fail-closed artifact identity and single-approval semantics.
+- Platform integration commit: `edc4b6a0410f9929d5719802145d44e1a90d6664`.
+- Platform validation run `47467255710`: **SUCCESS**, all steps passed.
+
+### Development Preview publication and artifact verification
+- Preview controller commit `54c7804f1a8f9382705b52c4a5781d48a81b7d05` changed only the exact Platform SHA trigger comment in the separate Development Preview controller repository.
+- Development Preview run `47467481510`: **SUCCESS**, both build and deploy jobs passed.
+- Pages artifact `15909829908`, outer SHA-256 `a65e42d5d56bda15a5a999dd71f304124bb5b331c9d7f90beeb0901b9a443474`, was downloaded and its inner tar inspected. `development-preview-sources.json` reports Platform `develop` SHA `edc4b6a0410f9929d5719802145d44e1a90d6664`; published Reservations JS SHA-256 `fe289f0f6b77002455cec1e68f4467f3e62439d868d0ebb7147d4c43589689ba`; CSS SHA-256 `f05256feb91fea58dbff3d0e2c51001dda86ac2e9b511a9f6e90074bfc7f97e9`. Both embedded files match the downloaded published assets.
+- Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/ . Manual visual acceptance on the user's devices remains pending.
+
+### Production boundary
+- No Platform `main` update, Production Pages deployment, Production Supabase migration, Edge Function deployment, or Production data change occurred.
