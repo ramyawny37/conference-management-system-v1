@@ -7,6 +7,8 @@ const sql=fs.readFileSync('supabase/migrations/20261205203000_reconcile_existing
 test('backfill repairs only already-linked Conference family relationships and validates guardian state first',()=>{
   assert.match(sql,/reservations\.event_guardian_children relation/);
   assert.match(sql,/event\.conference_id is not null/);
+  assert.match(sql,/guardian_booking\.lifecycle_status='active'/);
+  assert.match(sql,/guardian_participant\.person_id=relation\.guardian_person_id/);
   assert.match(sql,/RESERVATIONS_GUARDIAN_CHILD_BACKFILL_GUARDIAN_INVALID/);
   assert.match(sql,/RESERVATIONS_GUARDIAN_CHILD_BACKFILL_PAID_PARTICIPATION_MISSING/);
   assert.match(sql,/RESERVATIONS_GUARDIAN_CHILD_BACKFILL_CONFLICT/);
