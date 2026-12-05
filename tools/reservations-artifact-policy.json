@@ -3,8 +3,8 @@
   "currentRuntime": {
     "revision": "source-386bdf892c3f",
     "files": {
-      "reservations-module.js": "376b54bb29bac8989cdefc39b229af5ffc5472a2e4f9da6ca2cb691dbdf867d8",
-      "reservations-module.css": "243c03ada91c4bc6ff43605070efe0b89fb3dfe6b076e0026b189dd0449bfc88"
+      "reservations-module.js": "35c568615590b1b0abf3f5146414f22a1047ac9e265cf8ecdc7baaa280e21b9c",
+      "reservations-module.css": "b06e85eee15e71ddc35b760441ebb1fe56f1f99cf856b226ba485ea1d7849f16"
     },
     "contract": {
       "version": "reservations-canonical-lifecycle-profile-v1",
