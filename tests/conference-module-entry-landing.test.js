@@ -66,7 +66,8 @@ for(const requestedTab of [0,1,2,3,4,5,6]){
 test('opening the Conference workspace moves focus without moving the document viewport',()=>{
   const state=runtime(0);
   assert.strictEqual(state.sandbox.openConferenceWorkspace(),true);
-  assert.deepStrictEqual(state.focusCalls,[{preventScroll:true}]);
+  assert.strictEqual(state.focusCalls.length,1);
+  assert.strictEqual(state.focusCalls[0].preventScroll,true);
 });
 
 test('ordinary authorized restoration preserves the current persisted tab',()=>{
