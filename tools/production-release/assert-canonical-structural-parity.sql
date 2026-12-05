@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, Gupshup 4003 reviewed manual-retry policy in platform_private.communication_delivery_retry_eligible, customer communication rendering contract, on-demand accommodation communication preparation, and current-workspace communication dedupe. No data is read or copied.
+-- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, Gupshup 4003 reviewed manual-retry policy in platform_private.communication_delivery_retry_eligible, customer communication rendering contract, on-demand accommodation communication preparation, and current-workspace communication dedupe, deleted-booking filtering, and guardian-child late-link projection. No data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -36,7 +36,7 @@ BEGIN
     VALUES
     ('relations',104::bigint,'cf051d68e58f200c5bd6ce9b633e7caf'),
     ('columns',1341::bigint,'1e481092de0cbb88229540e8bfe4e281'),
-    ('functions',347::bigint,'91eaf70cae5918944001b52ab730e016'),
+    ('functions',347::bigint,'bb989ba8fbe53d0140169b26b24756de'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
