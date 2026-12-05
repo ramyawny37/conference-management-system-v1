@@ -379,6 +379,21 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 7,
+          "version": "20261205200000",
+          "name": "reservations_late_link_guardian_children",
+          "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
+          "sourceSha256": "b9ecf4f2ff7110966056939d8f6d4f8e48fc17ee0a087020100c00cc1c8247ca",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205200000_reservations_late_link_guardian_children",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [
@@ -404,6 +419,10 @@
         },
         {
           "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
+          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
+        },
+        {
+          "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
           "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
         }
       ],
