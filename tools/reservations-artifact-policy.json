@@ -13,14 +13,8 @@
   },
   "approvedIntegrations": [
     {
-      "sourceCommit": "6c85ce528fc4601588e52141715cc605b0192e00",
       "artifactId": 15909227082,
-      "artifactName": "reservations-platform-module",
-      "zipSha256": "8f003e1cc9c6ab9690f33eee7983ae19499c051a4c6e5a1d887a0dcdca24d94d",
-      "files": {
-        "reservations-module.js": "fe289f0f6b77002455cec1e68f4467f3e62439d868d0ebb7147d4c43589689ba",
-        "reservations-module.css": "f05256feb91fea58dbff3d0e2c51001dda86ac2e9b511a9f6e90074bfc7f97e9"
-      }
+      "sourceCommit": "6c85ce528fc4601588e52141715cc605b0192e00"
     }
   ],
   "rejectedArtifacts": [
