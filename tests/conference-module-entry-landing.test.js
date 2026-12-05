@@ -19,11 +19,13 @@ const settingsRendering=source.slice(
 
 function runtime(storedTab,routeTab){
   const calls=[];
+  const focusCalls=[];
   const storage={last:String(storedTab),removed:0};
   let ready=true;
   const elements={
     startupScreen:{classList:{add() {},remove() {}}},
-    conferenceWorkspace:{focus() {}}
+    platformHomeWorkspace:{hidden:false,classList:{remove(){}},setAttribute(){}},
+    conferenceWorkspace:{hidden:true,setAttribute(name,value){this[name]=value;},focus(options){focusCalls.push(options);}}
   };
   const sandbox={window:null,browserStorageNamespace:{key:value=>value},
     localStorage:{getItem(key){return key==='conference_manager_last_tab'
@@ -48,7 +50,7 @@ function runtime(storedTab,routeTab){
     return true;
   };
   vm.runInNewContext(tabState+'\n'+workspace,sandbox);
-  return {sandbox,calls,storage,setReady:value=>{ready=value;}};
+  return {sandbox,calls,storage,focusCalls,setReady:value=>{ready=value;}};
 }
 
 for(const requestedTab of [0,1,2,3,4,5,6]){
@@ -59,6 +61,13 @@ for(const requestedTab of [0,1,2,3,4,5,6]){
     assert.strictEqual(state.storage.last,String(requestedTab));
   });
 }
+
+
+test('opening the Conference workspace moves focus without moving the document viewport',()=>{
+  const state=runtime(0);
+  assert.strictEqual(state.sandbox.openConferenceWorkspace(),true);
+  assert.deepStrictEqual(state.focusCalls,[{preventScroll:true}]);
+});
 
 test('ordinary authorized restoration preserves the current persisted tab',()=>{
   const state=runtime(6);
