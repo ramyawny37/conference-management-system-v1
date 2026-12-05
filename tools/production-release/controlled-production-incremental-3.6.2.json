@@ -407,13 +407,13 @@
     },
     {
       "order": 8,
-      "version": "20261205203000",
-      "name": "reconcile_existing_linked_guardian_children",
-      "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
-      "sourceSha256": "949f5d9ca75aad6c9fa56d7cc90ef83c2889755d97edb37df29f8d869e11fd15",
+      "version": "20261205210000",
+      "name": "guardian_projection_active_parent_guard",
+      "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
+      "sourceSha256": "ac44947540bc177ae58c10df4d24f8e8492b48dcf02f5adabaf267ab2cf38769",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205203000_reconcile_existing_linked_guardian_children",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205210000_guardian_projection_active_parent_guard",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
@@ -422,13 +422,13 @@
     },
     {
       "order": 9,
-      "version": "20261205210000",
-      "name": "guardian_projection_active_parent_guard",
-      "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
-      "sourceSha256": "ac44947540bc177ae58c10df4d24f8e8492b48dcf02f5adabaf267ab2cf38769",
+      "version": "20261205203000",
+      "name": "reconcile_existing_linked_guardian_children",
+      "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
+      "sourceSha256": "949f5d9ca75aad6c9fa56d7cc90ef83c2889755d97edb37df29f8d869e11fd15",
       "action": "APPLY_ONCE",
       "executable": true,
-      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205210000_guardian_projection_active_parent_guard",
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205203000_reconcile_existing_linked_guardian_children",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
