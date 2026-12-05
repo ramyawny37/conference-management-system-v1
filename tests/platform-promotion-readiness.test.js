@@ -77,7 +77,7 @@ test('controlled package separates bootstrap replay, established Production hist
   const incremental=manifest.packageModel.futureIncrementalPromotion;
   assert.equal(incremental.releaseVersion,'3.6.2');
   assert.equal(incremental.entries.length,6);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5]);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6]);
   assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,6);
   assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,6);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
