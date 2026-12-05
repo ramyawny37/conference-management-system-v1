@@ -67,7 +67,7 @@ begin
   if v_definition is null
      or position(v_declaration_anchor in v_definition)=0
      or position(v_loop_anchor in v_definition)=0
-     or position('reservations.event_guardian_children' in v_definition)>0
+     or position('for v_family in' in v_definition)>0
      or position('lifecycle_status in (''active'',''apologized'')' in v_definition)=0
      or position('extensions.uuid_generate_v5(v_operation_id,v_booking_id::text)' in v_definition)=0 then
     raise exception 'RESERVATIONS_LATE_LINK_GUARDIAN_CHILD_PRECONDITION_FAILED' using errcode='55000';
