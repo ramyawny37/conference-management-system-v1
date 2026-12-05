@@ -169,10 +169,11 @@ const incrementalMigrationNames=[
   '20261204203000_accommodation_communication_prepare.sql',
   '20261204210000_reservations_late_link_dependent_scope_rekey.sql',
   '20261204223000_communication_current_workspace_dedupe.sql',
-  '20261204224500_communication_accommodation_prepare_canonical_definition.sql'
+  '20261204224500_communication_accommodation_prepare_canonical_definition.sql',
+  '20261205190000_reservations_link_excludes_deleted_bookings.sql'
 ];
 const incrementalMigrationClassification=incrementalMigrationNames
-  .map(name=>({sourceFile:canonicalSource(migration(name)),classification:'REQUIRED_FOR_3_6_1_RUNTIME'}))
+  .map(name=>({sourceFile:canonicalSource(migration(name)),classification:name==='20261205190000_reservations_link_excludes_deleted_bookings.sql'?'REQUIRED_FOR_3_6_2_RUNTIME':'REQUIRED_FOR_3_6_1_RUNTIME'}))
   .sort((left,right)=>left.sourceFile.localeCompare(right.sourceFile));
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
