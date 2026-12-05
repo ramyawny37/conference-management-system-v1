@@ -150,3 +150,12 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 
 ### Production boundary
 - No Platform `main` update, Production Pages deployment, Production Supabase migration, Edge Function deployment, or Production data change occurred.
+
+
+## 2026-12-05 — Inline accommodation-message review UI: Platform integration and Preview deployment
+- Reservations source correction: `fedf17fd02f28f4d783fdaecaceecbedfab48ccc` fixed malformed JSX around the compact split-pane conditional after CI caught the render syntax defect. No tests or guards were removed.
+- UX target retained: RTL two-pane workspace with preview on the right and message queue on the left; per-row approve/send-now actions visible next to status; details remain optional. Direct row action targets that specific intent rather than whichever message is selected in preview.
+- Platform develop HEAD: `60f6b1c6ccf18876b249e12559453e5e632fffb6`; Platform main HEAD remains `0852a88018a99b53c01ffa94ee8face805114dbb`.
+- Preview controller commit: `010893d89bd1928be813f064f04ec46aacce9a2a` changed the exact-SHA trigger comment to start a fresh scheduled/triggered validation and Pages deployment for current Platform develop.
+- Preview run `47469299951`: SUCCESS at 2026-12-05T02:45:21Z. Deploy log explicitly reports Platform develop SHA `60f6b1c6ccf18876b249e12559453e5e632fffb6`, creates Pages deployment, and reports success. Artifact `15911355157` (`github-pages`) is present, unexpired, 5,048,411 bytes.
+- Manual visual acceptance is pending; user should inspect the deployed screen and provide a screenshot/feedback. No Platform main, Production Pages, Production Supabase, migration, Edge Function, or production-data changes.
