@@ -5,7 +5,7 @@ Repository: `ramyawny37/conference-management-system-v1`
 
 ## Canonical source-control state
 - Controlled Production promotion completed successfully for release **3.6.2**.
-- Platform `develop` and `main` runtime release SHA: `d9cf1f61ee0b0c50b2903a07612e6f73b87ec642`.
+- 3.6.2 Production release baseline: `d9cf1f61ee0b0c50b2903a07612e6f73b87ec642` (historical promotion SHA; not the current `develop` HEAD).
 - Release 3.6.2 was required because Production `main` already carried version 3.6.1 at `9c3006f4dc0e5f814fd94b175d83a6f11fc439ea`; reusing 3.6.1 would have violated the promotion/version guard.
 - Supabase Development: `gppwltrifgfxrkzvvxoe`. Supabase Production: `mpezfbvcdfxpgflehuot`.
 - Development Preview run `47444680279`: **SUCCESS**, exact Platform source `d9cf1f61...`, including fail-closed artifact guard.
@@ -53,3 +53,15 @@ Repository: `ramyawny37/conference-management-system-v1`
 - Participant list must not auto-open the first preview; row click opens preview and preview has a close action. New participant numbering uses the last available sequence position.
 - Public registration approval moves the accepted booking into normal participant/reservation operations; request tracking uses “تم الحجز” for the booked state.
 - Completion requires root-cause correction, regression coverage, successful CI for the exact source, matching Development Preview, Development database/release verification, and controlled Production promotion. Deployment success alone is not operational acceptance.
+
+
+## Current Development follow-up — 2026-12-05 (after 3.6.2 closure)
+- Platform `develop`: `db11b5f1ae2eac2a514dfee9f381e749c0cb988c` (`chore(reservations): integrate verified exact-SHA artifact`). Platform `main`: `0852a88018a99b53c01ffa94ee8face805114dbb`; comparison confirms `develop` is 6 commits ahead and 0 behind. No Platform `main` update was made in this round.
+- Reservations source `develop`: `e9bb84d56bda03de9f0515daf0626b1792bbd69c`. Reservations CI run `47463400298` **SUCCESS** (TypeScript, Lint, all unit/contract tests, module build, canonical runtime contract, artifact publish). Reservations develop validation run `47463400300` **SUCCESS**.
+- Reservations CI artifact `15908641624` was integrated only through the existing fail-closed Platform preflight and canonical integrator. Preflight run `47463662834` **SUCCESS**; integration commit `db11b5f1ae2eac2a514dfee9f381e749c0cb988c` changed exactly the generated Reservations JS/CSS/contract, `index.html`, `service-worker.js`, and artifact policy.
+- Platform artifact policy now records runtime revision `source-e9bb84d56bda` and exact JS/CSS/contract SHA-256 values; `approvedIntegrations` is empty after integration. The rejected historical artifact remains explicitly rejected.
+- Exact Platform integration validation run `47463678249` **SUCCESS**. All workflow steps passed, including 738 tests, WhatsApp retry/concurrency, accommodation lifecycle, public registration, identity, permissions, promotion readiness, and Development Preview contract validation.
+- Development Preview deployment-controller commit `52bac934058fdce1d4db37282f67b864a0f781eb` changed only the exact-SHA trigger comment in the Preview repository. Deployment run `47463933859` **SUCCESS** (build and deploy). It reports Platform source `db11b5f1ae2eac2a514dfee9f381e749c0cb988c`.
+- Published Pages artifact `15907747992` was downloaded and inspected: `development-preview-sources.json` records the exact Platform SHA above; embedded Reservations JS SHA-256 is `5863e414491229d766497c00d397e69d79db455964970e5a21c1ff7f06ff2f6e` and CSS SHA-256 is `1ac195606ba67e8bf382bffe901c31ee11a892d35fb2e7ea3706fdcef60c2ebc`. Both hashes match the approved artifact policy and downloaded published assets.
+- No Supabase migration, Edge Function deployment, Production data write, Platform `main` promotion, or Production Pages deployment occurred in this round. Production remains at the prior 3.6.2 release.
+- Manual visual acceptance in a user browser/device remains **PENDING**; CI and Pages deployment success do not substitute for that acceptance.
