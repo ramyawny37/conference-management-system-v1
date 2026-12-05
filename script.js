@@ -1231,7 +1231,7 @@ function openConferenceWorkspace(options){
   shell.classList.add('platform-conference-active');
   var home=ge('platformHomeWorkspace');if(home){home.hidden=true;home.classList.remove('is-active');home.setAttribute('aria-hidden','true');}
   workspace.hidden=false;workspace.setAttribute('aria-hidden','false');
-  workspace.focus();
+  if(typeof workspace.focus==='function')workspace.focus({preventScroll:true});
   return true;
 }
 var conferenceTabHydrationFlights=Object.create(null),conferenceTabHydrationStates=Object.create(null),conferenceTabHydrationInvalidations=Object.create(null),conferenceTabHydrationGeneration=0;

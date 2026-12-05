@@ -14,6 +14,7 @@ function harness(){
     startupScreen:{classList:{add(){},remove(){}}},
     platformShell:{setAttribute(){},classList:{remove(){}}},
     conferenceWorkspace:{hidden:false,setAttribute(name,value){this[name]=value;}},
+    applicationBody:{hidden:true,style:{display:'none'},setAttribute(name,value){this[name]=value;}},
     warehouseWorkspace:{hidden:true,setAttribute(name,value){this[name]=value;}},
     reservationsWorkspace:{hidden:true,setAttribute(name,value){this[name]=value;}},
   };
@@ -23,7 +24,7 @@ function harness(){
     history:{pushState(_a,_b,next){route=String(next);},replaceState(_a,_b,next){route=String(next);}},
     ApplicationRouting:{getLogicalPathname:()=>route,resolveLogicalRoute:value=>value},
     StartupAccessGate:{getState:()=>({pipelineState:'completed',applicationVisible:true}),isAllowed:()=>true},
-    PlatformDeviceSession:{invokeModuleProtected:()=>Promise.resolve({status:'allowed',moduleKey:'reservations'})},
+    PlatformDeviceSession:{invokeModuleProtected:module=>Promise.resolve({status:'allowed',moduleKey:module})},
     openConferenceWorkspace(){calls.push('conference');return true;},
     reconcileConferenceRoute(){calls.push('conference-route');return true;},
   };
@@ -51,4 +52,20 @@ test('route reconciliation restores reservations workspace ownership after refre
   assert.equal(state.elements.conferenceWorkspace.hidden,true);
   assert.equal(state.elements.reservationsWorkspace.hidden,false);
   assert.equal(state.window.PlatformIntegration.getActiveModuleId(),'reservations');
+});
+
+
+test('returning to a Conference application route restores its content surface',async()=>{
+  const state=harness();
+  state.setRoute('/conference/app/accommodation');
+  await state.window.PlatformIntegration.reconcileRoute();
+  assert.equal(state.elements.applicationBody.hidden,false);
+  assert.equal(state.elements.applicationBody.style.display,'');
+  await state.window.PlatformIntegration.openModule('reservations');
+  assert.equal(state.elements.applicationBody.hidden,true);
+  assert.equal(state.elements.applicationBody.style.display,'none');
+  await state.window.PlatformIntegration.openModule('conference');
+  assert.equal(state.elements.applicationBody.hidden,false);
+  assert.equal(state.elements.applicationBody.style.display,'');
+  assert.equal(state.elements.applicationBody['aria-hidden'],'false');
 });
