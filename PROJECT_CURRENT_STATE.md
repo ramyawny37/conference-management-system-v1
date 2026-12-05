@@ -76,3 +76,12 @@ Repository: `ramyawny37/conference-management-system-v1`
 - Published Pages artifact `15909829908` was downloaded and inspected. `development-preview-sources.json` reports Platform `develop` SHA `edc4b6a0410f9929d5719802145d44e1a90d6664`; embedded Reservations JS SHA-256 `fe289f0f6b77002455cec1e68f4467f3e62439d868d0ebb7147d4c43589689ba` and CSS SHA-256 `f05256feb91fea58dbff3d0e2c51001dda86ac2e9b511a9f6e90074bfc7f97e9`. Both hashes match the approved artifact and extracted published files.
 - Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/ . Automated deployment is verified; manual visual acceptance by the user on browser/mobile remains pending.
 - Platform `main`, Production Pages, Production Supabase, migrations, Edge Functions, and Production data were not changed.
+
+
+## 2026-12-05 — Inline accommodation-message review UI preview checkpoint
+- Reservations UI source fix commit: `fedf17fd02f28f4d783fdaecaceecbedfab48ccc`. It fixes the split-pane JSX conditional rendering for the accommodation review workspace. The UI intent remains: message queue on the left, message preview on the right, and per-message approve/send actions visible inline without opening details.
+- Reservations CI and develop validation passed for the corrected source; the exact-SHA Reservations artifact was integrated into Platform develop.
+- Platform develop HEAD verified: `60f6b1c6ccf18876b249e12559453e5e632fffb6`. Platform main HEAD verified: `0852a88018a99b53c01ffa94ee8face805114dbb`; no Platform main update was made.
+- Development Preview workflow run `47469299951`: SUCCESS. Exact source SHA reported in deploy log: Platform develop `60f6b1c6ccf18876b249e12559453e5e632fffb6`. Build validation, preview contracts, canonical opening tests, Development Supabase config guard, fail-closed artifact guard, Pages artifact upload, and deploy all passed.
+- Published Pages artifact `15911355157` (`github-pages`, 5,048,411 bytes) exists and is not expired. Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/ .
+- User visual acceptance is still pending. Do not treat layout as approved until the user confirms the actual preview on their device. No Production Pages deployment, Production Supabase change, migration, Edge Function deployment, or data change was made.
