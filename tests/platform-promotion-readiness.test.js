@@ -76,17 +76,18 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(manifest.packageModel.establishedProductionHistory.length,28);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
   assert.equal(incremental.releaseVersion,'3.6.2');
-  assert.equal(incremental.entries.length,5);
+  assert.equal(incremental.entries.length,6);
   assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,5);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,5);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,6);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,6);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
   assert.deepEqual(incremental.entries.map(entry=>entry.name),[
     'customer_communication_rendering_contract',
     'accommodation_communication_prepare',
     'reservations_late_link_dependent_scope_rekey',
     'communication_current_workspace_dedupe',
-    'communication_accommodation_prepare_canonical_definition'
+    'communication_accommodation_prepare_canonical_definition',
+    'reservations_link_excludes_deleted_bookings'
   ]);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
