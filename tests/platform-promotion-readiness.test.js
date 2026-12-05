@@ -79,7 +79,7 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(incremental.entries.length,8);
   assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7,8]);
   assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,8);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,7);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,8);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
   assert.deepEqual(incremental.entries.map(entry=>entry.name),[
     'customer_communication_rendering_contract',
