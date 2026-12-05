@@ -149,6 +149,21 @@ test('leaving an internal Conference tab switches workspaces while preserving th
   assert.strictEqual(state.elements.applicationBody.style.display,'none');
 });
 
+
+test('returning from Reservations to the same Conference tab resets the shared document scroll',async()=>{
+  const state=integrationRuntime('/reservations/bookings/new');
+  const resets=[];
+  state.window.resetAdministrativeViewScroll=()=>resets.push(state.window.ApplicationRouting.getLogicalPathname());
+  state.window.PlatformIntegration.registerModule({id:'reservations',mount(){return true;}});
+  await state.window.PlatformIntegration.reconcileRoute();
+  assert.strictEqual(state.window.PlatformIntegration.getActiveModuleId(),'reservations');
+  state.setRoute('/conference/app/accommodation');
+  await state.listeners.hashchange();
+  assert.strictEqual(state.window.PlatformIntegration.getActiveModuleId(),'conference');
+  assert.deepStrictEqual(resets,['/conference/app/accommodation']);
+  assert.deepStrictEqual(state.calls.filter(call=>call[0]==='conference-route'),[['conference-route','/conference/app/accommodation']]);
+});
+
 function warehouseRuntime(route){
   const shellClasses=classList();
   const buttons=[];
