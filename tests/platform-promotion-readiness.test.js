@@ -89,8 +89,8 @@ test('controlled package separates bootstrap replay, established Production hist
     'communication_accommodation_prepare_canonical_definition',
     'reservations_link_excludes_deleted_bookings',
     'reservations_late_link_guardian_children',
-    'reconcile_existing_linked_guardian_children',
-    'guardian_projection_active_parent_guard'
+    'guardian_projection_active_parent_guard',
+    'reconcile_existing_linked_guardian_children'
   ]);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
