@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict u34TCup9Yev7G9opJSe15kF4E4WKbZsubIVhO9mfPtlUbbdsNVL8EC5ZccW0cWh
+\restrict amxb0FTcJ34jTg05O4ffGyETJSHzlVghjCLH6Lvdll8YFkiGxVMhxUWPheZoRuU
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -11946,6 +11946,9 @@ declare
   v_context jsonb; v_replay jsonb; v_event reservations.events%rowtype;
   v_new_event reservations.events%rowtype; v_old_partition uuid; v_new_partition uuid;
   v_actor uuid; v_result jsonb; v_booking_id uuid;
+  v_family reservations.event_guardian_children%rowtype;
+  v_guardian_participation public.conference_participations%rowtype;
+  v_child_participation public.conference_participations%rowtype;
 begin
   if p_args is null or jsonb_typeof(p_args)<>'object'
      or p_args ?| array['scope_partition_id','p_scope_partition_id',
@@ -12026,11 +12029,69 @@ begin
   -- A failed participation creation rolls back the event and every scope update.
   for v_booking_id in
     select b.id from reservations.bookings b
-    where b.event_id=v_event_id order by b.id
+    where b.event_id=v_event_id
+      and b.lifecycle_status in ('active','apologized')
+    order by b.id
   loop
     perform reservations_private.link_booking_to_canonical_participation(
       v_booking_id, extensions.uuid_generate_v5(v_operation_id,v_booking_id::text), v_context
     );
+  end loop;
+  -- Project explicit event-scoped family relationships after booking projection.
+  -- child_dependent has no booking by contract; child_paid must have a live booking.
+  for v_family in
+    select relation.*
+    from reservations.event_guardian_children relation
+    where relation.event_id=v_event_id
+      and relation.scope_partition_id=v_new_partition
+      and exists (
+        select 1
+        from reservations.bookings guardian_booking
+        join reservations.participants guardian_participant
+          on guardian_participant.id=guardian_booking.participant_id
+        where guardian_booking.event_id=v_event_id
+          and guardian_booking.lifecycle_status='active'
+          and guardian_participant.person_id=relation.guardian_person_id
+      )
+      and (relation.child_role='child_dependent' or exists (
+        select 1 from reservations.bookings child_booking
+        where child_booking.id=relation.child_booking_id
+          and child_booking.event_id=v_event_id
+          and child_booking.lifecycle_status in ('active','apologized')
+      ))
+    order by relation.id
+  loop
+    select * into v_guardian_participation
+    from public.conference_participations
+    where conference_id=v_conference_id and person_id=v_family.guardian_person_id;
+    if not found or v_guardian_participation.status<>'active'
+       or v_guardian_participation.guardian_participation_id is not null then
+      raise exception 'RESERVATIONS_LINK_GUARDIAN_PARTICIPATION_REQUIRED' using errcode='23514';
+    end if;
+    select * into v_child_participation
+    from public.conference_participations
+    where conference_id=v_conference_id and person_id=v_family.child_person_id;
+    if not found and v_family.child_role='child_dependent' then
+      perform public.create_conference_participation(
+        p_device_id,
+        extensions.uuid_generate_v5(v_operation_id,'guardian-child-participation:'||v_family.id::text),
+        v_conference_id,v_family.child_person_id
+      );
+      select * into v_child_participation from public.conference_participations
+      where conference_id=v_conference_id and person_id=v_family.child_person_id;
+    end if;
+    if v_child_participation.id is null then
+      raise exception 'RESERVATIONS_LINK_CHILD_PARTICIPATION_REQUIRED' using errcode='23514';
+    end if;
+    if v_child_participation.guardian_participation_id is null then
+      perform public.set_conference_participation_guardian(
+        p_device_id,
+        extensions.uuid_generate_v5(v_operation_id,'guardian-child-link:'||v_family.id::text),
+        v_child_participation.id,v_child_participation.revision,v_guardian_participation.id
+      );
+    elsif v_child_participation.guardian_participation_id is distinct from v_guardian_participation.id then
+      raise exception 'RESERVATIONS_LINK_CHILD_GUARDIAN_CONFLICT' using errcode='23514';
+    end if;
   end loop;
   select * into v_new_event from reservations.events where id=v_event_id;
   v_result:=jsonb_build_object('eventId',v_event_id,'conferenceId',v_conference_id,
@@ -24474,4 +24535,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict u34TCup9Yev7G9opJSe15kF4E4WKbZsubIVhO9mfPtlUbbdsNVL8EC5ZccW0cWh
+\unrestrict amxb0FTcJ34jTg05O4ffGyETJSHzlVghjCLH6Lvdll8YFkiGxVMhxUWPheZoRuU

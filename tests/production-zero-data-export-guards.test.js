@@ -189,7 +189,7 @@ test('zero-data structural parity includes canonical WhatsApp delivery tracking 
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('columns',1341::bigint,'1e481092de0cbb88229540e8bfe4e281'\)/);
-  assert.match(parity, /\('functions',347::bigint,'91eaf70cae5918944001b52ab730e016'\)/);
+  assert.match(parity, /\('functions',347::bigint,'bb989ba8fbe53d0140169b26b24756de'\)/);
   assert.match(parity, /communication_delivery_retry_eligible/);
   assert.match(parity, /Gupshup 4003 reviewed manual-retry policy/);
   const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
