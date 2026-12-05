@@ -16,6 +16,15 @@ begin
     on guardian.conference_id=event.conference_id
    and guardian.person_id=relation.guardian_person_id
   where event.conference_id is not null
+    and exists (
+      select 1
+      from reservations.bookings guardian_booking
+      join reservations.participants guardian_participant
+        on guardian_participant.id=guardian_booking.participant_id
+      where guardian_booking.event_id=event.id
+        and guardian_booking.lifecycle_status='active'
+        and guardian_participant.person_id=relation.guardian_person_id
+    )
     and (relation.child_role='child_dependent' or exists(
       select 1 from reservations.bookings booking
       where booking.id=relation.child_booking_id
@@ -40,6 +49,15 @@ begin
     on child.conference_id=event.conference_id
    and child.person_id=relation.child_person_id
   where event.conference_id is not null
+    and exists (
+      select 1
+      from reservations.bookings guardian_booking
+      join reservations.participants guardian_participant
+        on guardian_participant.id=guardian_booking.participant_id
+      where guardian_booking.event_id=event.id
+        and guardian_booking.lifecycle_status='active'
+        and guardian_participant.person_id=relation.guardian_person_id
+    )
     and relation.child_role='child_paid'
     and child.id is null;
 
@@ -58,6 +76,15 @@ begin
     on child.conference_id=event.conference_id
    and child.person_id=relation.child_person_id
   where event.conference_id is not null
+    and exists (
+      select 1
+      from reservations.bookings guardian_booking
+      join reservations.participants guardian_participant
+        on guardian_participant.id=guardian_booking.participant_id
+      where guardian_booking.event_id=event.id
+        and guardian_booking.lifecycle_status='active'
+        and guardian_participant.person_id=relation.guardian_person_id
+    )
     and (relation.child_role='child_dependent' or exists(
       select 1 from reservations.bookings booking
       where booking.id=relation.child_booking_id
@@ -85,6 +112,15 @@ begin
    and guardian.status='active'
    and guardian.guardian_participation_id is null
   where event.conference_id is not null
+    and exists (
+      select 1
+      from reservations.bookings guardian_booking
+      join reservations.participants guardian_participant
+        on guardian_participant.id=guardian_booking.participant_id
+      where guardian_booking.event_id=event.id
+        and guardian_booking.lifecycle_status='active'
+        and guardian_participant.person_id=relation.guardian_person_id
+    )
     and relation.child_role='child_dependent'
     and not exists(
       select 1 from public.conference_participations child
@@ -105,6 +141,15 @@ begin
    and guardian.status='active'
    and guardian.guardian_participation_id is null
   where event.conference_id is not null
+    and exists (
+      select 1
+      from reservations.bookings guardian_booking
+      join reservations.participants guardian_participant
+        on guardian_participant.id=guardian_booking.participant_id
+      where guardian_booking.event_id=event.id
+        and guardian_booking.lifecycle_status='active'
+        and guardian_participant.person_id=relation.guardian_person_id
+    )
     and (relation.child_role='child_dependent' or exists(
       select 1 from reservations.bookings booking
       where booking.id=relation.child_booking_id
