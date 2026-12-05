@@ -101,3 +101,30 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Production `platform-device-operation` deployed ACTIVE version 28; `platform-notifications` was not redeployed because its source was already identical.
 - Post-promotion canonical structural parity: **PASS**. Canonical access parity: **PASS**.
 - Production GitHub Pages run `47444876610`: **SUCCESS** on exact SHA `d9cf1f61...`.
+
+
+## 2026-12-05 — Reservations communication-center source fix and exact-SHA Preview deployment
+
+### Reservations source and root-cause correction
+- Reservations `develop` source SHA: `e9bb84d56bda03de9f0515daf0626b1792bbd69c`.
+- Updated the canonical Communications Center to show accommodation preparation summary counts and per-booking outcomes, including zero-result and skipped cases. Added a dedicated refresh event so newly prepared accommodation intents appear immediately in the existing canonical review list.
+- Reworked the message center hierarchy: settings are secondary/collapsible; current status summary remains visible at zero; message details remain closed until the user selects a row; responsive split layout and recipient/status summary are clearer.
+- The first CI round found two stale assertions expecting `result.summary` although the typed client stores the response in `prepareResult.summary`. TypeScript and lint were already green; 367 tests passed and 2 failed only on those stale test expectations. Updated the assertions to the actual typed response contract; no tests were removed or weakened.
+- Final Reservations CI run `47463400298`: **SUCCESS** — TypeScript, Lint, all tests, module build, canonical runtime contract, and artifact publish. Reservations develop validation run `47463400300`: **SUCCESS**.
+- Published CI artifact `15908641624`: ZIP SHA-256 `75188e8c39653541e5e1c2141cccff2d4f15b3ff38fab85fc58e63c1c068afae`; JS SHA-256 `5863e414491229d766497c00d397e69d79db455964970e5a21c1ff7f06ff2f6e`; CSS SHA-256 `1ac195606ba67e8bf382bffe901c31ee11a892d35fb2e7ea3706fdcef60c2ebc`; contract SHA-256 `8600f1ab78c3a5d0905ea4d53039f5206d37830124c275857f43dce5ea04a587`.
+
+### Canonical Platform integration and validation
+- Approved exactly source commit `e9bb84d56bda03de9f0515daf0626b1792bbd69c` and artifact ID `15908641624` in the existing artifact policy; the existing preflight and `integrate-reservations-artifact.cjs` performed the integration. Preflight run `47463662834`: **SUCCESS**.
+- Platform `develop` integration commit: `db11b5f1ae2eac2a514dfee9f381e749c0cb988c`. The integrator atomically updated the generated runtime, source contract, HTML asset references, Service Worker asset/cache revision, and policy. `approvedIntegrations` returned to an empty list after consumption.
+- Exact-source Platform validation run `47463678249`: **SUCCESS**. All steps passed, including 738 tests (0 failures), the 129-file Development Preview validation suite, accommodation, public registration, WhatsApp retry/concurrency, permission and identity regressions, and promotion-readiness checks.
+
+### Development Preview deployment proof
+- Preview deployment controller repository commit: `52bac934058fdce1d4db37282f67b864a0f781eb` (only the exact-SHA trigger comment changed; this is the Preview controller repository, not Platform `main`).
+- Development Preview deployment run `47463933859`: **SUCCESS** for both build and deploy. Build checked out and deployed exact Platform `develop` SHA `db11b5f1ae2eac2a514dfee9f381e749c0cb988c`, passed `npm run check`, `npm run check:development-preview`, canonical conference opening tests, Development Supabase identity guard, and fail-closed Reservations JS/CSS checksum guard.
+- Pages artifact `15907747992` was downloaded and inspected. Its `development-preview-sources.json` reports exact Platform SHA `db11b5f1ae2eac2a514dfee9f381e749c0cb988c` and the embedded JS/CSS hashes exactly match the Reservations CI artifact and Platform artifact policy.
+- Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/
+
+### Safety boundary and remaining acceptance
+- Platform `main` remained at `0852a88018a99b53c01ffa94ee8face805114dbb`; comparison shows Platform `develop` is 6 commits ahead, 0 behind. No Platform `main` or Production promotion occurred.
+- No Supabase migrations, Edge Function deployments, or Production data changes occurred in this round.
+- Manual visual acceptance in browser/device remains pending. Do not describe automated CI or Pages deployment as user visual acceptance.
