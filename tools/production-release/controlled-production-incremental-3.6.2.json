@@ -289,6 +289,10 @@
     {
       "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
       "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
+    },
+    {
+      "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
+      "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
     }
   ],
   "executionEntries": [
@@ -391,6 +395,21 @@
       "action": "APPLY_ONCE",
       "executable": true,
       "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205200000_reservations_late_link_guardian_children",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 8,
+      "version": "20261205203000",
+      "name": "reconcile_existing_linked_guardian_children",
+      "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
+      "sourceSha256": "a96257d91485e32e3741e825866a7f7c216a847367e60ae244766786a7d29677",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205203000_reconcile_existing_linked_guardian_children",
       "transaction": {
         "startsExplicitly": true,
         "commitsExplicitly": true
