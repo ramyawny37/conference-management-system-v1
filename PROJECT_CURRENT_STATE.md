@@ -65,3 +65,14 @@ Repository: `ramyawny37/conference-management-system-v1`
 - Published Pages artifact `15907747992` was downloaded and inspected: `development-preview-sources.json` records the exact Platform SHA above; embedded Reservations JS SHA-256 is `5863e414491229d766497c00d397e69d79db455964970e5a21c1ff7f06ff2f6e` and CSS SHA-256 is `1ac195606ba67e8bf382bffe901c31ee11a892d35fb2e7ea3706fdcef60c2ebc`. Both hashes match the approved artifact policy and downloaded published assets.
 - No Supabase migration, Edge Function deployment, Production data write, Platform `main` promotion, or Production Pages deployment occurred in this round. Production remains at the prior 3.6.2 release.
 - Manual visual acceptance in a user browser/device remains **PENDING**; CI and Pages deployment success do not substitute for that acceptance.
+
+
+## Current Development follow-up — 2026-12-05 — Communications UX preview
+- Reservations UI source fixes and tests were published as source commit `6c85ce528fc4601588e52141715cc605b0192e00`; Reservations CI and develop validation passed before artifact integration.
+- The first Platform artifact-policy preflight rejected extra approval metadata; policy approval was reduced to the exact supported `{artifactId, sourceCommit}` contract. Platform integration commit: `edc4b6a0410f9929d5719802145d44e1a90d6664`.
+- Platform validation run `47467255710`: **SUCCESS**; every listed job step passed, including lifecycle, source boundary/cache, Platform regressions, WhatsApp retry/concurrency, promotion readiness, accommodation, permissions, identity, public registration, and Development Preview validation.
+- Development Preview controller commit `54c7804f1a8f9382705b52c4a5781d48a81b7d05` updates only its exact-SHA trigger comment to the validated Platform develop SHA. This is the Preview controller repository, not Platform `main`.
+- Development Preview run `47467481510`: **SUCCESS** for build and deploy. All build steps passed, including exact-SHA validation, `npm run check`, `npm run check:development-preview`, canonical conference opening tests, isolated artifact preparation, Development Supabase config guard, and fail-closed artifact guard. Deploy step passed.
+- Published Pages artifact `15909829908` was downloaded and inspected. `development-preview-sources.json` reports Platform `develop` SHA `edc4b6a0410f9929d5719802145d44e1a90d6664`; embedded Reservations JS SHA-256 `fe289f0f6b77002455cec1e68f4467f3e62439d868d0ebb7147d4c43589689ba` and CSS SHA-256 `f05256feb91fea58dbff3d0e2c51001dda86ac2e9b511a9f6e90074bfc7f97e9`. Both hashes match the approved artifact and extracted published files.
+- Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/ . Automated deployment is verified; manual visual acceptance by the user on browser/mobile remains pending.
+- Platform `main`, Production Pages, Production Supabase, migrations, Edge Functions, and Production data were not changed.
