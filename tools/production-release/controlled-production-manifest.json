@@ -424,21 +424,6 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 9,
-          "version": "20261205210000",
-          "name": "guardian_projection_active_parent_guard",
-          "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
-          "sourceSha256": "ac44947540bc177ae58c10df4d24f8e8492b48dcf02f5adabaf267ab2cf38769",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205210000_guardian_projection_active_parent_guard",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [
@@ -472,10 +457,6 @@
         },
         {
           "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
-          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
           "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
         },
         {
