@@ -172,3 +172,15 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Conference canonical people flow run 47543307848: SUCCESS. The focused workspace-focus test passed in the full Platform regression suite.
 - Application version remains 3.6.2. No migrations, Edge Function deployments, Supabase changes, Production Pages deployment, or Platform main changes occurred.
 - Development Preview run 47543714118: SUCCESS for build and deploy; deploy log reports exact Platform develop SHA 8c2dce8363c40ddb16d8bd470c5039c8232e749a. Published Pages artifact 15942073068 was downloaded and inspected; development-preview-sources.json matches that SHA, and index.html plus service-worker.js contain the new runtime asset revisions. Preview URL: https://ramyawny37.github.io/conference-management-system-development-preview/ . Manual browser/mobile visual acceptance remains pending.
+
+
+## 2026-12-05 — Deleted-booking Conference link regression fixed and promoted
+- The live link function projected all event bookings regardless of lifecycle. Deleted bookings could be recreated as active Conference participations on standalone-event linking.
+- Added migration 20261205190000_reservations_link_excludes_deleted_bookings.sql to the canonical function, filtering its projection loop to active/apologized lifecycle states only. Existing helper, stable UUID operation identity, scope relink guard, and dependent scope re-key logic remain intact. No person/booking/payment history is deleted.
+- Added Platform regression test and the sixth incremental entry in the controlled 3.6.2 Production package. Application version remains 3.6.2.
+- Applied to Development Supabase successfully; then merged PR #57 to main (merge SHA 870e3711058cb5106dbe25ee5eddcf740d0dd0e5) after CI/Promotion readiness passed.
+- Development Preview run 47547019227 SUCCESS, exact Platform SHA 32266df21b23d2e23c3f2c73d8c7c5ba60cc9edb, artifact 15943627681 inspected and provenance confirmed.
+- Applied the same migration to Production Supabase; recorded version 20261205172008. Read-back shows the same function fingerprint in Development and Production, with deleted filter, stable operation identity, canonical helper, and scope guard all present.
+- Post-fix Production check: three previously deleted test people remain absent. Active bookings 0005 and 0006 retain participation. Rami's old deleted booking 0001 shares his Person identity with active booking 0006, so retaining Rami's participation is expected.
+- Reservations integration run 47546877384 SUCCESS; PR validation run 47546882898 SUCCESS. PR #58 then synchronized main ancestry into develop with zero file changes (merge SHA 1df6b1dc4a8fc76741870be69bba145377297f60).
+- No Edge Function deployment or application version bump; release remains 3.6.2.
