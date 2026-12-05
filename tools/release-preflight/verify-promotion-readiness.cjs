@@ -107,7 +107,12 @@ function verifyRepository(candidate,base,promotion){
     if(candidateMarkers.productionCacheRevision===baseMarkers.productionCacheRevision)fail('PROMOTION_CACHE_REVISION_NOT_ADVANCED');
     if(candidateMarkers.shellRevision===baseMarkers.shellRevision)fail('PROMOTION_SHELL_REVISION_NOT_ADVANCED');
     if(candidateMarkers.productionCacheRevision!==candidateMarkers.shellRevision)fail('PRODUCTION_SHELL_REVISION_MISMATCH');
-  }else if(candidateMarkers.productionCacheRevision!==candidateMarkers.shellRevision)fail('PRODUCTION_SHELL_REVISION_MISMATCH');
+  }else{
+    if(candidateMarkers.appVersion!==baseMarkers.appVersion)fail('DEVELOPMENT_APPLICATION_VERSION_CHANGED_OUTSIDE_PROMOTION');
+    if(candidateMarkers.productionCacheRevision!==baseMarkers.productionCacheRevision)fail('DEVELOPMENT_PRODUCTION_CACHE_CHANGED_OUTSIDE_PROMOTION');
+    if(candidateMarkers.shellRevision!==baseMarkers.shellRevision)fail('DEVELOPMENT_PRODUCTION_SHELL_CHANGED_OUTSIDE_PROMOTION');
+    if(candidateMarkers.productionCacheRevision!==candidateMarkers.shellRevision)fail('PRODUCTION_SHELL_REVISION_MISMATCH');
+  }
   return {candidate,base,promotion,markers:candidateMarkers,versionAdvanced:promotion};
 }
 function runReleaseChecks(){
