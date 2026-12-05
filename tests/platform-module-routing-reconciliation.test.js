@@ -157,6 +157,7 @@ test('returning from Reservations to the same Conference tab resets the shared d
   state.window.PlatformIntegration.registerModule({id:'reservations',mount(){return true;}});
   await state.window.PlatformIntegration.reconcileRoute();
   assert.strictEqual(state.window.PlatformIntegration.getActiveModuleId(),'reservations');
+  resets.length=0;
   state.setRoute('/conference/app/accommodation');
   await state.listeners.hashchange();
   assert.strictEqual(state.window.PlatformIntegration.getActiveModuleId(),'conference');
