@@ -73,26 +73,28 @@ test('controlled Production requirements include approved Reservations and Platf
 });
 test('controlled package separates bootstrap replay, established Production history, and 3.6.2 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
-  assert.equal(manifest.packageModel.establishedProductionHistory.length,29);
+  assert.equal(manifest.packageModel.establishedProductionHistory.length,38);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
-  assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version==='20261206072507'&&entry.logicalSourceVersion==='20261206065907'&&entry.name==='communication_booking_followup_request_link'&&entry.executable===false),true);
+  for(const [version,logicalSourceVersion,name] of [
+    ['20261204231301','20261204193000','customer_communication_rendering_contract'],
+    ['20261204231304','20261204203000','accommodation_communication_prepare'],
+    ['20261204231306','20261204210000','reservations_late_link_dependent_scope_rekey'],
+    ['20261204231310','20261204223000','communication_current_workspace_dedupe'],
+    ['20261204231313','20261204224500','communication_accommodation_prepare_canonical_definition'],
+    ['20261205172008','20261205190000','reservations_link_excludes_deleted_bookings'],
+    ['20261205182055','20261205200000','reservations_late_link_guardian_children'],
+    ['20261205182102','20261205210000','guardian_projection_active_parent_guard'],
+    ['20261205182109','20261205203000','reconcile_existing_linked_guardian_children'],
+    ['20261206072507','20261206065907','communication_booking_followup_request_link']
+  ])assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version===version&&entry.logicalSourceVersion===logicalSourceVersion&&entry.name===name&&entry.executable===false),true);
+
   assert.equal(incremental.releaseVersion,'3.6.2');
-  assert.equal(incremental.entries.length,9);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7,8,9]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,9);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,9);
+  assert.equal(incremental.entries.length,0);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),[]);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,0);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,0);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
-  assert.deepEqual(incremental.entries.map(entry=>entry.name),[
-    'customer_communication_rendering_contract',
-    'accommodation_communication_prepare',
-    'reservations_late_link_dependent_scope_rekey',
-    'communication_current_workspace_dedupe',
-    'communication_accommodation_prepare_canonical_definition',
-    'reservations_link_excludes_deleted_bookings',
-    'reservations_late_link_guardian_children',
-    'guardian_projection_active_parent_guard',
-    'reconcile_existing_linked_guardian_children'
-  ]);
+  assert.deepEqual(incremental.entries.map(entry=>entry.name),[]);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
   assert.deepEqual(incrementalPackage.executionEntries,incremental.entries);
