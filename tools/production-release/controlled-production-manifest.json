@@ -285,6 +285,96 @@
         "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
       },
       {
+        "version": "20261204231301",
+        "logicalSourceVersion": "20261204193000",
+        "name": "customer_communication_rendering_contract",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204193000_customer_communication_rendering_contract.sql",
+        "sourceSha256": "35f6b20ac45c74676fe287724dc5ca7a664bfad5f3a3f76cacaea53486940c89",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261204231304",
+        "logicalSourceVersion": "20261204203000",
+        "name": "accommodation_communication_prepare",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204203000_accommodation_communication_prepare.sql",
+        "sourceSha256": "c373a9cc95497df3159ac62214f1ec33ddaaf35beb7f7eea9b49d91b73fc5df5",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261204231306",
+        "logicalSourceVersion": "20261204210000",
+        "name": "reservations_late_link_dependent_scope_rekey",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204210000_reservations_late_link_dependent_scope_rekey.sql",
+        "sourceSha256": "c3d953a9d345af20e07e3784687dcb51c75a69169227e9a4d1f95b1434b9f957",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261204231310",
+        "logicalSourceVersion": "20261204223000",
+        "name": "communication_current_workspace_dedupe",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql",
+        "sourceSha256": "b134ecf7466d7ba98977e443e4eb7310b24fd7fa9c2f374e405ca26f8cf3d45e",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261204231313",
+        "logicalSourceVersion": "20261204224500",
+        "name": "communication_accommodation_prepare_canonical_definition",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
+        "sourceSha256": "7024b97645bb545d047aa51bda139971096316feae1a650c5e30a0b58678c92f",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261205172008",
+        "logicalSourceVersion": "20261205190000",
+        "name": "reservations_link_excludes_deleted_bookings",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
+        "sourceSha256": "cca32ab4736eb8f68c25dcf7aef02a8a1b1d2af457aa685d0223c5e114def0a6",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261205182055",
+        "logicalSourceVersion": "20261205200000",
+        "name": "reservations_late_link_guardian_children",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
+        "sourceSha256": "b9ecf4f2ff7110966056939d8f6d4f8e48fc17ee0a087020100c00cc1c8247ca",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261205182102",
+        "logicalSourceVersion": "20261205210000",
+        "name": "guardian_projection_active_parent_guard",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
+        "sourceSha256": "ac44947540bc177ae58c10df4d24f8e8492b48dcf02f5adabaf267ab2cf38769",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
+        "version": "20261205182109",
+        "logicalSourceVersion": "20261205203000",
+        "name": "reconcile_existing_linked_guardian_children",
+        "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+        "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
+        "sourceSha256": "949f5d9ca75aad6c9fa56d7cc90ef83c2889755d97edb37df29f8d869e11fd15",
+        "executable": false,
+        "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+      },
+      {
         "version": "20261206072507",
         "logicalSourceVersion": "20261206065907",
         "name": "communication_booking_followup_request_link",
@@ -299,181 +389,8 @@
       "releaseVersion": "3.6.2",
       "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
       "packageId": "conference-controlled-production-3-6-2-c2f623c7-v1",
-      "entries": [
-        {
-          "order": 1,
-          "version": "20261204193000",
-          "name": "customer_communication_rendering_contract",
-          "sourceFile": "supabase/migrations/20261204193000_customer_communication_rendering_contract.sql",
-          "sourceSha256": "35f6b20ac45c74676fe287724dc5ca7a664bfad5f3a3f76cacaea53486940c89",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204193000_customer_communication_rendering_contract",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 2,
-          "version": "20261204203000",
-          "name": "accommodation_communication_prepare",
-          "sourceFile": "supabase/migrations/20261204203000_accommodation_communication_prepare.sql",
-          "sourceSha256": "c373a9cc95497df3159ac62214f1ec33ddaaf35beb7f7eea9b49d91b73fc5df5",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204203000_accommodation_communication_prepare",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 3,
-          "version": "20261204210000",
-          "name": "reservations_late_link_dependent_scope_rekey",
-          "sourceFile": "supabase/migrations/20261204210000_reservations_late_link_dependent_scope_rekey.sql",
-          "sourceSha256": "c3d953a9d345af20e07e3784687dcb51c75a69169227e9a4d1f95b1434b9f957",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204210000_reservations_late_link_dependent_scope_rekey",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 4,
-          "version": "20261204223000",
-          "name": "communication_current_workspace_dedupe",
-          "sourceFile": "supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql",
-          "sourceSha256": "b134ecf7466d7ba98977e443e4eb7310b24fd7fa9c2f374e405ca26f8cf3d45e",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204223000_communication_current_workspace_dedupe",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 5,
-          "version": "20261204224500",
-          "name": "communication_accommodation_prepare_canonical_definition",
-          "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
-          "sourceSha256": "7024b97645bb545d047aa51bda139971096316feae1a650c5e30a0b58678c92f",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261204224500_communication_accommodation_prepare_canonical_definition",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 6,
-          "version": "20261205190000",
-          "name": "reservations_link_excludes_deleted_bookings",
-          "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
-          "sourceSha256": "cca32ab4736eb8f68c25dcf7aef02a8a1b1d2af457aa685d0223c5e114def0a6",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205190000_reservations_link_excludes_deleted_bookings",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 7,
-          "version": "20261205200000",
-          "name": "reservations_late_link_guardian_children",
-          "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
-          "sourceSha256": "b9ecf4f2ff7110966056939d8f6d4f8e48fc17ee0a087020100c00cc1c8247ca",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205200000_reservations_late_link_guardian_children",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 8,
-          "version": "20261205210000",
-          "name": "guardian_projection_active_parent_guard",
-          "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
-          "sourceSha256": "ac44947540bc177ae58c10df4d24f8e8492b48dcf02f5adabaf267ab2cf38769",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205210000_guardian_projection_active_parent_guard",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        },
-        {
-          "order": 9,
-          "version": "20261205203000",
-          "name": "reconcile_existing_linked_guardian_children",
-          "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
-          "sourceSha256": "949f5d9ca75aad6c9fa56d7cc90ef83c2889755d97edb37df29f8d869e11fd15",
-          "action": "APPLY_ONCE",
-          "executable": true,
-          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261205203000_reconcile_existing_linked_guardian_children",
-          "transaction": {
-            "startsExplicitly": true,
-            "commitsExplicitly": true
-          },
-          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-        }
-      ],
-      "migrationClassification": [
-        {
-          "sourceFile": "supabase/migrations/20261204193000_customer_communication_rendering_contract.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261204203000_accommodation_communication_prepare.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261204210000_reservations_late_link_dependent_scope_rekey.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261204223000_communication_current_workspace_dedupe.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261204224500_communication_accommodation_prepare_canonical_definition.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261205190000_reservations_link_excludes_deleted_bookings.sql",
-          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261205200000_reservations_late_link_guardian_children.sql",
-          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261205203000_reconcile_existing_linked_guardian_children.sql",
-          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
-        },
-        {
-          "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
-          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
-        }
-      ],
+      "entries": [],
+      "migrationClassification": [],
       "edgeRelease": [
         {
           "slug": "platform-device-operation",
