@@ -1,5 +1,6 @@
 name: Validate zero-data production preparation
 # Validation retrigger: messaging policy migration
+# Validation retrigger: WhatsApp 130472 manual-only retry migration and disposable replay
 concurrency:
   group: zero-data-production-preparation-develop
   cancel-in-progress: true
