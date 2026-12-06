@@ -152,5 +152,5 @@
 - على الجهاز الذي سبق أن حفظ صلاحية المتابعة، يفتح الرابط ملخص الطلب مباشرة. على جهاز جديد، تفتح صفحة الفعالية لوحة استرجاع الطلب تلقائيًا وتطلب الاسم ورقم الهاتف وتاريخ الميلاد للمسجل الأساسي؛ بعد نجاح التحقق تعرض الحالة والدفعات والتسكين وفق إعدادات العرض العامة للفعالية.
 - الحجز اليدوي/القديم الذي لا يرتبط بطلب تسجيل عام يحتفظ برابط الفعالية الحالي، ولا يتم اختراع صلاحية متابعة عامة له أو كشف بيانات الحجز بالـUUID.
 - إذا ظهر أكثر من طلب عام مطابق للحجز، يرفض المولّد تجهيز رابط متابعة بدل اختيار طلب عشوائي.
-- Migration: `20261206100000_communication_booking_followup_request_link.sql`; UI regression: `tests/platform-communication-booking-followup-link.test.js`.
+- Migration: `20261206065907_communication_booking_followup_request_link.sql`; UI regression: `tests/platform-communication-booking-followup-link.test.js`.
 - مسار الدعوة `invitation.manual` و`event_invitation` لم يتغير. لا Migration للقوالب، ولا تعديل لـ`GUPSHUP_TEMPLATE_MAP`، ولا إعادة اعتماد.
