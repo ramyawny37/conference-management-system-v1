@@ -513,3 +513,12 @@ Acceptance gates for the implementation pass:
 - Registration-request close owns route cleanup: it replaces the logical route with the selected `eventId` and removes `requestId`, so refresh cannot reopen the closed request. Entering the global requests workspace may legitimately have no `eventId`; this is not a second route.
 - Live Development acceptance: exact Platform Preview SHA `bd1e7b7994a06d32dba0e8376abd7ac243c0bde4`, Preview run `46028751100` PASS. A fresh Chrome Web Push opened the linked request, decremented the bell unread count immediately without manual refresh, and Development recorded `read_at` for notification event `f626ed7f-2e0d-40e0-92c3-035c69a89bf3`.
 - Applicant Browser Push remains deferred and must use its explicit audience contract; it has no Platform recipient/read row and must not reuse Platform inbox read semantics.
+
+
+### 2026-12-06 — Cross-device request recovery without push possession
+- Public request recovery is independent of the browser's Web Push state. A person may recover from a new device using the primary applicant's full name, phone number, date of birth, and the event's public registration id.
+- Recovery retains the canonical normalized identity match (name + phone + date of birth), rejects zero or ambiguous matches, applies the existing per-channel fingerprint rate limit (8 attempts), locks the matched request row, and rotates the tracking-secret digest. The raw tracking capability is returned only to the caller and remains browser-held.
+- Push remains a separate explicit opt-in. Recovery does not create, move, or subscribe a push endpoint, and it does not weaken the tracking-secret requirement for push state, subscription, or unsubscribe operations.
+- The canonical recovery RPC contract is now recover_family with exactly dateOfBirth, fullName, phone, and publicId from the public page; the server adds HMAC-derived tracking and rate-limit digests. The database gateway no longer accepts endpoint/key possession data for recovery.
+- Migration: 20261206090000_public_registration_recovery_without_push_possession.sql. Development only until the full CI and Preview gates pass. Production and Platform main remain unchanged.
+- Regression coverage is tests/platform-public-registration-recovery-identity.test.js and is included in the Platform CI filename discovery pattern.
