@@ -35,6 +35,7 @@ async function main() {
     sql(fs.readFileSync('supabase/migrations/20261203161700_whatsapp_manual_retry_fail_closed.sql', 'utf8'));
     sql(fs.readFileSync('supabase/migrations/20261203165200_whatsapp_manual_retry_dispatcher_route.sql', 'utf8'));
     sql(fs.readFileSync('supabase/migrations/20261204111500_gupshup_4003_manual_retry_after_review.sql', 'utf8'));
+    sql(fs.readFileSync('supabase/migrations/20261206195000_whatsapp_130472_manual_retry_after_contact.sql', 'utf8'));
     const fixture = fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql', 'utf8');
     sql(fixture);
     const setup = fixture.slice(0, fixture.indexOf('do $$declare claimed'));
