@@ -173,7 +173,8 @@ const incrementalMigrationNames=[
   '20261205190000_reservations_link_excludes_deleted_bookings.sql',
   '20261205200000_reservations_late_link_guardian_children.sql',
   '20261205210000_guardian_projection_active_parent_guard.sql',
-  '20261205203000_reconcile_existing_linked_guardian_children.sql'
+  '20261205203000_reconcile_existing_linked_guardian_children.sql',
+  '20261206065907_communication_booking_followup_request_link.sql'
 ];
 const incrementalMigrationClassification=incrementalMigrationNames
   .map(name=>({sourceFile:canonicalSource(migration(name)),classification:['20261205190000_reservations_link_excludes_deleted_bookings.sql','20261205200000_reservations_late_link_guardian_children.sql','20261205203000_reconcile_existing_linked_guardian_children.sql','20261205210000_guardian_projection_active_parent_guard.sql'].includes(name)?'REQUIRED_FOR_3_6_2_RUNTIME':'REQUIRED_FOR_3_6_1_RUNTIME'}))
