@@ -184,7 +184,7 @@ establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
 const releaseVersion='3.6.2';
 const releaseSha='c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b';
 const releaseTag='3-6-2-c2f623c7';
-const incrementalMigrationNames=[];
+const incrementalMigrationNames=['20261206195000_whatsapp_130472_manual_retry_after_contact.sql'];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
