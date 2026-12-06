@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Nk7YCZhjjbgeL3HsjOcCMdXMWhAtDRWD9CTo0doztbWQbrmDzpHWaC6ddhZUwMs
+\restrict NyaA1z7xjnKnTkWboCXNaxd6CWMYCanGgpkcCFPCykspVvRzKMnIWBPNgmoM8Bf
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2177,7 +2177,7 @@ CREATE FUNCTION "platform_private"."communication_delivery_retry_eligible"("d" "
   and d.next_attempt_at is null
   and (d.lease_expires_at is null or d.lease_expires_at<=statement_timestamp())
   and (
-   substring(coalesce(d.last_error_code,'') from '^([0-9]+)')='4003'
+   substring(coalesce(d.last_error_code,'') from '^([0-9]+)') in('4003','130472')
    or platform_private.whatsapp_retry_delay(d.last_error_code,d.attempt_count) is not null
   )
   and (
@@ -24575,4 +24575,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Nk7YCZhjjbgeL3HsjOcCMdXMWhAtDRWD9CTo0doztbWQbrmDzpHWaC6ddhZUwMs
+\unrestrict NyaA1z7xjnKnTkWboCXNaxd6CWMYCanGgpkcCFPCykspVvRzKMnIWBPNgmoM8Bf
