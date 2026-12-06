@@ -189,8 +189,12 @@ test('zero-data structural parity pins reviewed WhatsApp, recovery and follow-up
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('columns',1341::bigint,'1e481092de0cbb88229540e8bfe4e281'\)/);
-  assert.match(parity, /\('functions',347::bigint,'bb989ba8fbe53d0140169b26b24756de'\)/);
-  assert.match(parity, /communication_delivery_retry_eligible/);\n  assert.match(parity, /render_current_communication_draft/);\n  assert.match(parity, /public_registration_gateway/);\n  assert.match(parity, /public_registration_recover_family/);\n  assert.match(parity, /booking\\/payment\\/accommodation follow-up requestReference/);
+  assert.match(parity, /\('functions',347::bigint,'a25837a06806495d6ba7c76ea81ea30e'\)/);
+  assert.match(parity, /communication_delivery_retry_eligible/);
+  assert.match(parity, /render_current_communication_draft/);
+  assert.match(parity, /public_registration_gateway/);
+  assert.match(parity, /public_registration_recover_family/);
+  assert.match(parity, /booking\\/payment\\/accommodation follow-up requestReference/);
   assert.match(parity, /Gupshup 4003 reviewed manual-retry policy/);
   const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
   const uncertainSubmission = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql'), 'utf8');
