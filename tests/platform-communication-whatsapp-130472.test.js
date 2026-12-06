@@ -9,6 +9,7 @@ assert.match(ui,/label:"سبب رفض الإرسال"/);
 assert.match(ui,/لا توجد إعادة تلقائية لهذا الرفض/);
 assert.match(ui,/إعادة المحاولة بعد بدء المحادثة/);
 assert.match(migration,/in\('4003','130472'\)/);
+assert.match(fs.readFileSync("tools/validation/check-whatsapp-retry.cjs","utf8"),/20261206195000_whatsapp_130472_manual_retry_after_contact\.sql/);
 assert.match(migration,/d\.next_attempt_at is null/);
 assert.match(fixture,/130472 never enters automatic external claim/);
 assert.match(fixture,/130472 is eligible only for an explicit reviewed manual retry/);
