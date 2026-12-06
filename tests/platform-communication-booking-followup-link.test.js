@@ -24,6 +24,6 @@ assert.ok(page.includes("if(requestReference){renderCustomerFollowup();return;}"
 assert.ok(page.includes("var matched=history.find(function(x){return x.reference===requestReference;})"));
 const startSource=page.slice(page.indexOf('async function start(){'),page.indexOf('void start();'));
 assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('if(requestReference){renderCustomerFollowup()'));
-assert.ok(!startSource.includes("renderEvent(await call('event'"));
+assert.ok(startSource.indexOf("if(requestReference){renderCustomerFollowup();return;}")<startSource.indexOf("try{renderEvent(await call('event'"));
 assert.ok(page.includes("async function recover()"));
 console.log('booking/payment/accommodation follow-up URL contract: PASS');
