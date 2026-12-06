@@ -150,6 +150,15 @@ const productionAppliedIncrementalMigrations=[
   ['20261203161700_whatsapp_manual_retry_fail_closed.sql','20261203194153'],
   ['20261203165200_whatsapp_manual_retry_dispatcher_route.sql','20261203194156'],
   ['20261204111500_gupshup_4003_manual_retry_after_review.sql','20261204111424'],
+  ['20261204193000_customer_communication_rendering_contract.sql','20261204231301'],
+  ['20261204203000_accommodation_communication_prepare.sql','20261204231304'],
+  ['20261204210000_reservations_late_link_dependent_scope_rekey.sql','20261204231306'],
+  ['20261204223000_communication_current_workspace_dedupe.sql','20261204231310'],
+  ['20261204224500_communication_accommodation_prepare_canonical_definition.sql','20261204231313'],
+  ['20261205190000_reservations_link_excludes_deleted_bookings.sql','20261205172008'],
+  ['20261205200000_reservations_late_link_guardian_children.sql','20261205182055'],
+  ['20261205210000_guardian_projection_active_parent_guard.sql','20261205182102'],
+  ['20261205203000_reconcile_existing_linked_guardian_children.sql','20261205182109'],
   ['20261206065907_communication_booking_followup_request_link.sql','20261206072507']
 ].map(([name,productionVersion])=>({
   version:productionVersion,
@@ -165,20 +174,8 @@ establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
 const releaseVersion='3.6.2';
 const releaseSha='c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b';
 const releaseTag='3-6-2-c2f623c7';
-const incrementalMigrationNames=[
-  '20261204193000_customer_communication_rendering_contract.sql',
-  '20261204203000_accommodation_communication_prepare.sql',
-  '20261204210000_reservations_late_link_dependent_scope_rekey.sql',
-  '20261204223000_communication_current_workspace_dedupe.sql',
-  '20261204224500_communication_accommodation_prepare_canonical_definition.sql',
-  '20261205190000_reservations_link_excludes_deleted_bookings.sql',
-  '20261205200000_reservations_late_link_guardian_children.sql',
-  '20261205210000_guardian_projection_active_parent_guard.sql',
-  '20261205203000_reconcile_existing_linked_guardian_children.sql'
-];
-const incrementalMigrationClassification=incrementalMigrationNames
-  .map(name=>({sourceFile:canonicalSource(migration(name)),classification:['20261205190000_reservations_link_excludes_deleted_bookings.sql','20261205200000_reservations_late_link_guardian_children.sql','20261205203000_reconcile_existing_linked_guardian_children.sql','20261205210000_guardian_projection_active_parent_guard.sql'].includes(name)?'REQUIRED_FOR_3_6_2_RUNTIME':'REQUIRED_FOR_3_6_1_RUNTIME'}))
-  .sort((left,right)=>left.sourceFile.localeCompare(right.sourceFile));
+const incrementalMigrationNames=[];
+const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
   const sourceFile=canonicalSource(logicalSourceFile);
