@@ -179,8 +179,9 @@ test('service sector UI matches canonical submission contract',()=>{
 
 
 test('public registration assets stay cache-coherent and date fields open from the field',()=>{
-    assert.match(html,/public-registration\.css\?rev=public-experience-v\d+/);
-  assert.match(html,/public-registration\.js\?rev=public-experience-v\d+/);
+  const cssRevision=html.match(/public-registration\.css\?rev=([^"'&]+)/)?.[1];
+  assert.ok(cssRevision,'public registration stylesheet must have a cache revision');
+  assert.ok(html.includes(`public-registration.js?rev=${cssRevision}`),'public registration CSS and JS revisions must match');
   assert.match(js,/function bindDatePickers\(root\)/);
   assert.match(js,/typeof input\.showPicker==='function'/);
   assert.match(js,/bindDatePickers\(host\)/);
