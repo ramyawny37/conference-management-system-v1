@@ -113,27 +113,37 @@ const releaseRequirements=Object.freeze({
   edge:{slug:'platform-device-operation',sourceFile:'supabase/functions/platform-device-operation/index.ts',sourceSha256:sha('supabase/functions/platform-device-operation/index.ts'),verifyJwt:true}
 });
 const establishedProductionHistory=[
-  '20260908153405_reservations_v1_foundation.sql',
-  '20260908153406_reservations_v1_protected_dispatcher.sql',
-  '20260908171814_reservations_event_booking_domain_reconciliation.sql',
-  '20260908171822_reservations_event_booking_dispatcher.sql',
-  '20260909120000_reservations_platform_tenant_boundary_reconciliation.sql',
-  '20260909120555_production_validated_phase1c_variable_disambiguation.sql',
-  '20260909160000_reservations_conference_lifecycle_round1.sql',
-  '20260910120000_reservations_conference_scope_reconciliation.sql',
-  '20260910150000_reservations_legacy_organization_scope_retirement.sql',
-  '20260910160000_reservations_report_booking_pagination.sql',
-  '20260911120000_reservations_scope_partition_integrity.sql',
-  '20260912192000_platform_module_entry_access_gate.sql',
-  '20260913173000_module_permission_catalog_arabic_labels.sql'
-].map(name=>({version:version(name),name:name.replace(/^\d+_|\.sql$/g,''),representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',sourceFile:canonicalSource(migration(name)),sourceSha256:sha(migration(name)),executable:false}));
+  ['20260908153405_reservations_v1_foundation.sql','20260913223959'],
+  ['20260908153406_reservations_v1_protected_dispatcher.sql','20260913224019'],
+  ['20260908171814_reservations_event_booking_domain_reconciliation.sql','20260913224245'],
+  ['20260908171822_reservations_event_booking_dispatcher.sql','20260913224314'],
+  ['20260909120000_reservations_platform_tenant_boundary_reconciliation.sql','20260913224342'],
+  ['20260909120555_production_validated_phase1c_variable_disambiguation.sql','20260909120555'],
+  ['20260909160000_reservations_conference_lifecycle_round1.sql','20260913224419'],
+  ['20260910120000_reservations_conference_scope_reconciliation.sql','20260913224537'],
+  ['20260910150000_reservations_legacy_organization_scope_retirement.sql','20260913224559'],
+  ['20260910160000_reservations_report_booking_pagination.sql','20260913224629'],
+  ['20260911120000_reservations_scope_partition_integrity.sql','20260913225244'],
+  ['20260912192000_platform_module_entry_access_gate.sql','20260913225304'],
+  ['20260913173000_module_permission_catalog_arabic_labels.sql','20260913225442']
+].map(([name,productionVersion])=>({
+  version:productionVersion,
+  ...(version(name)!==productionVersion?{logicalSourceVersion:version(name)}:{}),
+  name:name.replace(/^\\d+_|\\.sql$/g,''),
+  representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',
+  sourceFile:canonicalSource(migration(name)),
+  sourceSha256:sha(migration(name)),
+  executable:false,
+  ...(version(name)!==productionVersion?{sourcePolicy:'Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed.'}:{})
+}));
 establishedProductionHistory.splice(12,0,{
-  version:'20260913141000',
+  version:'20260913225419',
+  logicalSourceVersion:'20260913141000',
   name:'platform_private_recovery_rls_hardening',
   representation:'ESTABLISHED_PRODUCTION_CONDITIONAL_RECONCILIATION',
   executable:false,
   logicalMigrationSource:'supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql',
-  sourcePolicy:'Production used the live Production-aware conditional reconciliation under this logical migration name; the Development body remains excluded and is not replayable.'
+  sourcePolicy:'Production history records this conditional reconciliation under its actual apply-time version; the Development body remains excluded and is not replayable.'
 });
 const productionAppliedIncrementalMigrations=[
   ['20260914133000_reservations_standalone_event_conference_link.sql','20260914174552'],

@@ -74,6 +74,22 @@ test('controlled Production requirements include approved Reservations and Platf
 test('controlled package separates bootstrap replay, established Production history, and 3.6.2 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
   assert.equal(manifest.packageModel.establishedProductionHistory.length,38);
+  for(const [version,logicalSourceVersion,name] of [
+    ['20260913223959','20260908153405','reservations_v1_foundation'],
+    ['20260913224019','20260908153406','reservations_v1_protected_dispatcher'],
+    ['20260913224245','20260908171814','reservations_event_booking_domain_reconciliation'],
+    ['20260913224314','20260908171822','reservations_event_booking_dispatcher'],
+    ['20260913224342','20260909120000','reservations_platform_tenant_boundary_reconciliation'],
+    ['20260909120555','20260909120555','production_validated_phase1c_variable_disambiguation'],
+    ['20260913224419','20260909160000','reservations_conference_lifecycle_round1'],
+    ['20260913224537','20260910120000','reservations_conference_scope_reconciliation'],
+    ['20260913224559','20260910150000','reservations_legacy_organization_scope_retirement'],
+    ['20260913224629','20260910160000','reservations_report_booking_pagination'],
+    ['20260913225244','20260911120000','reservations_scope_partition_integrity'],
+    ['20260913225304','20260912192000','platform_module_entry_access_gate'],
+    ['20260913225419','20260913141000','platform_private_recovery_rls_hardening'],
+    ['20260913225442','20260913173000','module_permission_catalog_arabic_labels']
+  ])assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version===version&&(entry.logicalSourceVersion||version)===logicalSourceVersion&&entry.name===name&&entry.executable===false),true);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
   for(const [version,logicalSourceVersion,name] of [
     ['20261204231301','20261204193000','customer_communication_rendering_contract'],
