@@ -6,7 +6,7 @@
   "ownerDeviceLifecycle": "PASS",
   "securityAudit": "PASS",
   "reviewed": true,
-  "sourceCommit": "d6074660e7f6d78e2641b2a4fcae5f7ac740c081",
-  "workflowRunId": "47713515452",
-  "bootstrapSha256": "dbeab3434afb3bf2ae2aa16d143c4bdd4f1a665f2d03f16fdbcf4c48f4dd14b1"
+  "sourceCommit": "22961ea803196a1f4f73be73008cf0c22d5e68f1",
+  "workflowRunId": "47713933029",
+  "bootstrapSha256": "119e7c27cde071da6d17c22f00453e3837b4dbed9ca0cd66030df861f311f2f2"
 }
