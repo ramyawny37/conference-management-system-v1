@@ -16,14 +16,14 @@ assert.match(migration,/Legacy\/manual bookings without a public-registration re
 assert.doesNotMatch(migration,/GUPSHUP_TEMPLATE_MAP|invitation\.manual|event_invitation/);
 assert.doesNotMatch(migration,/trackingSecret|tracking_secret_digest/);
 
-assert.match(page,/requestReference=params\.get\('requestReference'\)\|\|''/);
-assert.match(page,/if\(requestReference\)\{var trackingPanel=document\.getElementById\('requestTrackingPanel'\)/);
-assert.match(page,/if\(trackingPanel\)trackingPanel\.open=true/);
-assert.match(page,/if\(recoveryPanel\)recoveryPanel\.open=true/);
-assert.match(page,/الرابط يحدد الفعالية فقط/);
-assert.match(page,/var matched=history\.find\(function\(x\)\{return x\.reference===requestReference;\}\)/);
+assert.match(page,/requestReference=params\\.get\\('requestReference'\\)\\|\\|''/);
+assert.match(page,/function renderCustomerFollowup\\(\\)/);
+assert.match(page,/customerFollowupForm/);
+assert.match(page,/call\\('recover',\\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\\}\\)/);
+assert.match(page,/if\\(requestReference\\)\\{renderCustomerFollowup\\(\\);return;\\}/);
+assert.match(page,/var matched=history\\.find\\(function\\(x\\)\\{return x\\.reference===requestReference;\\}\\)/);
 const startSource=page.slice(page.indexOf('async function start(){'),page.indexOf('void start();'));
-assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('var active=activeTracking()'));
-assert.match(startSource,/if\(active&&!requestReference\)/);
-assert.match(page,/async function recover\(\)[\s\S]*call\('recover',\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\}\)/);
+assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('if(requestReference){renderCustomerFollowup()'));
+assert.match(page,/async function recover\\(\\)[\\s\\S]*call\\('recover',\\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\\}\\)/);
+assert.doesNotMatch(startSource,/renderEvent\\(await call\\('event'/);
 console.log('booking/payment/accommodation follow-up URL contract: PASS');
