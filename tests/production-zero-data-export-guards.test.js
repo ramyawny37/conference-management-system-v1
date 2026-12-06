@@ -185,17 +185,19 @@ test('disposable rehearsal covers old platform state and operational business da
   assert.ok(rehearsal.indexOf('legacy_conference_operational_data') < rehearsal.indexOf('prepare-canonical-application-replacement.sql'));
 });
 
-test('zero-data structural parity pins reviewed WhatsApp, recovery and follow-up function semantics', () => {
+test('zero-data structural parity pins reviewed WhatsApp, 130472, recovery and follow-up function semantics', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('columns',1341::bigint,'1e481092de0cbb88229540e8bfe4e281'\)/);
-  assert.match(parity, /\('functions',347::bigint,'a25837a06806495d6ba7c76ea81ea30e'\)/);
+  assert.match(parity, /\('functions',347::bigint,'8ce18afbd12785d9d45fc318e649d466'\)/);
   assert.match(parity, /communication_delivery_retry_eligible/);
   assert.match(parity, /render_current_communication_draft/);
   assert.match(parity, /public_registration_gateway/);
   assert.match(parity, /public_registration_recover_family/);
   assert.match(parity, /booking\/payment\/accommodation follow-up requestReference/);
   assert.match(parity, /Gupshup 4003 reviewed manual-retry policy/);
+  assert.match(parity, /130472 manual-only retry eligibility change/);
+  assert.match(parity, /130472 is eligible only for explicit manual retry/);
   const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
   const uncertainSubmission = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql'), 'utf8');
   assert.match(providerStatus, /add column if not exists sent_at timestamptz/);
