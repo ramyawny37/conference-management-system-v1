@@ -480,7 +480,7 @@
         },
         {
           "sourceFile": "supabase/migrations/20261206065907_communication_booking_followup_request_link.sql",
-          "classification": "REQUIRED_FOR_3_6_1_RUNTIME"
+          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
         }
       ],
       "edgeRelease": [
