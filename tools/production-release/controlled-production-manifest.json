@@ -414,7 +414,23 @@
       "releaseVersion": "3.6.2",
       "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
       "packageId": "conference-controlled-production-3-6-2-c2f623c7-v1",
-      "entries": [],
+      "entries": [
+        {
+          "order": 1,
+          "version": "20261206195000",
+          "name": "whatsapp_130472_manual_retry_after_contact",
+          "sourceFile": "supabase/migrations/20261206195000_whatsapp_130472_manual_retry_after_contact.sql",
+          "sourceSha256": "3a671080cb3ad577d194cca423a92c5f7a414652895dce505afb8d7cd3d03b6c",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261206195000_whatsapp_130472_manual_retry_after_contact",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        }
+      ],
       "migrationClassification": [],
       "edgeRelease": [
         {
