@@ -424,6 +424,21 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 10,
+          "version": "20261206065907",
+          "name": "communication_booking_followup_request_link",
+          "sourceFile": "supabase/migrations/20261206065907_communication_booking_followup_request_link.sql",
+          "sourceSha256": "d420a403c1b097bad4cfe9cef9775e8f1017bb083891e7d5fee98ca7293b0a86",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261206065907_communication_booking_followup_request_link",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [
@@ -461,6 +476,10 @@
         },
         {
           "sourceFile": "supabase/migrations/20261205210000_guardian_projection_active_parent_guard.sql",
+          "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
+        },
+        {
+          "sourceFile": "supabase/migrations/20261206065907_communication_booking_followup_request_link.sql",
           "classification": "REQUIRED_FOR_3_6_2_RUNTIME"
         }
       ],

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict amxb0FTcJ34jTg05O4ffGyETJSHzlVghjCLH6Lvdll8YFkiGxVMhxUWPheZoRuU
+\restrict rsCFjuzikU7rWj2xJo5r51nPwR96KYTETJrQPkkTZmm6cw8WR2Cu1wQTQeGXIYe
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -3605,6 +3605,8 @@ declare
   v_template_params jsonb := '{}'::jsonb;
   v_payment_amount text;
   v_booking_status text;
+  v_request_reference text;
+  v_request_match_count integer;
 begin
   if p_source_type='public_registration_request' then
     select * into r from reservations.public_registration_requests where id=p_source_id::uuid;
@@ -3644,7 +3646,52 @@ begin
       raise exception 'COMMUNICATION_PUBLIC_FOLLOWUP_UNAVAILABLE' using errcode='P0002';
     end if;
 
-    v_target:='./public-registration.html?event='||c.public_id::text;
+    select count(distinct request.id)
+      into v_request_match_count
+      from reservations.public_registration_requests request
+      where request.event_id=b.event_id
+        and request.state='approved'
+        and (
+          request.booking_id=b.id
+          or exists (
+            select 1
+            from reservations.public_registration_request_members request_member
+            where request_member.request_id=request.id
+              and request_member.booking_id=b.id
+              and request_member.review_state='approved'
+          )
+        );
+
+    if v_request_match_count>1 then
+      raise exception 'COMMUNICATION_PUBLIC_FOLLOWUP_AMBIGUOUS' using errcode='P0002';
+    elsif v_request_match_count=1 then
+      select request.request_reference
+        into v_request_reference
+        from reservations.public_registration_requests request
+        where request.event_id=b.event_id
+          and request.state='approved'
+          and (
+            request.booking_id=b.id
+            or exists (
+              select 1
+              from reservations.public_registration_request_members request_member
+              where request_member.request_id=request.id
+                and request_member.booking_id=b.id
+                and request_member.review_state='approved'
+            )
+          )
+        limit 1;
+
+      if v_request_reference is null then
+        raise exception 'COMMUNICATION_PUBLIC_FOLLOWUP_REFERENCE_MISSING' using errcode='P0002';
+      end if;
+      v_target:='./public-registration.html?event='||c.public_id::text||'&requestReference='||v_request_reference;
+    else
+      -- Legacy/manual bookings without a public-registration request retain
+      -- the event-level destination; never expose a booking UUID as a token.
+      v_target:='./public-registration.html?event='||c.public_id::text;
+    end if;
+
     v_booking_status:=case
       when p_purpose='booking.apologized' or b.lifecycle_status='apologized' then 'اعتذار'
       when b.lifecycle_status='active' then 'تم الحجز'
@@ -9073,8 +9120,8 @@ begin
   perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','publicId','trackingSecretDigest']);
   return reservations.public_registration_status_family((p_args->>'publicId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
  elsif p_operation='recover_family' then
-  perform platform_private.require_exact_jsonb_keys(p_args,array['auth','dateOfBirth','endpoint','fingerprintDigest','fullName','newTrackingSecretDigest','p256dh','phone','publicId']);
-  return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,p_args->>'endpoint',p_args->>'p256dh',p_args->>'auth',decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
+  perform platform_private.require_exact_jsonb_keys(p_args,array['dateOfBirth','fingerprintDigest','fullName','newTrackingSecretDigest','phone','publicId']);
+  return reservations.public_registration_recover_family((p_args->>'publicId')::uuid,p_args->>'fullName',p_args->>'phone',(p_args->>'dateOfBirth')::date,decode(replace(p_args->>'newTrackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'));
  elsif p_operation='submit_family' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['fingerprintDigest','members','publicId','submitOperationId','trackingSecretDigest']);
   return reservations.public_registration_submit_family((p_args->>'publicId')::uuid,(p_args->>'submitOperationId')::uuid,decode(replace(p_args->>'trackingSecretDigest',chr(92)||'x',''),'hex'),decode(replace(p_args->>'fingerprintDigest',chr(92)||'x',''),'hex'),p_args->'members');
@@ -10392,10 +10439,10 @@ end $$;
 
 
 --
--- Name: public_registration_recover_family("uuid", "text", "text", "date", "text", "text", "text", "bytea", "bytea"); Type: FUNCTION; Schema: reservations; Owner: -
+-- Name: public_registration_recover_family("uuid", "text", "text", "date", "bytea", "bytea"); Type: FUNCTION; Schema: reservations; Owner: -
 --
 
-CREATE FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") RETURNS "jsonb"
+CREATE FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
@@ -10406,15 +10453,16 @@ declare
 begin
  if nullif(btrim(p_full_name),'') is null or char_length(btrim(p_full_name))>200
     or nullif(btrim(p_phone),'') is null or p_date_of_birth is null
-    or char_length(coalesce(p_endpoint,'')) not between 20 and 4096
-    or char_length(coalesce(p_p256dh,'')) not between 20 and 512
-    or char_length(coalesce(p_auth,'')) not between 8 and 256
     or p_new_tracking_secret_digest is null or octet_length(p_new_tracking_secret_digest)<>32
+    or p_fingerprint_digest is null or octet_length(p_fingerprint_digest)<>32
  then raise exception 'PUBLIC_REGISTRATION_RECOVERY_INVALID' using errcode='22023'; end if;
 
- select * into v_channel from reservations.public_registration_channels
- where public_id=p_public_id and enabled for key share;
+ select * into v_channel
+ from reservations.public_registration_channels
+ where public_id=p_public_id and enabled
+ for key share;
  if not found then raise exception 'PUBLIC_REGISTRATION_NOT_FOUND' using errcode='P0002'; end if;
+
  perform reservations_private.public_registration_rate_limit(v_channel.id,p_fingerprint_digest,8);
 
  select count(*) into v_matches
@@ -10432,14 +10480,6 @@ begin
    and platform_private.person_phone_key(r.submitted_phone)=platform_private.person_phone_key(p_phone)
    and r.submitted_date_of_birth=p_date_of_birth
  for update;
-
- if not exists(
-   select 1 from platform.notification_applicant_push_subscriptions s
-   where s.request_id=v_request.id and s.active
-     and s.endpoint=p_endpoint and s.p256dh=p_p256dh and s.auth_secret=p_auth
- ) then
-   raise exception 'PUBLIC_REGISTRATION_RECOVERY_POSSESSION_REQUIRED' using errcode='42501';
- end if;
 
  update reservations.public_registration_requests
  set tracking_secret_digest=p_new_tracking_secret_digest,updated_at=statement_timestamp()
@@ -23795,10 +23835,10 @@ GRANT ALL ON FUNCTION "reservations"."public_registration_read"("p_public_id" "u
 
 
 --
--- Name: FUNCTION "public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea"); Type: ACL; Schema: reservations; Owner: -
+-- Name: FUNCTION "public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea"); Type: ACL; Schema: reservations; Owner: -
 --
 
-REVOKE ALL ON FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_endpoint" "text", "p_p256dh" "text", "p_auth" "text", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") FROM PUBLIC;
+REVOKE ALL ON FUNCTION "reservations"."public_registration_recover_family"("p_public_id" "uuid", "p_full_name" "text", "p_phone" "text", "p_date_of_birth" "date", "p_new_tracking_secret_digest" "bytea", "p_fingerprint_digest" "bytea") FROM PUBLIC;
 
 
 --
@@ -24535,4 +24575,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict amxb0FTcJ34jTg05O4ffGyETJSHzlVghjCLH6Lvdll8YFkiGxVMhxUWPheZoRuU
+\unrestrict rsCFjuzikU7rWj2xJo5r51nPwR96KYTETJrQPkkTZmm6cw8WR2Cu1wQTQeGXIYe

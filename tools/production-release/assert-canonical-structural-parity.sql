@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones, Gupshup 4003 reviewed manual-retry policy in platform_private.communication_delivery_retry_eligible, customer communication rendering contract, on-demand accommodation communication preparation, and current-workspace communication dedupe, deleted-booking filtering, and guardian-child late-link projection. No data is read or copied.
+-- Structural fingerprints captured from current Development after the canonical WhatsApp delivery milestones and platform_private.communication_delivery_retry_eligible Gupshup 4003 reviewed manual-retry policy, customer communication rendering, on-demand accommodation preparation, current-workspace dedupe, deleted-booking filtering, guardian-child late-link projection, cross-device public-registration recovery, and booking follow-up URL routing. The 2026-12-06 per-function diff from the prior clean bootstrap isolated exactly three reviewed function changes: platform_private.render_current_communication_draft (booking/payment/accommodation follow-up requestReference), public.public_registration_gateway (cross-device recovery RPC shape), and reservations.public_registration_recover_family (identity-only cross-device recovery). Function count remains 347; digest was recomputed directly from Development. No data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -36,7 +36,7 @@ BEGIN
     VALUES
     ('relations',104::bigint,'cf051d68e58f200c5bd6ce9b633e7caf'),
     ('columns',1341::bigint,'1e481092de0cbb88229540e8bfe4e281'),
-    ('functions',347::bigint,'bb989ba8fbe53d0140169b26b24756de'),
+    ('functions',347::bigint,'a25837a06806495d6ba7c76ea81ea30e'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')

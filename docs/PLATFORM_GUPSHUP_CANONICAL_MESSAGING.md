@@ -142,3 +142,15 @@
 - تبقى الدعوة المعتمدة كما هي، مع الصورة والتحية وترتيب المعاملات وتحويل Preview إلى Production بواسطة prepend: prod- للدعوة فقط.
 - القوالب المعتمدة booking_update_v2 وpayment_update_v2 وaccommodation_update تستخدم عنوان Production مباشرة؛ معاملان للنص ثم معامل زر الرابط دون prod-. يستخدم booking.apologized قالب الحجز نفسه. registration_followup معتمد لكنه غير مربوط بغرض مستقل بعد.
 - لا تغيير للتوجيه أو إعادة اعتماد القوالب. اختبار تجهيز الرسائل على Development، واختبار الإرسال الحقيقي والروابط على Production في فعالية وحجز تجريبيين ورقم اختبار فقط، بعد التحقق من الجاهزية وعزل الاختبار. لا إرسال جماعي تجريبي. لا تعتبر هذه الخطة إثباتًا لإتمام الاختبارات أو حفظ الخريطة.
+
+
+### رابط متابعة الحجز في رسائل الدفع والحجز والتسكين — 2026-12-06
+
+- رسائل `payment.updated` و`booking.updated` و`booking.apologized` و`accommodation.updated` تستخدم نفس متغير زر الرابط الموجود بالفعل في `GUPSHUP_TEMPLATE_MAP`؛ لا تغيير لمعرفات القوالب أو ترتيب متغيرات النص أو السر.
+- مولّد الرسائل يربط `booking_id` بطلب التسجيل المعتمد عبر `public_registration_requests.booking_id` أو `public_registration_request_members.booking_id`، ثم يبني `targetUrl` على صفحة التسجيل العامة مع `event=<public_id>&requestReference=<request_reference>`.
+- `requestReference` معرّف بحث غير سري فقط، وليس تصريح وصول ولا بديلًا عن `trackingSecret`. لا يوضع أي tracking secret أو UUID حجز في رابط واتساب.
+- على الجهاز الذي سبق أن حفظ صلاحية المتابعة، يفتح الرابط ملخص الطلب مباشرة. على جهاز جديد، تفتح صفحة الفعالية لوحة استرجاع الطلب تلقائيًا وتطلب الاسم ورقم الهاتف وتاريخ الميلاد للمسجل الأساسي؛ بعد نجاح التحقق تعرض الحالة والدفعات والتسكين وفق إعدادات العرض العامة للفعالية.
+- الحجز اليدوي/القديم الذي لا يرتبط بطلب تسجيل عام يحتفظ برابط الفعالية الحالي، ولا يتم اختراع صلاحية متابعة عامة له أو كشف بيانات الحجز بالـUUID.
+- إذا ظهر أكثر من طلب عام مطابق للحجز، يرفض المولّد تجهيز رابط متابعة بدل اختيار طلب عشوائي.
+- Migration: `20261206065907_communication_booking_followup_request_link.sql`; UI regression: `tests/platform-communication-booking-followup-link.test.js`.
+- مسار الدعوة `invitation.manual` و`event_invitation` لم يتغير. لا Migration للقوالب، ولا تعديل لـ`GUPSHUP_TEMPLATE_MAP`، ولا إعادة اعتماد.
