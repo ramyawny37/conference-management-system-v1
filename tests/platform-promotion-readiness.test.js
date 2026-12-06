@@ -105,7 +105,7 @@ test('controlled package separates bootstrap replay, established Production hist
   ])assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version===version&&entry.logicalSourceVersion===logicalSourceVersion&&entry.name===name&&entry.executable===false),true);
 
   assert.equal(incremental.releaseVersion,'3.6.2');
-  assert.equal(incremental.entries.length,0);
+  assert.equal(incremental.entries.length,1);
   const establishedLogicalMigrationKeys=new Set(manifest.packageModel.establishedProductionHistory.flatMap(entry=>[
     entry.logicalSourceVersion||entry.version,
     entry.sourceFile||entry.logicalMigrationSource||''
@@ -116,11 +116,13 @@ test('controlled package separates bootstrap replay, established Production hist
   }
   const generatorSource=fs.readFileSync(path.join(root,'tools/production-release/generate-controlled-manifest.cjs'),'utf8');
   assert.match(generatorSource,/PRODUCTION_HISTORY_MIGRATION_REPLAY_FORBIDDEN/);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,0);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,0);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),[1]);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,1);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,1);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
-  assert.deepEqual(incremental.entries.map(entry=>entry.name),[]);
+  assert.deepEqual(incremental.entries.map(entry=>entry.name),['whatsapp_130472_manual_retry_after_contact']);
+  assert.equal(incremental.entries[0].version,'20261206195000');
+  assert.equal(incremental.entries[0].sourceFile,'supabase/migrations/20261206195000_whatsapp_130472_manual_retry_after_contact.sql');
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
   assert.deepEqual(incrementalPackage.executionEntries,incremental.entries);
