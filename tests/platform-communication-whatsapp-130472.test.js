@@ -5,6 +5,7 @@ const fixture=fs.readFileSync('tests/fixtures/whatsapp-attempt-history-retry.sql
 const docs=fs.readFileSync('docs/PLATFORM_GUPSHUP_CANONICAL_MESSAGING.md','utf8');
 
 assert.match(ui,/130472:"حجبت Meta هذه الدعوة/);
+assert.match(ui,/label:"سبب رفض الإرسال",value:Zg\(R\.deliveryErrorCode\)/);
 assert.match(ui,/لا توجد إعادة تلقائية لهذا الرفض/);
 assert.match(ui,/إعادة المحاولة بعد بدء المحادثة/);
 assert.match(migration,/in\('4003','130472'\)/);
