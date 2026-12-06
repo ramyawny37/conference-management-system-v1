@@ -402,12 +402,12 @@
     {
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
-      "sourceSha256": "18413b5c3a25d7f5d6f80a1afd5d95c70f0ef2abc325aaa24e23b576033314be",
+      "sourceSha256": "35c3e53507dd628295cca4ac59ab4596a2bbc7301d0dadeff7c507af6c67bdbf",
       "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
       "currentProductionVersion": 18,
-      "approvedDevelopmentVersion": 49,
+      "approvedDevelopmentVersion": 50,
       "verifyJwt": false,
-      "promotionRequired": false
+      "promotionRequired": true
     }
   ]
 }
