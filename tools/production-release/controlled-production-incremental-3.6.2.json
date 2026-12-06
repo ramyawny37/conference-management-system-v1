@@ -369,17 +369,17 @@
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
       "sourceSha256": "d62d45df247578aa87275dfc0c1f1dc8f9b86713b955826504944ac80f1a3ab0",
       "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
-      "currentProductionVersion": 27,
+      "currentProductionVersion": 29,
       "approvedDevelopmentVersion": 76,
       "verifyJwt": true,
-      "promotionRequired": true
+      "promotionRequired": false
     },
     {
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
       "sourceSha256": "18413b5c3a25d7f5d6f80a1afd5d95c70f0ef2abc325aaa24e23b576033314be",
       "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
-      "currentProductionVersion": 17,
+      "currentProductionVersion": 18,
       "approvedDevelopmentVersion": 49,
       "verifyJwt": false,
       "promotionRequired": false

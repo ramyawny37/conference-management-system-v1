@@ -198,8 +198,8 @@ function incrementalEntry(name,index){
 }
 const incrementalEntries=incrementalMigrationNames.map(incrementalEntry);
 const edgeRelease=[
-  ['platform-device-operation',27,76,true,true],
-  ['platform-notifications',17,49,false,false]
+  ['platform-device-operation',29,76,true,false],
+  ['platform-notifications',18,49,false,false]
 ].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt,promotionRequired])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
