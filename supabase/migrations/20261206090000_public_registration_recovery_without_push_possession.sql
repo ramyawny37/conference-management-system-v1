@@ -86,14 +86,23 @@ do $guard$
 declare
  v_recovery text:=pg_get_functiondef('reservations.public_registration_recover_family(uuid,text,text,date,bytea,bytea)'::regprocedure);
  v_gateway text:=pg_get_functiondef('public.public_registration_gateway(text,jsonb)'::regprocedure);
+ v_recover_start integer;
+ v_recover_end integer;
+ v_recover_branch text;
 begin
+ v_recover_start:=position('elsif p_operation=''recover_family''' in v_gateway);
+ v_recover_end:=position('elsif p_operation=''submit_family''' in v_gateway);
+ if v_recover_start=0 or v_recover_end<=v_recover_start then
+   raise exception 'PUBLIC_REGISTRATION_RECOVERY_GATEWAY_BRANCH_MISSING';
+ end if;
+ v_recover_branch:=substring(v_gateway from v_recover_start for v_recover_end-v_recover_start);
  if position('public_registration_rate_limit' in v_recovery)=0
     or position('person_name_key' in v_recovery)=0
     or position('person_phone_key' in v_recovery)=0
     or position('PUBLIC_REGISTRATION_RECOVERY_POSSESSION_REQUIRED' in v_recovery)>0
-    or position('''endpoint''' in v_gateway)>0
-    or position('''p256dh''' in v_gateway)>0
-    or position('''auth''' in v_gateway)>0
+    or position('''endpoint''' in v_recover_branch)>0
+    or position('''p256dh''' in v_recover_branch)>0
+    or position('''auth''' in v_recover_branch)>0
  then raise exception 'PUBLIC_REGISTRATION_RECOVERY_CROSS_DEVICE_CUTOVER_FAILED'; end if;
 end
 $guard$;
