@@ -1,5 +1,5 @@
 const fs=require('fs'),assert=require('assert');
-const migration=fs.readFileSync('supabase/migrations/20261206100000_communication_booking_followup_request_link.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261206065907_communication_booking_followup_request_link.sql','utf8');
 const page=fs.readFileSync('public-registration.js','utf8');
 
 assert.match(migration,/render_current_communication_draft\(text,text,text,jsonb\)/);
