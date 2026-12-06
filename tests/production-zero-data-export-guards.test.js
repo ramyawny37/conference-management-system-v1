@@ -194,7 +194,7 @@ test('zero-data structural parity pins reviewed WhatsApp, recovery and follow-up
   assert.match(parity, /render_current_communication_draft/);
   assert.match(parity, /public_registration_gateway/);
   assert.match(parity, /public_registration_recover_family/);
-  assert.match(parity, /booking\\/payment\\/accommodation follow-up requestReference/);
+  assert.match(parity, /booking\/payment\/accommodation follow-up requestReference/);
   assert.match(parity, /Gupshup 4003 reviewed manual-retry policy/);
   const providerStatus = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201153844_platform_notification_provider_status_reconciliation.sql'), 'utf8');
   const uncertainSubmission = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261201154816_platform_notification_uncertain_submission_and_media_adapter.sql'), 'utf8');
