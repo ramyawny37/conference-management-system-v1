@@ -207,6 +207,16 @@ function incrementalEntry(name,index){
   };
 }
 const incrementalEntries=incrementalMigrationNames.map(incrementalEntry);
+const establishedLogicalMigrationKeys=new Set(establishedProductionHistory.flatMap(entry=>[
+  entry.logicalSourceVersion||entry.version,
+  entry.sourceFile||entry.logicalMigrationSource||''
+]).filter(Boolean));
+for(const entry of incrementalEntries){
+  const logicalVersion=entry.logicalSourceVersion||entry.version;
+  if(establishedLogicalMigrationKeys.has(logicalVersion)||establishedLogicalMigrationKeys.has(entry.sourceFile)){
+    throw new Error(`PRODUCTION_HISTORY_MIGRATION_REPLAY_FORBIDDEN:${entry.sourceFile||logicalVersion}`);
+  }
+}
 const edgeRelease=[
   ['platform-device-operation',29,76,true,false],
   ['platform-notifications',18,49,false,false]

@@ -106,6 +106,16 @@ test('controlled package separates bootstrap replay, established Production hist
 
   assert.equal(incremental.releaseVersion,'3.6.2');
   assert.equal(incremental.entries.length,0);
+  const establishedLogicalMigrationKeys=new Set(manifest.packageModel.establishedProductionHistory.flatMap(entry=>[
+    entry.logicalSourceVersion||entry.version,
+    entry.sourceFile||entry.logicalMigrationSource||''
+  ]).filter(Boolean));
+  for(const entry of incremental.entries){
+    assert.equal(establishedLogicalMigrationKeys.has(entry.logicalSourceVersion||entry.version),false,'Production-history logical migration must never return to future incremental promotion');
+    assert.equal(establishedLogicalMigrationKeys.has(entry.sourceFile),false,'Production-history source file must never return to future incremental promotion');
+  }
+  const generatorSource=fs.readFileSync(path.join(root,'tools/production-release/generate-controlled-manifest.cjs'),'utf8');
+  assert.match(generatorSource,/PRODUCTION_HISTORY_MIGRATION_REPLAY_FORBIDDEN/);
   assert.deepEqual(incremental.entries.map(entry=>entry.order),[]);
   assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,0);
   assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,0);
