@@ -20,7 +20,7 @@ assert.match(page,/requestReference=params\.get\('requestReference'\)\|\|''/);
 assert.match(page,/if\(requestReference\)\{var trackingPanel=document\.getElementById\('requestTrackingPanel'\)/);
 assert.match(page,/if\(trackingPanel\)trackingPanel\.open=true/);
 assert.match(page,/if\(recoveryPanel\)recoveryPanel\.open=true/);
-assert.match(page,/أدخل بيانات مقدم الطلب الأساسية لتأكيد هويتك/);
+assert.match(page,/الرابط يحدد الفعالية فقط/);
 assert.match(page,/var matched=history\.find\(function\(x\)\{return x\.reference===requestReference;\}\)/);
 const startSource=page.slice(page.indexOf('async function start(){'),page.indexOf('void start();'));
 assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('var active=activeTracking()'));
