@@ -22,5 +22,8 @@ assert.match(page,/if\(trackingPanel\)trackingPanel\.open=true/);
 assert.match(page,/if\(recoveryPanel\)recoveryPanel\.open=true/);
 assert.match(page,/أدخل بيانات مقدم الطلب الأساسية لتأكيد هويتك/);
 assert.match(page,/var matched=history\.find\(function\(x\)\{return x\.reference===requestReference;\}\)/);
+const startSource=page.slice(page.indexOf('async function start(){'),page.indexOf('void start();'));
+assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('var active=activeTracking()'));
+assert.match(startSource,/if\(active&&!requestReference\)/);
 assert.match(page,/async function recover\(\)[\s\S]*call\('recover',\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\}\)/);
 console.log('booking/payment/accommodation follow-up URL contract: PASS');
