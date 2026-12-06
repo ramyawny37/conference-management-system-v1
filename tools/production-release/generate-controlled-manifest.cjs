@@ -129,7 +129,7 @@ const establishedProductionHistory=[
 ].map(([name,productionVersion])=>({
   version:productionVersion,
   ...(version(name)!==productionVersion?{logicalSourceVersion:version(name)}:{}),
-  name:name.replace(/^\\d+_|\\.sql$/g,''),
+  name:name.replace(/^\d+_|\.sql$/g,''),
   representation:'ESTABLISHED_PRODUCTION_HISTORY_SOURCE',
   sourceFile:canonicalSource(migration(name)),
   sourceSha256:sha(migration(name)),
