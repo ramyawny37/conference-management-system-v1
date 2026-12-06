@@ -42,16 +42,23 @@ async function handleGupshupWebhook(req:Request){
   }
  }
  if(!receipts.length)return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
- const db=service();
+ const db=service();let unlinked=0;
  for(const receipt of receipts){
   const fingerprint=await sha256Hex(raw+'|'+receipt.id+'|'+receipt.status+'|'+receipt.timestamp);
   const result=await db.schema('platform').rpc('notification_gateway',{p_operation:'record_provider_receipt',p_args:{providerMessageId:receipt.id,providerStatus:receipt.status,providerTimestamp:receipt.timestamp,errorCode:receipt.errorCode,payloadFingerprint:fingerprint}});
   if(result.error){
-   if(String(result.error.code||'')==='P0002'){console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:receipt.status,providerErrorCode:receipt.errorCode||null}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});}
+   if(String(result.error.code||'')==='P0002'){
+    unlinked++;
+    console.info(JSON.stringify({code:'GUPSHUP_WEBHOOK_UNLINKED_MESSAGE',providerStatus:receipt.status,providerErrorCode:receipt.errorCode||null}));
+    continue;
+   }
    console.error(JSON.stringify({code:'GUPSHUP_WEBHOOK_RECEIPT_FAILED',providerStatus:receipt.status}));
    return new Response(null,{status:503,headers:{'Cache-Control':'no-store'}});
   }
  }
+ // Process every known receipt in a batched callback before asking Gupshup to
+ // retry unresolved IDs. Replayed known receipts are idempotent by fingerprint.
+ if(unlinked)return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}});
  return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
 }
 async function sendGupshupTest(){
