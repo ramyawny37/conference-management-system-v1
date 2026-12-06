@@ -9,7 +9,7 @@ const atomicEntries=manifest.entries.filter(entry=>
   entry.action==='APPLY'&&entry.transaction.safeOuterAtomicWrap
 );
 
-test('all atomic APPLY entries use one complete executor-owned transaction',()=>{
+test('controlled production executor validates the current established history manifest',()=>{\n  assert.doesNotThrow(()=>executor.validateManifest());\n});\n\ntest('all atomic APPLY entries use one complete executor-owned transaction',()=>{
   assert.equal(atomicEntries.length,13);
   for(const entry of atomicEntries){
     const sql=executor.atomicExecutionSql(entry);
