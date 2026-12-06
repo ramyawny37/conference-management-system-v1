@@ -73,8 +73,9 @@ test('controlled Production requirements include approved Reservations and Platf
 });
 test('controlled package separates bootstrap replay, established Production history, and 3.6.2 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
-  assert.equal(manifest.packageModel.establishedProductionHistory.length,28);
+  assert.equal(manifest.packageModel.establishedProductionHistory.length,29);
   const incremental=manifest.packageModel.futureIncrementalPromotion;
+  assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version==='20261206072507'&&entry.logicalSourceVersion==='20261206065907'&&entry.name==='communication_booking_followup_request_link'&&entry.executable===false),true);
   assert.equal(incremental.releaseVersion,'3.6.2');
   assert.equal(incremental.entries.length,10);
   assert.deepEqual(incremental.entries.map(entry=>entry.order),[1,2,3,4,5,6,7,8,9,10]);
