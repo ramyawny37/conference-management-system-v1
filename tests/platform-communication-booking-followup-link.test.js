@@ -16,14 +16,14 @@ assert.match(migration,/Legacy\/manual bookings without a public-registration re
 assert.doesNotMatch(migration,/GUPSHUP_TEMPLATE_MAP|invitation\.manual|event_invitation/);
 assert.doesNotMatch(migration,/trackingSecret|tracking_secret_digest/);
 
-assert.match(page,/requestReference=params\\.get\\('requestReference'\\)\\|\\|''/);
-assert.match(page,/function renderCustomerFollowup\\(\\)/);
-assert.match(page,/customerFollowupForm/);
-assert.match(page,/call\\('recover',\\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\\}\\)/);
-assert.match(page,/if\\(requestReference\\)\\{renderCustomerFollowup\\(\\);return;\\}/);
-assert.match(page,/var matched=history\\.find\\(function\\(x\\)\\{return x\\.reference===requestReference;\\}\\)/);
+assert.ok(page.includes("requestReference=params.get('requestReference')||''"));
+assert.ok(page.includes("function renderCustomerFollowup(){"));
+assert.ok(page.includes("customerFollowupForm"));
+assert.ok(page.includes("call('recover',{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob})"));
+assert.ok(page.includes("if(requestReference){renderCustomerFollowup();return;}"));
+assert.ok(page.includes("var matched=history.find(function(x){return x.reference===requestReference;})"));
 const startSource=page.slice(page.indexOf('async function start(){'),page.indexOf('void start();'));
 assert.ok(startSource.indexOf('if(requestReference){var matched=history.find')<startSource.indexOf('if(requestReference){renderCustomerFollowup()'));
-assert.match(page,/async function recover\\(\\)[\\s\\S]*call\\('recover',\\{publicId:publicId,fullName:fullName,phone:phone,dateOfBirth:dob\\}\\)/);
-assert.doesNotMatch(startSource,/renderEvent\\(await call\\('event'/);
+assert.ok(!startSource.includes("renderEvent(await call('event'"));
+assert.ok(page.includes("async function recover()"));
 console.log('booking/payment/accommodation follow-up URL contract: PASS');
