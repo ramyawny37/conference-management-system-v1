@@ -1,3 +1,4 @@
+// Cross-device recovery must stay independent from explicit applicant push opt-in.
 const fs=require('fs'),assert=require('assert');
 const ui=fs.readFileSync('public-registration.js','utf8');
 const edge=fs.readFileSync('supabase/functions/public-registration/index.ts','utf8');
