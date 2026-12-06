@@ -522,3 +522,11 @@ Acceptance gates for the implementation pass:
 - The canonical recovery RPC contract is now recover_family with exactly dateOfBirth, fullName, phone, and publicId from the public page; the server adds HMAC-derived tracking and rate-limit digests. The database gateway no longer accepts endpoint/key possession data for recovery.
 - Migration: 20261206090000_public_registration_recovery_without_push_possession.sql. Development only until the full CI and Preview gates pass. Production and Platform main remain unchanged.
 - Regression coverage is tests/platform-public-registration-recovery-identity.test.js and is included in the Platform CI filename discovery pattern.
+
+
+### 2026-12-06 — Customer communication links to an approved public request
+- Booking-originated WhatsApp updates resolve the approved public-registration request through either the request root booking or an approved family-member booking. The public reference is appended as `requestReference` to the existing public event URL.
+- The reference is a non-secret hint only. On the original browser, an existing locally held tracking capability opens the status projection directly. On another browser/device, the page opens the existing identity-recovery form; successful recovery still requires the primary applicant's full name, phone and date of birth and rotates the tracking capability.
+- The status projection remains the canonical source for request state, financial summary and accommodation summary, subject to the event's existing visibility settings. No new public booking lookup, bearer token, OTP, push subscription, or booking UUID is introduced.
+- Manual/legacy bookings without a linked public request retain the event-level destination; the renderer does not invent public access for those bookings.
+- Invitation rendering and its Gupshup template/button contract are unchanged.
