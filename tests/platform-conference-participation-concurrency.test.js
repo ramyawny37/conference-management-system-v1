@@ -73,3 +73,14 @@ test('canonical person update shares mutation exclusion and rejects a late respo
   env.reset();update.resolve(person(2,'Updated'));
   await assert.rejects(write,sessionChanged);assert.equal(env.api.getConferenceParticipationState('local'),null);
 });
+
+
+test('canonical participation projection preserves existing family root metadata for downstream accommodation',()=>{
+  const source=fs.readFileSync(path.join(__dirname,'..','js','platform-integration.js'),'utf8');
+  const start=source.indexOf('function participationProjection('),end=source.indexOf('function acceptConferenceParticipations(',start);
+  const projection=source.slice(start,end);
+  assert.match(projection,/familyRootParticipationId/);
+  assert.match(projection,/familyRootPersonId/);
+  assert.match(projection,/familyRootFullName/);
+  assert.match(projection,/familyRootParticipationId:familyRootParticipationId==null\?null:String\(familyRootParticipationId\)/);
+});
