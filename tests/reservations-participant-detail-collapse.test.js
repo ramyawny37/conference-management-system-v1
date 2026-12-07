@@ -4,6 +4,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../modules/reservations/reservations-module.js'),'utf8');
+const css=fs.readFileSync(path.join(__dirname,'../modules/reservations/reservations-module.css'),'utf8');
 const start=source.indexOf('function bb({defaultEventId:');
 const end=source.indexOf('const yb=',start);
 const page=source.slice(start,end);
@@ -18,4 +19,6 @@ test('participant details can close without hiding or shrinking the full booking
   assert.match(page,/onClick:\(\)=>\{Re\(\),setDetailOpen\(!1\)\}/);
   assert.match(page,/A\(ae\.booking\.id\),setDetailOpen\(!0\),Re\(\)/);
   assert.match(page,/"data-ui":"bookings-results-list"/);
+  assert.match(css,/@media\(max-width:1100px\)\{\[data-reservations-module-root\] \.reference-master-detail--participants-open\{display:flex;flex-direction:column\}/);
+  assert.match(css,/reference-master-detail--participants-open>\.reference-detail-panel\{order:-1\}/);
 });
