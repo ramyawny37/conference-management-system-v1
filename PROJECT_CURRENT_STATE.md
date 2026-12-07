@@ -127,3 +127,18 @@ Repository: `ramyawny37/conference-management-system-v1`
 
 - Follow-up for already-linked conferences: added `20261205203000_reconcile_existing_linked_guardian_children.sql`. It preflights guardian participation, missing paid-child participation, and conflicting guardian links; then creates only missing dependent-child Conference Participations and links existing paid-child Participations. It does not create bookings/payments/Persons and excludes deleted paid-child bookings. Applied successfully to Development; no matching linked family rows existed there, so backfill changed no Development customer rows. This migration is required to repair conferences linked before the forward projection fix when promoted to Production.
 - Added `tests/reservations-existing-guardian-child-backfill.test.js`; controlled 3.6.2 package now has eight ordered entries, including both forward projection and existing-linked data repair.
+
+
+## 2026-12-07 — Stable Production checkpoint — public-registration unread inbox closure
+- User browser acceptance confirmed after Production deployment: the requested registration inbox changes are visible and functioning on the actual Production UI.
+- Stable Platform baseline: `develop` = `main` = `e6d80570eb6e6c947dbff37efbf90f8515384106`. No release-version bump was made.
+- Canonical unread-list repair: `20261207103000_fix_public_registration_unread_list_grouping.sql` bounds request rows before JSON aggregation and preserves the exact `reservations.public_registration.submitted` notification identity and actor authorization guard. This closed SQLSTATE `42803` without weakening permissions or list bounds.
+- Canonical decision/read invariant: `20261207121500_public_registration_decision_consumes_unread.sql`. A successful state transition to `approved`, `rejected`, or `waitlisted` consumes the original submitted notification for the deciding user in the same database transaction. Opening a request continues to use the existing `platform-resource-opened` / `mark_my_notification_resource_read` path.
+- Historical reconciliation is deliberately bounded to decided requests where the notification recipient equals `decided_by`; it does not mark untouched submitted requests as read.
+- Development and Production read-back confirmed trigger `trg_public_registration_submission_read_after_decision` is present and helper function MD5 is `c80e135c0592eeaff16ee47b9bffa06e` in both environments.
+- Production postcondition: `decided_unread_remaining = 0`. For the verified event/user at closure, every remaining unread registration request was still in `submitted` state; no `approved`, `rejected`, or `waitlisted` request remained in unread.
+- Structural parity was updated to the replay-proven canonical value: functions count `354`, functions digest `5d1fe2407b0ce7d91b5556ed1f18ef48`. Guards remain fail-closed.
+- Zero-data preparation passed after the fingerprint update: `zero-data-guards`, `disposable-catalog-replay`, and `development-schema-export` all SUCCESS. Generated canonical bootstrap commit is the stable baseline above.
+- Development Preview run `47785551694`: SUCCESS build/deploy, explicitly deploying Platform `e6d80570eb6e6c947dbff37efbf90f8515384106`; Pages artifact `16044775518`.
+- Production Pages run `47785819367`: SUCCESS after fast-forward promotion to the same SHA. Production Supabase migration and post-deploy read-back succeeded.
+- This checkpoint is the approved stable rollback/reference point for subsequent work. Future work starts from this exact baseline and must preserve the unread/decision invariant unless intentionally superseded by a separately validated canonical change.
