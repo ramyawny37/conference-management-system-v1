@@ -4,6 +4,8 @@ assert.match(script,/house-floor-bed-total[^\n]*إجمالي الأسرة:/,'flo
 assert.match(script,/Number\(room\.baseCapacity\|\|0\)\+Number\(room\.extraBedCapacity\|\|0\)/,'floor total must use canonical base and extra capacities');
 assert.match(script,/house-room-notes[^\n]*room\.notes/,'room notes must be visible on room cards');
 assert.match(script,/house-bed-total[^\n]*إجمالي أسرة البيت:/,'house bed total must be rendered');
+assert.match(script,/templateBedTotal[\s\S]*إجمالي الأسرة:/,'house directory summary must show total beds instead of room count');
+assert.doesNotMatch(script,/house-template-list-card[^\n]*إجمالي الغرف:/,'house directory must not show room count as the house total');
 assert.match(css,/\.house-room-actions>\.btn\{flex:0 0 auto/,'room actions must stay compact');
 assert.match(script,/house-room-actions[^\n]*editCanonicalHouseRoom[^\n]*deleteCanonicalHouseRoom/,'room edit and delete actions must be exposed side by side');
 assert.doesNotMatch(script,/house-room-actions[^\n]*house-more-actions[^\n]*deleteCanonicalHouseRoom/,'room delete must not remain hidden in the overflow menu');
