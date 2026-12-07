@@ -28,6 +28,6 @@ console.log('canonical room mobile input UX and concise family-context boundary 
 assert.match(script,/function canonicalAccommodationFamilyGroupKey\(item\)/);
 assert.match(script,/function canonicalAccommodationFamilyMatchesBookingType\(item,bookingType,participations\)/);
 assert.match(script,/familySearch=familyMembers\.map/);
-assert.match(script,/familyLabel=canonicalAccommodationFamilyContext\(item,draft\.participations\)\.label/);
+assert.match(script,/familyLabel=canonicalAccommodationParticipationFamilyContext\(item,draft\.participations\)\.label/);
 assert.doesNotMatch(script,/familyLabel=[^;]*'فرد مستقل'/);
 assert.doesNotMatch(script,/familyLabel=[^;]*'نوع الاشتراك: '/);
