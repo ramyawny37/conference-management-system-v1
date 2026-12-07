@@ -43,3 +43,11 @@ test('accommodation renders family root without replacing guardian semantics',()
   assert.match(accommodation,/رب الأسرة/);
   assert.match(accommodation,/ولي الأمر/);
 });
+
+
+test('accommodation candidate lists expose and search family relationships before assignment',()=>{
+  assert.match(accommodation,/item\.familyRootFullName,item\.guardianFullName/);
+  assert.match(accommodation,/فرد من الأسرة — رب الأسرة:/);
+  assert.match(accommodation,/رب الأسرة: /);
+  assert.match(accommodation,/ولي الأمر: /);
+});
