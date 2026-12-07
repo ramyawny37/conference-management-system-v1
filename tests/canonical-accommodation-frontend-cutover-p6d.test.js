@@ -450,6 +450,6 @@ test('family root name resolves from canonical root participation when projectio
   const family=scriptSource.slice(start,end);
   assert.match(family,/items\.find\(function\(item\)\{return String\(item&&item\.participationId\|\|''\)===rootId;\}\)/);
   assert.match(family,/root&&root\.person&&root\.person\.fullName/);
-  assert.match(scriptSource,/familyReference=item\.guardianParticipationId\?\(item\.guardianFullName\|\|'غير محدد'\):\(rootId\?\(item\.familyRootFullName\|\|root&&root\.person&&root\.person\.fullName\|\|'غير محدد'\):''\)/);
-  assert.match(scriptSource,/familyLabel=isFamilyRoot\?'رب الأسرة':\(familyReference\?'تابع لـ: '\+familyReference:''\)/);
+  assert.match(scriptSource,/function canonicalAccommodationFamilyContext\(item,participations\)/);
+  assert.match(scriptSource,/familyLabel=canonicalAccommodationFamilyContext\(item,draft\.participations\)\.label/);
 });
