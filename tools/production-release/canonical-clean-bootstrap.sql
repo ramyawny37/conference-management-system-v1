@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Uq5PZ4BaKTcLLlnS6BeTp8pi87hJRmX0rtlOc5ABrtdfmlwE2vRSOZfwM5Uih5a
+\restrict spmYyFFJPaMgISPo1UGwMSEkTeAXXGeM1NTeezwMD5GIUjGrUQc86043HeU9ztk
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -907,6 +907,9 @@ begin
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_action','p_target_user_id','p_module_key','p_permission_key','p_resource_type','p_resource_id','p_grant_id','p_revocation_reason']);
     when 'list_my_notifications' then -- list_my_notifications
 perform platform_private.require_exact_jsonb_keys(p_args,array['p_limit']);return platform_private.list_my_notifications(v_session.device_id,(p_args->>'p_limit')::integer);
+when 'mark_my_notification_resource_read' then -- mark_my_notification_resource_read
+perform platform_private.require_exact_jsonb_keys(p_args,array['p_module_key','p_resource_type','p_resource_id']);
+return platform_private.mark_my_notification_resource_read(v_session.device_id,p_args->>'p_module_key',p_args->>'p_resource_type',p_args->>'p_resource_id');
 when 'mark_my_notification_read' then -- mark_my_notification_read
 perform platform_private.require_exact_jsonb_keys(p_args,array['p_notification_event_id']);return platform_private.mark_my_notification_read(v_session.device_id,(p_args->>'p_notification_event_id')::uuid);
 when 'get_notification_push_subscription_state' then -- get_notification_push_subscription_state
@@ -3175,7 +3178,32 @@ end $$;
 CREATE FUNCTION "platform_private"."list_my_notifications"("p_actor_device_id" "uuid", "p_limit" integer) RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
-    AS $$declare ctx jsonb;actor uuid;result jsonb;begin ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';end if;actor:=(ctx->>'user_id')::uuid;if p_limit not between 1 and 100 then raise exception 'PLATFORM_NOTIFICATION_LIMIT_INVALID' using errcode='22023';end if;select coalesce(jsonb_agg(x.payload order by x.created_at desc),'[]'::jsonb)into result from(select r.created_at,jsonb_build_object('id',e.id,'eventType',e.event_type,'moduleKey',e.module_key,'resourceType',e.resource_type,'resourceId',e.resource_id,'scopeType',e.scope_type,'scopeId',e.scope_id,'title',e.title,'body',e.body,'targetUrl',e.target_url,'createdAt',e.created_at,'readAt',r.read_at)payload from platform.notification_recipients r join platform.notification_events e on e.id=r.notification_event_id where r.user_id=actor and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id)order by r.created_at desc limit p_limit)x;return jsonb_build_object('items',result,'unreadCount',(select count(*) from platform.notification_recipients r join platform.notification_events e on e.id=r.notification_event_id where r.user_id=actor and r.read_at is null and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id)));end$$;
+    AS $$
+declare ctx jsonb; actor uuid; result jsonb;
+begin
+  ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;
+  if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then
+    raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';
+  end if;
+  actor:=(ctx->>'user_id')::uuid;
+  if p_limit not between 1 and 100 then raise exception 'PLATFORM_NOTIFICATION_LIMIT_INVALID' using errcode='22023'; end if;
+  select coalesce(jsonb_agg(x.payload order by x.created_at desc),'[]'::jsonb) into result
+  from (
+    select r.created_at,jsonb_build_object(
+      'id',e.id,'eventType',e.event_type,'moduleKey',e.module_key,'resourceType',e.resource_type,'resourceId',e.resource_id,
+      'scopeType',e.scope_type,'scopeId',e.scope_id,'title',e.title,'body',e.body,'targetUrl',e.target_url,'createdAt',e.created_at,'readAt',r.read_at
+    ) payload
+    from platform.notification_recipients r
+    join platform.notification_events e on e.id=r.notification_event_id
+    where r.user_id=actor
+      and r.read_at is null
+      and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id)
+    order by r.created_at desc
+    limit p_limit
+  ) x;
+  return jsonb_build_object('items',result,'unreadCount',jsonb_array_length(result));
+end
+$$;
 
 
 --
@@ -3186,6 +3214,43 @@ CREATE FUNCTION "platform_private"."mark_my_notification_read"("p_actor_device_i
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$declare ctx jsonb;actor uuid;changed integer;begin ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';end if;actor:=(ctx->>'user_id')::uuid;update platform.notification_recipients r set read_at=coalesce(r.read_at,statement_timestamp())from platform.notification_events e where r.notification_event_id=p_notification_event_id and r.user_id=actor and e.id=r.notification_event_id and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id);get diagnostics changed=row_count;return jsonb_build_object('notificationEventId',p_notification_event_id,'read',changed>0);end$$;
+
+
+--
+-- Name: mark_my_notification_resource_read("uuid", "text", "text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."mark_my_notification_resource_read"("p_actor_device_id" "uuid", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare ctx jsonb; actor uuid; changed integer;
+begin
+  ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;
+  if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then
+    raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';
+  end if;
+  actor:=(ctx->>'user_id')::uuid;
+  if coalesce(p_module_key,'') !~ '^[a-z0-9_.-]{1,80}$'
+     or coalesce(p_resource_type,'') !~ '^[a-z0-9_.-]{1,80}$'
+     or nullif(btrim(p_resource_id),'') is null
+     or char_length(p_resource_id)>240 then
+    raise exception 'PLATFORM_NOTIFICATION_RESOURCE_INVALID' using errcode='22023';
+  end if;
+  update platform.notification_recipients r
+  set read_at=statement_timestamp()
+  from platform.notification_events e
+  where r.notification_event_id=e.id
+    and r.user_id=actor
+    and r.read_at is null
+    and e.module_key=p_module_key
+    and e.resource_type=p_resource_type
+    and e.resource_id=p_resource_id
+    and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id);
+  get diagnostics changed=row_count;
+  return jsonb_build_object('moduleKey',p_module_key,'resourceType',p_resource_type,'resourceId',p_resource_id,'read',true,'changedCount',changed);
+end
+$_$;
 
 
 --
@@ -22485,6 +22550,13 @@ REVOKE ALL ON FUNCTION "platform_private"."mark_my_notification_read"("p_actor_d
 
 
 --
+-- Name: FUNCTION "mark_my_notification_resource_read"("p_actor_device_id" "uuid", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."mark_my_notification_resource_read"("p_actor_device_id" "uuid", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "normalize_communication_phone_destination"("p_value" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -24694,4 +24766,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Uq5PZ4BaKTcLLlnS6BeTp8pi87hJRmX0rtlOc5ABrtdfmlwE2vRSOZfwM5Uih5a
+\unrestrict spmYyFFJPaMgISPo1UGwMSEkTeAXXGeM1NTeezwMD5GIUjGrUQc86043HeU9ztk
