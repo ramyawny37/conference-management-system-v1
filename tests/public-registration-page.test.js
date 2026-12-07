@@ -152,8 +152,8 @@ test('tracking page renders only server-projected family financial and accommoda
 test('tracking page identifies the request owner without exposing primary-booking internals',()=>{
   assert.match(js,/<span>رب الأسرة<\/span>/);
   assert.match(js,/x\.role==='primary'/);
-  assert.match(js,/أفراد الطلب/);
-  assert.match(js,/x\.role!=='primary'/);
+  assert.match(js,/أفراد الأسرة/);
+  assert.match(js,/family-member-status/);
   const statusBody=js.slice(js.indexOf('async function showStatus()'),js.indexOf('function trackingKey()'));
   assert.doesNotMatch(statusBody,/رقم الحجز الأساسي/);
   assert.doesNotMatch(statusBody,/المسجل الأساسي/);
