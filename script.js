@@ -2710,6 +2710,15 @@ function canonicalAccommodationBookingPeriodKinds(booking){
 function canonicalAccommodationFamilyGroupKey(item){
   item=item||{};return String(item.familyRootParticipationId||item.participationId||'').trim();
 }
+function canonicalAccommodationFamilyContext(item,participations){
+  item=item||{};participations=participations||[];
+  var participationId=String(item.participationId||'').trim(),rootId=String(item.familyRootParticipationId||'').trim();
+  var root=rootId?participations.find(function(member){return String(member.participationId||'')===rootId;}):null;
+  var isRoot=!rootId&&!!participationId&&participations.some(function(member){return String(member.familyRootParticipationId||'')===participationId;});
+  var isMember=!!rootId||isRoot;
+  var reference=item.guardianParticipationId?(item.guardianFullName||'غير محدد'):(rootId?(item.familyRootFullName||root&&root.person&&root.person.fullName||'غير محدد'):'');
+  return {isFamily:isMember,isRoot:isRoot,rootParticipationId:isRoot?participationId:rootId,rootFullName:isRoot?String(item.person&&item.person.fullName||'').trim():String(item.familyRootFullName||root&&root.person&&root.person.fullName||'').trim(),label:isRoot?'رب الأسرة':(reference?'تابع لـ: '+reference:'')};
+}
 function canonicalAccommodationFamilyMatchesBookingType(item,bookingType,participations){
   if(!bookingType||bookingType==='all')return true;
   var familyKey=canonicalAccommodationFamilyGroupKey(item),members=(participations||[]).filter(function(member){return canonicalAccommodationFamilyGroupKey(member)===familyKey;}),familyBookings=[];
@@ -2725,18 +2734,20 @@ function canonicalAccommodationParticipationMatchesFilters(item,filters,particip
   if(filters.query&&normalizePersonKey(familySearch||[person.fullName,person.phone,person.church,item.familyRootFullName,item.guardianFullName].join(' ')).indexOf(filters.query)<0)return false;
   if(filters.gender&&filters.gender!=='all'&&normalizedGender!==filters.gender)return false;
   if(filters.child==='children'&&!isChild||filters.child==='adults'&&isChild)return false;
+  var familyContext=canonicalAccommodationFamilyContext(item,participations);
+  if(filters.family==='families'&&!familyContext.isFamily||filters.family==='independent'&&familyContext.isFamily)return false;
   if(!canonicalAccommodationFamilyMatchesBookingType(item,filters.bookingType,participations))return false;
   if(filters.period&&filters.period!=='all'&&!bookings.some(function(booking){return canonicalAccommodationBookingPeriodKinds(booking).indexOf(String(filters.period))>=0;}))return false;
   return true;
 }
 function resetCanonicalAccommodationAssignmentFilters(){
-  var values={canonicalAccommodationCategoryFilter:'all',canonicalAccommodationChildFilter:'all',canonicalAccommodationBookingTypeFilter:'all',canonicalAccommodationPeriodFilter:'all'};
+  var values={canonicalAccommodationCategoryFilter:'all',canonicalAccommodationChildFilter:'all',canonicalAccommodationFamilyFilter:'all',canonicalAccommodationBookingTypeFilter:'all',canonicalAccommodationPeriodFilter:'all'};
   Object.keys(values).forEach(function(id){var field=ge(id);if(field)field.value=values[id];});
   var search=ge('canonicalAccommodationAssignmentSearch');if(search)search.value='';
   return renderCanonicalAccommodationAssignmentCandidateList();
 }
 function canonicalAccommodationRoomCandidateFilterState(query){
-  return {query:normalizePersonKey(query||''),gender:ge('canonicalRoomCandidateGenderFilter')&&ge('canonicalRoomCandidateGenderFilter').value||'all',child:ge('canonicalRoomCandidateChildFilter')&&ge('canonicalRoomCandidateChildFilter').value||'all',bookingType:ge('canonicalRoomCandidateBookingTypeFilter')&&ge('canonicalRoomCandidateBookingTypeFilter').value||'all',period:ge('canonicalRoomCandidatePeriodFilter')&&ge('canonicalRoomCandidatePeriodFilter').value||'all'};
+  return {query:normalizePersonKey(query||''),gender:ge('canonicalRoomCandidateGenderFilter')&&ge('canonicalRoomCandidateGenderFilter').value||'all',child:ge('canonicalRoomCandidateChildFilter')&&ge('canonicalRoomCandidateChildFilter').value||'all',family:ge('canonicalRoomCandidateFamilyFilter')&&ge('canonicalRoomCandidateFamilyFilter').value||'all',bookingType:ge('canonicalRoomCandidateBookingTypeFilter')&&ge('canonicalRoomCandidateBookingTypeFilter').value||'all',period:ge('canonicalRoomCandidatePeriodFilter')&&ge('canonicalRoomCandidatePeriodFilter').value||'all'};
 }
 function refreshCanonicalAccommodationRoomCandidateLists(){
   if(!canonicalAccommodationRoomEditorDraft)return false;
@@ -2744,7 +2755,7 @@ function refreshCanonicalAccommodationRoomCandidateLists(){
   return true;
 }
 function resetCanonicalAccommodationRoomCandidateFilters(){
-  ['canonicalRoomCandidateGenderFilter','canonicalRoomCandidateChildFilter','canonicalRoomCandidateBookingTypeFilter','canonicalRoomCandidatePeriodFilter'].forEach(function(id){var field=ge(id);if(field)field.value='all';});
+  ['canonicalRoomCandidateGenderFilter','canonicalRoomCandidateChildFilter','canonicalRoomCandidateFamilyFilter','canonicalRoomCandidateBookingTypeFilter','canonicalRoomCandidatePeriodFilter'].forEach(function(id){var field=ge(id);if(field)field.value='all';});
   return refreshCanonicalAccommodationRoomCandidateLists();
 }
 function populateCanonicalAccommodationRoomCandidateFilters(participations){
@@ -2791,14 +2802,14 @@ function populateCanonicalAccommodationCandidateFilters(){
 function renderCanonicalAccommodationAssignmentCandidateList(){
   var draft=canonicalAccommodationAssignmentDraft,list=ge('canonicalAccommodationAssignmentList'),input=ge('canonicalAccommodationAssignmentSearch');
   if(!draft||!list)return false;
-  var filters={query:normalizePersonKey(input&&input.value||''),gender:ge('canonicalAccommodationCategoryFilter')&&ge('canonicalAccommodationCategoryFilter').value||'all',child:ge('canonicalAccommodationChildFilter')&&ge('canonicalAccommodationChildFilter').value||'all',bookingType:ge('canonicalAccommodationBookingTypeFilter')&&ge('canonicalAccommodationBookingTypeFilter').value||'all',period:ge('canonicalAccommodationPeriodFilter')&&ge('canonicalAccommodationPeriodFilter').value||'all'};list.innerHTML='';
+  var filters={query:normalizePersonKey(input&&input.value||''),gender:ge('canonicalAccommodationCategoryFilter')&&ge('canonicalAccommodationCategoryFilter').value||'all',child:ge('canonicalAccommodationChildFilter')&&ge('canonicalAccommodationChildFilter').value||'all',family:ge('canonicalAccommodationFamilyFilter')&&ge('canonicalAccommodationFamilyFilter').value||'all',bookingType:ge('canonicalAccommodationBookingTypeFilter')&&ge('canonicalAccommodationBookingTypeFilter').value||'all',period:ge('canonicalAccommodationPeriodFilter')&&ge('canonicalAccommodationPeriodFilter').value||'all'};list.innerHTML='';
   var candidates=draft.available||[];
   var shown=0;candidates.forEach(function(item){var person=item.person||{},bookings=item.bookings||[],isChild=!!item.guardianParticipationId,gender=String(person.gender||'').toLowerCase();if(!canonicalAccommodationParticipationMatchesFilters(item,filters,draft.participations))return;
     var selected=String(draft.selectedParticipationId)===String(item.participationId);
     var button=document.createElement('button');button.type='button';button.className='canonical-accommodation-person-option'+(selected?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',selected?'true':'false');
     var icon=document.createElement('span');icon.className='canonical-accommodation-person-icon';icon.setAttribute('aria-hidden','true');icon.textContent=selected?'✓':'●';
     var text=document.createElement('span');text.className='canonical-accommodation-person-text';var name=document.createElement('strong');name.textContent=person.fullName||'';text.appendChild(name);
-    var bookingLabels=bookings.map(function(booking){return booking.bookingTypeNameSnapshot;}).filter(Boolean),familyLabel=item.familyRootParticipationId?'فرد من الأسرة — رب الأسرة: '+(item.familyRootFullName||'غير محدد'):((draft.participations||[]).some(function(member){return String(member.familyRootParticipationId||'')===String(item.participationId||'');})?'رب الأسرة':''),secondary=[familyLabel,person.phone,person.church,isChild?'طفل — ولي الأمر: '+(item.guardianFullName||'غير محدد'):(gender||'الجنس غير محدد'),bookingLabels.length?bookingLabels.join('، '):'بدون نوع اشتراك'].filter(Boolean).join(' • ');if(secondary){var detail=document.createElement('small');detail.textContent=secondary;text.appendChild(detail);}
+    var bookingLabels=bookings.map(function(booking){return booking.bookingTypeNameSnapshot;}).filter(Boolean),familyLabel=canonicalAccommodationFamilyContext(item,draft.participations).label,secondary=[familyLabel,person.phone,person.church,isChild?'طفل — ولي الأمر: '+(item.guardianFullName||'غير محدد'):(gender||'الجنس غير محدد'),bookingLabels.length?bookingLabels.join('، '):'بدون نوع اشتراك'].filter(Boolean).join(' • ');if(secondary){var detail=document.createElement('small');detail.textContent=secondary;text.appendChild(detail);}
     var arrow=document.createElement('span');arrow.className='canonical-accommodation-person-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='‹';
     button.appendChild(icon);button.appendChild(text);button.appendChild(arrow);button.onclick=function(){selectCanonicalAccommodationParticipation(item.participationId);};list.appendChild(button);shown++;
   });
@@ -3271,7 +3282,7 @@ function renderCanonicalAccommodationRoomSlotCandidates(slotKey){
   var available=getCanonicalAccommodationAvailableParticipations(draft.participations,canonicalAccommodationState(),Number(arrivalText),leaveText?Number(leaveText):null);
   var reserved={};Object.keys(draft.slots).forEach(function(key){var selected=draft.slots[key].selectedParticipationId;if(key!==slotKey&&selected)reserved[String(selected)]=true;});
   var query=normalizePersonKey(search.value||''),filters=canonicalAccommodationRoomCandidateFilterState(query);list.innerHTML='';slot.available=available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters,draft.participations);});
-  slot.available.forEach(function(item){var person=item.person||{},button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.className='canonical-room-slot-option';var rootId=String(item.familyRootParticipationId||''),root=(draft.participations||[]).find(function(member){return String(member.participationId||'')===rootId;}),isFamilyRoot=!rootId&&(draft.participations||[]).some(function(member){return String(member.familyRootParticipationId||'')===String(item.participationId||'');}),familyReference=item.guardianParticipationId?(item.guardianFullName||'غير محدد'):(rootId?(item.familyRootFullName||root&&root.person&&root.person.fullName||'غير محدد'):''),familyLabel=isFamilyRoot?'رب الأسرة':(familyReference?'تابع لـ: '+familyReference:'');button.innerHTML='<strong>'+esc(person.fullName||'')+'</strong><small>'+esc([familyLabel,person.phone,person.church].filter(Boolean).join(' • '))+'</small>';button.onclick=function(){selectCanonicalAccommodationRoomSlotParticipation(slotKey,item.participationId);};list.appendChild(button);});
+  slot.available.forEach(function(item){var person=item.person||{},button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.className='canonical-room-slot-option';var familyLabel=canonicalAccommodationFamilyContext(item,draft.participations).label;button.innerHTML='<strong>'+esc(person.fullName||'')+'</strong><small>'+esc([familyLabel,person.phone,person.church].filter(Boolean).join(' • '))+'</small>';button.onclick=function(){selectCanonicalAccommodationRoomSlotParticipation(slotKey,item.participationId);};list.appendChild(button);});
   if(!slot.available.length)list.innerHTML='<div class="ui-state modal-empty-state">لا توجد نتائج</div>';
   list.classList.add('is-open');return slot.available.length;
 }
@@ -3472,7 +3483,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
     var guestsSection=ge('m_guests').closest('.room-guests-section');
     var guestsHeading=guestsSection&&guestsSection.querySelector('.room-modal-section-title');
     guestsSection&&guestsSection.querySelectorAll('.canonical-room-candidate-filters').forEach(function(previous){previous.remove();});
-    var candidateFilters=document.createElement('div');candidateFilters.className='canonical-room-candidate-filters';candidateFilters.setAttribute('aria-label','فلاتر اختيار النزلاء');candidateFilters.innerHTML='<select id="canonicalRoomCandidateGenderFilter" aria-label="فلتر الجنس" onchange="refreshCanonicalAccommodationRoomCandidateLists()"><option value="all">كل الأنواع</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="unspecified">غير محدد</option></select><select id="canonicalRoomCandidateChildFilter" aria-label="فلتر الأطفال" onchange="refreshCanonicalAccommodationRoomCandidateLists()"><option value="all">الكل</option><option value="children">الأطفال</option><option value="adults">البالغون</option></select><select id="canonicalRoomCandidateBookingTypeFilter" aria-label="فلتر نوع الاشتراك" onchange="refreshCanonicalAccommodationRoomCandidateLists()"></select><select id="canonicalRoomCandidatePeriodFilter" aria-label="فلتر فترة الحضور" onchange="refreshCanonicalAccommodationRoomCandidateLists()"></select><button type="button" class="btn btn-gray btn-sm" onclick="resetCanonicalAccommodationRoomCandidateFilters()">إعادة الضبط</button>';
+    var candidateFilters=document.createElement('div');candidateFilters.className='canonical-room-candidate-filters';candidateFilters.setAttribute('aria-label','فلاتر اختيار النزلاء');candidateFilters.innerHTML='<select id="canonicalRoomCandidateGenderFilter" aria-label="فلتر الجنس" onchange="refreshCanonicalAccommodationRoomCandidateLists()"><option value="all">كل الأنواع</option><option value="male">ذكر</option><option value="female">أنثى</option><option value="unspecified">غير محدد</option></select><select id="canonicalRoomCandidateChildFilter" aria-label="فلتر الأطفال" onchange="refreshCanonicalAccommodationRoomCandidateLists()"><option value="all">الكل</option><option value="children">الأطفال</option><option value="adults">البالغون</option></select><select id="canonicalRoomCandidateFamilyFilter" aria-label="فلتر الأسرة" onchange="refreshCanonicalAccommodationRoomCandidateLists()"><option value="all">الكل</option><option value="families">أسرة</option><option value="independent">مستقل</option></select><select id="canonicalRoomCandidateBookingTypeFilter" aria-label="فلتر نوع الاشتراك" onchange="refreshCanonicalAccommodationRoomCandidateLists()"></select><select id="canonicalRoomCandidatePeriodFilter" aria-label="فلتر فترة الحضور" onchange="refreshCanonicalAccommodationRoomCandidateLists()"></select><button type="button" class="btn btn-gray btn-sm" onclick="resetCanonicalAccommodationRoomCandidateFilters()">إعادة الضبط</button>';
     if(guestsSection)guestsSection.insertBefore(candidateFilters,ge('m_guests'));else ge('m_guests').prepend(candidateFilters);
     populateCanonicalAccommodationRoomCandidateFilters(canonicalAccommodationRoomEditorDraft.participations);
     var roomKeyAction=document.createElement('div');
