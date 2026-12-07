@@ -2707,15 +2707,25 @@ function canonicalAccommodationBookingPeriodKinds(booking){
   var dynamic=(booking&&booking.attendancePeriods||[]).map(function(period){return String(period&&period.kind||'').trim();}).filter(Boolean);
   return dynamic.length?dynamic:(booking&&booking.attendanceSegmentsSnapshot||[]).map(function(segment){return String(segment||'').trim();}).filter(Boolean);
 }
-function canonicalAccommodationParticipationMatchesFilters(item,filters){
+function canonicalAccommodationFamilyGroupKey(item){
+  item=item||{};return String(item.familyRootParticipationId||item.participationId||'').trim();
+}
+function canonicalAccommodationFamilyMatchesBookingType(item,bookingType,participations){
+  if(!bookingType||bookingType==='all')return true;
+  var familyKey=canonicalAccommodationFamilyGroupKey(item),members=(participations||[]).filter(function(member){return canonicalAccommodationFamilyGroupKey(member)===familyKey;}),familyBookings=[];
+  members.forEach(function(member){familyBookings=familyBookings.concat(member.bookings||[]);});
+  if(bookingType==='none')return !familyBookings.length;
+  return familyBookings.some(function(booking){return String(booking.bookingTypeId||'')===String(bookingType);});
+}
+function canonicalAccommodationParticipationMatchesFilters(item,filters,participations){
   item=item||{};filters=filters||{};
   var person=item.person||{},bookings=item.bookings||[],isChild=!!item.guardianParticipationId,gender=String(person.gender||'').trim().toLowerCase();
   var normalizedGender=['male','ذكر','m'].indexOf(gender)>=0?'male':['female','أنثى','انثى','f'].indexOf(gender)>=0?'female':'unspecified';
-  if(filters.query&&normalizePersonKey([person.fullName,person.phone,person.church,item.familyRootFullName,item.guardianFullName].join(' ')).indexOf(filters.query)<0)return false;
+  var familyKey=canonicalAccommodationFamilyGroupKey(item),familyMembers=(participations||[]).filter(function(member){return canonicalAccommodationFamilyGroupKey(member)===familyKey;}),familySearch=familyMembers.map(function(member){var p=member.person||{};return [p.fullName,p.phone,p.church,member.familyRootFullName,member.guardianFullName].join(' ');}).join(' ');
+  if(filters.query&&normalizePersonKey(familySearch||[person.fullName,person.phone,person.church,item.familyRootFullName,item.guardianFullName].join(' ')).indexOf(filters.query)<0)return false;
   if(filters.gender&&filters.gender!=='all'&&normalizedGender!==filters.gender)return false;
   if(filters.child==='children'&&!isChild||filters.child==='adults'&&isChild)return false;
-  if(filters.bookingType==='none'&&bookings.length)return false;
-  if(filters.bookingType&&filters.bookingType!=='all'&&filters.bookingType!=='none'&&!bookings.some(function(booking){return String(booking.bookingTypeId||'')===String(filters.bookingType);} ))return false;
+  if(!canonicalAccommodationFamilyMatchesBookingType(item,filters.bookingType,participations))return false;
   if(filters.period&&filters.period!=='all'&&!bookings.some(function(booking){return canonicalAccommodationBookingPeriodKinds(booking).indexOf(String(filters.period))>=0;}))return false;
   return true;
 }
@@ -2783,7 +2793,7 @@ function renderCanonicalAccommodationAssignmentCandidateList(){
   if(!draft||!list)return false;
   var filters={query:normalizePersonKey(input&&input.value||''),gender:ge('canonicalAccommodationCategoryFilter')&&ge('canonicalAccommodationCategoryFilter').value||'all',child:ge('canonicalAccommodationChildFilter')&&ge('canonicalAccommodationChildFilter').value||'all',bookingType:ge('canonicalAccommodationBookingTypeFilter')&&ge('canonicalAccommodationBookingTypeFilter').value||'all',period:ge('canonicalAccommodationPeriodFilter')&&ge('canonicalAccommodationPeriodFilter').value||'all'};list.innerHTML='';
   var candidates=draft.available||[];
-  var shown=0;candidates.forEach(function(item){var person=item.person||{},bookings=item.bookings||[],isChild=!!item.guardianParticipationId,gender=String(person.gender||'').toLowerCase();if(!canonicalAccommodationParticipationMatchesFilters(item,filters))return;
+  var shown=0;candidates.forEach(function(item){var person=item.person||{},bookings=item.bookings||[],isChild=!!item.guardianParticipationId,gender=String(person.gender||'').toLowerCase();if(!canonicalAccommodationParticipationMatchesFilters(item,filters,draft.participations))return;
     var selected=String(draft.selectedParticipationId)===String(item.participationId);
     var button=document.createElement('button');button.type='button';button.className='canonical-accommodation-person-option'+(selected?' selected':'');button.setAttribute('role','option');button.setAttribute('aria-selected',selected?'true':'false');
     var icon=document.createElement('span');icon.className='canonical-accommodation-person-icon';icon.setAttribute('aria-hidden','true');icon.textContent=selected?'✓':'●';
@@ -3232,7 +3242,7 @@ function renderCanonicalAccommodationReplacementCandidates(occupancyId){
   var reserved={};Object.keys(draft.slots).forEach(function(key){var id=draft.slots[key].selectedParticipationId;if(id)reserved[id]=true;});
   Object.keys(draft.stays).forEach(function(id){if(id!==occupancyId&&draft.stays[id].replacementParticipationId)reserved[draft.stays[id].replacementParticipationId]=true;});
   var query=normalizePersonKey(input.value||''),filters=canonicalAccommodationRoomCandidateFilterState(query);list.innerHTML='';
-  available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters);}).forEach(function(item){
+  available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters,draft.participations);}).forEach(function(item){
     var button=document.createElement('button');button.type='button';button.className='canonical-room-slot-option';button.setAttribute('role','option');
     button.innerHTML='<strong>'+esc(item.person&&item.person.fullName||'')+'</strong><small>'+esc([item.person&&item.person.phone,item.person&&item.person.church].filter(Boolean).join(' • '))+'</small>';
     button.onclick=function(){stay.replacementParticipationId=String(item.participationId);stay.replacementLabel=item.person&&item.person.fullName||'';input.value=stay.replacementLabel;list.classList.remove('is-open');};
@@ -3260,7 +3270,7 @@ function renderCanonicalAccommodationRoomSlotCandidates(slotKey){
   if(!/^\d+$/.test(arrivalText)||leaveText&&(!/^\d+$/.test(leaveText)||Number(leaveText)<=Number(arrivalText))){list.innerHTML='<div class="ui-state modal-empty-state">تحقق من فترة الإقامة</div>';list.classList.remove('is-open');return false;}
   var available=getCanonicalAccommodationAvailableParticipations(draft.participations,canonicalAccommodationState(),Number(arrivalText),leaveText?Number(leaveText):null);
   var reserved={};Object.keys(draft.slots).forEach(function(key){var selected=draft.slots[key].selectedParticipationId;if(key!==slotKey&&selected)reserved[String(selected)]=true;});
-  var query=normalizePersonKey(search.value||''),filters=canonicalAccommodationRoomCandidateFilterState(query);list.innerHTML='';slot.available=available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters);});
+  var query=normalizePersonKey(search.value||''),filters=canonicalAccommodationRoomCandidateFilterState(query);list.innerHTML='';slot.available=available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters,draft.participations);});
   slot.available.forEach(function(item){var person=item.person||{},button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.className='canonical-room-slot-option';var rootId=String(item.familyRootParticipationId||''),root=(draft.participations||[]).find(function(member){return String(member.participationId||'')===rootId;}),familyLabel=rootId?'رب الأسرة: '+(item.familyRootFullName||root&&root.person&&root.person.fullName||'غير محدد'):((draft.participations||[]).some(function(member){return String(member.familyRootParticipationId||'')===String(item.participationId||'');})?'رب الأسرة':'');button.innerHTML='<strong>'+esc(person.fullName||'')+'</strong><small>'+esc([familyLabel,item.guardianParticipationId?'ولي الأمر: '+(item.guardianFullName||'غير محدد'):'',person.phone,person.church].filter(Boolean).join(' • '))+'</small>';button.onclick=function(){selectCanonicalAccommodationRoomSlotParticipation(slotKey,item.participationId);};list.appendChild(button);});
   if(!slot.available.length)list.innerHTML='<div class="ui-state modal-empty-state">لا توجد نتائج</div>';
   list.classList.add('is-open');return slot.available.length;
