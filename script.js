@@ -7845,7 +7845,7 @@ function renderHouseTemplatesSettings() {
       if(!(floor.rooms||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد غرف في هذا الدور. استخدم «إضافة غرفة».</div>';
       (floor.rooms||[]).forEach(function(room){
         h+='<article class="house-room-card"><div class="house-room-info"><strong class="house-room-number">غرفة '+esc(room.roomNumber)+'</strong><div class="house-room-beds">أساسية: '+Number(room.baseCapacity||0)+' · إضافية: '+Number(room.extraBedCapacity||0)+'</div>'+(room.notes?'<div class="house-room-notes">📝 '+esc(room.notes)+'</div>':'')+'</div>';
-        h+='<div class="house-room-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')">✏️ تعديل</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات الغرفة" title="المزيد">⋮</summary><div><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')">🗑️ حذف</button></div></details></div></article>';
+        h+='<div class="house-room-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')">✏️ تعديل</button><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')">🗑️ حذف</button></div></article>';
       });
       h+='</div></div></section>';
     });
