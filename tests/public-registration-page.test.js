@@ -150,7 +150,7 @@ test('tracking page renders only server-projected family financial and accommoda
 });
 
 test('tracking page identifies the request owner without exposing primary-booking internals',()=>{
-  assert.match(js,/<span>مقدم الطلب<\/span>/);
+  assert.match(js,/<span>رب الأسرة<\/span>/);
   assert.match(js,/x\.role==='primary'/);
   assert.match(js,/أفراد الطلب/);
   assert.match(js,/x\.role!=='primary'/);
@@ -216,7 +216,7 @@ test('accepted tracking extends the same family request with independently revie
   assert.match(js,/call\('add_family_member'/);
   assert.match(js,/trackingSecret:tracking/);
   assert.match(js,/memberReviewLabel/);
-  assert.match(js,/function statusLabel\(s\)\{return\{submitted:'تم استلام الطلب',under_review:'قيد المراجعة',approved:'تم الحجز',rejected:'تم رفض الطلب',waitlisted:'قائمة انتظار'\}/);assert.doesNotMatch(js,/function statusLabel\(s\)[^\n]*approved:'تم قبول الطلب'/);assert.match(js,/<span>مقدم الطلب<\/span><strong>'\+esc\(primary\.fullName\)/);assert.match(js,/<span>الحالة<\/span><strong>'\+esc\(statusLabel\(s\.state\)\)/);assert.doesNotMatch(js,/طلب التسجيل باسم/);
+  assert.match(js,/function statusLabel\(s\)\{return\{submitted:'تم استلام الطلب',under_review:'قيد المراجعة',approved:'تم الحجز',rejected:'تم رفض الطلب',waitlisted:'قائمة انتظار'\}/);assert.doesNotMatch(js,/function statusLabel\(s\)[^\n]*approved:'تم قبول الطلب'/);assert.match(js,/<span>رب الأسرة<\/span><strong>'\+esc\(primary\.fullName\)/);assert.match(js,/<span>الحالة<\/span><strong>'\+esc\(statusLabel\(s\.state\)\)/);assert.doesNotMatch(js,/طلب التسجيل باسم/);
   assert.match(js,/x\.reviewState==='approved'/);
 });
 
