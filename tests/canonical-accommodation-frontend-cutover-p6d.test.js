@@ -450,5 +450,5 @@ test('family root name resolves from canonical root participation when projectio
   const family=scriptSource.slice(start,end);
   assert.match(family,/items\.find\(function\(item\)\{return String\(item&&item\.participationId\|\|''\)===rootId;\}\)/);
   assert.match(family,/root&&root\.person&&root\.person\.fullName/);
-  assert.match(scriptSource,/familyLabel=rootId\?'رب الأسرة: '/);
+  assert.match(scriptSource,/familyLabel=rootId\?'فرد من الأسرة · رب الأسرة: '/);
 });
