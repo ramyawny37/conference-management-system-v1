@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict SACgUCDmagOXOmOQa6Jup7LrAHcSt75prZqxujgzcB9kKadsadFqVLpYlqLHRKk
+\restrict pf1Duptf3HgM9Mmg85zQe1JorQ1xQpQVtjHxdEWPp8Jq8Agr55E5FwB2AGjGr7X
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -12201,6 +12201,40 @@ $$;
 
 
 --
+-- Name: mark_public_registration_submission_read_after_decision(); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."mark_public_registration_submission_read_after_decision"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if new.decided_by is null
+     or new.state not in ('approved','rejected','waitlisted')
+     or (tg_op='UPDATE' and old.state is not distinct from new.state) then
+    return new;
+  end if;
+
+  update platform.notification_recipients recipient
+  set read_at=coalesce(recipient.read_at,statement_timestamp())
+  from platform.notification_events event
+  where recipient.notification_event_id=event.id
+    and recipient.user_id=new.decided_by
+    and recipient.read_at is null
+    and event.event_type='reservations.public_registration.submitted'
+    and event.module_key='reservations'
+    and event.resource_type='public_registration_request'
+    and event.resource_id=new.id::text
+    and platform_private.notification_user_is_authorized(
+      new.decided_by,event.module_key,event.scope_type,event.scope_id
+    );
+
+  return new;
+end
+$$;
+
+
+--
 -- Name: mutate_scoped("uuid", "text", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
@@ -18579,6 +18613,13 @@ CREATE TRIGGER "reservations_payments_derive_scope_partition" BEFORE INSERT ON "
 
 
 --
+-- Name: public_registration_requests trg_public_registration_submission_read_after_decision; Type: TRIGGER; Schema: reservations; Owner: -
+--
+
+CREATE TRIGGER "trg_public_registration_submission_read_after_decision" AFTER UPDATE OF "state" ON "reservations"."public_registration_requests" FOR EACH ROW WHEN (("old"."state" IS DISTINCT FROM "new"."state")) EXECUTE FUNCTION "reservations_private"."mark_public_registration_submission_read_after_decision"();
+
+
+--
 -- Name: audit_events audit_events_actor_device_authorization_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
 --
 
@@ -24286,6 +24327,13 @@ REVOKE ALL ON FUNCTION "reservations_private"."list_public_registration_requests
 
 
 --
+-- Name: FUNCTION "mark_public_registration_submission_read_after_decision"(); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."mark_public_registration_submission_read_after_decision"() FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "mutate_scoped"("p_device_id" "uuid", "p_operation" "text", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -24786,4 +24834,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict SACgUCDmagOXOmOQa6Jup7LrAHcSt75prZqxujgzcB9kKadsadFqVLpYlqLHRKk
+\unrestrict pf1Duptf3HgM9Mmg85zQe1JorQ1xQpQVtjHxdEWPp8Jq8Agr55E5FwB2AGjGr7X
