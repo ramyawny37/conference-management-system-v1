@@ -7820,9 +7820,10 @@ function renderHouseTemplatesSettings() {
     templates.forEach(function(ht) {
       var active = selected && selected.houseId === ht.houseId;
       var templateRooms=[];(ht.floors||[]).forEach(function(floor){templateRooms=templateRooms.concat(floor.rooms||[]);});
+      var templateBedTotal=templateRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
       h += '<button type="button" class="house-template-list-card'+(active?' selected':'')+'" aria-pressed="'+(active?'true':'false')+'" onclick="selectCanonicalHouse(\'' + ht.houseId + '\')">';
       h += '<strong>' + esc(ht.name || 'بيت غير مسمى') + (ht.isActive?'':' <span class="house-inactive-label">(موقوف)</span>') + '</strong>';
-      h += '<span>إجمالي الغرف: '+templateRooms.length+'</span>';
+      h += '<span>إجمالي الأسرة: '+templateBedTotal+'</span>';
       h += '</button>';
     });
   } else {
