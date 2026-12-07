@@ -84,3 +84,17 @@ test('Device Session protection and actor-device override denial remain intact',
   assert.match(serviceSource,/ACTOR_DEVICE_OVERRIDE_DENIED/);
   assert.doesNotMatch(serviceSource+uiSource,/\.rpc\s*\(|\.from\s*\(/);
 });
+
+
+test('full module access is a canonical bulk grant over existing catalog permissions',()=>{
+  assert.match(uiSource,/data-full-module-grant/);
+  assert.match(uiSource,/function moduleWideGrantablePermissions\(\)/);
+  assert.match(uiSource,/allowedScopeMode==='module'\|\|permission\.allowedScopeMode==='both'/);
+  assert.match(uiSource,/function grantFullModuleAccess\(\)/);
+  assert.match(uiSource,/service\(\)\.foundationMutation\(state\.moduleKey/);
+  assert.match(uiSource,/service\(\)\.catalogMutation\(state\.moduleKey/);
+  assert.match(uiSource,/permissionKey:state\.moduleKey\+'\.module\.access'/);
+  assert.doesNotMatch(uiSource,/module\.full_access|full\.access/);
+  assert.match(uiSource,/الصلاحيات المقيدة بمورد محدد تظل منفصلة/);
+  assert.match(uiSource,/إدارة صلاحيات المستخدمين لا تُمنح تلقائيًا/);
+});
