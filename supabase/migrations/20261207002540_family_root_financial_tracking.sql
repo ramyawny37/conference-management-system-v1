@@ -35,7 +35,7 @@ begin
  if not found then raise exception 'CONFERENCE_FAMILY_ROOT_SAME_CONFERENCE_REQUIRED' using errcode='23503'; end if;
  if v_root.family_root_participation_id is not null then raise exception 'CONFERENCE_FAMILY_ROOT_ONE_LEVEL_REQUIRED' using errcode='23514'; end if;
  return new;
-end $function$
+end $function$;
 
 
 drop trigger if exists conference_participation_family_root_one_level on public.conference_participations;
@@ -67,7 +67,7 @@ begin
   from desired where cp.id=desired.member_participation_id and cp.family_root_participation_id is distinct from desired.family_root_id returning cp.id
  ) select count(*) into v_count from changed;
  return v_count;
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION reservations_private.sync_public_registration_family_member_trigger()
@@ -83,7 +83,7 @@ begin
  select r.event_id,coalesce(new.decided_by,r.decided_by) into v_event_id,v_actor from reservations.public_registration_requests r where r.id=new.request_id;
  if v_event_id is not null and v_actor is not null then perform reservations_private.sync_public_registration_family_participations(v_event_id,v_actor); end if;
  return new;
-end $function$
+end $function$;
 
 
 drop trigger if exists public_registration_family_root_projection on reservations.public_registration_request_members;
@@ -103,7 +103,7 @@ begin
   perform reservations_private.sync_public_registration_family_participations(v_event.id,new.created_by);
  end loop;
  return new;
-end $function$
+end $function$;
 
 
 drop trigger if exists conference_participation_family_projection on public.conference_participations;
@@ -143,7 +143,7 @@ rows as (
  where m.request_id=p_request_id
 )
 select coalesce(jsonb_agg(item order by ordinal,id),'[]'::jsonb) from rows
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION reservations.public_registration_status_family(p_public_id uuid, p_tracking_secret_digest bytea, p_fingerprint_digest bytea)
@@ -166,7 +166,7 @@ begin
   'members',v_members,'familyRoot',coalesce((select x from jsonb_array_elements(v_members)x where (x->>'ordinal')::int=0 limit 1),'{}'::jsonb),
   'familyFinancial',case when v_channel.show_payment_status then jsonb_build_object('price',v_price,'paid',v_paid,'remaining',greatest(v_price-v_paid,0),'overpaid',greatest(v_paid-v_price,0)) end,
   'hasPendingMembers',exists(select 1 from reservations.public_registration_request_members m where m.request_id=v_request_id and m.review_state='pending'));
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION public.list_conference_participations(p_actor_device_id uuid, p_conference_id uuid)
@@ -207,7 +207,7 @@ begin
  ) booking_links on true
  where participation.conference_id=p_conference_id;
  return jsonb_build_object('conferenceId',p_conference_id,'totalCount',v_total,'activeCount',v_active,'apologizedCount',v_apologized,'items',v_items);
-end $function$
+end $function$;
 
 
 CREATE OR REPLACE FUNCTION platform_private.stage_reservations_business_communication(p_operation text, p_operation_id uuid, p_args jsonb, p_result jsonb)
@@ -258,7 +258,7 @@ begin
  select id into v_destination_id from platform.notification_destinations where notification_event_id=v_event_id and destination_kind='phone' and destination=v_phone;
  v_intent_id:=platform_private.create_staged_communication_intent(v_event_id,v_booking.event_id,v_source_type,v_booking.id::text,(v_snapshot->>'revision')::bigint,v_snapshot->>'fingerprint',p_operation_id::text,v_destination_id,v_phone,'whatsapp',v_purpose,v_draft);
  return v_intent_id;
-end $function$
+end $function$;
 
 
 do $$ declare r record; begin
