@@ -28,5 +28,6 @@ console.log('canonical room mobile input UX boundary tests passed');
 assert.match(script,/function canonicalAccommodationFamilyGroupKey\(item\)/);
 assert.match(script,/function canonicalAccommodationFamilyMatchesBookingType\(item,bookingType,participations\)/);
 assert.match(script,/familySearch=familyMembers\.map/);
-assert.match(script,/فرد من الأسرة · رب الأسرة:/);
-assert.match(script,/نوع الاشتراك: /);
+assert.match(script,/familyLabel=isFamilyRoot\?'رب الأسرة':\(familyReference\?'تابع لـ: '\+familyReference:''\)/);
+assert.doesNotMatch(script,/familyLabel=[^;]*'فرد مستقل'/);
+assert.doesNotMatch(script,/familyLabel=[^;]*'نوع الاشتراك: '/);
