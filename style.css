@@ -1470,3 +1470,20 @@ tr:nth-child(even) td{background:#F7FBFF}
  #roomModal.canonical-room-readonly .canonical-room-slot-option{min-height:58px;padding:8px 10px;gap:4px}
  #roomModal.canonical-room-readonly .canonical-room-slot-option small{font-size:11px;line-height:1.45;white-space:normal}
 }
+
+/* Conference house capacity/detail compact presentation */
+.house-floor-summary{display:flex;min-width:0;flex:1 1 auto;align-items:center;gap:8px}
+.house-floor-bed-total{flex:0 0 auto;color:var(--platform-text-muted,#667b8d);font-size:10px;font-weight:700;white-space:nowrap}
+.house-room-notes{margin-top:5px;color:var(--platform-text,#173b5b);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.house-room-actions{justify-content:flex-start}
+.house-room-actions>.btn{flex:0 0 auto;min-width:auto;padding-inline:10px}
+.house-room-actions .house-more-actions>summary{min-height:30px}
+.house-bed-total{margin-top:8px;padding:9px 11px;border:1px solid var(--platform-border,#dfe8f0);border-radius:9px;background:var(--platform-surface-soft,#f7fafc);color:var(--platform-text,#17324d);font-size:11px;font-weight:700}
+.house-bed-total strong{font-size:14px}
+@media(max-width:470px){
+  .house-floor-summary{align-items:flex-start;flex-direction:column;gap:1px}
+  .house-floor-bed-total{padding-inline:7px}
+  .house-room-card{min-height:0}
+  .house-room-actions{justify-content:flex-start}
+  .house-room-actions>.btn{flex:0 0 auto;width:auto;min-width:82px}
+}
