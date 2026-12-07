@@ -3183,7 +3183,7 @@ function canonicalAccommodationGuardianParticipationId(occupancy){
 }
 
 function canonicalAccommodationFamilyContext(occupancy){
-  var current=typeof getCurrentConference==='function'&&getCurrentConference(),integration=window.PlatformIntegration,participationId=String(occupancy&&occupancy.participationId||'').trim();
+  var current=typeof getCurrentConference==='function'&&getCurrentConference(),integration=typeof window!=='undefined'&&window.PlatformIntegration,participationId=String(occupancy&&occupancy.participationId||'').trim();
   if(!current||!integration||typeof integration.getConferenceParticipationState!=='function'||!participationId)return{isRoot:false,rootParticipationId:'',rootFullName:''};
   var state=integration.getConferenceParticipationState(current.id),items=state&&state.items||[],participation=items.find(function(item){return String(item&&item.participationId||'')===participationId;});
   if(!participation)return{isRoot:false,rootParticipationId:'',rootFullName:''};
