@@ -24,3 +24,9 @@ assert.doesNotMatch(index,/partialTransferModal|onclick="addCI\(\)"/);
 assert.match(index,/width=device-width,initial-scale=1\.0/);
 assert.doesNotMatch(index,/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i);
 console.log('canonical room mobile input UX boundary tests passed');
+
+assert.match(script,/function canonicalAccommodationFamilyGroupKey\(item\)/);
+assert.match(script,/function canonicalAccommodationFamilyMatchesBookingType\(item,bookingType,participations\)/);
+assert.match(script,/familySearch=familyMembers\.map/);
+assert.match(script,/فرد من الأسرة · رب الأسرة:/);
+assert.match(script,/نوع الاشتراك: /);
