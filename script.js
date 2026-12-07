@@ -4089,8 +4089,16 @@ function setAllActiveRoomsForHouse(checked){
 }
 
 function closeRM(){
-  ge('roomModal').style.display='none';
+  var modal=ge('roomModal');
+  if(modal)modal.style.display='none';
   resetCanonicalAccommodationRoomDetails();
+  // Closing the room editor returns to the accommodation workspace origin.
+  // Do not preserve the modal/body scroll position from the long room editor.
+  requestAnimationFrame(function(){
+    var workspace=ge('conferenceWorkspace')||ge('applicationBody');
+    if(workspace&&typeof workspace.scrollTo==='function')workspace.scrollTo({top:0,left:0,behavior:'instant'});
+    if(typeof window.scrollTo==='function')window.scrollTo({top:0,left:0,behavior:'instant'});
+  });
 }
 // ═══════════════════════════════════════════════════════
 // TAB 1: TRANSPORTS
