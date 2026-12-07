@@ -433,3 +433,22 @@ test('canonical accommodation exposes family root separately from guardian',()=>
   assert.ok(scriptSource.includes('رب الأسرة'));
   assert.ok(scriptSource.includes('ولي الأمر'));
 });
+
+
+test('conference activation resets inherited page scroll after rendering',()=>{
+  const start=scriptSource.indexOf('function activatePersistedConferenceById(');
+  const end=scriptSource.indexOf('function downloadFullApplicationBackup(',start);
+  const activation=scriptSource.slice(start,end);
+  assert.match(activation,/requestAnimationFrame\(function\(\)/);
+  assert.match(activation,/workspace\.scrollTo\(\{top:0,left:0,behavior:'instant'\}\)/);
+  assert.match(activation,/window\.scrollTo\(\{top:0,left:0,behavior:'instant'\}\)/);
+});
+
+test('family root name resolves from canonical root participation when projection label is absent',()=>{
+  const start=scriptSource.indexOf('function canonicalAccommodationFamilyContext(');
+  const end=scriptSource.indexOf('function renderCanonicalAccommodationDetailOccupant(',start);
+  const family=scriptSource.slice(start,end);
+  assert.match(family,/items\.find\(function\(item\)\{return String\(item&&item\.participationId\|\|''\)===rootId;\}\)/);
+  assert.match(family,/root&&root\.person&&root\.person\.fullName/);
+  assert.match(scriptSource,/familyLabel=rootId\?'رب الأسرة: '/);
+});
