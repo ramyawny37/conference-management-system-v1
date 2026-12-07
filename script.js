@@ -583,6 +583,11 @@ function activatePersistedConferenceById(id,options){
       if(!switchTab(conferenceRoute.tabId,{preserveRoute:true}))switchTab(0);
     }else if(!switchTab(currentTab))switchTab(0);
   });
+  requestAnimationFrame(function(){
+    var workspace=ge('conferenceWorkspace')||ge('applicationBody');
+    if(workspace&&typeof workspace.scrollTo==='function')workspace.scrollTo({top:0,left:0,behavior:'instant'});
+    if(typeof window.scrollTo==='function')window.scrollTo({top:0,left:0,behavior:'instant'});
+  });
   persistConferenceSelectionPreference(current.id);
   traceMemberActivation('activation_return','completed',null);
   return true;
@@ -3188,7 +3193,10 @@ function canonicalAccommodationFamilyContext(occupancy){
   var state=integration.getConferenceParticipationState(current.id),items=state&&state.items||[],participation=items.find(function(item){return String(item&&item.participationId||'')===participationId;});
   if(!participation)return{isRoot:false,rootParticipationId:'',rootFullName:''};
   var rootId=String(participation.familyRootParticipationId||'').trim();
-  if(rootId)return{isRoot:false,rootParticipationId:rootId,rootFullName:String(participation.familyRootFullName||'').trim()};
+  if(rootId){
+    var root=items.find(function(item){return String(item&&item.participationId||'')===rootId;});
+    return{isRoot:false,rootParticipationId:rootId,rootFullName:String(participation.familyRootFullName||root&&root.person&&root.person.fullName||'').trim()};
+  }
   var isRoot=items.some(function(item){return String(item&&item.familyRootParticipationId||'').trim()===participationId;});
   return{isRoot:isRoot,rootParticipationId:isRoot?participationId:'',rootFullName:isRoot?String(participation.person&&participation.person.fullName||'').trim():''};
 }
@@ -3253,7 +3261,7 @@ function renderCanonicalAccommodationRoomSlotCandidates(slotKey){
   var available=getCanonicalAccommodationAvailableParticipations(draft.participations,canonicalAccommodationState(),Number(arrivalText),leaveText?Number(leaveText):null);
   var reserved={};Object.keys(draft.slots).forEach(function(key){var selected=draft.slots[key].selectedParticipationId;if(key!==slotKey&&selected)reserved[String(selected)]=true;});
   var query=normalizePersonKey(search.value||''),filters=canonicalAccommodationRoomCandidateFilterState(query);list.innerHTML='';slot.available=available.filter(function(item){return !reserved[String(item.participationId)]&&canonicalAccommodationParticipationMatchesFilters(item,filters);});
-  slot.available.forEach(function(item){var person=item.person||{},button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.className='canonical-room-slot-option';var familyLabel=item.familyRootParticipationId?'رب الأسرة: '+(item.familyRootFullName||'غير محدد'):((draft.participations||[]).some(function(member){return String(member.familyRootParticipationId||'')===String(item.participationId||'');})?'رب الأسرة':'');button.innerHTML='<strong>'+esc(person.fullName||'')+'</strong><small>'+esc([familyLabel,item.guardianParticipationId?'ولي الأمر: '+(item.guardianFullName||'غير محدد'):'',person.phone,person.church].filter(Boolean).join(' • '))+'</small>';button.onclick=function(){selectCanonicalAccommodationRoomSlotParticipation(slotKey,item.participationId);};list.appendChild(button);});
+  slot.available.forEach(function(item){var person=item.person||{},button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.className='canonical-room-slot-option';var rootId=String(item.familyRootParticipationId||''),root=(draft.participations||[]).find(function(member){return String(member.participationId||'')===rootId;}),familyLabel=rootId?'رب الأسرة: '+(item.familyRootFullName||root&&root.person&&root.person.fullName||'غير محدد'):((draft.participations||[]).some(function(member){return String(member.familyRootParticipationId||'')===String(item.participationId||'');})?'رب الأسرة':'');button.innerHTML='<strong>'+esc(person.fullName||'')+'</strong><small>'+esc([familyLabel,item.guardianParticipationId?'ولي الأمر: '+(item.guardianFullName||'غير محدد'):'',person.phone,person.church].filter(Boolean).join(' • '))+'</small>';button.onclick=function(){selectCanonicalAccommodationRoomSlotParticipation(slotKey,item.participationId);};list.appendChild(button);});
   if(!slot.available.length)list.innerHTML='<div class="ui-state modal-empty-state">لا توجد نتائج</div>';
   list.classList.add('is-open');return slot.available.length;
 }
