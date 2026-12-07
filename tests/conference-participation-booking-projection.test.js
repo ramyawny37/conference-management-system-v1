@@ -169,13 +169,13 @@ test('disposable PostgreSQL proves multiple bookings, no-booking participants, l
 
 
 test('accommodation family identity has one canonical UI contract across assignment and room pickers',()=>{
-  assert.match(script,/function canonicalAccommodationFamilyContext\(item,participations\)/);
+  assert.match(script,/function canonicalAccommodationParticipationFamilyContext\(item,participations\)/);
   assert.match(script,/filters\.family==='families'/);
   assert.match(index,/id="canonicalAccommodationFamilyFilter"/);
   assert.match(script,/id="canonicalRoomCandidateFamilyFilter"/);
   const assignment=functionSource(script,'renderCanonicalAccommodationAssignmentCandidateList');
   const room=functionSource(script,'renderCanonicalAccommodationRoomSlotCandidates');
-  assert.match(assignment,/canonicalAccommodationFamilyContext\(item,draft\.participations\)\.label/);
-  assert.match(room,/canonicalAccommodationFamilyContext\(item,draft\.participations\)\.label/);
+  assert.match(assignment,/canonicalAccommodationParticipationFamilyContext\(item,draft\.participations\)\.label/);
+  assert.match(room,/canonicalAccommodationParticipationFamilyContext\(item,draft\.participations\)\.label/);
   assert.doesNotMatch(assignment,/فرد من الأسرة — رب الأسرة:/);
 });
