@@ -4,6 +4,8 @@ assert.match(script,/house-floor-bed-total[^\n]*إجمالي الأسرة:/,'flo
 assert.match(script,/Number\(room\.baseCapacity\|\|0\)\+Number\(room\.extraBedCapacity\|\|0\)/,'floor total must use canonical base and extra capacities');
 assert.match(script,/house-room-notes[^\n]*room\.notes/,'room notes must be visible on room cards');
 assert.match(script,/house-bed-total[^\n]*إجمالي أسرة البيت:/,'house bed total must be rendered');
-assert.match(css,/\.house-room-actions>\.btn\{flex:0 0 auto/,'room edit action must stay compact');
+assert.match(css,/\.house-room-actions>\.btn\{flex:0 0 auto/,'room actions must stay compact');
+assert.match(script,/house-room-actions[^\n]*editCanonicalHouseRoom[^\n]*deleteCanonicalHouseRoom/,'room edit and delete actions must be exposed side by side');
+assert.doesNotMatch(script,/house-room-actions[^\n]*house-more-actions[^\n]*deleteCanonicalHouseRoom/,'room delete must not remain hidden in the overflow menu');
 assert.match(css,/@media\(max-width:470px\)[\s\S]*\.house-room-actions>\.btn\{flex:0 0 auto;width:auto;min-width:82px\}/,'mobile room actions must stay compact');
 console.log('conference house capacity details guard: PASS');
