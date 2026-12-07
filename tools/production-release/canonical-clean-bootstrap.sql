@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict pf1Duptf3HgM9Mmg85zQe1JorQ1xQpQVtjHxdEWPp8Jq8Agr55E5FwB2AGjGr7X
+\restrict CIvTqWHZ7UgA1dcZVmpWB4BZGCSfD2UhAZRuSLdbfMxFwy4YYui3rorRMvliuWD
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -10747,6 +10747,56 @@ end $$;
 
 
 --
+-- Name: apply_public_registration_existing_person_choice("uuid", "uuid", "uuid", "uuid", bigint, "jsonb", boolean, "uuid"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."apply_public_registration_existing_person_choice"("p_device_id" "uuid", "p_actor" "uuid", "p_event_id" "uuid", "p_person_id" "uuid", "p_expected_revision" bigint, "p_profile" "jsonb", "p_update_canonical" boolean, "p_operation_id" "uuid") RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_person platform.people%rowtype;
+  v_diff boolean;
+begin
+  select * into v_person from platform.people where id=p_person_id for update;
+  if not found then raise exception 'PLATFORM_PERSON_NOT_FOUND' using errcode='23503'; end if;
+  if v_person.revision<>p_expected_revision then raise exception 'PUBLIC_REGISTRATION_PERSON_CANDIDATE_STALE' using errcode='40001'; end if;
+
+  v_diff :=
+    coalesce(btrim(v_person.full_name),'') is distinct from coalesce(btrim(p_profile->>'fullName'),'') or
+    coalesce(btrim(v_person.phone),'') is distinct from coalesce(btrim(p_profile->>'phone'),'') or
+    coalesce(v_person.gender,'') is distinct from coalesce(p_profile->>'gender','') or
+    coalesce(v_person.date_of_birth::text,'') is distinct from coalesce(p_profile->>'dateOfBirth','') or
+    coalesce(btrim(v_person.church),'') is distinct from coalesce(btrim(p_profile->>'church'),'') or
+    coalesce(btrim(v_person.governorate),'') is distinct from coalesce(btrim(p_profile->>'governorate'),'') or
+    coalesce(btrim(v_person.city_or_village),'') is distinct from coalesce(btrim(p_profile->>'cityOrVillage'),'') or
+    coalesce(btrim(v_person.service_sector),'') is distinct from coalesce(btrim(p_profile->>'serviceSector'),'') or
+    coalesce(btrim(v_person.service_sector_other),'') is distinct from coalesce(btrim(p_profile->>'serviceSectorOther'),'');
+
+  if v_diff and p_update_canonical is null then
+    raise exception 'PUBLIC_REGISTRATION_PERSON_UPDATE_DECISION_REQUIRED' using errcode='22023';
+  end if;
+
+  if v_diff and p_update_canonical then
+    perform public.require_effective_module_permission(p_device_id,'reservations','reservations.people.manage',null,null);
+    perform platform_private.update_canonical_person(
+      p_device_id,p_actor,p_person_id,p_expected_revision,
+      jsonb_build_object(
+        'fullName',p_profile->>'fullName','phone',p_profile->>'phone',
+        'gender',p_profile->>'gender','dateOfBirth',p_profile->>'dateOfBirth',
+        'church',p_profile->>'church','governorate',p_profile->>'governorate',
+        'cityOrVillage',p_profile->>'cityOrVillage','serviceSector',p_profile->>'serviceSector',
+        'serviceSectorOther',p_profile->>'serviceSectorOther'
+      ),
+      p_operation_id,'reservations','reservations.people.manage',jsonb_build_object('eventId',p_event_id,'source','public_registration_request')
+    );
+  end if;
+  return v_diff;
+end
+$$;
+
+
+--
 -- Name: approve_public_registration_member("uuid", "uuid", "uuid", "uuid", "text", "uuid", "text"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
@@ -11327,30 +11377,64 @@ CREATE FUNCTION "reservations_private"."decide_public_registration_family_reques
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare r reservations.public_registration_requests%rowtype;pm reservations.public_registration_request_members%rowtype;m reservations.public_registration_request_members%rowtype;res jsonb;choice text;pid uuid;result jsonb;primary_result jsonb;child_operation uuid;
+declare
+ r reservations.public_registration_requests%rowtype;
+ pm reservations.public_registration_request_members%rowtype;
+ m reservations.public_registration_request_members%rowtype;
+ res jsonb; choice text; pid uuid; result jsonb; primary_result jsonb; child_operation uuid;
+ ctx jsonb; actor uuid; candidate jsonb; update_canonical boolean;
 begin
- select * into r from reservations.public_registration_requests where id=p_request_id for update;if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002';end if;
+ select * into r from reservations.public_registration_requests where id=p_request_id for update;
+ if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002';end if;
+ ctx:=reservations_private.resolve_event_scope(p_device_id,r.event_id,'reservations.booking.create');
+ actor:=(ctx->>'actorUserId')::uuid;
+
  if p_decision in('reject','waitlist')then
   result:=reservations_private.decide_public_registration_request(p_device_id,p_operation_id,p_request_id,p_expected_revision,p_decision,null,p_reason);
   update reservations.public_registration_request_members set review_state=case when p_decision='reject'then'rejected'else'waitlisted'end,decided_at=statement_timestamp(),decision_reason=nullif(btrim(coalesce(p_reason,'')),'') where request_id=r.id and review_state='pending';
   return result||jsonb_build_object('members',reservations_private.public_registration_members_json(r.id));
  end if;
  if p_decision<>'approve'or jsonb_typeof(p_resolutions)<>'object'then raise exception 'PUBLIC_REGISTRATION_FAMILY_DECISION_INVALID' using errcode='22023';end if;
+
  select * into pm from reservations.public_registration_request_members where request_id=r.id and ordinal=0 for update;
- res:=p_resolutions->pm.member_key::text;choice:=res->>'decision';pid:=nullif(res->>'personId','')::uuid;
+ res:=p_resolutions->pm.member_key::text; choice:=res->>'decision'; pid:=nullif(res->>'personId','')::uuid;
  if choice is null or choice not in('existing','new')or(choice='existing'and pid is null)or(choice='new'and pid is not null)then raise exception 'PUBLIC_REGISTRATION_MEMBER_RESOLUTION_REQUIRED' using errcode='22023';end if;
+ if choice='existing' then
+   select c into candidate from jsonb_array_elements(reservations_private.public_registration_identity_candidates(r.event_id,pm.full_name,pm.phone,10)) c where c->>'personId'=pid::text and coalesce((c->>'hasEventBooking')::boolean,false)=false;
+   if candidate is null then raise exception 'PUBLIC_REGISTRATION_PERSON_CANDIDATE_STALE' using errcode='40001'; end if;
+   update_canonical:=case when res ? 'updateCanonical' then (res->>'updateCanonical')::boolean else null end;
+   perform reservations_private.apply_public_registration_existing_person_choice(
+     p_device_id,actor,r.event_id,pid,(candidate->>'revision')::bigint,
+     jsonb_build_object('fullName',pm.full_name,'phone',pm.phone,'gender',pm.gender,'dateOfBirth',pm.date_of_birth,'church',pm.church,'governorate',pm.governorate,'cityOrVillage',pm.city_or_village,'serviceSector',pm.service_sector,'serviceSectorOther',pm.service_sector_other),
+     update_canonical,p_operation_id
+   );
+ end if;
+
  primary_result:=reservations_private.decide_public_registration_request(p_device_id,p_operation_id,p_request_id,p_expected_revision,case when choice='existing'then'approve_existing'else'approve_new'end,pid,p_reason);
- select resolved_person_id,booking_id into pid,child_operation from reservations.public_registration_requests where id=r.id;
+ select resolved_person_id into pid from reservations.public_registration_requests where id=r.id;
  update reservations.public_registration_request_members set resolved_person_id=pid,booking_id=(select booking_id from reservations.public_registration_requests where id=r.id),review_state='approved',decided_at=statement_timestamp(),decision_operation_id=p_operation_id where id=pm.id;
+
  for m in select * from reservations.public_registration_request_members where request_id=r.id and ordinal>0 and review_state in('pending','waitlisted') order by case role when 'adult' then 0 when 'child_paid' then 1 when 'child_dependent' then 2 else 3 end,ordinal for update loop
-  res:=p_resolutions->m.member_key::text;choice:=res->>'decision';pid:=nullif(res->>'personId','')::uuid;
+  res:=p_resolutions->m.member_key::text; choice:=res->>'decision'; pid:=nullif(res->>'personId','')::uuid;
   if choice is null or choice not in('existing','new')or(choice='existing'and pid is null)or(choice='new'and pid is not null)then raise exception 'PUBLIC_REGISTRATION_MEMBER_RESOLUTION_REQUIRED' using errcode='22023';end if;
   child_operation:=extensions.uuid_generate_v5(p_operation_id,m.member_key::text);
+  if choice='existing' then
+    select c into candidate from jsonb_array_elements(reservations_private.public_registration_identity_candidates(r.event_id,m.full_name,m.phone,10)) c where c->>'personId'=pid::text and coalesce((c->>'hasEventBooking')::boolean,false)=false;
+    if candidate is null then raise exception 'PUBLIC_REGISTRATION_PERSON_CANDIDATE_STALE' using errcode='40001'; end if;
+    update_canonical:=case when res ? 'updateCanonical' then (res->>'updateCanonical')::boolean else null end;
+    perform reservations_private.apply_public_registration_existing_person_choice(
+      p_device_id,actor,r.event_id,pid,(candidate->>'revision')::bigint,
+      jsonb_build_object('fullName',m.full_name,'phone',m.phone,'gender',m.gender,'dateOfBirth',m.date_of_birth,'church',m.church,'governorate',m.governorate,'cityOrVillage',m.city_or_village,'serviceSector',m.service_sector,'serviceSectorOther',m.service_sector_other),
+      update_canonical,child_operation
+    );
+  end if;
   perform reservations_private.approve_public_registration_member(p_device_id,child_operation,r.id,m.member_key,choice,pid,p_reason);
  end loop;
  result:=primary_result||jsonb_build_object('members',reservations_private.public_registration_members_json(r.id));
- update reservations.public_registration_requests set decision_result=result where id=r.id;return result;
-end $$;
+ update reservations.public_registration_requests set decision_result=result where id=r.id;
+ return result;
+end
+$$;
 
 
 --
@@ -12720,7 +12804,46 @@ begin
  elsif p_operation='list_booking_payments' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_booking_id']); select coalesce(jsonb_agg(to_jsonb(z) order by z.payment_date desc,z.id),'[]') into v_result from reservations.payments z where z.booking_id=v_booking_id and z.scope_partition_id=v_partition;
  elsif p_operation='list_attendance' then perform platform_private.require_exact_jsonb_keys(p_args,case when v_conference_id is not null then array['p_conference_id','p_event_id','p_limit'] else array['p_event_id','p_limit'] end); if v_limit<1 or v_limit>5000 then raise exception 'RESERVATIONS_READ_ARGUMENTS_INVALID' using errcode='22023'; end if; select coalesce(jsonb_agg(to_jsonb(x) order by x.full_name,x.booking_id,x.segment),'[]') into v_result from (select a.*,p.full_name,b.booking_number from reservations.attendance_records a join reservations.bookings_operational b on b.id=a.booking_id and b.scope_partition_id=a.scope_partition_id join reservations.participants_canonical p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and b.event_id=v_event_id and b.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) limit v_limit) x;
  elsif p_operation='get_operational_state' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_booking_id']); select to_jsonb(o)||jsonb_build_object('booking',to_jsonb(b),'participant',to_jsonb(p),'totalPaid',coalesce((select sum(z.amount) from reservations.payments z where z.booking_id=b.id and z.scope_partition_id=b.scope_partition_id and z.status='active'),0)) into v_result from reservations.operational_reviews o join reservations.bookings_operational b on b.id=o.booking_id and b.scope_partition_id=o.scope_partition_id join reservations.participants_canonical p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id where o.booking_id=v_booking_id and o.scope_partition_id=v_partition;
- elsif p_operation='get_booking_accommodation' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_booking_id']); if v_context->>'scopeType'='standalone' then return reservations_private.standalone_accommodation_not_applicable(v_booking_id); end if; return (select jsonb_strip_nulls(jsonb_build_object('bookingId',b.id,'conferenceId',e.conference_id,'conferencePersonId',p.person_id,'conferenceParticipationId',cp.id,'linked',cp.id is not null,'readyForAccommodation',cp.id is not null,'accommodated',o.id is not null,'roomId',r.id,'roomNumber',r.room_number,'houseLabel',h.name,'floorLabel',f.name)) from reservations.bookings_operational b join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id join reservations.participants_canonical p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id left join public.conference_participations cp on cp.conference_id=e.conference_id and cp.person_id=p.person_id left join lateral(select x.id,x.room_id from public.conference_accommodation_occupancies x where x.conference_id=e.conference_id and x.participation_id=cp.id order by x.arrival_day desc,x.id limit 1)o on true left join public.conference_accommodation_rooms r on r.id=o.room_id left join public.conference_accommodation_floors f on f.id=r.floor_id left join public.conference_accommodation_houses h on h.id=f.house_id where b.id=v_booking_id);
+ 
+ elsif p_operation='get_booking_accommodation' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['p_booking_id']);
+  if v_context->>'scopeType'='standalone' then
+   return reservations_private.standalone_accommodation_not_applicable(v_booking_id);
+  end if;
+  return (
+   select jsonb_strip_nulls(jsonb_build_object(
+    'bookingId',b.id,'conferenceId',e.conference_id,
+    'conferencePersonId',p.person_id,'conferenceParticipationId',cp.id,
+    'linked',cp.id is not null,'readyForAccommodation',cp.id is not null,
+    'accommodated',o.id is not null,'roomId',r.id,
+    'roomNumber',r.room_number,'houseLabel',h.name,'floorLabel',f.name,
+    'occupancyId',o.id,'occupancyRevision',o.revision,'arrivedAt',o.arrived_at,
+    'roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,
+    'keyHolderOccupancyId',ra.key_holder_occupancy_id,'keyDeliveredAt',ra.key_delivered_at,
+    'keyHolderName',khp.full_name,
+    'guardianParticipationId',cp.guardian_participation_id,
+    'keyHolderEligible',cp.id is not null and cp.guardian_participation_id is null
+   ))
+   from reservations.bookings b
+   join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id
+   join reservations.participants p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id
+   left join public.conference_participations cp on cp.conference_id=e.conference_id and cp.person_id=p.person_id
+   left join lateral (
+    select x.id,x.room_id,x.revision,x.arrived_at,x.participation_id from public.conference_accommodation_occupancies x
+    where x.conference_id=e.conference_id and x.participation_id=cp.id
+      and x.arrival_day<=platform_private.conference_operational_day(e.conference_id)
+      and coalesce(x.leave_day,platform_private.conference_accommodation_duration(e.conference_id)+1)>platform_private.conference_operational_day(e.conference_id)
+    order by x.arrival_day desc,x.id limit 1
+   ) o on true
+   left join public.conference_accommodation_rooms r on r.id=o.room_id
+   left join public.conference_accommodation_floors f on f.id=r.floor_id
+   left join public.conference_accommodation_houses h on h.id=f.house_id
+   left join public.conference_room_assignments ra on ra.conference_id=e.conference_id and ra.room_id=r.id
+   left join public.conference_accommodation_occupancies kho on kho.id=ra.key_holder_occupancy_id
+   left join public.conference_participations khcp on khcp.id=kho.participation_id
+   left join platform.people khp on khp.id=khcp.person_id
+   where b.id=v_booking_id
+  );
  elsif p_operation='get_dashboard_summary' then perform platform_private.require_exact_jsonb_keys(p_args,case when p_args ? 'p_event_id' and not p_args ? 'p_conference_id' then array['p_event_id'] when p_args ? 'p_conference_id' and not p_args ? 'p_event_id' then array['p_conference_id'] else array['__invalid__'] end); return jsonb_build_object('events',(select count(*) from reservations.events e where (v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)),'bookings',(select count(*) from reservations.bookings_operational b join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id))),'bookingValue',(select coalesce(sum(b.price_snapshot),0) from reservations.bookings_operational b join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id))),'collected',(select coalesce(sum(z.amount),0) from reservations.payments z join reservations.bookings_operational b on b.id=z.booking_id and b.scope_partition_id=z.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where z.status='active' and b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id))));
  elsif p_operation='get_report_source_data' then perform platform_private.require_exact_jsonb_keys(p_args,case when v_conference_id is not null then array['p_conference_id','p_event_id','p_limit'] else array['p_event_id','p_limit'] end); if v_limit<1 or v_limit>5000 then raise exception 'RESERVATIONS_READ_ARGUMENTS_INVALID' using errcode='22023'; end if; return jsonb_build_object('events',(select coalesce(jsonb_agg(to_jsonb(x) order by x.start_date,x.id),'[]') from (select e.* from reservations.events e where (v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id) order by e.start_date,e.id limit v_limit)x),'periods',(select coalesce(jsonb_agg(to_jsonb(x) order by x.display_order,x.id),'[]') from (select p.* from reservations.event_periods p join reservations.events e on e.id=p.event_id and e.scope_partition_id=p.scope_partition_id where (v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id) order by p.display_order,p.id limit v_limit)x),'bookingTypes',(select coalesce(jsonb_agg(to_jsonb(x) order by x.display_order,x.id),'[]') from (select t.* from reservations.booking_types t join reservations.events e on e.id=t.event_id and e.scope_partition_id=t.scope_partition_id where (v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id) order by t.display_order,t.id limit v_limit)x),'participants',(select coalesce(jsonb_agg(to_jsonb(x) order by x.full_name,x.id),'[]') from (select distinct p.* from reservations.participants_canonical p join reservations.bookings_operational b on b.participant_id=p.id and b.scope_partition_id=p.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) order by p.full_name,p.id limit v_limit)x),'bookings',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at,x.id),'[]') from (select b.* from reservations.bookings_operational b join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) order by b.created_at,b.id limit v_limit)x),'payments',(select coalesce(jsonb_agg(to_jsonb(x) order by x.payment_date,x.id),'[]') from (select z.* from reservations.payments z join reservations.bookings_operational b on b.id=z.booking_id and b.scope_partition_id=z.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) order by z.payment_date,z.id limit v_limit)x),'attendance',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at,x.id),'[]') from (select a.* from reservations.attendance_records a join reservations.bookings_operational b on b.id=a.booking_id and b.scope_partition_id=a.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) order by a.created_at,a.id limit v_limit)x),'operationalReviews',(select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at,x.id),'[]') from (select o.* from reservations.operational_reviews o join reservations.bookings_operational b on b.id=o.booking_id and b.scope_partition_id=o.scope_partition_id join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id where b.lifecycle_status='active' and ((v_event_id is not null and e.id=v_event_id and e.scope_partition_id=v_partition) or (v_event_id is null and e.scope_type='conference' and e.conference_id=v_conference_id)) order by o.created_at,o.id limit v_limit)x));
  elsif p_operation='get_report_booking_page' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_limit','p_after_created_at','p_after_booking_id']); v_after_created_at:=nullif(p_args->>'p_after_created_at','')::timestamptz; v_after_booking_id:=nullif(p_args->>'p_after_booking_id','')::uuid; if not (p_args ? 'p_limit') or v_limit<1 or v_limit>500 or ((v_after_created_at is null)<>(v_after_booking_id is null)) then raise exception 'RESERVATIONS_REPORT_PAGE_ARGUMENTS_INVALID' using errcode='22023'; end if; with candidates as materialized(select b.* from reservations.bookings_operational b where b.event_id=v_event_id and b.scope_partition_id=v_partition and b.lifecycle_status='active' and (v_after_created_at is null or b.created_at>v_after_created_at or (b.created_at=v_after_created_at and b.id>v_after_booking_id)) order by b.created_at,b.id limit v_limit+1),page as materialized(select * from candidates order by created_at,id limit v_limit) select coalesce(jsonb_agg(jsonb_build_object('booking',to_jsonb(b),'participant',to_jsonb(p),'payments',coalesce((select jsonb_agg(to_jsonb(z) order by z.payment_date,z.id) from reservations.payments z where z.booking_id=b.id and z.scope_partition_id=b.scope_partition_id),'[]'),'attendance',coalesce((select jsonb_agg(to_jsonb(a) order by a.created_at,a.id) from reservations.attendance_records a where a.booking_id=b.id and a.scope_partition_id=b.scope_partition_id),'[]'),'operationalReview',(select to_jsonb(o) from reservations.operational_reviews o where o.booking_id=b.id and o.scope_partition_id=b.scope_partition_id)) order by b.created_at,b.id),'[]'),(select count(*)>v_limit from candidates),(array_agg(b.created_at order by b.created_at desc,b.id desc))[1],(array_agg(b.id order by b.created_at desc,b.id desc))[1] into v_rows,v_has_more,v_last_created_at,v_last_booking_id from page b join reservations.participants_canonical p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id; return jsonb_build_object('rows',v_rows,'hasMore',coalesce(v_has_more,false),'nextCursor',case when coalesce(v_has_more,false) then jsonb_build_object('createdAt',v_last_created_at,'bookingId',v_last_booking_id) else null end);
@@ -24112,6 +24235,13 @@ GRANT ALL ON FUNCTION "reservations"."read_pre_effective_capability_contract"("p
 
 
 --
+-- Name: FUNCTION "apply_public_registration_existing_person_choice"("p_device_id" "uuid", "p_actor" "uuid", "p_event_id" "uuid", "p_person_id" "uuid", "p_expected_revision" bigint, "p_profile" "jsonb", "p_update_canonical" boolean, "p_operation_id" "uuid"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."apply_public_registration_existing_person_choice"("p_device_id" "uuid", "p_actor" "uuid", "p_event_id" "uuid", "p_person_id" "uuid", "p_expected_revision" bigint, "p_profile" "jsonb", "p_update_canonical" boolean, "p_operation_id" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "approve_public_registration_member"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_member_key" "uuid", "p_choice" "text", "p_person_id" "uuid", "p_reason" "text"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -24834,4 +24964,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict pf1Duptf3HgM9Mmg85zQe1JorQ1xQpQVtjHxdEWPp8Jq8Agr55E5FwB2AGjGr7X
+\unrestrict CIvTqWHZ7UgA1dcZVmpWB4BZGCSfD2UhAZRuSLdbfMxFwy4YYui3rorRMvliuWD
