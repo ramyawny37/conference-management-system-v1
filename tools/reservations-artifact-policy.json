@@ -1,22 +1,17 @@
 {
   "schemaVersion": 2,
   "currentRuntime": {
-    "revision": "source-58fcf6da07d7",
+    "revision": "source-b659527b3bb1",
     "files": {
-      "reservations-module.js": "efa106b7d1c9f6b6db03a700b9a4cf010d6434c8aa24b9ece1b206f76318798e",
-      "reservations-module.css": "68c78b96af0299bd7ac2d22893835167e96d5f9a2785e3107be973eb469397f2"
+      "reservations-module.js": "5fe4059586e336846482056199e957ee6545c46b25fba113b8acb491ebee9fa0",
+      "reservations-module.css": "177127eaa792d4c55d7d778d56f5f2bca0e51a3b4ed4cda585c054b69c23f966"
     },
     "contract": {
       "version": "reservations-canonical-lifecycle-profile-v1",
-      "sha256": "ae8faee8ef492ff71b751f769e1107e98a0244b557fd64c3dee34d90b4f08116"
+      "sha256": "9f3e3ef454f1d98ce11acca1fb1fcb871ea90fc577cdc39b040bc0c165d5c981"
     }
   },
-  "approvedIntegrations": [
-    {
-      "sourceCommit": "b659527b3bb1c9ae681cdfbc13ecdc09971bf222",
-      "artifactId": 16085713879
-    }
-  ],
+  "approvedIntegrations": [],
   "rejectedArtifacts": [
     {
       "sourceCommit": "c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9",
