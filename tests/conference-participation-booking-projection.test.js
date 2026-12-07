@@ -179,3 +179,11 @@ test('accommodation family identity has one canonical UI contract across assignm
   assert.match(room,/canonicalAccommodationParticipationFamilyContext\(item,draft\.participations\)\.label/);
   assert.doesNotMatch(assignment,/فرد من الأسرة — رب الأسرة:/);
 });
+
+test('accommodation family helpers cannot collide between participation lists and persisted occupancies',()=>{
+  const listHelpers=(script.match(/function canonicalAccommodationParticipationFamilyContext\(/g)||[]).length;
+  const occupancyHelpers=(script.match(/function canonicalAccommodationFamilyContext\(occupancy\)/g)||[]).length;
+  assert.equal(listHelpers,1);
+  assert.equal(occupancyHelpers,1);
+  assert.doesNotMatch(script,/function canonicalAccommodationFamilyContext\(item,participations\)/);
+});
