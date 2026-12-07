@@ -14,8 +14,7 @@
   "approvedIntegrations": [
     {
       "sourceCommit": "3279ac5cc16abd851824b3419a6a4689af6fdde6",
-      "artifactId": 16021720770,
-      "files": {}
+      "artifactId": 16021720770
     }
   ],
   "rejectedArtifacts": [
