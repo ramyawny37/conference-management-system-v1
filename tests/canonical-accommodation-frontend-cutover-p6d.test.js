@@ -424,3 +424,12 @@ test('accommodation mutation holds per-room flight until snapshot and cleanup se
  assert.match(mutation,/affectedRooms\.forEach\(function\(id\)\{conferenceAccommodationMutationFlights\[localId\+':active:'\+id\]=flight\}\)/);
  assert.match(mutation,/delete conferenceAccommodationMutationFlights\[localId\+':active:'\+id\]/);
 });
+
+
+test('canonical accommodation exposes family root separately from guardian',()=>{
+  assert.ok(scriptSource.includes('function canonicalAccommodationFamilyContext(occupancy)'));
+  assert.ok(scriptSource.includes('familyRootParticipationId'));
+  assert.ok(scriptSource.includes('familyRootFullName'));
+  assert.ok(scriptSource.includes('رب الأسرة'));
+  assert.ok(scriptSource.includes('ولي الأمر'));
+});
