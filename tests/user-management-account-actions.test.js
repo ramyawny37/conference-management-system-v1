@@ -10,7 +10,8 @@ assert.match(cutover,/perform platform\.set_account_status\(p_target_user_id,tar
 assert.match(cutover,/if not public\.is_system_owner\(actor_id\)/);
 
 const approvalIntentMigration=fs.readFileSync(path.resolve(__dirname,'../supabase/migrations/20261207121000_fix_account_approval_operation_intent_contract.sql'),'utf8');
-assert.match(approvalIntentMigration,/action in \('approve','block','unblock'\) and requested_value is null/);
+assert.match(approvalIntentMigration,/action='approve' and \(requested_value is null or requested_value=false\)/);
+assert.match(approvalIntentMigration,/action in \('block','unblock'\) and requested_value is null/);
 assert.match(approvalIntentMigration,/action='set_conference_creation_permission' and requested_value is not null/);
 
 const owner='11111111-1111-4111-8111-111111111111',member='22222222-2222-4222-8222-222222222222';
