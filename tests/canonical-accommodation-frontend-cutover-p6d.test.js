@@ -410,7 +410,7 @@ test('room lease release diagnostics distinguish committed mutations from cleanu
 test('accommodation mutation logs individual room lease request durations without tokens',()=>{
  const mutation=integrationSource.slice(integrationSource.indexOf('function mutateAccommodation('),integrationSource.indexOf('function mutateConferenceAccommodationStructure('));
  assert.match(mutation,/leaseRequests:leaseNetworkTimings/);
- for(const action of ['acquire','get','renew','release']) assert.match(mutation,new RegExp("trackLeaseCall\('"+action+"'"));
+ for(const action of ['acquire','get','renew','release']) assert.match(mutation,new RegExp("trackLeaseCall\\('"+action+"'"));
  assert.match(mutation,/durationMs:Date\.now\(\)-started/);
  assert.doesNotMatch(mutation,/leaseNetworkTimings\.push\(\{[^}]*leaseToken/);
 });
