@@ -410,7 +410,7 @@ test('room lease release diagnostics distinguish committed mutations from cleanu
 test('accommodation mutation logs individual room lease request durations without tokens',()=>{
  const mutation=integrationSource.slice(integrationSource.indexOf('function mutateAccommodation('),integrationSource.indexOf('function mutateConferenceAccommodationStructure('));
  assert.match(mutation,/leaseRequests:leaseNetworkTimings/);
- for(const action of ['acquire','get','renew','release']) assert.match(mutation,new RegExp("trackLeaseCall\\('"+action+"'"));
+ for(const action of ['acquire','get','renew','release']) assert.match(mutation,new RegExp("trackLeaseCall\('"+action+"'"));
  assert.match(mutation,/durationMs:Date\.now\(\)-started/);
  assert.doesNotMatch(mutation,/leaseNetworkTimings\.push\(\{[^}]*leaseToken/);
 });
@@ -450,6 +450,6 @@ test('family root name resolves from canonical root participation when projectio
   const family=scriptSource.slice(start,end);
   assert.match(family,/items\.find\(function\(item\)\{return String\(item&&item\.participationId\|\|''\)===rootId;\}\)/);
   assert.match(family,/root&&root\.person&&root\.person\.fullName/);
-  assert.match(scriptSource,/function canonicalAccommodationParticipationFamilyContext\\(item,participations\\)/);
-  assert.match(scriptSource,/familyLabel=canonicalAccommodationParticipationFamilyContext\\(item,draft\\.participations\\)\\.label/);
+  assert.match(scriptSource,/function canonicalAccommodationParticipationFamilyContext\(item,participations\)/);
+  assert.match(scriptSource,/familyLabel=canonicalAccommodationParticipationFamilyContext\(item,draft\.participations\)\.label/);
 });
