@@ -1463,3 +1463,10 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab6 .settings-people-search:focus-visible{outline:2px solid #1554b4;outline-offset:2px}
 #tab6 .settings-people-standalone .settings-people-list .settings-list-item{background:var(--platform-reservations-surface,#fff);border-color:var(--platform-reservations-border,#dfe7ef)}
 @media(max-width:600px){#tab6 .settings-people-search{flex-basis:100%;min-width:0;width:100%}}
+
+/* Mobile room candidate picker: keep the search field anchored and make family identity readable before assignment. */
+@media(max-width:600px){
+ #roomModal.canonical-room-readonly .canonical-room-slot-candidates{position:relative;top:auto;inset-inline:auto;margin-top:6px;max-height:min(38dvh,300px);box-shadow:none;border:1px solid var(--platform-border)}
+ #roomModal.canonical-room-readonly .canonical-room-slot-option{min-height:58px;padding:8px 10px;gap:4px}
+ #roomModal.canonical-room-readonly .canonical-room-slot-option small{font-size:11px;line-height:1.45;white-space:normal}
+}
