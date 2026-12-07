@@ -14,8 +14,7 @@
   "approvedIntegrations": [
     {
       "sourceCommit": "5425a3054d9af4a1bb27ab01c10895ac47fc13ed",
-      "artifactId": 16059052089,
-      "reason": "Operations finish-procedure workspace: explicit attendance/payment/accommodation/key actions and reference-style action layout"
+      "artifactId": 16059052089
     }
   ],
   "rejectedArtifacts": [
