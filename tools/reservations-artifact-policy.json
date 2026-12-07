@@ -14,8 +14,7 @@
   "approvedIntegrations": [
     {
       "sourceCommit": "f99c23989b9584ff3d112f77eedda2b126aebeb7",
-      "artifactId": 16073677386,
-      "reason": "Canonical reception command center: guided attendance, payment, accommodation arrival, room-key custody, review, family context, and notes; Reservations CI and develop validation passed."
+      "artifactId": 16073677386
     }
   ],
   "rejectedArtifacts": [
