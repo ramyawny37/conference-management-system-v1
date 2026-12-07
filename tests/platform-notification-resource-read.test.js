@@ -24,3 +24,9 @@ test('platform consumes a resource-open event through the protected dispatcher',
   assert.match(pwa,/platform-resource-opened/);
   assert.match(pwa,/markResourceRead:markPlatformNotificationResourceRead/);
 });
+
+test('resource reads publish the canonical read event so request inbox and bell refresh together',()=>{
+  assert.match(pwa,/markPlatformNotificationResourceRead\(detail\.moduleKey,detail\.resourceType,detail\.resourceId\)\.then\(function\(result\)/);
+  assert.match(pwa,/new CustomEvent\('platform-notification-read'/);
+  assert.match(pwa,/changedCount:Number\(result&&result\.changedCount\|\|0\)/);
+});
