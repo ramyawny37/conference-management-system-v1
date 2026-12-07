@@ -38,3 +38,10 @@ vm.runInNewContext(source,{window:win,Promise});
  assert.equal((await ui.manageAccount('unblock')).ok,true);assert.equal(mutations,3);
  console.log('canonical account actions UI tests: passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+
+test('account approval idempotency contract keeps account actions null-valued',()=>{
+ const migration=fs.readFileSync(path.join(root,'supabase/migrations/20261207121000_fix_account_approval_operation_intent_contract.sql'),'utf8');
+ assert.match(migration,/action in \('approve','block','unblock'\) and requested_value is null/);
+ assert.match(migration,/action='set_conference_creation_permission' and requested_value is not null/);
+});
