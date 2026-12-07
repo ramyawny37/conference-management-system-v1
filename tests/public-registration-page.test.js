@@ -142,9 +142,10 @@ test('device-local tracking keeps multiple request capabilities without storing 
   assert.doesNotMatch(js,/history\.unshift\(\{[^}]*phone|history\.unshift\(\{[^}]*dateOfBirth|history\.unshift\(\{[^}]*fullName/);
 });
 
-test('tracking page renders only server-projected optional financial and accommodation fields',()=>{
-  assert.match(js,/s\.financial/);
-  assert.match(js,/s\.accommodation/);
+test('tracking page renders only server-projected family financial and accommodation fields',()=>{
+  assert.match(js,/s\.familyFinancial/);
+  assert.match(js,/x\.financial/);
+  assert.match(js,/x\.accommodation/);
   assert.match(js,/لم يتم تخصيص غرفة بعد/);
 });
 
