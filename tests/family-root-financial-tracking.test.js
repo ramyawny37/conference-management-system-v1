@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 
 const migration=fs.readFileSync('supabase/migrations/20261207002540_family_root_financial_tracking.sql','utf8');
+const paymentRecipient=fs.readFileSync('supabase/migrations/20261207003430_family_root_payment_recipient_projection.sql','utf8');
 const publicRegistration=fs.readFileSync('public-registration.js','utf8');
 const accommodation=fs.readFileSync('script.js','utf8');
 
@@ -32,6 +33,8 @@ test('payment communication targets family root while keeping payment booking as
   assert.match(migration,/v_source_type:='payment_state'/);
   assert.match(migration,/v_booking\.id::text/);
   assert.match(migration,/normalize_communication_phone_destination\(v_root_participant\.phone\)/);
+  assert.match(paymentRecipient,/i\.source_aggregate_type='payment_state'/);
+  assert.match(paymentRecipient,/root_participant\.full_name/);
 });
 
 test('accommodation renders family root without replacing guardian semantics',()=>{
