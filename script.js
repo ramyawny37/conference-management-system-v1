@@ -7835,17 +7835,21 @@ function renderHouseTemplatesSettings() {
     h+='<div class="house-template-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseDirectory(\''+selected.houseId+'\')">✏️ تعديل البيت</button><button class="btn btn-green btn-sm" onclick="addCanonicalHouseFloor(\''+selected.houseId+'\')">➕ إضافة دور</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات البيت" title="المزيد">⋮</summary><div>'+(selected.isActive?'<button class="btn btn-gray btn-sm" onclick="deactivateCanonicalHouse(\''+selected.houseId+'\')">إيقاف البيت</button>':'<button class="btn btn-green btn-sm" onclick="reactivateCanonicalHouse(\''+selected.houseId+'\')">إعادة تفعيل البيت</button>')+'<button class="btn btn-red btn-sm" onclick="deleteCanonicalHouse(\''+selected.houseId+'\')">🗑️ حذف البيت</button></div></details></div></div>';
     h+='<div class="house-template-floors">';
     if(!(selected.floors||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد أدوار بعد. استخدم «إضافة دور» للبدء.</div>';
+    var selectedHouseBedTotal=0;
     (selected.floors||[]).forEach(function(floor){
-      h+='<section class="house-floor-accordion"><div class="house-floor-header"><strong class="house-floor-toggle">'+esc(floor.name)+'</strong>';
+      var floorBedTotal=(floor.rooms||[]).reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
+      selectedHouseBedTotal+=floorBedTotal;
+      h+='<section class="house-floor-accordion"><div class="house-floor-header"><div class="house-floor-summary"><strong class="house-floor-toggle">'+esc(floor.name)+'</strong><span class="house-floor-bed-total">إجمالي الأسرة: '+floorBedTotal+'</span></div>';
       h+='<div class="house-floor-actions"><button class="btn btn-green btn-sm" onclick="addCanonicalHouseRoom(\''+floor.floorId+'\')">➕ إضافة غرفة</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات الدور" title="المزيد">⋮</summary><div><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseFloor(\''+floor.floorId+'\')">✏️ تعديل الدور</button><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseFloor(\''+floor.floorId+'\')">🗑️ حذف الدور</button></div></details></div></div>';
       h+='<div class="house-floor-content settings-branding-content-open"><div class="house-rooms-grid">';
       if(!(floor.rooms||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد غرف في هذا الدور. استخدم «إضافة غرفة».</div>';
       (floor.rooms||[]).forEach(function(room){
-        h+='<article class="house-room-card"><div class="house-room-info"><strong class="house-room-number">غرفة '+esc(room.roomNumber)+'</strong><div class="house-room-beds">أساسية: '+Number(room.baseCapacity||0)+' · إضافية: '+Number(room.extraBedCapacity||0)+'</div></div>';
+        h+='<article class="house-room-card"><div class="house-room-info"><strong class="house-room-number">غرفة '+esc(room.roomNumber)+'</strong><div class="house-room-beds">أساسية: '+Number(room.baseCapacity||0)+' · إضافية: '+Number(room.extraBedCapacity||0)+'</div>'+(room.notes?'<div class="house-room-notes">📝 '+esc(room.notes)+'</div>':'')+'</div>';
         h+='<div class="house-room-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')">✏️ تعديل</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات الغرفة" title="المزيد">⋮</summary><div><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')">🗑️ حذف</button></div></details></div></article>';
       });
       h+='</div></div></section>';
     });
+    h+='<div class="house-bed-total">إجمالي أسرة البيت: <strong>'+selectedHouseBedTotal+'</strong></div>';
     h+='</div>';
   }else h+='<div class="ui-state ui-state--empty">لا توجد بيوت محفوظة بعد</div>';
   h += '</main></div>';
