@@ -10,8 +10,10 @@ on:
       - 'js/sync/user-management-read-service.js'
       - 'js/sync/platform-administration-ui.js'
       - 'js/sync/device-authorization-administration-ui.js'
+      - 'js/sync/module-permission-administration-ui.js'
       - 'tests/user-management-account-actions.test.js'
       - 'tests/user-management-device-ui.test.js'
+      - 'tests/module-permission-revoke-all.test.js'
       - 'tests/platform-administration-roles-route-lifecycle.test.js'
       - '.github/workflows/validate-canonical-system-access.yml'
 jobs:
@@ -34,8 +36,10 @@ jobs:
           node --check js/sync/user-management-read-service.js
           node --check js/sync/platform-administration-ui.js
           node --check js/sync/device-authorization-administration-ui.js
+          node --check js/sync/module-permission-administration-ui.js
       - name: Test administration navigation and account/device controls
         run: |
           node tests/user-management-account-actions.test.js
           node tests/user-management-device-ui.test.js
+          node tests/module-permission-revoke-all.test.js
           node --test tests/platform-administration-roles-route-lifecycle.test.js
