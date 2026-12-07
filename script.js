@@ -7850,7 +7850,7 @@ function renderHouseTemplatesSettings() {
       });
       h+='</div></div></section>';
     });
-    h+='<div class="house-bed-total">إجمالي أسرة البيت: <strong>'+selectedHouseBedTotal+'</strong></div>';
+    h+='<div class="house-bed-total">إجمالي عدد الأسرة في البيت: <strong>'+selectedHouseBedTotal+'</strong></div>';
     h+='</div>';
   }else h+='<div class="ui-state ui-state--empty">لا توجد بيوت محفوظة بعد</div>';
   h += '</main></div>';
