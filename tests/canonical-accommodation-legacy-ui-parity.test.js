@@ -173,7 +173,8 @@ test('responsive room and guest layouts and collapsed floors exist',()=>{
 });
 
 test('original accommodation workspace and room card shell use canonical data and actions',()=>{
-  for(const token of ['accommodation-workspace','accommodation-primary-column','canonical-accommodation-filter-strip','floor-container','accommodation-floor-rooms','accommodation-room-ops-card','accommodation-room-card-head','accommodation-room-card-body','accommodation-compact-occupants','accommodation-room-actions','accommodation-room-manage'])assert.match(renderer,new RegExp(token),token);\n  for(const retired of ['rcard-head','rcard-body','room-more-actions'])assert.doesNotMatch(renderer,new RegExp(retired),retired);
+  for(const token of ['accommodation-workspace','accommodation-primary-column','canonical-accommodation-filter-strip','floor-container','accommodation-floor-rooms','accommodation-room-ops-card','accommodation-room-card-head','accommodation-room-card-body','accommodation-compact-occupants','accommodation-room-actions','accommodation-room-manage'])assert.match(renderer,new RegExp(token),token);
+  for(const retired of ['rcard-head','rcard-body','room-more-actions'])assert.doesNotMatch(renderer,new RegExp(retired),retired);
   assert.match(renderer,/renderAccommodationQuickFilters\('canonical-accommodation-filter-strip'\)/);
   assert.doesNotMatch(renderer,/renderAccommodationQuickFilters\('canonical-accommodation-sidebar'\)/);
   assert.match(renderer,/openCanonicalAccommodationRoomDetails/);
