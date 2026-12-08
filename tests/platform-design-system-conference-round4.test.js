@@ -101,7 +101,7 @@ test('canonical room action spacing has one scoped desktop owner',()=>{
 test('canonical room settings and summary preserve approved compact geometry',()=>{
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{[^}]*min-height:68px;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:110px 110px 140px minmax\(190px,1fr\) minmax\(190px,1fr\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('room editor keeps one canonical closed-state control and no legacy flex label geometry',()=>{
