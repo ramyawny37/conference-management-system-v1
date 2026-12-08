@@ -168,11 +168,12 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 });
 
 
-test('canonical room viewport keeps one scroll owner and resets settings lifecycle',()=>{
+test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{[^}]*flex:0 1 auto;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:42px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
-  assert.match(script,/if\(roomBody\)roomBody\.scrollTop=0;[\s\S]*settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;\}/);
+  assert.match(script,/if\(roomBody\)roomBody\.scrollTop=0;[\s\S]*roomSettingsScrollTop=roomBody\.scrollTop;[\s\S]*roomBody\.scrollTop=roomSettingsScrollTop/);
+  assert.doesNotMatch(script,/settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;/);
 });
 
 
