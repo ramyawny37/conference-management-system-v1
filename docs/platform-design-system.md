@@ -99,3 +99,8 @@ Round 5 adds `design-system-reference.html` as an isolated Development reference
 The global `.toast` implementation and the duplicate `.body` declaration were consolidated into their authoritative definitions. Module-scoped Reservations and Warehouse visuals remain because they express active business layouts; their independent token sets are recorded as D — Legacy but Still Required until their runtime consumers can be migrated page by page without visual or behavioral redesign.
 
 The shared `.ui-dialog,.modal` rule owns the default surface, border, radius and shadow; `.app-modal .modal` retains geometry only. Specialized Conference dialog shells inherit the same central chrome; their local rules retain geometry. The shared mobile radius is centrally owned.
+
+
+## Operational editor composition
+
+Room and other high-density operational editors compose the shared `.ui-operational-dialog`, `.ui-summary-strip`, `.ui-editor-section`, `.ui-editor-note`, `.ui-editor-disclosure`, and `.ui-dialog-actions` contracts from `shared-design-tokens.css`. Page-specific styles may define business layout and responsive geometry only; they must not recreate shared surface, border, radius, shadow, or action chrome. The accommodation room editor is the first canonical consumer of this pattern and intentionally uses content-fit desktop height with a bounded scrolling body instead of a forced full-viewport desktop shell.
