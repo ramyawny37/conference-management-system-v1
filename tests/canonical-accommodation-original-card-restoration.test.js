@@ -166,6 +166,9 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
   assert.match(html,/accommodation-compact-meta/);
   assert.match(html,/accommodation-child-bed-badge/);
   assert.match(html,/وصول مستقل/);
+  assert.match(html,/accommodation-person-type/);
+  assert.match(html,/>طفل<\/span>/);
+  assert.match(html,/تابع لولي الأمر/);
   assert.doesNotMatch(html,/سرير مستقل؛ الوصول مستقل عن ولي الأمر/);
   assert.match(css,/\.accommodation-compact-person\{display:flex;[^}]*overflow:hidden/);
   assert.match(css,/\.accommodation-compact-meta\{display:flex;[^}]*overflow:visible/);
