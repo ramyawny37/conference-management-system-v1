@@ -93,11 +93,12 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?grid-template-areas:"bed actions" "person person" "stay stay" "status status"/);
 });
 
-test('canonical room filter is anchored to its trigger instead of the guests section',()=>{
+test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
   assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-filter-anchor\{position:relative;display:inline-flex/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-candidate-filters\{display:none;position:absolute;[^}]*top:calc\(100% \+ 6px\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-candidate-filters\{display:none;position:fixed;z-index:10020/);
   assert.doesNotMatch(style,/\.canonical-room-candidate-filters\{[^}]*top:54px/);
-  assert.match(script,/filterAnchor\.appendChild\(filterPeopleButton\);filterAnchor\.appendChild\(candidateFilters\)/);
+  assert.match(script,/filterAnchor\.appendChild\(filterPeopleButton\);roomKeyAction\.appendChild\(filterAnchor\);ge\('roomModal'\)\.appendChild\(candidateFilters\)/);
+  assert.doesNotMatch(script,/filterAnchor\.appendChild\(candidateFilters\)/);
 });
 
 test('canonical room modal has no superseded legacy layout owner',()=>{
