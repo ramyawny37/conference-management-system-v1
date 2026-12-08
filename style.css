@@ -1357,7 +1357,10 @@ tr:nth-child(even) td{background:#F7FBFF}
 
 /* Mobile room candidate picker: keep the search field anchored and make family identity readable before assignment. */
 @media(max-width:600px){
- #roomModal.canonical-room-readonly .canonical-room-slot-candidates{position:relative;top:auto;inset-inline:auto;margin-top:6px;max-height:min(38dvh,300px);box-shadow:none;border:1px solid var(--platform-border)}
+ #roomModal.canonical-room-readonly .canonical-room-empty-slot{grid-template-columns:1fr 1fr;align-items:end}
+ #roomModal.canonical-room-readonly .canonical-room-empty-slot>.guest-slot-label,#roomModal.canonical-room-readonly .canonical-room-slot-picker,#roomModal.canonical-room-readonly .canonical-room-empty-slot>.canonical-room-slot-pending{grid-column:1/-1}
+ #roomModal.canonical-room-readonly .canonical-room-slot-picker{grid-template-columns:minmax(0,1fr) auto}
+ #roomModal.canonical-room-readonly .canonical-room-slot-candidates{grid-column:1/-1;position:relative;top:auto;inset-inline:auto;margin-top:6px;max-height:min(38dvh,300px);box-shadow:none;border:1px solid var(--platform-border)}
  #roomModal.canonical-room-readonly .canonical-room-slot-option{min-height:58px;padding:8px 10px;gap:4px}
  #roomModal.canonical-room-readonly .canonical-room-slot-option small{font-size:11px;line-height:1.45;white-space:normal}
 }
