@@ -113,3 +113,12 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
   assert.match(script,/class="btn btn-blue accommodation-room-manage"/);
   assert.match(script,/class="house-more-actions"[^\n]+aria-label="المزيد من إجراءات البيت/);
 });
+
+
+test('compact room occupant grid has one valid desktop owner and a clean mobile fallback',()=>{
+  const desktop='#tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0}';
+  assert.equal(css.split(desktop).length-1,1,'desktop occupant grid must have one valid owner');
+  assert.doesNotMatch(css,/\.accommodation-room-card\.rcard\s+#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'orphan room-card selector must not swallow the occupant grid owner');
+  assert.doesNotMatch(css,/\\\\n\s*#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'literal escaped newline must not corrupt the mobile rule');
+  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#tab0 \.accommodation-dashboard \.accommodation-compact-occupants\{grid-template-columns:minmax\(0,1fr\)\}/);
+});
