@@ -74,7 +74,7 @@ test('Reservations and Warehouse keep module-specific layout ownership',()=>{
 });
 
 test('canonical room command center fits the approved desktop blueprint',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:min\(720px,calc\(100dvh - 24px\)\);max-height:calc\(100dvh - 24px\);/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:auto;max-height:calc\(100dvh - 24px\);/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{([^}]*)\}/);
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
@@ -91,6 +91,19 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
   assert.match(style,/@media\(max-width:820px\)\{[\s\S]*?grid-template-areas:"bed person actions" "bed stay stay" "bed status status"/);
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?grid-template-areas:"bed actions" "person person" "stay stay" "status status"/);
+});
+
+test('canonical room filter is anchored to its trigger instead of the guests section',()=>{
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-filter-anchor\{position:relative;display:inline-flex/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-candidate-filters\{display:none;position:absolute;[^}]*top:calc\(100% \+ 6px\)/);
+  assert.doesNotMatch(style,/\.canonical-room-candidate-filters\{[^}]*top:54px/);
+  assert.match(script,/filterAnchor\.appendChild\(filterPeopleButton\);filterAnchor\.appendChild\(candidateFilters\)/);
+});
+
+test('canonical room modal has no superseded legacy layout owner',()=>{
+  assert.doesNotMatch(style,/#roomModal \.room-editor-modal\{/);
+  assert.doesNotMatch(style,/#roomModal \.guest-person-row\{/);
+  assert.doesNotMatch(style,/#roomModal \.room-modal-footer\{/);
 });
 
 test('canonical room action spacing has one scoped desktop owner',()=>{
