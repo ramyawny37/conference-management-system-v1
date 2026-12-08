@@ -91,8 +91,8 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
 test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:minmax\(72px,\.55fr\) minmax\(72px,\.55fr\) minmax\(130px,1fr\) minmax\(120px,\.9fr\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
