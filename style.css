@@ -1271,12 +1271,12 @@ tr:nth-child(even) td{background:#F7FBFF}
 
 
 
-#tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;gap:0;min-height:28px}
-#tab0 .accommodation-dashboard .accommodation-compact-person{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;min-height:23px;padding:2px 1px;border-bottom:1px solid var(--platform-border);color:var(--platform-text);font-size:9px}
-#tab0 .accommodation-dashboard .accommodation-compact-person:last-child{border-bottom:0}
-#tab0 .accommodation-dashboard .accommodation-compact-person.is-child{padding-inline-start:12px;background:var(--platform-surface-soft)}
+#tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0}
+#tab0 .accommodation-dashboard .accommodation-compact-person{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;min-width:0;min-height:28px;padding:4px 6px;border:1px solid var(--platform-border);border-radius:8px;background:#fbfdff;color:var(--platform-text);font-size:9px}
+#tab0 .accommodation-dashboard .accommodation-compact-person:last-child{border-bottom:1px solid var(--platform-border)}
+#tab0 .accommodation-dashboard .accommodation-compact-person.is-child{padding-inline-start:8px;background:var(--platform-surface-soft)}
 #tab0 .accommodation-dashboard .accommodation-compact-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:var(--platform-compact-font-weight-bold)}
-#tab0 .accommodation-dashboard .accommodation-child-bed-badge,#tab0 .accommodation-dashboard .accommodation-child-guardian-note,#tab0 .accommodation-dashboard .accommodation-guardian-missing{grid-column:1/-1;width:max-content;max-width:100%;padding:2px 6px;border-radius:var(--platform-radius-pill);background:var(--platform-warning-soft);color:var(--platform-warning);font-size:8px;font-weight:var(--platform-compact-font-weight-bold)}
+#tab0 .accommodation-dashboard .accommodation-child-bed-badge,#tab0 .accommodation-dashboard .accommodation-child-guardian-note,#tab0 .accommodation-dashboard .accommodation-guardian-missing{grid-column:auto;width:max-content;max-width:100%;padding:2px 5px;border-radius:var(--platform-radius-pill);background:var(--platform-warning-soft);color:var(--platform-warning);font-size:7px;font-weight:var(--platform-compact-font-weight-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tab0 .accommodation-dashboard .accommodation-guardian-missing{background:var(--platform-danger-soft);color:var(--platform-danger)}
 #tab0 .accommodation-dashboard .accommodation-compact-key{font-size:11px}
 #roomModal.canonical-room-readonly .canonical-room-child{margin-inline-start:26px;border-color:#efd9a8;background:#fffaf0}
@@ -1491,20 +1491,20 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-floor-rooms{display:grid;width:100%;grid-template-columns:repeat(auto-fill,minmax(260px,285px));grid-auto-rows:1fr;grid-auto-flow:row;justify-content:space-evenly;align-content:start;align-items:stretch;gap:10px;padding:10px;background:linear-gradient(180deg,rgba(244,249,253,.55),rgba(255,255,255,.32));direction:rtl}
 #tab0 .accommodation-room-ops-card{position:relative;display:flex;min-width:0;height:100%;align-self:stretch;flex-direction:column;overflow:hidden;border:1px solid #dbe6f0;border-top:5px solid var(--room-status-color);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(17,54,88,.11);transition:transform .18s ease,box-shadow .18s ease}
 #tab0 .accommodation-room-ops-card:hover{transform:translateY(-2px);box-shadow:0 15px 34px rgba(17,54,88,.15)}
-#tab0 .accommodation-room-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 15px 12px;border-bottom:1px solid #e3ebf3;background:linear-gradient(145deg,#fff 0%,#f6faff 100%)}
+#tab0 .accommodation-room-card-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 12px 9px;border-bottom:1px solid #e3ebf3;background:linear-gradient(145deg,#fff 0%,#f6faff 100%)}
 #tab0 .accommodation-room-card-open{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;background:transparent;color:var(--platform-text);font:inherit;text-align:right;cursor:pointer}
 #tab0 .accommodation-room-number{display:inline-flex;min-width:0;align-items:center;gap:8px;color:#0e4f91;font-size:19px;font-weight:950;letter-spacing:.1px}
 #tab0 .accommodation-room-number .app-icon{display:grid;width:30px;height:30px;place-items:center;border-radius:9px;background:color-mix(in srgb,var(--room-status-color) 12%,white);color:var(--room-status-color);font-size:18px}
 #tab0 .accommodation-room-status-badge{display:inline-flex;min-height:28px;align-items:center;border:1px solid color-mix(in srgb,var(--room-status-color) 24%,white);border-radius:999px;padding:4px 10px;background:color-mix(in srgb,var(--room-status-color) 10%,white);color:var(--room-status-color);font-size:10px;font-weight:900;white-space:nowrap}
 #tab0 .accommodation-room-capacity{display:flex;min-width:70px;flex-direction:column;align-items:center;padding-inline-start:11px;border-inline-start:1px solid #dfe8f0}
 #tab0 .accommodation-room-capacity strong{color:#0f4e88;font-size:18px;line-height:1.05}#tab0 .accommodation-room-capacity span,#tab0 .accommodation-room-capacity small{margin-top:2px;color:#71869a;font-size:9px;font-weight:700;white-space:nowrap}
-#tab0 .accommodation-room-card-body{display:grid;grid-template-rows:20px minmax(72px,1fr) auto auto auto;gap:7px;flex:1 1 auto;padding:10px 11px 11px}
-#tab0 .accommodation-room-indicators{display:flex;min-height:20px;align-items:center;gap:8px;color:#60798e}
+#tab0 .accommodation-room-card-body{display:grid;grid-template-rows:auto auto auto auto;gap:5px;flex:1 1 auto;padding:7px 9px 9px}
+#tab0 .accommodation-room-indicators{display:flex;min-height:16px;align-items:center;gap:6px;color:#60798e;font-size:10px}
 #tab0 .accommodation-room-card-note{display:flex;max-height:44px;align-items:flex-start;gap:7px;padding:7px 8px;overflow:hidden;border:1px solid #e7edf3;border-radius:11px;background:#f7fafc;color:#25445f;font-size:10px;line-height:1.55}
 #tab0 .accommodation-room-card-note .app-icon{flex:0 0 auto;color:#2368a2}
-#tab0 .accommodation-room-key{margin:0;min-height:42px;border:1px solid #f0d9a8;border-radius:11px;padding:8px 10px;background:#fff9ed;color:#805315}
-#tab0 .accommodation-room-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-self:end;gap:5px;margin-top:0;padding-top:10px;border-top:1px solid #e3ebf3}
-#tab0 .accommodation-room-actions .btn{min-height:38px;padding:7px 8px;font-size:9px;white-space:nowrap}
+#tab0 .accommodation-room-key{margin:0;min-height:34px;border:1px solid #f0d9a8;border-radius:9px;padding:5px 8px;background:#fff9ed;color:#805315;font-size:9px}
+#tab0 .accommodation-room-actions{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-self:end;gap:4px;margin-top:0;padding-top:6px;border-top:1px solid #e3ebf3}
+#tab0 .accommodation-room-actions .btn{min-height:34px;padding:5px 7px;font-size:9px;white-space:nowrap}
 #tab0 .accommodation-room-manage{justify-content:space-between;font-weight:900;box-shadow:0 5px 12px rgba(31,112,177,.16)}
 #tab0 .accommodation-room-availability{min-width:70px}#tab0 .accommodation-room-unassign{min-width:66px}
 
@@ -1560,7 +1560,7 @@ tr:nth-child(even) td{background:#F7FBFF}
 @media(max-width:600px){
  #tab0 .accommodation-floor-rooms{grid-template-columns:minmax(0,1fr);gap:11px;padding:8px}
  #tab0 .accommodation-room-ops-card{width:100%;border-radius:15px}
- #tab0 .accommodation-room-card-head{padding:12px}#tab0 .accommodation-room-card-body{padding:10px 11px 12px}
+ #tab0 .accommodation-room-card-head{padding:10px 11px}#tab0 .accommodation-room-card-body{padding:7px 9px 9px}\n #tab0 .accommodation-dashboard .accommodation-compact-occupants{grid-template-columns:minmax(0,1fr)}
  #tab0 .accommodation-room-number{font-size:18px}
  #tab0 .accommodation-room-actions{grid-template-columns:minmax(0,1fr) 46px 46px}
  #tab0 .accommodation-room-actions .btn{min-width:0;min-height:46px;padding:7px}
