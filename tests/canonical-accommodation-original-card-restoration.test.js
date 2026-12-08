@@ -121,18 +121,22 @@ test('compact room restores arrival and key tools while room closure uses the ca
 test('canonical room command center owns the approved blueprint without superseded geometry',()=>{
   assert.doesNotMatch(css,/\/\* Canonical room editor geometry:/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:64px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{display:flex;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px/);
+  const identityOwner=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
+  assert.ok(identityOwner,'occupant identity owner must remain present');
+  assert.match(identityOwner[1],/display:grid/);
+  assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
   assert.match(script,/class="canonical-room-person-name"/);
   assert.match(script,/class="canonical-room-replace-panel"/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
+  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:100dvh;max-height:100dvh;/);
 });
 
 test('canonical room viewport uses a stable viewport shell with one scroll body and a sibling footer',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(1040px,calc\(100vw - 28px\)\);max-width:1040px;height:calc\(100dvh - 28px\);max-height:calc\(100dvh - 28px\);/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 0;flex-direction:column;[^}]*overflow-y:auto/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;flex:0 0 auto;/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;grid-template-columns:1fr 1\.25fr;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
   assert.match(htmlSource,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
 });
@@ -141,7 +145,7 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(420px,1.45fr);grid-template-areas:"identity stay" "replace stay" "status status"/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax\(250px,.9fr\) minmax\(420px,1.45fr\);grid-template-areas:"identity stay" "replace stay" "status status"/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
   assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{min-height:50px/);
@@ -191,9 +195,16 @@ test('room accommodation note stays visible outside collapsed settings',()=>{
 });
 
 test('room detail command center keeps the compact information hierarchy',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(420px,1.45fr);grid-template-areas:"identity stay" "replace stay" "status status";[^}]*padding:10px 12px/);
-  assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person actions" "bed actions";'),'occupant identity must own the primary room row');
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{display:flex;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px/);
+  const occupantCard=css.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
+  const occupantIdentity=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
+  assert.ok(occupantCard&&occupantIdentity,'clean occupant card and identity owners must remain present');
+  assert.match(occupantCard[1],/display:grid/);
+  assert.match(occupantCard[1],/grid-template-columns:minmax\(250px,.9fr\) minmax\(420px,1.45fr\)/);
+  assert.match(occupantCard[1],/grid-template-areas:"identity stay" "replace stay" "status status"/);
+  assert.match(occupantCard[1],/padding:13px 14px/);
+  assert.match(occupantIdentity[1],/display:grid/);
+  assert.match(occupantIdentity[1],/grid-template-areas:"person actions" "bed actions"/);
   assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:#103f64;font-size:18px;font-weight:900;'),'occupant name must remain visually primary');
   assert.ok(css.includes('grid-template-columns:82px 82px minmax(140px,1fr) minmax(125px,.9fr);'),'stay fields must size by data role rather than equal quarters');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:34px;height:34px;min-width:34px;min-height:34px\}/);
