@@ -1,5 +1,5 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
--- Structural fingerprints captured from current Development after canonical family-root participation projection, family-wide request tracking, payment-to-family-root recipient projection, booking/payment/accommodation follow-up requestReference, Gupshup 4003 reviewed manual-retry policy, and the 130472 manual-only retry eligibility change. Family Root remains separate from guardian semantics. Reviewed functions include platform_private.render_current_communication_draft, public.public_registration_gateway, reservations.public_registration_recover_family, and platform_private.communication_delivery_retry_eligible; 130472 is eligible only for explicit manual retry. Function count is 360 and the digest below was recomputed directly from Development after canonical notification resource-read and bounded unread registration-list aggregation were added; no data is read or copied.
+-- Structural fingerprints captured from current Development after canonical family-root participation projection, family-wide request tracking, payment-to-family-root recipient projection, booking/payment/accommodation follow-up requestReference, Gupshup 4003 reviewed manual-retry policy, and the 130472 manual-only retry eligibility change. Family Root remains separate from guardian semantics. Reviewed functions include platform_private.render_current_communication_draft, public.public_registration_gateway, reservations.public_registration_recover_family, and platform_private.communication_delivery_retry_eligible; 130472 is eligible only for explicit manual retry. Function count is 360 and the digest below was recomputed directly from Development after canonical notification resource-read, bounded unread registration-list aggregation, and the canonical family projection trigger actor correction; no data is read or copied.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -36,7 +36,7 @@ BEGIN
     VALUES
     ('relations',104::bigint,'cf051d68e58f200c5bd6ce9b633e7caf'),
     ('columns',1342::bigint,'61f2aebbf49406673e44adbda220267c'),
-    ('functions',360::bigint,'6cab776c98043d7e0257919105d5c08a'),
+    ('functions',360::bigint,'e2ddf6c288510b1f692cc67f8411659a'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
