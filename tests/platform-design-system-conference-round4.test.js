@@ -59,7 +59,8 @@ test('canonical accommodation composes shared states with scoped responsive patt
   assert.doesNotMatch(renderer,/style="/);
   assert.match(renderer,/getConferenceOperationalDay\(getCurrentConference\(\)\)/);
   assert.match(renderer,/getCanonicalAccommodationOccupanciesOnDay\(room,operationalDay\)/);
-  assert.match(renderer,/room\.isClosed\?'disabled title="الغرفة مغلقة"'/);
+  assert.match(renderer,/room\.isClosed\?'مغلقة'/);
+  assert.match(renderer,/setCanonicalAccommodationRoomClosed/);
   assert.match(style,/#tab0 \.accommodation-toolbar\{/);
   assert.match(style,/\.accommodation-dashboard \.accommodation-room-card\.room-status-closed\{--room-status-color:/);
   for(const breakpoint of ['900','600','420'])assert.match(style,new RegExp('@media\\(max-width:'+breakpoint+'px\\)'));
