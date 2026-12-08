@@ -73,49 +73,39 @@ test('Reservations and Warehouse keep module-specific layout ownership',()=>{
   assert.match(guide,/Warehouse layout[\s\S]*Warehouse-scoped section/);
 });
 
-test('compact room guest actions fit their 90px column',()=>{
+test('canonical room command center fits the approved desktop blueprint',()=>{
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{([^}]*)\}/);
   const icons=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-action\{([^}]*)\}/);
   assert.ok(row&&actions&&icons,'canonical room layout must remain present');
-  const column=Number(row[1].match(/\s(\d+)px\s*;/)?.[1]);
-  const gap=Number(actions[1].match(/gap:(\d+)px/)?.[1]);
-  const width=Number(icons[1].match(/width:(\d+)px/)?.[1]);
-  assert.equal(column,90);
-  assert.equal(gap,3);
-  assert.equal(width,28);
-  assert.ok(3*width+2*gap<=column,'arrival, move and remove controls must fit');
+  assert.match(row[1],/grid-template-columns:72px minmax\(190px,1\.45fr\) minmax\(250px,1\.25fr\) auto/);
+  assert.match(row[1],/grid-template-areas:"bed person stay actions" "bed status status actions"/);
+  assert.match(actions[1],/grid-area:actions/);
+  assert.match(actions[1],/gap:5px/);
+  assert.equal(Number(icons[1].match(/width:(\d+)px/)?.[1]),28);
 });
 
-test('canonical room editor fits guest columns and keeps mobile override',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-editor-modal\{width:min\(760px,calc\(100vw - 20px\)\);max-width:760px;/);
-  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-editor-modal\{width:100%;max-height:100dvh\}/);
-  const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
-  assert.ok(row);
-  assert.match(row[1],/grid-template-columns:52px minmax\(150px,180px\) minmax\(0,1fr\) 90px/);
-  assert.ok(52+180+90+3*5+2*7<760-2*10,'room controls must leave flexible space for stay fields');
+test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
+  assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
+  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
+  assert.match(style,/@media\(max-width:820px\)\{[\s\S]*?grid-template-areas:"bed person actions" "bed stay stay" "bed status status"/);
+  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?grid-template-areas:"bed actions" "person person" "stay stay" "status status"/);
 });
 
-test('canonical room action controls occupy one grid row without an implicit extra row',()=>{
-  const actions=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{([^}]*)\}/);
-  assert.ok(actions);
-  assert.match(actions[1],/grid-column:4;grid-row:1;/);
-  assert.doesNotMatch(actions[1],/grid-row:1\/3/);
-});
-
-test('canonical room action spacing has one scoped owner',()=>{
+test('canonical room action spacing has one scoped desktop owner',()=>{
   assert.doesNotMatch(style,/#roomModal\.canonical-room-readonly \.canonical-room-guest-actions\{gap:/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{[^}]*gap:3px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{[^}]*gap:5px;/);
 });
 
-test('canonical room editor base geometry has a single declaration',()=>{
-  const bases=[...style.matchAll(/#roomModal\.canonical-room-readonly \.room-editor-modal\{/g)];
-  assert.equal(bases.length,2,'one base rule and one mobile override');
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-editor-modal\{width:min\(760px,calc\(100vw - 20px\)\);max-width:760px;max-height:calc\(100dvh - 20px\);display:flex;/);
+test('canonical room settings and summary preserve approved compact geometry',()=>{
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{[^}]*min-height:68px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:110px 110px 140px minmax\(190px,1fr\) minmax\(190px,1fr\)/);
 });
 
-test('room editor has one closed-state owner and no repeated mobile stay-field reset',()=>{
-  assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{/g)].length,1);
-  assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{grid-column:1\/-1;grid-row:auto\}/g)].length,1);
-  assert.doesNotMatch(style,/\.guest-slot-label\{flex-basis:64px\}/);
+test('room editor keeps one canonical closed-state control and no legacy flex label geometry',()=>{
+  assert.equal([...index.matchAll(/class="room-closed-state"/g)].length,1);
+  assert.match(style,/#roomModal\\.canonical-room-readonly \\.room-information-grid>\\.room-closed-state\\{min-height:42px/);
+  assert.doesNotMatch(style,/\\.guest-slot-label\\{flex-basis:64px\\}/);
 });
