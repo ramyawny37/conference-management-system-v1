@@ -229,21 +229,21 @@
 
 <!-- Room Modal -->
 <div class="overlay app-modal" id="roomModal" style="display:none" onclick="if(event.target===this)closeRM()">
-<div class="modal room-editor-modal room-command-center">
+<div class="modal room-editor-modal room-command-center ui-operational-dialog">
   <div class="mhead room-modal-header">
     <span class="room-modal-header-icon" aria-hidden="true">🛏️</span>
     <div class="room-modal-heading"><strong id="rmTitle">غرفة</strong><small id="rmContext"></small></div>
     <button type="button" class="room-modal-close" aria-label="إغلاق" onclick="closeRM()">✕</button>
   </div>
   <div class="mbody">
-    <section class="room-command-summary" aria-label="ملخص الغرفة">
+    <section class="room-command-summary ui-summary-strip" aria-label="ملخص الغرفة">
       <div><strong id="rmCapacitySummary">0</strong><span>أسرة</span></div>
       <div><strong id="rmOccupiedSummary">0</strong><span>مشغول</span></div>
       <div><strong id="rmAvailableSummary">0</strong><span>متاح</span></div>
       <div class="room-command-key-summary"><strong id="rmKeySummary">لم يُسلّم</strong><span>المفتاح</span></div>
     </section>
 
-    <section id="m_guests_sec" class="room-modal-section room-guests-section">
+    <section id="m_guests_sec" class="room-modal-section room-guests-section ui-editor-section">
       <div class="room-modal-section-title room-modal-section-heading">
         <strong>النزلاء والأسرة <b id="rmGuestsCount">0</b></strong>
         <span>إدارة التسكين والوصول والأسرة من مكان واحد</span>
@@ -253,17 +253,17 @@
 
     <datalist id="people_datalist"></datalist>
     <datalist id="people_datalist_guardian"></datalist>
-    <section id="roomModalChildrenSection" class="room-modal-section room-children-section">
+    <section id="roomModalChildrenSection" class="room-modal-section room-children-section ui-editor-section">
       <div class="room-modal-section-title room-modal-section-heading"><strong>الأطفال المرافقون <b id="rmChildrenCount">0</b></strong></div>
       <div id="m_children"></div>
     </section>
 
-    <section class="room-modal-section room-visible-note-section">
+    <section class="room-modal-section room-visible-note-section ui-editor-note">
       <label class="room-visible-note-label" for="m_notes"><strong>ملاحظة الغرفة</strong><small>تظهر دائمًا لأنها مرتبطة بتسكين الغرفة</small></label>
       <input id="m_notes" class="room-visible-note-input" placeholder="مثال: الأسرة معًا، احتياج خاص، ترتيب تسكين مهم">
     </section>
 
-    <details class="room-modal-section room-information-section room-settings-panel">
+    <details class="room-modal-section room-information-section room-settings-panel ui-editor-disclosure">
       <summary class="room-settings-summary"><span>⚙️</span><strong>بيانات وإعدادات الغرفة</strong><small>السعة وحالة الإتاحة</small></summary>
       <div class="room-information-grid">
         <div class="room-modal-field"><label class="lbl">رقم الغرفة</label><input id="m_num" placeholder="305"></div>
@@ -275,7 +275,7 @@
     </details>
 
   </div>
-  <div class="row room-modal-footer">
+  <div class="row room-modal-footer ui-dialog-actions">
     <button class="btn btn-blue" id="moveRoomBtn" onclick="return false">↔️ نقل الغرفة</button>
     <button class="btn btn-gray" onclick="closeRM()">إلغاء</button>
     <button class="btn btn-green" id="roomModalSaveButton">💾 حفظ</button>
