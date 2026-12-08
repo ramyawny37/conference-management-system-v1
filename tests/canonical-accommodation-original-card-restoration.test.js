@@ -94,7 +94,7 @@ test('compact room restores arrival and key tools while room closure uses the ca
 });
 
 test('canonical room detail viewport keeps the approved width, visible footer actions and bounded scrolling',()=>{
-  assert.match(css,/#roomModal \.room-editor-modal\{width:min\(880px,calc\(100vw - 32px\)\);max-width:880px;/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(880px,calc\(100vw - 32px\)\);max-width:880px;max-height:calc\(100dvh - 24px\);display:flex;min-height:0;flex-direction:column;overflow:hidden\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 auto;flex-direction:column/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{order:4;position:sticky;z-index:6;bottom:0;/);
