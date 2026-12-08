@@ -54,7 +54,7 @@ test('compact card excludes full person metadata and keeps full actions in room 
 });
 
 test('restored density uses the approved compact width and shared design tokens',()=>{
-  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(260px,285px\)\)/);
+  assert.match(css,/grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/accommodation-compact-person/);
   assert.match(css,/var\(--platform-surface-soft\)/);
   assert.match(css,/canonical-room-child/);
@@ -64,6 +64,8 @@ test('room grid keeps the historical RTL layout through tablet width and calcula
   const owner=(css.match(/#tab0 \.accommodation-floor-rooms\{[^}]+\}/g)||[]).filter(rule=>rule.includes('display:grid'));
   assert.equal(owner.length,1,'the original scoped grid must have one owner');
   assert.match(owner[0],/direction:rtl/);
+  assert.match(owner[0],/repeat\(auto-fit,minmax\(260px,285px\)\)/);
+  assert.doesNotMatch(owner[0],/auto-fill/);
   assert.match(owner[0],/justify-content:right/);
   assert.doesNotMatch(owner[0],/space-evenly|space-around|space-between/);
   assert.match(owner[0],/grid-auto-rows:1fr/);
@@ -104,7 +106,7 @@ test('canonical room detail viewport keeps the approved width, visible footer ac
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
-  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fill,minmax\(260px,285px\)\)/);
+  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[\s\S]*?min-height:44px/);
