@@ -179,6 +179,13 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 });
 
 
+test('room detail command center keeps the compact information hierarchy',()=>{
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{min-height:64px;padding:8px 9px;gap:7px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:32px;height:32px;min-width:32px;min-height:32px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{min-height:54px;padding:8px 12px\}/);
+});
+
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly\{align-items:flex-start;justify-content:center;padding:12px 16px;overflow:hidden/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:calc\(100dvh - 24px\);[^}]*overflow:hidden/);
