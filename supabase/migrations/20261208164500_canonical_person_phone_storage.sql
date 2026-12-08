@@ -43,3 +43,4 @@ update reservations.participants set phone=coalesce(platform_private.canonical_p
 where phone is distinct from coalesce(platform_private.canonical_phone_storage(phone),'');
 
 commit;
+-- Release invariant: canonical-clean-bootstrap.sql includes these three functions and both normalization triggers.
