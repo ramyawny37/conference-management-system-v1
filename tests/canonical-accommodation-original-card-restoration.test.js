@@ -60,6 +60,14 @@ test('restored density uses the approved compact width and shared design tokens'
   assert.match(css,/canonical-room-child/);
 });
 
+test('canonical room grid is isolated from the shared grid3 component',()=>{
+  const renderStart=script.indexOf('function renderCanonicalAccommodation(state){');
+  const renderEnd=script.indexOf('\nfunction renderAccommodation()',renderStart);
+  const renderer=script.slice(renderStart,renderEnd);
+  assert.match(renderer,/class="accommodation-floor-rooms rooms-grid"/);
+  assert.doesNotMatch(renderer,/class="grid3 accommodation-floor-rooms rooms-grid"/);
+});
+
 test('room grid keeps the historical RTL layout through tablet width and calculates dense columns',()=>{
   const owner=(css.match(/#tab0 \.accommodation-floor-rooms\{[^}]+\}/g)||[]).filter(rule=>rule.includes('display:grid'));
   assert.equal(owner.length,1,'the original scoped grid must have one owner');
