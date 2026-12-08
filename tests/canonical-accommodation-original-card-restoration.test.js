@@ -169,7 +169,9 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 
 
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{[^}]*flex:0 1 auto;[^}]*overflow-y:auto/);
+  assert.match(css,/#roomModal\.canonical-room-readonly\{align-items:flex-start;justify-content:center;padding:12px 16px;overflow:hidden/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:calc\(100dvh - 24px\);[^}]*overflow:hidden/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{[^}]*flex:1 1 0;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:42px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
   assert.match(script,/if\(roomBody\)roomBody\.scrollTop=0;[\s\S]*roomSettingsScrollTop=roomBody\.scrollTop;[\s\S]*roomBody\.scrollTop=roomSettingsScrollTop/);
@@ -184,4 +186,15 @@ test('room filter escapes the scrolling body and settings preserve the user view
   assert.match(script,/roomSettingsScrollTop=roomBody\.scrollTop/);
   assert.match(script,/requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{roomBody\.scrollTop=roomSettingsScrollTop;/);
   assert.doesNotMatch(script,/settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;/);
+});
+
+
+test('room filter dismisses outside, on Escape and on room close',()=>{
+  assert.match(script,/function closeCanonicalAccommodationRoomFilter\(\)/);
+  assert.match(script,/function handleCanonicalAccommodationRoomFilterDismiss\(event\)/);
+  assert.match(script,/event\.key==='Escape'/);
+  assert.match(script,/closest\('#canonicalRoomFilterToggle, \.canonical-room-candidate-filters'\)/);
+  assert.match(script,/document\.addEventListener\('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true\)/);
+  assert.match(script,/document\.addEventListener\('keydown',handleCanonicalAccommodationRoomFilterDismiss,true\)/);
+  assert.match(script,/document\.removeEventListener\('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true\)/);
 });
