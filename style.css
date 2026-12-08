@@ -1341,16 +1341,6 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab6 .settings-people-standalone .settings-people-list .settings-list-item{background:var(--platform-reservations-surface,#fff);border-color:var(--platform-reservations-border,#dfe7ef)}
 @media(max-width:600px){#tab6 .settings-people-search{flex-basis:100%;min-width:0;width:100%}}
 
-/* Mobile room candidate picker: keep the search field anchored and make family identity readable before assignment. */
-@media(max-width:600px){
- #roomModal.canonical-room-readonly .canonical-room-empty-slot{grid-template-columns:1fr 1fr;align-items:end}
- #roomModal.canonical-room-readonly .canonical-room-empty-slot>.guest-slot-label,#roomModal.canonical-room-readonly .canonical-room-slot-picker,#roomModal.canonical-room-readonly .canonical-room-empty-slot>.canonical-room-slot-pending{grid-column:1/-1}
- #roomModal.canonical-room-readonly .canonical-room-slot-picker{grid-template-columns:minmax(0,1fr) auto}
- #roomModal.canonical-room-readonly .canonical-room-slot-candidates{grid-column:1/-1;position:relative;top:auto;inset-inline:auto;margin-top:6px;max-height:min(38dvh,300px);box-shadow:none;border:1px solid var(--platform-border)}
- #roomModal.canonical-room-readonly .canonical-room-slot-option{min-height:58px;padding:8px 10px;gap:4px}
- #roomModal.canonical-room-readonly .canonical-room-slot-option small{font-size:11px;line-height:1.45;white-space:normal}
-}
-
 /* Conference house capacity/detail compact presentation */
 .house-floor-summary{display:flex;min-width:0;flex:1 1 auto;align-items:center;gap:8px}
 .house-floor-bed-total{flex:0 0 auto;color:var(--platform-text-muted,#667b8d);font-size:10px;font-weight:700;white-space:nowrap}
