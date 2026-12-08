@@ -102,7 +102,7 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
   assert.match(stayOwner[1],/display:grid/);
-  assert.match(stayOwner[1],/grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
+  assert.match(stayOwner[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
