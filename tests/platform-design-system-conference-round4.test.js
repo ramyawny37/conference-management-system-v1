@@ -91,8 +91,14 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
 test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'one base owner plus bounded tablet and mobile overrides only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:100dvh;max-height:100dvh;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
+  const identityOwner=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
+  const stayOwner=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
+  assert.ok(identityOwner&&stayOwner,'identity and stay owners must remain canonical');
+  assert.match(identityOwner[1],/display:grid/);
+  assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
+  assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
+  assert.match(stayOwner[1],/display:grid/);
+  assert.match(stayOwner[1],/grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
@@ -111,7 +117,9 @@ test('canonical room modal has no superseded legacy layout owner',()=>{
 
 test('canonical room action spacing has one scoped desktop owner',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{/g)].length,1,'person actions must have one canonical desktop owner');
-  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{[^}]*gap:6px;/);
+  const actionOwner=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{([^}]*)\}/);
+  assert.ok(actionOwner,'person actions owner must remain present');
+  assert.match(actionOwner[1],/(?:^|;)gap:6px(?:;|$)/);
 });
 
 test('canonical room settings and summary preserve approved compact geometry',()=>{
