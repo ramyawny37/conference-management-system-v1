@@ -19,7 +19,7 @@ assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-roo
 assert.match(script,/function closeRM\(\)[\s\S]*requestAnimationFrame\(function\(\)[\s\S]*window\.scrollTo\(\{top:0,left:0,behavior:'instant'\}\)/);
 const occupantOwners=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{/g)||[];
 assert.equal(occupantOwners.length,3,'one base owner plus bounded tablet and mobile overrides');
-assert.match(style,/@media\(max-width:820px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{grid-template-columns:minmax\(220px,.9fr\) minmax\(350px,1.35fr\)/);
+assert.match(style,/@media\(max-width:820px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{grid-template-columns:minmax\(0,1fr\)/);
 assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{grid-template-columns:minmax\(0,1fr\);grid-template-areas:"identity" "stay" "replace" "status"/);
 assert.doesNotMatch(style,/guest-person-picker-popover|partialTransferModal/);
 assert.doesNotMatch(index,/partialTransferModal|onclick="addCI\(\)"/);
