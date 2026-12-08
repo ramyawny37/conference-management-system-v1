@@ -6,6 +6,7 @@ const vm=require('node:vm');
 
 const script=fs.readFileSync('script.js','utf8');
 const css=fs.readFileSync('style.css','utf8');
+const htmlSource=fs.readFileSync('index.html','utf8');
 const helperStart=script.indexOf('function isCanonicalAccommodationChild(');
 const helperEnd=script.indexOf('\nfunction openCanonicalAccommodationRoomDetails(',helperStart);
 const helpers=script.slice(helperStart,helperEnd);
@@ -122,7 +123,7 @@ test('canonical room viewport uses intrinsic height with one scroll body and a s
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
-  assert.match(index,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
+  assert.match(htmlSource,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
