@@ -89,8 +89,8 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
 test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
-  assert.match(style,/@media\(max-width:820px\)\{[\s\S]*?grid-template-areas:"bed person actions" "bed stay stay" "bed status status"/);
-  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?grid-template-areas:"bed actions" "person person" "stay stay" "status status"/);
+  assert.match(style,/#roomModal\\.canonical-room-readonly \\.canonical-room-person-head\\{display:grid;grid-template-columns:auto minmax\\(0,1fr\\) auto/);
+  assert.match(style,/#roomModal\\.canonical-room-readonly \\.guest-person-row\\.canonical-room-guest:not\\(\\.canonical-room-child\\)>\\.canonical-room-stay-fields\\{display:grid;grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
@@ -109,12 +109,12 @@ test('canonical room modal has no superseded legacy layout owner',()=>{
 
 test('canonical room action spacing has one scoped desktop owner',()=>{
   assert.doesNotMatch(style,/#roomModal\.canonical-room-readonly \.canonical-room-guest-actions\{gap:/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{[^}]*gap:5px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{[^}]*gap:5px;/);
 });
 
 test('canonical room settings and summary preserve approved compact geometry',()=>{
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{[^}]*min-height:68px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
