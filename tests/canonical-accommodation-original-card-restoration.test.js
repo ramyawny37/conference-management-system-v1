@@ -117,18 +117,21 @@ test('canonical room command center owns the approved blueprint without supersed
   assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
 });
 
-test('canonical room detail viewport keeps the approved width, visible footer actions and bounded scrolling',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 auto;flex-direction:column/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{order:4;position:sticky;z-index:6;bottom:0;/);
+test('canonical room viewport uses intrinsic height with one scroll body and a sibling footer',()=>{
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:auto;max-height:calc\(100dvh - 24px\);/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;[^}]*overflow-y:auto/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;flex:0 0 auto;/);
+  assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
+  assert.match(index,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[\s\S]*?min-height:44px/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:56px/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
+  assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{min-height:50px/);
   assert.doesNotMatch(script,/class="room-more-actions"[^\n]+aria-label="المزيد من إجراءات الغرفة/);
   assert.match(script,/class="btn btn-blue accommodation-room-manage"/);
