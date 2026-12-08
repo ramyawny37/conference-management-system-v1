@@ -122,7 +122,7 @@ test('canonical room command center owns the approved blueprint without supersed
   assert.doesNotMatch(css,/\/\* Canonical room editor geometry:/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
   assert.match(script,/class="canonical-room-person-name"/);
   assert.match(script,/class="canonical-room-replace-panel"/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
