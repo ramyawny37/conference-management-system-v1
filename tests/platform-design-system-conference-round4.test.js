@@ -83,8 +83,8 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
   assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
   assert.match(row[1],/display:flex;flex-direction:column/);
   assert.match(head[1],/grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
-  assert.match(actions[1],/gap:5px/);
-  assert.match(stay[1],/grid-template-columns:minmax\(72px,\.55fr\) minmax\(72px,\.55fr\) minmax\(130px,1fr\) minmax\(120px,\.9fr\)/);
+  assert.match(actions[1],/gap:6px/);
+  assert.match(stay[1],/grid-template-columns:84px 84px minmax\(140px,1fr\) minmax\(130px,\.9fr\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
@@ -92,7 +92,7 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:minmax\(72px,\.55fr\) minmax\(72px,\.55fr\) minmax\(130px,1fr\) minmax\(120px,\.9fr\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:84px 84px minmax\(140px,1fr\) minmax\(130px,\.9fr\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
@@ -111,7 +111,7 @@ test('canonical room modal has no superseded legacy layout owner',()=>{
 
 test('canonical room action spacing has one scoped desktop owner',()=>{
   assert.doesNotMatch(style,/#roomModal\.canonical-room-readonly \.canonical-room-guest-actions\{gap:/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{[^}]*gap:5px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{[^}]*gap:6px;/);
 });
 
 test('canonical room settings and summary preserve approved compact geometry',()=>{
