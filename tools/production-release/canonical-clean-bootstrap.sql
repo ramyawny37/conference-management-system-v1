@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict bGO5KxRJUYLGUONVEFfzRjwXij4Al3R8s7F23SwFQ3f2mrQ7ngUbvN1f6HKnXeS
+\restrict aRe6lk8u1OcruT9HkIWrcfC4D9uQNaBEcqv9EUbizSdfCode87r9SOWAqvXx2Jw
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -11017,7 +11017,8 @@ CREATE FUNCTION "reservations_private"."booking_family_context"("p_booking_id" "
     AS $$
 with member_row as (
  select m.* from reservations.public_registration_request_members m
- where m.booking_id=p_booking_id and m.review_state='approved' limit 1
+ where m.booking_id=p_booking_id and m.review_state='approved'
+ limit 1
 ), root_row as (
  select r.* from reservations.public_registration_request_members r
  join member_row m on r.request_id=m.request_id and r.ordinal=0
@@ -11028,7 +11029,7 @@ with member_row as (
  where g.review_state='approved'
 ), dependents as (
  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-  'memberKey',c.member_key,'fullName',c.full_name,'dateOfBirth',c.date_of_birth,
+  'memberId',c.id,'memberKey',c.member_key,'fullName',c.full_name,'dateOfBirth',c.date_of_birth,
   'gender',c.gender,'role',c.role,'resolvedPersonId',c.resolved_person_id
  )) order by c.ordinal,c.id),'[]'::jsonb) items
  from reservations.public_registration_request_members c
@@ -11036,9 +11037,9 @@ with member_row as (
  where c.review_state='approved' and c.role='child_dependent'
 )
 select case when m.id is null then null else jsonb_strip_nulls(jsonb_build_object(
- 'requestId',m.request_id,'memberKey',m.member_key,'role',m.role,
- 'rootBookingId',root.booking_id,'guardianMemberKey',m.guardian_member_key,
- 'guardianBookingId',g.booking_id,'dependents',d.items
+ 'memberId',m.id,'requestId',m.request_id,'memberKey',m.member_key,'role',m.role,
+ 'rootBookingId',root.booking_id,'guardianMemberKey',m.guardian_member_key,'guardianBookingId',g.booking_id,
+ 'dependents',d.items
 )) end
 from (select 1) seed left join member_row m on true left join root_row root on true left join guardian_row g on true cross join dependents d
 $$;
@@ -25062,4 +25063,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict bGO5KxRJUYLGUONVEFfzRjwXij4Al3R8s7F23SwFQ3f2mrQ7ngUbvN1f6HKnXeS
+\unrestrict aRe6lk8u1OcruT9HkIWrcfC4D9uQNaBEcqv9EUbizSdfCode87r9SOWAqvXx2Jw
