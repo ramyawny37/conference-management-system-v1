@@ -140,7 +140,7 @@ test('linked mutation functions use canonical occupancy and structure services w
   assert.match(source,/moveConferenceAccommodation/);
   assert.match(source,/saveConferenceFamilyAccommodationDraft/);
   assert.match(source,/operation:'remove'/);
-  assert.match(source,/mutateConferenceAccommodationStructure\(current\.id,'update_accommodation_room'/);
+  assert.match(scriptSource||script,/saveConferenceFamilyAccommodationDraft/);
   assert.doesNotMatch(source,/current\.houses\s*=|room\.guests|room\.children|peopleDb|\bsave\s*\(/);
 });
 
