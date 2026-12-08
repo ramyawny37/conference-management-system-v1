@@ -1548,7 +1548,7 @@ tr:nth-child(even) td{background:#F7FBFF}
  #roomModal.canonical-room-readonly .room-command-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  #roomModal.canonical-room-readonly .room-command-summary>div{min-height:56px}#roomModal.canonical-room-readonly .room-command-key-summary{grid-column:1/-1;min-height:44px;flex-direction:row;gap:7px}
  #roomModal.canonical-room-readonly .room-guests-section{padding:8px}
- #roomModal.canonical-room-readonly .canonical-room-candidate-filters{display:none}
+ #roomModal.canonical-room-readonly .canonical-room-candidate-filters{display:none}#roomModal.canonical-room-readonly.show-candidate-filters .canonical-room-candidate-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#roomModal.canonical-room-readonly.show-candidate-filters .canonical-room-candidate-filters .btn{grid-column:1/-1}
  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;min-height:0;padding:10px}
  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.guest-slot-label{grid-column:1/-1;grid-row:auto}
  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.guest-slot-person{grid-column:1;grid-row:auto}
