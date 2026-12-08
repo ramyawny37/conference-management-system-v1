@@ -122,3 +122,19 @@ test('compact room occupant grid has one valid desktop owner and a clean mobile 
   assert.doesNotMatch(css,/\\\\n\s*#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'literal escaped newline must not corrupt the mobile rule');
   assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#tab0 \.accommodation-dashboard \.accommodation-compact-occupants\{grid-template-columns:minmax\(0,1fr\)\}/);
 });
+
+
+test('compact family tiles keep identity and metadata in separate bounded rows',()=>{
+  const html=context.renderCanonicalAccommodationCompactOccupants([
+    {occupancyId:'adult',participationId:'adult',bedType:'base',arrivedAt:null,person:{fullName:'ولي الأمر'},familyRootParticipationId:'adult'},
+    {occupancyId:'child',participationId:'child',guardianParticipationId:'adult',bedType:'base',arrivedAt:null,person:{fullName:'طفل'}}
+  ],null,true);
+  assert.match(html,/accommodation-compact-person-main/);
+  assert.match(html,/accommodation-compact-meta/);
+  assert.match(html,/accommodation-child-bed-badge/);
+  assert.match(html,/وصول مستقل/);
+  assert.doesNotMatch(html,/سرير مستقل؛ الوصول مستقل عن ولي الأمر/);
+  assert.match(css,/\.accommodation-compact-person\{display:flex;[^}]*overflow:hidden/);
+  assert.match(css,/\.accommodation-compact-meta\{display:flex;[^}]*overflow:hidden/);
+  assert.match(css,/\.accommodation-family-root-note[^}]*text-overflow:ellipsis/);
+});
