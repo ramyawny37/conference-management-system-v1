@@ -182,7 +182,10 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 
 
 test('room accommodation note stays visible outside collapsed settings',()=>{
-  assert.match(htmlSource,/class="room-modal-section room-visible-note-section"[\\s\\S]*?id="m_notes"[\\s\\S]*?<details class="room-modal-section room-information-section room-settings-panel">/);
+  const noteSection=htmlSource.indexOf('class="room-modal-section room-visible-note-section"');
+  const noteInput=htmlSource.indexOf('id="m_notes"',noteSection);
+  const settingsPanel=htmlSource.indexOf('<details class="room-modal-section room-information-section room-settings-panel">',noteInput);
+  assert.ok(noteSection>=0&&noteInput>noteSection&&settingsPanel>noteInput,'room note must stay visible before collapsed room settings');
   assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-section\\{order:3;display:grid;/);
   assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-input\\{/);
 });
