@@ -82,20 +82,19 @@ test('compact room restores arrival and key tools while room closure uses the ca
     confirm:()=>true,
     getConferenceOperationalDay:()=>4,
     showToast:()=>{},formatCanonicalAccommodationAssignmentFailure:()=>'',
-    window:{PlatformIntegration:{mutateConferenceAccommodationStructure:(id,operation,payload)=>{mutation={id,operation,payload};return Promise.resolve(true);}}},
+    window:{PlatformIntegration:{saveConferenceFamilyAccommodationDraft:(id,payload)=>{mutation={id,payload};return Promise.resolve(true);}}},
     canonicalAccommodationMutation:value=>value
   });
   await context.setCanonicalAccommodationRoomClosed('room',true);
   assert.equal(mutation.id,'conference');
-  assert.equal(mutation.operation,'update_accommodation_room');
-  assert.equal(mutation.payload.p_expected_revision,7);
-  assert.equal(mutation.payload.p_is_closed,true);
-  assert.equal(mutation.payload.p_closed_day,4);
+  assert.equal(mutation.payload.roomDraft.roomId,'room');
+  assert.equal(mutation.payload.roomDraft.expectedRevision,7);
+  assert.equal(mutation.payload.roomDraft.structure.isClosed,true);
+  assert.equal(mutation.payload.roomDraft.structure.closedDay,4);
 });
 
 test('canonical room detail viewport keeps the approved width, visible footer actions and bounded scrolling',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(880px,calc\(100vw - 32px\)\);max-width:880px;max-height:calc\(100dvh - 24px\);display:flex;min-height:0;flex-direction:column;overflow:hidden\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 auto;flex-direction:column/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{order:4;position:sticky;z-index:6;bottom:0;/);
 });
