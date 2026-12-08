@@ -1556,8 +1556,7 @@ tr:nth-child(even) td{background:#F7FBFF}
  #roomModal.canonical-room-readonly .room-command-center{width:min(780px,calc(100vw - 20px));max-width:780px}
  #roomModal.canonical-room-readonly .canonical-room-filter-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child){grid-template-columns:70px minmax(150px,1fr)}
- #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-stay-fields{grid-column:1/-1;grid-row:auto}
- #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-status-fields{grid-column:1;grid-row:auto}
+  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-status-fields{grid-column:1;grid-row:auto}
  #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-guest-actions{grid-column:2;grid-row:auto;justify-content:flex-end}
 }
 @media(max-width:600px){
