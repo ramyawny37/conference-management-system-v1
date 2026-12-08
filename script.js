@@ -2373,26 +2373,6 @@ function toggleAccommodationFloor(houseId,floorId){
 
 
 
-function closeOpenRoomActionMenus(exceptElement){
-  document.querySelectorAll('.room-more-actions[open]').forEach(function(menu){
-    if(menu!==exceptElement)menu.removeAttribute('open');
-  });
-}
-
-document.addEventListener('click',function(event){
-  var target=event.target;
-  var menu=target&&target.closest?target.closest('.room-more-actions'):null;
-  if(!menu){
-    closeOpenRoomActionMenus();
-    return;
-  }
-  if(target.closest('button'))closeOpenRoomActionMenus();
-},true);
-
-document.addEventListener('keydown',function(event){
-  if(event.key==='Escape'&&document.querySelector('.room-more-actions[open]'))closeOpenRoomActionMenus();
-});
-
 function renderAccommodationQuickFilters(extraClass){
   var primary=[['all','home','كل الغرف'],['occupied','bed','مشغولة'],['empty','door','فارغة'],['available','bed','متاحة'],['closed','door','مغلقة']],secondary=[['arrived','checkCircle','وصلوا'],['not-arrived','circle','لم يصلوا'],['key-delivered','key','مفتاح مُسلّم'],['key-not-delivered','key','مفتاح غير مُسلّم'],['extra-beds','bed','أسرة إضافية'],['children','users','أطفال'],['accompanied','users','مرافقون']];
   function button(item){return '<button type="button" class="filter-item '+(accommodationQuickFilter===item[0]?'active':'')+'" onclick="setAccommodationQuickFilter(\''+item[0]+'\')"><span>'+accommodationIcon(item[1])+'</span>'+item[2]+'</button>';}
