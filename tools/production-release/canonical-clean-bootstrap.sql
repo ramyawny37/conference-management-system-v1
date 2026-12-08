@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict CIvTqWHZ7UgA1dcZVmpWB4BZGCSfD2UhAZRuSLdbfMxFwy4YYui3rorRMvliuWD
+\restrict XPjngncubHZ0QqS0ckHwUtftbXD4YoMpJvC9t3Ma8ryh7hEovbuLX1nNzDoThKb
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -5070,12 +5070,12 @@ begin
  if p_operation='record_payment' then
   v_root_booking_id:=coalesce(nullif(reservations_private.booking_family_context(v_booking.id)->>'rootBookingId','')::uuid,v_booking.id);
   select rp.* into v_root_participant from reservations.bookings rb join reservations.participants rp on rp.id=rb.participant_id and rp.scope_partition_id=rb.scope_partition_id where rb.id=v_root_booking_id and rb.event_id=v_booking.event_id;
-  if found and nullif(btrim(v_root_participant.phone),'') is not null then v_phone:=platform_private.normalize_communication_phone_destination(v_root_participant.phone);
-  elsif nullif(btrim(v_participant.phone),'') is not null then v_phone:=platform_private.normalize_communication_phone_destination(v_participant.phone);
-  else return null;end if;
+  if found then v_phone:=platform_private.try_normalize_communication_phone_destination(v_root_participant.phone); end if;
+  if v_phone is null then v_phone:=platform_private.try_normalize_communication_phone_destination(v_participant.phone); end if;
+  if v_phone is null then return null; end if;
  else
-  if nullif(btrim(v_participant.phone),'') is null then return null;end if;
-  v_phone:=platform_private.normalize_communication_phone_destination(v_participant.phone);
+  v_phone:=platform_private.try_normalize_communication_phone_destination(v_participant.phone);
+  if v_phone is null then return null; end if;
  end if;
  if p_operation='record_payment' then
   v_source_type:='payment_state';v_purpose:='payment.updated';v_payment_amount:=nullif(p_args->>'p_amount','')::numeric;
@@ -5270,6 +5270,21 @@ begin
  insert into platform.communication_intent_versions(intent_id,review_revision,review_state,source_revision,dependency_fingerprint,draft_render_data,changed_by,change_reason)
  values(i.id,i.review_revision,i.review_state,i.source_revision,i.dependency_fingerprint,i.draft_render_data,p_actor,p_action);
  return jsonb_build_object('intentId',i.id,'reviewState',i.review_state,'reviewRevision',i.review_revision,'queuedDelivery',v_queued);
+end $$;
+
+
+--
+-- Name: try_normalize_communication_phone_destination("text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."try_normalize_communication_phone_destination"("p_value" "text") RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if nullif(pg_catalog.btrim(p_value),'') is null then return null; end if;
+  begin return platform_private.normalize_communication_phone_destination(p_value);
+  exception when sqlstate '22023' then return null; end;
 end $$;
 
 
@@ -7427,22 +7442,11 @@ declare actor_id uuid;target_profile platform.profiles%rowtype;can_manage boolea
 begin
  if p_target_user_id is null then raise exception 'TARGET_USER_REQUIRED' using errcode='22023'; end if;
  actor_id:=public.require_current_approved_device(p_actor_device_id);
- if not platform_private.user_has_module_permission_for(actor_id,'platform.users.view',null,null)
- then raise exception 'ACCOUNT_READ_SCOPE_DENIED' using errcode='42501'; end if;
+ if not platform_private.user_has_module_permission_for(actor_id,'platform.users.view',null,null) then raise exception 'ACCOUNT_READ_SCOPE_DENIED' using errcode='42501'; end if;
  select * into target_profile from platform.profiles where user_id=p_target_user_id;
  if not found then raise exception 'PROFILE_NOT_FOUND' using errcode='P0002'; end if;
- can_manage:=public.is_system_owner(actor_id) and actor_id<>p_target_user_id
-             and not public.is_system_owner(p_target_user_id);
- return pg_catalog.jsonb_build_object(
-  'status','success',
-  'account',pg_catalog.jsonb_build_object(
-   'accountStatus',target_profile.account_status,
-   'capabilities',pg_catalog.jsonb_build_object(
-    'canBlock',can_manage and target_profile.account_status='approved',
-    'canUnblock',can_manage and target_profile.account_status='blocked'
-   )
-  )
- );
+ can_manage:=public.is_system_owner(actor_id) and actor_id<>p_target_user_id and not public.is_system_owner(p_target_user_id);
+ return pg_catalog.jsonb_build_object('status','success','account',pg_catalog.jsonb_build_object('accountStatus',target_profile.account_status,'capabilities',pg_catalog.jsonb_build_object('canApprove',can_manage and target_profile.account_status='pending','canBlock',can_manage and target_profile.account_status='approved','canUnblock',can_manage and target_profile.account_status='blocked')));
 end $$;
 
 
@@ -12817,9 +12821,9 @@ begin
     'linked',cp.id is not null,'readyForAccommodation',cp.id is not null,
     'accommodated',o.id is not null,'roomId',r.id,
     'roomNumber',r.room_number,'houseLabel',h.name,'floorLabel',f.name,
-    'occupancyId',o.id,'occupancyRevision',o.revision,'arrivedAt',o.arrived_at,
+    'occupancyId',o.id,'occupancyRevision',o.revision,'arrivedAt',o.arrived_at,'arrived',o.arrived_at is not null,
     'roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,
-    'keyHolderOccupancyId',ra.key_holder_occupancy_id,'keyDeliveredAt',ra.key_delivered_at,
+    'keyHolderOccupancyId',ra.key_holder_occupancy_id,'keyHolderParticipationId',khcp.id,'keyHolderPersonId',khcp.person_id,'keyDelivered',ra.key_holder_occupancy_id is not null,'keyDeliveredAt',ra.key_delivered_at,
     'keyHolderName',khp.full_name,
     'guardianParticipationId',cp.guardian_participation_id,
     'keyHolderEligible',cp.id is not null and cp.guardian_participation_id is null
@@ -15116,7 +15120,7 @@ CREATE TABLE "public"."system_access_admin_operations" (
     "stored_result" "jsonb" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     CONSTRAINT "system_access_admin_operations_action_check" CHECK (("action" = ANY (ARRAY['approve'::"text", 'block'::"text", 'unblock'::"text", 'set_conference_creation_permission'::"text"]))),
-    CONSTRAINT "system_access_admin_operations_intent_check" CHECK (((("action" = ANY (ARRAY['approve'::"text", 'set_conference_creation_permission'::"text"])) AND ("requested_value" IS NOT NULL)) OR (("action" = ANY (ARRAY['block'::"text", 'unblock'::"text"])) AND ("requested_value" IS NULL))))
+    CONSTRAINT "system_access_admin_operations_intent_check" CHECK (((("action" = 'approve'::"text") AND (("requested_value" IS NULL) OR ("requested_value" = false))) OR (("action" = ANY (ARRAY['block'::"text", 'unblock'::"text"])) AND ("requested_value" IS NULL)) OR (("action" = 'set_conference_creation_permission'::"text") AND ("requested_value" IS NOT NULL))))
 );
 
 
@@ -23150,6 +23154,13 @@ REVOKE ALL ON FUNCTION "platform_private"."transition_communication_intent"("p_i
 
 
 --
+-- Name: FUNCTION "try_normalize_communication_phone_destination"("p_value" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."try_normalize_communication_phone_destination"("p_value" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "update_canonical_person"("p_device_id" "uuid", "p_actor" "uuid", "p_person_id" "uuid", "p_expected_revision" bigint, "p_patch" "jsonb", "p_operation_id" "uuid", "p_module" "text", "p_permission" "text", "p_metadata" "jsonb"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -24964,4 +24975,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict CIvTqWHZ7UgA1dcZVmpWB4BZGCSfD2UhAZRuSLdbfMxFwy4YYui3rorRMvliuWD
+\unrestrict XPjngncubHZ0QqS0ckHwUtftbXD4YoMpJvC9t3Ma8ryh7hEovbuLX1nNzDoThKb
