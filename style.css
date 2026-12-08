@@ -1536,9 +1536,9 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .canonical-room-filter-option:has(input:checked){background:#eaf4ff;color:#0e5798}
 #roomModal.canonical-room-readonly .canonical-room-filter-option input{width:16px;height:16px;accent-color:#1e69ad}
 #roomModal.canonical-room-readonly .canonical-room-filter-footer{position:sticky;bottom:-7px;display:flex;justify-content:flex-start;margin-top:4px;padding:7px 2px 2px;background:#fff}
-#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child){grid-template-columns:76px minmax(190px,1.4fr) minmax(220px,1fr) 104px;min-height:72px;margin-bottom:8px;padding:10px 11px;border:1px solid #dfe8f0;border-radius:13px;background:#fff;box-shadow:0 3px 10px rgba(17,54,88,.04)}
-#roomModal.canonical-room-readonly .canonical-room-empty-slot{min-height:68px;margin-bottom:8px;padding:10px 11px;border:1px dashed #b9cddd;border-radius:13px;background:#fbfdff}
-#roomModal.canonical-room-readonly .canonical-room-action{min-width:36px;min-height:36px;border-radius:9px}
+#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child){margin-bottom:5px;border:1px solid #dfe8f0;border-radius:10px;background:#fff;box-shadow:0 2px 7px rgba(17,54,88,.035)}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot{min-height:50px;margin-bottom:5px;padding:6px 8px;border:1px dashed #b9cddd;border-radius:10px;background:#fbfdff}
+#roomModal.canonical-room-readonly .canonical-room-action{border-radius:7px}
 #roomModal.canonical-room-readonly .room-children-section{order:2;margin:0;border-radius:14px;background:#fff}
 #roomModal.canonical-room-readonly .room-settings-panel{order:3;margin:0;overflow:hidden;border:1px solid #dce7f1;border-radius:15px;background:#fff;box-shadow:0 4px 13px rgba(17,54,88,.04)}
 #roomModal.canonical-room-readonly .room-settings-summary{display:grid;grid-template-columns:36px minmax(160px,auto) minmax(0,1fr);align-items:center;gap:9px;min-height:62px;padding:11px 14px;background:linear-gradient(135deg,#f8fbfe,#eef5fb);cursor:pointer;list-style:none}
