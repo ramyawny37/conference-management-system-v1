@@ -3155,11 +3155,14 @@ function usableAccommodationOccupancyPercent(occupied,totalBeds){
 var canonicalAccommodationRoomDetailsOpen=false;
 var canonicalAccommodationRoomEditorDraft=null;
 
+function closeCanonicalAccommodationRoomFilter(){var modal=ge('roomModal'),button=ge('canonicalRoomFilterToggle');if(!modal)return false;var wasOpen=modal.classList.contains('show-candidate-filters');modal.classList.remove('show-candidate-filters');if(button)button.setAttribute('aria-expanded','false');return wasOpen;}
+function handleCanonicalAccommodationRoomFilterDismiss(event){var modal=ge('roomModal');if(!modal||!modal.classList.contains('show-candidate-filters'))return;if(event.type==='keydown'){if(event.key==='Escape'){closeCanonicalAccommodationRoomFilter();var button=ge('canonicalRoomFilterToggle');if(button)button.focus();}return;}var target=event.target;if(target&&target.closest&&target.closest('#canonicalRoomFilterToggle, .canonical-room-candidate-filters'))return;closeCanonicalAccommodationRoomFilter();}
 function resetCanonicalAccommodationRoomDetails(){
   if(!canonicalAccommodationRoomDetailsOpen)return;
   canonicalAccommodationRoomDetailsOpen=false;
   canonicalAccommodationRoomEditorDraft=null;
-  ge('roomModal').classList.remove('canonical-room-readonly','show-candidate-filters');
+  closeCanonicalAccommodationRoomFilter();
+  ge('roomModal').classList.remove('canonical-room-readonly');
   ['m_num','m_beds','m_extra_beds','m_closed','m_closed_day','m_notes'].forEach(function(id){var input=ge(id);if(input)input.disabled=false;});
   var saveButton=ge('roomModalSaveButton'),moveButton=ge('moveRoomBtn'),childrenSection=ge('roomModalChildrenSection');
   if(saveButton)saveButton.style.display='';
@@ -3507,7 +3510,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
     addFamilyChildButton.addEventListener('click',function(){addCanonicalAccommodationChildFromRoom(room.roomId,null,null);});
     roomKeyAction.appendChild(addFamilyChildButton);
     var filterAnchor=document.createElement('div');filterAnchor.className='canonical-room-filter-anchor';
-    var filterPeopleButton=document.createElement('button');filterPeopleButton.type='button';filterPeopleButton.id='canonicalRoomFilterToggle';filterPeopleButton.className='btn btn-gray btn-sm canonical-room-filter-toggle';filterPeopleButton.setAttribute('aria-haspopup','true');filterPeopleButton.setAttribute('aria-expanded','false');filterPeopleButton.innerHTML='☷ فلترة الأشخاص <span id="canonicalRoomFilterCount" class="canonical-room-filter-count" hidden>0</span>';function placeCandidateFilters(){var panel=ge('roomModal').querySelector('.canonical-room-candidate-filters');if(!panel)return;var rect=filterPeopleButton.getBoundingClientRect(),panelWidth=Math.min(290,Math.max(220,window.innerWidth-24)),left=Math.max(12,Math.min(window.innerWidth-panelWidth-12,rect.right-panelWidth)),below=rect.bottom+6;panel.style.width=panelWidth+'px';panel.style.left=left+'px';panel.style.right='auto';panel.style.top=below+'px';requestAnimationFrame(function(){var panelRect=panel.getBoundingClientRect();if(panelRect.bottom>window.innerHeight-12)panel.style.top=Math.max(12,rect.top-panelRect.height-6)+'px';});}filterPeopleButton.addEventListener('click',function(){var modal=ge('roomModal'),open=modal.classList.toggle('show-candidate-filters');filterPeopleButton.setAttribute('aria-expanded',open?'true':'false');if(open)requestAnimationFrame(placeCandidateFilters);});filterAnchor.appendChild(filterPeopleButton);roomKeyAction.appendChild(filterAnchor);ge('roomModal').appendChild(candidateFilters);
+    var filterPeopleButton=document.createElement('button');filterPeopleButton.type='button';filterPeopleButton.id='canonicalRoomFilterToggle';filterPeopleButton.className='btn btn-gray btn-sm canonical-room-filter-toggle';filterPeopleButton.setAttribute('aria-haspopup','true');filterPeopleButton.setAttribute('aria-expanded','false');filterPeopleButton.innerHTML='☷ فلترة الأشخاص <span id="canonicalRoomFilterCount" class="canonical-room-filter-count" hidden>0</span>';function placeCandidateFilters(){var panel=ge('roomModal').querySelector('.canonical-room-candidate-filters');if(!panel)return;var rect=filterPeopleButton.getBoundingClientRect(),panelWidth=Math.min(290,Math.max(220,window.innerWidth-24)),left=Math.max(12,Math.min(window.innerWidth-panelWidth-12,rect.right-panelWidth)),below=rect.bottom+6;panel.style.width=panelWidth+'px';panel.style.left=left+'px';panel.style.right='auto';panel.style.top=below+'px';requestAnimationFrame(function(){var panelRect=panel.getBoundingClientRect();if(panelRect.bottom>window.innerHeight-12)panel.style.top=Math.max(12,rect.top-panelRect.height-6)+'px';});}filterPeopleButton.addEventListener('click',function(event){event.stopPropagation();var modal=ge('roomModal'),open=!modal.classList.contains('show-candidate-filters');if(open){modal.classList.add('show-candidate-filters');filterPeopleButton.setAttribute('aria-expanded','true');requestAnimationFrame(placeCandidateFilters);}else closeCanonicalAccommodationRoomFilter();});filterAnchor.appendChild(filterPeopleButton);roomKeyAction.appendChild(filterAnchor);ge('roomModal').appendChild(candidateFilters);
     populateCanonicalAccommodationRoomCandidateFilters(canonicalAccommodationRoomEditorDraft.participations);
     var familyStatus=document.createElement('span');
     familyStatus.id='canonicalRoomFamilyDraftStatus';
@@ -3532,6 +3535,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   var roomBody=ge('roomModal').querySelector('.room-command-center>.mbody'),settingsPanel=ge('roomModal').querySelector('.room-settings-panel');
   if(roomBody)roomBody.scrollTop=0;
   if(settingsPanel){var roomSettingsScrollTop=0;settingsPanel.open=false;settingsPanel.onpointerdown=function(event){if(roomBody&&event.target.closest('.room-settings-summary'))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.onkeydown=function(event){if(roomBody&&event.target.closest('.room-settings-summary')&&(event.key==='Enter'||event.key===' '))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.ontoggle=function(){if(!roomBody)return;requestAnimationFrame(function(){requestAnimationFrame(function(){roomBody.scrollTop=roomSettingsScrollTop;});});};}
+  document.removeEventListener('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true);document.removeEventListener('keydown',handleCanonicalAccommodationRoomFilterDismiss,true);document.addEventListener('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true);document.addEventListener('keydown',handleCanonicalAccommodationRoomFilterDismiss,true);
   ge('roomModal').style.display='flex';
   if(roomBody)roomBody.scrollTop=0;
   return true;
@@ -4134,6 +4138,7 @@ function closeRM(){
   var modal=ge('roomModal');
   if(modal)modal.style.display='none';
   resetCanonicalAccommodationRoomDetails();
+  document.removeEventListener('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true);document.removeEventListener('keydown',handleCanonicalAccommodationRoomFilterDismiss,true);
   // Closing the room editor returns to the accommodation workspace origin.
   // Do not preserve the modal/body scroll position from the long room editor.
   requestAnimationFrame(function(){
