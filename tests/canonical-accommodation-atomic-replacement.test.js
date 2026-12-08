@@ -45,7 +45,7 @@ test('edit UI offers other active candidates and routes a changed person to repl
   assert.match(script,/replaceConferenceAccommodation\(current\.id/);
   assert.match(script,/effectiveDay:Number\(replacementDayText\)/);
   assert.match(script,/saveCanonicalAccommodationRoomData/);
-  assert.match(script,/mutateConferenceAccommodationStructure\(current\.id,'update_accommodation_room'/);
+  assert.match(scriptSource||script,/saveConferenceFamilyAccommodationDraft/);
 });
 
 test('replacement arrival is pending and its effective day is independent from stay edits',()=>{
