@@ -42,7 +42,7 @@ test('compact card excludes full person metadata and keeps full actions in room 
   const renderStart=script.indexOf('function renderCanonicalAccommodation(state){');
   const renderEnd=script.indexOf('\nfunction renderAccommodation()',renderStart);
   const renderer=script.slice(renderStart,renderEnd);
-  const cardStart=renderer.indexOf('<article class="rcard room-card accommodation-room-card');
+  const cardStart=renderer.indexOf('<article class="accommodation-room-card accommodation-room-ops-card');
   const cardEnd=renderer.indexOf("+'</div></div></article>';",cardStart);
   const card=renderer.slice(cardStart,cardEnd);
   assert.match(card,/renderCanonicalAccommodationCompactOccupants/);
@@ -54,7 +54,7 @@ test('compact card excludes full person metadata and keeps full actions in room 
 });
 
 test('restored density uses the approved compact width and shared design tokens',()=>{
-  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(260px,290px\)\)/);
+  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(280px,310px\)\)/);
   assert.match(css,/accommodation-compact-person/);
   assert.match(css,/var\(--platform-surface-soft\)/);
   assert.match(css,/canonical-room-child/);
@@ -95,16 +95,16 @@ test('compact room restores arrival and key tools while room closure uses the ca
 
 test('canonical room detail viewport keeps the approved width, visible footer actions and bounded scrolling',()=>{
   assert.match(css,/#roomModal \.room-editor-modal\{width:min\(880px,calc\(100vw - 32px\)\);max-width:880px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-editor-modal\{width:min\(760px,calc\(100vw - 20px\)\);max-width:760px;max-height:calc\(100dvh - 20px\);display:flex;min-height:0;flex-direction:column;overflow:hidden\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.mbody\{display:block;min-height:0;flex:1 1 auto;padding:8px 10px 15px;overflow-y:auto;overscroll-behavior:contain\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:sticky;z-index:6;bottom:-15px;/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(880px,calc\(100vw - 32px\)\);max-width:880px;max-height:calc\(100dvh - 24px\);display:flex;min-height:0;flex-direction:column;overflow:hidden\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 auto;flex-direction:column/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{order:4;position:sticky;z-index:6;bottom:0;/);
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
-  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fill,minmax\(260px,290px\)\)/);
+  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fill,minmax\(260px,290px\)\)/);\n  assert.match(css,/#tab0 \.accommodation-floor-rooms\{grid-template-columns:repeat\(auto-fill,minmax\(280px,310px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[\s\S]*?min-height:44px/);
-  assert.match(script,/class="room-more-actions"[^\n]+aria-label="المزيد من إجراءات الغرفة/);
+  assert.doesNotMatch(script,/class="room-more-actions"[^\n]+aria-label="المزيد من إجراءات الغرفة/);\n  assert.match(script,/class="btn btn-blue accommodation-room-manage"/);
   assert.match(script,/class="house-more-actions"[^\n]+aria-label="المزيد من إجراءات البيت/);
 });
