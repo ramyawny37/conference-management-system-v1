@@ -77,13 +77,13 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{([^}]*)\}/);
-  const icons=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-action\{([^}]*)\}/);
-  assert.ok(row&&actions&&icons,'canonical room layout must remain present');
+  const icons=style.match(/\.ui-icon-button\{([^}]*)\}/);
+  assert.ok(row&&actions&&icons,'canonical room layout and shared icon control must remain present');
   assert.match(row[1],/grid-template-columns:72px minmax\(190px,1\.45fr\) minmax\(250px,1\.25fr\) auto/);
   assert.match(row[1],/grid-template-areas:"bed person stay actions" "bed status status actions"/);
   assert.match(actions[1],/grid-area:actions/);
   assert.match(actions[1],/gap:5px/);
-  assert.equal(Number(icons[1].match(/width:(\d+)px/)?.[1]),28);
+  assert.match(icons[1],/width:28px/);
 });
 
 test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
@@ -106,6 +106,6 @@ test('canonical room settings and summary preserve approved compact geometry',()
 
 test('room editor keeps one canonical closed-state control and no legacy flex label geometry',()=>{
   assert.equal([...index.matchAll(/class="room-closed-state"/g)].length,1);
-  assert.match(style,/#roomModal\\.canonical-room-readonly \\.room-information-grid>\\.room-closed-state\\{min-height:42px/);
-  assert.doesNotMatch(style,/\\.guest-slot-label\\{flex-basis:64px\\}/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{min-height:42px/);
+  assert.doesNotMatch(style,/\.guest-slot-label\{flex-basis:64px\}/);
 });
