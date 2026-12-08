@@ -3147,7 +3147,7 @@ function resetCanonicalAccommodationRoomDetails(){
   if(!canonicalAccommodationRoomDetailsOpen)return;
   canonicalAccommodationRoomDetailsOpen=false;
   canonicalAccommodationRoomEditorDraft=null;
-  ge('roomModal').classList.remove('canonical-room-readonly');
+  ge('roomModal').classList.remove('canonical-room-readonly','show-candidate-filters');
   ['m_num','m_beds','m_extra_beds','m_closed','m_closed_day','m_notes'].forEach(function(id){var input=ge(id);if(input)input.disabled=false;});
   var saveButton=ge('roomModalSaveButton'),moveButton=ge('moveRoomBtn'),childrenSection=ge('roomModalChildrenSection');
   if(saveButton)saveButton.style.display='';
