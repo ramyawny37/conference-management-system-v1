@@ -120,8 +120,8 @@ test('compact room restores arrival and key tools while room closure uses the ca
 
 test('canonical room command center owns the approved blueprint without superseded geometry',()=>{
   assert.doesNotMatch(css,/\/\* Canonical room editor geometry:/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:64px;/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
   assert.match(script,/class="canonical-room-person-name"/);
   assert.match(script,/class="canonical-room-replace-panel"/);
@@ -130,7 +130,7 @@ test('canonical room command center owns the approved blueprint without supersed
 });
 
 test('canonical room viewport uses a stable viewport shell with one scroll body and a sibling footer',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:calc\(100dvh - 24px\);max-height:calc\(100dvh - 24px\);/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(1040px,calc\(100vw - 28px\)\);max-width:1040px;height:calc\(100dvh - 28px\);max-height:calc\(100dvh - 28px\);/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 0;flex-direction:column;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
@@ -141,7 +141,7 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(420px,1.45fr);grid-template-areas:"identity stay" "replace stay" "status status"/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
   assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{min-height:50px/);
@@ -191,20 +191,20 @@ test('room accommodation note stays visible outside collapsed settings',()=>{
 });
 
 test('room detail command center keeps the compact information hierarchy',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0;[^}]*padding:10px 12px/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax(250px,.9fr) minmax(420px,1.45fr);grid-template-areas:"identity stay" "replace stay" "status status";[^}]*padding:10px 12px/);
   assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person actions" "bed actions";'),'occupant identity must own the primary room row');
-  assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:#0d4775;font-size:19px;font-weight:900;'),'occupant name must remain visually primary');
-  assert.ok(css.includes('grid-template-columns:84px 84px minmax(140px,1fr) minmax(130px,.9fr);'),'stay fields must size by data role rather than equal quarters');
-  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:32px;height:32px;min-width:32px;min-height:32px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{min-height:54px;padding:8px 12px\}/);
+  assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:#103f64;font-size:18px;font-weight:900;'),'occupant name must remain visually primary');
+  assert.ok(css.includes('grid-template-columns:82px 82px minmax(140px,1fr) minmax(125px,.9fr);'),'stay fields must size by data role rather than equal quarters');
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:34px;height:34px;min-width:34px;min-height:34px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{display:grid;grid-template-columns:34px minmax(150px,auto) minmax(0,1fr);align-items:center;gap:8px;min-height:52px;padding:8px 11px\}/);
 });
 
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly\{align-items:flex-start;justify-content:center;padding:12px 16px;overflow:hidden/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:calc\(100dvh - 24px\);[^}]*overflow:hidden/);
+  assert.match(css,/#roomModal\.canonical-room-readonly\{align-items:flex-start;justify-content:center;padding:14px;overflow:hidden/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:calc\(100dvh - 28px\);[^}]*overflow:hidden/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{[^}]*flex:1 1 0;[^}]*overflow-y:auto/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:42px/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:40px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
   assert.match(script,/if\(roomBody\)roomBody\.scrollTop=0;[\s\S]*roomSettingsScrollTop=roomBody\.scrollTop;[\s\S]*roomBody\.scrollTop=roomSettingsScrollTop/);
   assert.doesNotMatch(script,/settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;/);
