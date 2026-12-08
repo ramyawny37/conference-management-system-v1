@@ -229,38 +229,54 @@
 
 <!-- Room Modal -->
 <div class="overlay app-modal" id="roomModal" style="display:none" onclick="if(event.target===this)closeRM()">
-<div class="modal room-editor-modal"><div class="mhead room-modal-header"><span class="room-modal-header-icon" aria-hidden="true">✎</span><div class="room-modal-heading"><strong id="rmTitle">تعديل الغرفة</strong><small id="rmContext"></small></div><button type="button" class="room-modal-close" aria-label="إغلاق" onclick="closeRM()">✕</button></div>
-<div class="mbody">
-  <section class="room-modal-section room-information-section">
-    <div class="room-modal-section-title"><strong>بيانات الغرفة</strong><span>المعلومات الأساسية وحالة الإتاحة</span></div>
-    <div class="room-information-grid">
-      <div class="room-modal-field"><label class="lbl">رقم الغرفة</label><input id="m_num" placeholder="305"></div>
-      <div class="room-modal-field"><label class="lbl">عدد الأسرة</label><input id="m_beds" type="number" min="1" value="1"></div>
-      <div class="room-modal-field"><label class="lbl">أسرة إضافية</label><input id="m_extra_beds" type="number" min="0" value="0"></div>
-      <label class="room-closed-state"><input type="checkbox" id="m_closed"> <span>الغرفة مغلقة مؤقتًا</span></label>
-      <div class="room-modal-field"><label class="lbl">من يوم</label><input id="m_closed_day" type="number" min="1" placeholder="اختياري"></div>
-      <div class="room-modal-field room-notes-field"><label class="lbl">ملاحظات الغرفة</label><input id="m_notes" placeholder="ملاحظات إدارية للغرفة"></div>
-    </div>
-  </section>
-  <section id="m_guests_sec" class="room-modal-section room-guests-section">
-    <div class="room-modal-section-title room-modal-section-heading"><strong>النزلاء في الغرفة <b id="rmGuestsCount">0</b></strong><span>السرائر تُدار تلقائيًا حسب السعة</span></div>
-    <div id="m_guests"></div>
-  </section>
-
-  <datalist id="people_datalist"></datalist>
-  <datalist id="people_datalist_guardian"></datalist>
-  <section id="roomModalChildrenSection" class="room-modal-section room-children-section">
-    <div class="room-modal-section-title room-modal-section-heading">
-      <strong>الأطفال المرافقون <b id="rmChildrenCount">0</b></strong>
-    </div>
-    <div id="m_children"></div>
-  </section>
-  <div class="row room-modal-footer">
-    <button class="btn btn-blue" id="moveRoomBtn" onclick="return false">↔️ نقل الغرفة</button>
-    <button class="btn btn-green" id="roomModalSaveButton">💾 حفظ</button>
-    <button class="btn btn-gray" onclick="closeRM()">إلغاء</button>
+<div class="modal room-editor-modal room-command-center">
+  <div class="mhead room-modal-header">
+    <span class="room-modal-header-icon" aria-hidden="true">🛏️</span>
+    <div class="room-modal-heading"><strong id="rmTitle">غرفة</strong><small id="rmContext"></small></div>
+    <button type="button" class="room-modal-close" aria-label="إغلاق" onclick="closeRM()">✕</button>
   </div>
-</div></div></div>
+  <div class="mbody">
+    <section class="room-command-summary" aria-label="ملخص الغرفة">
+      <div><strong id="rmCapacitySummary">0</strong><span>أسرة</span></div>
+      <div><strong id="rmOccupiedSummary">0</strong><span>مشغول</span></div>
+      <div><strong id="rmAvailableSummary">0</strong><span>متاح</span></div>
+      <div class="room-command-key-summary"><strong id="rmKeySummary">لم يُسلّم</strong><span>المفتاح</span></div>
+    </section>
+
+    <section id="m_guests_sec" class="room-modal-section room-guests-section">
+      <div class="room-modal-section-title room-modal-section-heading">
+        <strong>النزلاء والأسرة <b id="rmGuestsCount">0</b></strong>
+        <span>إدارة التسكين والوصول والأسرة من مكان واحد</span>
+      </div>
+      <div id="m_guests"></div>
+    </section>
+
+    <datalist id="people_datalist"></datalist>
+    <datalist id="people_datalist_guardian"></datalist>
+    <section id="roomModalChildrenSection" class="room-modal-section room-children-section">
+      <div class="room-modal-section-title room-modal-section-heading"><strong>الأطفال المرافقون <b id="rmChildrenCount">0</b></strong></div>
+      <div id="m_children"></div>
+    </section>
+
+    <details class="room-modal-section room-information-section room-settings-panel">
+      <summary class="room-settings-summary"><span>⚙️</span><strong>بيانات وإعدادات الغرفة</strong><small>السعة والملاحظات وحالة الإتاحة</small></summary>
+      <div class="room-information-grid">
+        <div class="room-modal-field"><label class="lbl">رقم الغرفة</label><input id="m_num" placeholder="305"></div>
+        <div class="room-modal-field"><label class="lbl">عدد الأسرة</label><input id="m_beds" type="number" min="1" value="1"></div>
+        <div class="room-modal-field"><label class="lbl">أسرة إضافية</label><input id="m_extra_beds" type="number" min="0" value="0"></div>
+        <label class="room-closed-state"><input type="checkbox" id="m_closed"> <span>الغرفة مغلقة مؤقتًا</span></label>
+        <div class="room-modal-field"><label class="lbl">من يوم</label><input id="m_closed_day" type="number" min="1" placeholder="اختياري"></div>
+        <div class="room-modal-field room-notes-field"><label class="lbl">ملاحظات الغرفة</label><input id="m_notes" placeholder="ملاحظات إدارية للغرفة"></div>
+      </div>
+    </details>
+
+    <div class="row room-modal-footer">
+      <button class="btn btn-blue" id="moveRoomBtn" onclick="return false">↔️ نقل الغرفة</button>
+      <button class="btn btn-gray" onclick="closeRM()">إلغاء</button>
+      <button class="btn btn-green" id="roomModalSaveButton">💾 حفظ</button>
+    </div>
+  </div>
+</div></div>
 
 <!-- Transport Modal -->
 <div class="overlay app-modal" id="transportModal" style="display:none" onclick="if(event.target===this)closeTM()">
