@@ -189,7 +189,7 @@ test('zero-data structural parity pins reviewed WhatsApp, 130472, recovery and f
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
   assert.match(parity, /\('columns',1342::bigint,'61f2aebbf49406673e44adbda220267c'\)/);
-  assert.match(parity, /\('functions',360::bigint,'6cab776c98043d7e0257919105d5c08a'\)/);
+  assert.match(parity, /\('functions',360::bigint,'e2ddf6c288510b1f692cc67f8411659a'\)/);
   assert.match(parity, /communication_delivery_retry_eligible/);
   assert.match(parity, /render_current_communication_draft/);
   assert.match(parity, /public_registration_gateway/);
