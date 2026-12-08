@@ -76,21 +76,23 @@ test('Reservations and Warehouse keep module-specific layout ownership',()=>{
 test('canonical room command center fits the approved desktop blueprint',()=>{
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:calc\(100dvh - 24px\);max-height:calc\(100dvh - 24px\);/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
-  const actions=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-guest-actions\{([^}]*)\}/);
+  const head=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
+  const actions=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{([^}]*)\}/);
+  const stay=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
-  assert.ok(row&&actions&&icons,'canonical room layout and shared icon control must remain present');
-  assert.match(row[1],/grid-template-columns:72px minmax\(220px,1fr\) minmax\(300px,1\.25fr\) auto/);
-  assert.match(row[1],/grid-template-areas:"bed person stay actions" "bed status status actions"/);
-  assert.match(actions[1],/grid-area:actions/);
+  assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
+  assert.match(row[1],/display:flex;flex-direction:column/);
+  assert.match(head[1],/grid-template-columns:auto minmax\(0,1fr\) auto/);
   assert.match(actions[1],/gap:5px/);
+  assert.match(stay[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
 test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
-  assert.match(style,/#roomModal\\.canonical-room-readonly \\.canonical-room-person-head\\{display:grid;grid-template-columns:auto minmax\\(0,1fr\\) auto/);
-  assert.match(style,/#roomModal\\.canonical-room-readonly \\.guest-person-row\\.canonical-room-guest:not\\(\\.canonical-room-child\\)>\\.canonical-room-stay-fields\\{display:grid;grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
