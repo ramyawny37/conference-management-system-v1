@@ -3529,7 +3529,11 @@ function openCanonicalAccommodationRoomDetails(roomId){
   if(saveButton){saveButton.disabled=false;saveButton.style.display=canManage?'':'none';saveButton.onclick=saveCanonicalAccommodationRoomData;}
   if(moveButton)moveButton.style.display='none';
   if(childrenSection)childrenSection.style.display=unlinkedChildren.length?'':'none';
+  var roomBody=ge('roomModal').querySelector('.room-command-center>.mbody'),settingsPanel=ge('roomModal').querySelector('.room-settings-panel');
+  if(roomBody)roomBody.scrollTop=0;
+  if(settingsPanel){settingsPanel.open=false;settingsPanel.ontoggle=function(){if(roomBody)roomBody.scrollTop=0;};}
   ge('roomModal').style.display='flex';
+  if(roomBody)roomBody.scrollTop=0;
   return true;
 }
 
