@@ -107,6 +107,8 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[\s\S]*?min-height:44px/);
+  assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{min-height:50px/);
   assert.doesNotMatch(script,/class="room-more-actions"[^\n]+aria-label="المزيد من إجراءات الغرفة/);
   assert.match(script,/class="btn btn-blue accommodation-room-manage"/);
   assert.match(script,/class="house-more-actions"[^\n]+aria-label="المزيد من إجراءات البيت/);
