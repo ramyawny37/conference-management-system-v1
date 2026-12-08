@@ -3494,6 +3494,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
     addFamilyChildButton.textContent='+ إضافة طفل';
     addFamilyChildButton.addEventListener('click',function(){addCanonicalAccommodationChildFromRoom(room.roomId,null,null);});
     roomKeyAction.appendChild(addFamilyChildButton);
+    var filterPeopleButton=document.createElement('button');filterPeopleButton.type='button';filterPeopleButton.className='btn btn-gray btn-sm canonical-room-filter-toggle';filterPeopleButton.textContent='فلترة الأشخاص';filterPeopleButton.addEventListener('click',function(){ge('roomModal').classList.toggle('show-candidate-filters');});roomKeyAction.appendChild(filterPeopleButton);
     var familyStatus=document.createElement('span');
     familyStatus.id='canonicalRoomFamilyDraftStatus';
     familyStatus.className='person-meta';
