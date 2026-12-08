@@ -64,7 +64,7 @@ test('room grid keeps the historical RTL layout through tablet width and calcula
   const owner=(css.match(/#tab0 \.accommodation-floor-rooms\{[^}]+\}/g)||[]).filter(rule=>rule.includes('display:grid'));
   assert.equal(owner.length,1,'the original scoped grid must have one owner');
   assert.match(owner[0],/direction:rtl/);
-  assert.match(owner[0],/justify-content:start/);
+  assert.match(owner[0],/justify-content:right/);
   assert.doesNotMatch(owner[0],/space-evenly|space-around|space-between/);
   assert.match(owner[0],/grid-auto-rows:1fr/);
   assert.match(owner[0],/align-items:stretch/);
