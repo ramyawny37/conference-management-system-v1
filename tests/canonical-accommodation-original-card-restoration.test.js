@@ -121,8 +121,10 @@ test('compact room restores arrival and key tools while room closure uses the ca
 test('canonical room command center owns the approved blueprint without superseded geometry',()=>{
   assert.doesNotMatch(css,/\/\* Canonical room editor geometry:/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{[^}]*min-height:68px;/);
-  assert.match(css,/grid-template-areas:"bed person stay actions" "bed status status actions"/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(script,/class="canonical-room-person-name"/);
+  assert.match(script,/class="canonical-room-replace-panel"/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
 });
@@ -139,7 +141,7 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:56px/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
   assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{min-height:50px/);
@@ -181,7 +183,7 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 
 test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{min-height:64px;padding:8px 9px;gap:7px\}/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0;[^}]*padding:10px 12px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:32px;height:32px;min-width:32px;min-height:32px\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{min-height:54px;padding:8px 12px\}/);
 });
