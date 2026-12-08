@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict XPjngncubHZ0QqS0ckHwUtftbXD4YoMpJvC9t3Ma8ryh7hEovbuLX1nNzDoThKb
+\restrict d2qn8cu9Fd9DE3sd8hgOnhJzxSSdDwYe9i0tB8IWAaa8j5GdkpnbHGIGdeB46CO
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1945,6 +1945,24 @@ $$;
 
 
 --
+-- Name: canonical_phone_storage("text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."canonical_phone_storage"("p_value" "text") RETURNS "text"
+    LANGUAGE "plpgsql" IMMUTABLE PARALLEL SAFE
+    SET "search_path" TO ''
+    AS $$
+declare v_digits text:=platform_private.person_phone_key(p_value);
+begin
+ if v_digits='' then return null; end if;
+ if v_digits like '0020%' and length(v_digits)=14 then v_digits:=substr(v_digits,3); end if;
+ if v_digits like '20%' and length(v_digits)=12 then v_digits:='0'||substr(v_digits,3); end if;
+ if v_digits like '1%' and length(v_digits)=10 then v_digits:='0'||v_digits; end if;
+ return v_digits;
+end $$;
+
+
+--
 -- Name: change_device_authorization("uuid", "text", "text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -3271,6 +3289,34 @@ begin
  if v_value !~ '^\+[1-9][0-9]{7,14}$' then raise exception 'COMMUNICATION_PHONE_DESTINATION_INVALID' using errcode='22023';end if;
  return v_value;
 end $_$;
+
+
+--
+-- Name: normalize_person_phone_storage(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."normalize_person_phone_storage"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+ new.phone:=platform_private.canonical_phone_storage(new.phone);
+ return new;
+end $$;
+
+
+--
+-- Name: normalize_reservations_participant_phone_storage(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+ new.phone:=coalesce(platform_private.canonical_phone_storage(new.phone),'');
+ return new;
+end $$;
 
 
 --
@@ -10800,47 +10846,6 @@ end
 $$;
 
 
-
---
--- Canonical phone storage normalization.
---
-
-CREATE OR REPLACE FUNCTION platform_private.canonical_phone_storage(p_value text)
- RETURNS text
- LANGUAGE plpgsql
- IMMUTABLE PARALLEL SAFE
- SET search_path TO ''
-AS $function$
-declare v_digits text:=platform_private.person_phone_key(p_value);
-begin
- if v_digits='' then return null; end if;
- if v_digits like '0020%' and length(v_digits)=14 then v_digits:=substr(v_digits,3); end if;
- if v_digits like '20%' and length(v_digits)=12 then v_digits:='0'||substr(v_digits,3); end if;
- if v_digits like '1%' and length(v_digits)=10 then v_digits:='0'||v_digits; end if;
- return v_digits;
-end $function$;
-
-CREATE OR REPLACE FUNCTION platform_private.normalize_person_phone_storage()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
-begin
- new.phone:=platform_private.canonical_phone_storage(new.phone);
- return new;
-end $function$;
-
-CREATE OR REPLACE FUNCTION platform_private.normalize_reservations_participant_phone_storage()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO ''
-AS $function$
-begin
- new.phone:=coalesce(platform_private.canonical_phone_storage(new.phone),'');
- return new;
-end $function$;
-
-
 --
 -- Name: approve_public_registration_member("uuid", "uuid", "uuid", "uuid", "text", "uuid", "text"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
@@ -18347,20 +18352,6 @@ CREATE INDEX "reservations_payment_partition_booking_idx" ON "reservations"."pay
 
 
 --
--- Name: people people_normalize_phone_storage; Type: TRIGGER; Schema: platform; Owner: -
---
-
-CREATE TRIGGER "people_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "platform"."people" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_person_phone_storage"();
-
-
---
--- Name: participants participants_normalize_phone_storage; Type: TRIGGER; Schema: reservations; Owner: -
---
-
-CREATE TRIGGER "participants_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "reservations"."participants" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"();
-
-
---
 -- Name: user_device_authorizations canonical_device_authorization_security_credential_guard; Type: TRIGGER; Schema: platform; Owner: -
 --
 
@@ -18407,6 +18398,13 @@ CREATE TRIGGER "notification_whatsapp_send_acceptance_stamp" BEFORE UPDATE OF "s
 --
 
 CREATE TRIGGER "notification_whatsapp_uncertain_submission_hold" BEFORE UPDATE ON "platform"."notification_channel_deliveries" FOR EACH ROW EXECUTE FUNCTION "platform_private"."hold_uncertain_whatsapp_submission"();
+
+
+--
+-- Name: people people_normalize_phone_storage; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "people_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "platform"."people" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_person_phone_storage"();
 
 
 --
@@ -18666,6 +18664,13 @@ CREATE TRIGGER "system_owner_device_authorization_operations_immutable" BEFORE D
 --
 
 CREATE TRIGGER "system_owner_recovery_authorizations_lifecycle_guard" BEFORE INSERT OR DELETE OR UPDATE ON "public"."system_owner_credential_recovery_authorizations" FOR EACH ROW EXECUTE FUNCTION "public"."guard_system_owner_recovery_authorization_lifecycle"();
+
+
+--
+-- Name: participants participants_normalize_phone_storage; Type: TRIGGER; Schema: reservations; Owner: -
+--
+
+CREATE TRIGGER "participants_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "reservations"."participants" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"();
 
 
 --
@@ -22433,6 +22438,13 @@ REVOKE ALL ON FUNCTION "platform_private"."canonical_device_count"("p_user_id" "
 
 
 --
+-- Name: FUNCTION "canonical_phone_storage"("p_value" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."canonical_phone_storage"("p_value" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "change_device_authorization"("p_authorization_id" "uuid", "p_status" "text", "p_permission" "text", "p_reason" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -22805,6 +22817,20 @@ REVOKE ALL ON FUNCTION "platform_private"."mark_my_notification_resource_read"("
 
 REVOKE ALL ON FUNCTION "platform_private"."normalize_communication_phone_destination"("p_value" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "platform_private"."normalize_communication_phone_destination"("p_value" "text") TO "service_role";
+
+
+--
+-- Name: FUNCTION "normalize_person_phone_storage"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."normalize_person_phone_storage"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "normalize_reservations_participant_phone_storage"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"() FROM PUBLIC;
 
 
 --
@@ -25030,4 +25056,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict XPjngncubHZ0QqS0ckHwUtftbXD4YoMpJvC9t3Ma8ryh7hEovbuLX1nNzDoThKb
+\unrestrict d2qn8cu9Fd9DE3sd8hgOnhJzxSSdDwYe9i0tB8IWAaa8j5GdkpnbHGIGdeB46CO
