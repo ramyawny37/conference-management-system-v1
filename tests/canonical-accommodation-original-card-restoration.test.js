@@ -186,8 +186,8 @@ test('room accommodation note stays visible outside collapsed settings',()=>{
   const noteInput=htmlSource.indexOf('id="m_notes"',noteSection);
   const settingsPanel=htmlSource.indexOf('<details class="room-modal-section room-information-section room-settings-panel">',noteInput);
   assert.ok(noteSection>=0&&noteInput>noteSection&&settingsPanel>noteInput,'room note must stay visible before collapsed room settings');
-  assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-section\\{order:3;display:grid;/);
-  assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-input\\{/);
+  assert.ok(css.includes('#roomModal.canonical-room-readonly .room-visible-note-section{order:3;display:grid;'),'visible room note must keep its canonical layout owner');
+  assert.ok(css.includes('#roomModal.canonical-room-readonly .room-visible-note-input{'),'visible room note input must keep its canonical owner');
 });
 
 test('room detail command center keeps the compact information hierarchy',()=>{
