@@ -10805,10 +10805,12 @@ $$;
 -- Canonical phone storage normalization.
 --
 
-CREATE FUNCTION "platform_private"."canonical_phone_storage"("p_value" "text") RETURNS "text"
-    LANGUAGE "plpgsql" IMMUTABLE PARALLEL SAFE
-    SET "search_path" TO ''
-    AS $function$
+CREATE OR REPLACE FUNCTION platform_private.canonical_phone_storage(p_value text)
+ RETURNS text
+ LANGUAGE plpgsql
+ IMMUTABLE PARALLEL SAFE
+ SET search_path TO ''
+AS $function$
 declare v_digits text:=platform_private.person_phone_key(p_value);
 begin
  if v_digits='' then return null; end if;
@@ -10816,28 +10818,27 @@ begin
  if v_digits like '20%' and length(v_digits)=12 then v_digits:='0'||substr(v_digits,3); end if;
  if v_digits like '1%' and length(v_digits)=10 then v_digits:='0'||v_digits; end if;
  return v_digits;
-end
-$function$;
+end $function$;
 
-CREATE FUNCTION "platform_private"."normalize_person_phone_storage"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $function$
+CREATE OR REPLACE FUNCTION platform_private.normalize_person_phone_storage()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
 begin
  new.phone:=platform_private.canonical_phone_storage(new.phone);
  return new;
-end
-$function$;
+end $function$;
 
-CREATE FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"() RETURNS "trigger"
-    LANGUAGE "plpgsql"
-    SET "search_path" TO ''
-    AS $function$
+CREATE OR REPLACE FUNCTION platform_private.normalize_reservations_participant_phone_storage()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
 begin
  new.phone:=coalesce(platform_private.canonical_phone_storage(new.phone),'');
  return new;
-end
-$function$;
+end $function$;
 
 
 --
