@@ -107,6 +107,16 @@ test('compact room restores arrival and key tools while room closure uses the ca
   assert.equal(mutation.payload.roomDraft.structure.closedDay,4);
 });
 
+
+test('canonical room command center owns the approved blueprint without superseded geometry',()=>{
+  assert.doesNotMatch(css,/\/\* Canonical room editor geometry:/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{[^}]*min-height:68px;/);
+  assert.match(css,/grid-template-areas:"bed person stay actions" "bed status status actions"/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:110px 110px 140px minmax\(190px,1fr\) minmax\(190px,1fr\)/);
+  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
+});
+
 test('canonical room detail viewport keeps the approved width, visible footer actions and bounded scrolling',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 auto;flex-direction:column/);
