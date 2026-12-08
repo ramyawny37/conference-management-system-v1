@@ -18343,6 +18343,20 @@ CREATE INDEX "reservations_payment_partition_booking_idx" ON "reservations"."pay
 
 
 --
+-- Name: people people_normalize_phone_storage; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "people_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "platform"."people" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_person_phone_storage"();
+
+
+--
+-- Name: participants participants_normalize_phone_storage; Type: TRIGGER; Schema: reservations; Owner: -
+--
+
+CREATE TRIGGER "participants_normalize_phone_storage" BEFORE INSERT OR UPDATE OF "phone" ON "reservations"."participants" FOR EACH ROW EXECUTE FUNCTION "platform_private"."normalize_reservations_participant_phone_storage"();
+
+
+--
 -- Name: user_device_authorizations canonical_device_authorization_security_credential_guard; Type: TRIGGER; Schema: platform; Owner: -
 --
 
