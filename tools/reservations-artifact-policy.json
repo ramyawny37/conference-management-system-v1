@@ -1,9 +1,9 @@
 {
   "schemaVersion": 2,
   "currentRuntime": {
-    "revision": "source-5edf32f3f6a2",
+    "revision": "hotfix-9784b360e361",
     "files": {
-      "reservations-module.js": "7b28612e1154191d9d320eb65ce2835dec0117b29fd1128fa815d4eaa591ba88",
+      "reservations-module.js": "5a48bafbdda089721361d943237d7fed6384604ef7f8f78bf5ef4f35ecd34869",
       "reservations-module.css": "cb5784c76c9e41b1dce1bdfcf9faca9a38f9516777eeb807fd889ca08fff6853"
     },
     "contract": {
