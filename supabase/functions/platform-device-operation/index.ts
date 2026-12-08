@@ -5,6 +5,7 @@ platform.add('list_library_templates');
 platform.add('apply_library_template_content_operation');
 platform.add('list_my_notifications');
 platform.add('mark_my_notification_read');
+platform.add('mark_my_notification_resource_read');
 platform.add('get_notification_push_subscription_state');
 platform.add('upsert_notification_push_subscription');
 platform.add('disable_notification_push_subscription');
