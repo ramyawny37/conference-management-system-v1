@@ -10,6 +10,7 @@ const argumentContract=fs.readFileSync('supabase/migrations/20261125164000_publi
 const canonicalArgs=fs.readFileSync('supabase/migrations/20261125170000_public_registration_canonical_booking_args.sql','utf8');
 const canonicalSnapshotConstraints=fs.readFileSync('supabase/migrations/20261125222500_public_registration_canonical_service_sector.sql','utf8');
 const canonicalSnapshots=canonicalSnapshotConstraints+fs.readFileSync('supabase/migrations/20261125223000_public_registration_member_snapshot_validation.sql','utf8');
+const paidChildGuardianProjection=fs.readFileSync('supabase/migrations/20261208083500_fix_public_registration_paid_child_guardian_projection.sql','utf8');
 
 test('guardian-child ownership is event scoped and never stored on the global person',()=>{
   assert.match(migration,/create table reservations\.event_guardian_children/);
@@ -80,4 +81,14 @@ test('public family submission rejects snapshot values that the canonical partic
   assert.match(canonicalSnapshots,/v_sector='other' and v_sector_other is null/);
   assert.match(canonicalSnapshots,/v_sector<>'other' and v_sector_other is not null/);
   assert.match(canonicalSnapshots,/PUBLIC_REGISTRATION_SERVICE_SECTOR_INVALID/);
+});
+
+
+test('paid child booking projection adopts only an unowned conference participation',()=>{
+  assert.match(paidChildGuardianProjection,/guardian_participation_id is null/);
+  assert.match(paidChildGuardianProjection,/set guardian_participation_id=gpart/);
+  assert.match(paidChildGuardianProjection,/family_root_participation_id=coalesce\(family_root_participation_id,gpart\)/);
+  assert.match(paidChildGuardianProjection,/guardian_participation_id is distinct from gpart/);
+  assert.match(paidChildGuardianProjection,/PUBLIC_REGISTRATION_CHILD_GUARDIAN_CONFLICT/);
+  assert.match(paidChildGuardianProjection,/PUBLIC_REGISTRATION_PAID_CHILD_GUARDIAN_RECONCILIATION_DRIFT/);
 });
