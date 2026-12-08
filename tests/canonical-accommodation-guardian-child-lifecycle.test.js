@@ -36,6 +36,15 @@ test('compact child row omits independent arrival and key controls',()=>{
   for(const forbidden of ['accommodation-compact-key','accommodation-arrival','setCanonicalAccommodationArrival'])assert.doesNotMatch(html,new RegExp(forbidden));
 });
 
+test('compact child family cue remains readable without restoring independent controls',()=>{
+  const child={occupancyId:'child-stay',participationId:'child',guardianParticipationId:'guardian',bedType:'shared',person:{fullName:'الطفل'}};
+  const html=context.renderCanonicalAccommodationCompactOccupants([child],child,true);
+  assert.match(html,/الوصول والمفتاح تابعان لولي الأمر/);
+  assert.match(css,/\.accommodation-child-guardian-note\{[^}]*max-height:2\.5em;overflow:hidden/);
+  assert.match(css,/\.accommodation-family-root-note[^}]*white-space:normal/);
+  for(const forbidden of ['accommodation-compact-key','accommodation-arrival','setCanonicalAccommodationArrival'])assert.doesNotMatch(html,new RegExp(forbidden));
+});
+
 test('canonical participation guardian relation classifies an unmarked occupancy as a child',()=>{
   Object.assign(context,{
     getCurrentConference:()=>({id:'conference'}),
