@@ -82,9 +82,9 @@ test('canonical room command center fits the approved desktop blueprint',()=>{
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
   assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
   assert.match(row[1],/display:flex;flex-direction:column/);
-  assert.match(head[1],/grid-template-columns:auto minmax\(0,1fr\) auto/);
+  assert.match(head[1],/grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
   assert.match(actions[1],/gap:5px/);
-  assert.match(stay[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+  assert.match(stay[1],/grid-template-columns:minmax\(72px,\.55fr\) minmax\(72px,\.55fr\) minmax\(130px,1fr\) minmax\(120px,\.9fr\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
