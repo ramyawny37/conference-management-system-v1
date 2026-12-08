@@ -134,7 +134,7 @@ test('canonical room command center owns the approved blueprint without supersed
 });
 
 test('canonical room viewport uses a stable viewport shell with one scroll body and a sibling footer',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(1040px,calc\(100vw - 28px\)\);max-width:1040px;height:calc\(100dvh - 28px\);max-height:calc\(100dvh - 28px\);/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(900px,calc\(100vw - 32px\)\);max-width:900px;height:auto;max-height:calc\(100dvh - 32px\);/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;grid-template-columns:1fr 1\.25fr;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
@@ -222,7 +222,7 @@ test('room detail command center keeps the compact information hierarchy',()=>{
 
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly\{align-items:flex-start;justify-content:center;padding:14px;overflow:hidden/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:calc\(100dvh - 28px\);[^}]*overflow:hidden/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{[^}]*height:auto;[^}]*max-height:calc\(100dvh - 32px\);[^}]*overflow:hidden/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{[^}]*flex:0 1 auto;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:40px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
