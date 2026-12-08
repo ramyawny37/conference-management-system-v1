@@ -16,4 +16,8 @@ assert.match(slot,/canonical-room-slot-option/);
 assert.match(slot,/selectCanonicalAccommodationRoomSlotParticipation/);
 assert.match(script,/function openCanonicalAccommodationRoomSlotPersonDialog\(/);
 assert.match(script,/accommodationRoomSlotKey/);
+assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-slot-picker\{position:relative;display:grid;grid-template-columns:minmax\(0,1fr\) auto/);
+assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-slot-candidates\{display:none;position:absolute;z-index:30;top:calc\(100% \+ 6px\);inset-inline:0/);
+assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-slot-candidates\.is-open\{display:grid;gap:4px\}/);
+assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-slot-option\{display:grid;width:100%;min-width:0/);
 console.log('canonical room person picker ownership tests passed');
