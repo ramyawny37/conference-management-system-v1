@@ -194,8 +194,8 @@ test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0;[^}]*padding:10px 12px/);
   assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person actions" "bed actions";'),'occupant identity must own the primary room row');
-  assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:#123e63;font-size:16px;font-weight:900;'),'occupant name must remain visually primary');
-  assert.ok(css.includes('grid-template-columns:minmax(72px,.55fr) minmax(72px,.55fr) minmax(130px,1fr) minmax(120px,.9fr);'),'stay fields must size by data role rather than equal quarters');
+  assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:#0d4775;font-size:19px;font-weight:900;'),'occupant name must remain visually primary');
+  assert.ok(css.includes('grid-template-columns:84px 84px minmax(140px,1fr) minmax(130px,.9fr);'),'stay fields must size by data role rather than equal quarters');
   assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-action\{width:32px;height:32px;min-width:32px;min-height:32px\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{min-height:54px;padding:8px 12px\}/);
 });
