@@ -215,7 +215,9 @@ test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(roomActionOwner[1],/height:34px/);
   assert.match(roomActionOwner[1],/min-width:34px/);
   assert.match(roomActionOwner[1],/min-height:34px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-summary\{display:grid;grid-template-columns:34px minmax(150px,auto) minmax(0,1fr);align-items:center;gap:8px;min-height:52px;padding:8px 11px\}/);
+  const settingsSummaryOwner=css.match(/#roomModal\.canonical-room-readonly \.room-settings-summary\{([^}]*)\}/);
+  assert.ok(settingsSummaryOwner,'room settings summary owner must remain present');
+  for(const property of [/display:grid/,/grid-template-columns:34px minmax\(150px,auto\) minmax\(0,1fr\)/,/align-items:center/,/gap:8px/,/min-height:52px/,/padding:8px 11px/])assert.match(settingsSummaryOwner[1],property);
 });
 
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
