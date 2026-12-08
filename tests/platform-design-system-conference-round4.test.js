@@ -74,17 +74,17 @@ test('Reservations and Warehouse keep module-specific layout ownership',()=>{
 });
 
 test('canonical room command center fits the approved desktop blueprint',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:calc\(100dvh - 24px\);max-height:calc\(100dvh - 24px\);/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(1040px,calc\(100vw - 28px\)\);max-width:1040px;height:calc\(100dvh - 28px\);max-height:calc\(100dvh - 28px\);/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const head=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{([^}]*)\}/);
   const stay=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
   assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
-  assert.match(row[1],/display:flex;flex-direction:column/);
+  assert.match(row[1],/display:grid;grid-template-columns:minmax\\(250px,.9fr\\) minmax\\(420px,1.45fr\\);grid-template-areas:"identity stay" "replace stay" "status status"/);
   assert.match(head[1],/grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
   assert.match(actions[1],/gap:6px/);
-  assert.match(stay[1],/grid-template-columns:84px 84px minmax\(140px,1fr\) minmax\(130px,\.9fr\)/);
+  assert.match(stay[1],/grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
@@ -92,7 +92,7 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'desktop, tablet width and mobile full-screen owners only');
   assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:84px 84px minmax\(140px,1fr\) minmax\(130px,\.9fr\)/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{display:grid;grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
@@ -115,14 +115,14 @@ test('canonical room action spacing has one scoped desktop owner',()=>{
 });
 
 test('canonical room settings and summary preserve approved compact geometry',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:70px;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:64px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px\}/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
 test('room editor keeps one canonical closed-state control and no legacy flex label geometry',()=>{
   assert.equal([...index.matchAll(/class="room-closed-state"/g)].length,1);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:42px/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:40px/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
   assert.doesNotMatch(style,/\.guest-slot-label\{flex-basis:64px\}/);
 });
