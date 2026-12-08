@@ -73,18 +73,22 @@ test('Reservations and Warehouse keep module-specific layout ownership',()=>{
   assert.match(guide,/Warehouse layout[\s\S]*Warehouse-scoped section/);
 });
 
-test('canonical room command center fits the approved desktop blueprint',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(1040px,calc\(100vw - 28px\)\);max-width:1040px;height:calc\(100dvh - 28px\);max-height:calc\(100dvh - 28px\);/);
+test('canonical room command center fits the approved compact shared-pattern blueprint',()=>{
+  assert.match(index,/room-command-center ui-operational-dialog/);
+  assert.match(index,/room-command-summary ui-summary-strip/);
+  assert.match(tokens,/\.ui-operational-dialog\{/);
+  assert.match(tokens,/\.ui-summary-strip\{/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(900px,calc\(100vw - 32px\)\);max-width:900px;height:auto;max-height:calc\(100dvh - 32px\);/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const head=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{([^}]*)\}/);
   const stay=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
   assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
-  assert.match(row[1],/display:grid;grid-template-columns:minmax\(250px,.9fr\) minmax\(420px,1.45fr\);grid-template-areas:"identity stay" "replace stay" "status status"/);
+  assert.match(row[1],/display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-areas:"identity" "stay" "replace" "status"/);
   assert.match(head[1],/grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
   assert.match(actions[1],/gap:6px/);
-  assert.match(stay[1],/grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
+  assert.match(stay[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
@@ -98,7 +102,7 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
   assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
   assert.match(stayOwner[1],/display:grid/);
-  assert.match(stayOwner[1],/grid-template-columns:82px 82px minmax\(140px,1fr\) minmax\(125px,\.9fr\)/);
+  assert.match(stayOwner[1],/grid-template-columns:repeat\\(4,minmax\\(0,1fr\\)\\)/);
 });
 
 test('canonical room filter uses a modal-level popover that cannot be clipped by the scrolling body',()=>{
@@ -123,8 +127,8 @@ test('canonical room action spacing has one scoped desktop owner',()=>{
 });
 
 test('canonical room settings and summary preserve approved compact geometry',()=>{
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:64px;/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{display:flex;min-height:58px;flex-direction:column;align-items:flex-start;justify-content:center;padding:8px 11px/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-modal-header\{min-height:56px;/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{display:flex;min-height:50px;flex-direction:column;align-items:flex-start;justify-content:center;padding:6px 10px/);
   assert.match(style,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
