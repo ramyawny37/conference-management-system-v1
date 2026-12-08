@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),test=require('node:test');
 const migration=fs.readFileSync('supabase/migrations/20261207013000_notification_resource_read_inbox.sql','utf8');
 const pwa=fs.readFileSync('pwa.js','utf8');
+const edge=fs.readFileSync('supabase/functions/platform-device-operation/index.ts','utf8');
 
 test('notification inbox lists only unread recipients from the canonical store',()=>{
   assert.match(migration,/r\.read_at is null/);
@@ -29,4 +30,9 @@ test('resource reads publish the canonical read event so request inbox and bell 
   assert.match(pwa,/markPlatformNotificationResourceRead\(detail\.moduleKey,detail\.resourceType,detail\.resourceId\)\.then\(function\(result\)/);
   assert.match(pwa,/new CustomEvent\('platform-notification-read'/);
   assert.match(pwa,/changedCount:Number\(result&&result\.changedCount\|\|0\)/);
+});
+
+
+test('resource read operation is admitted by the canonical platform edge gateway',()=>{
+  assert.match(edge,/platform\.add\('mark_my_notification_resource_read'\)/);
 });
