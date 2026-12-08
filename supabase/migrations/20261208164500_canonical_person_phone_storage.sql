@@ -44,3 +44,4 @@ where phone is distinct from coalesce(platform_private.canonical_phone_storage(p
 
 commit;
 -- Release invariant: canonical-clean-bootstrap.sql includes these three functions and both normalization triggers.
+-- Semantic invariant: bootstrap function bodies must match Development pg_get_functiondef output.
