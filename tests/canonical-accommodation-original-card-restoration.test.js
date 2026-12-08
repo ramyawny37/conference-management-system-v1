@@ -61,6 +61,14 @@ test('restored density uses the approved compact width and shared design tokens'
   assert.match(css,/canonical-room-child/);
 });
 
+test('canonical accommodation room card has one visual owner and no superseded mobile selectors',()=>{
+  assert.equal((css.match(/#tab0 \\.accommodation-room-ops-card\\{/g)||[]).length,1,'room operations card must have one canonical visual owner');
+  assert.doesNotMatch(css,/#tab0 \\.accommodation-room-card\\{border:1px solid var\\(--platform-reservations-border\\)/,'legacy room-card skin must stay retired');
+  assert.doesNotMatch(css,/#tab0 \\.accommodation-room-card\\{position:relative;z-index:0;display:flex/,'intermediate room-card geometry must stay retired');
+  assert.doesNotMatch(css,/#tab0 #tab0 \\.accommodation-room-actions/,'malformed duplicate tab selector must stay retired');
+  assert.doesNotMatch(css,/#tab0 \\.floor-container\\{margin:6px\\}#tab0 \\.accommodation-floor-rooms\\{grid-template-columns:1fr;padding:7px\\}/,'superseded mobile room grid owner must stay retired');
+});
+
 test('canonical room grid is isolated from the shared grid3 component',()=>{
   const renderStart=script.indexOf('function renderCanonicalAccommodation(state){');
   const renderEnd=script.indexOf('\nfunction renderAccommodation()',renderStart);
