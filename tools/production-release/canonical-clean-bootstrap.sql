@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict g6Y49Mn87AXKxxveEYHquPIWe3XzO3aDfKowGKkEb9rPiQG89yJvCB6eSWh0fl0
+\restrict bGO5KxRJUYLGUONVEFfzRjwXij4Al3R8s7F23SwFQ3f2mrQ7ngUbvN1f6HKnXeS
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -940,8 +940,8 @@ when 'upsert_notification_push_subscription' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_expected_revision','p_enabled','p_registration_mode','p_full_policy','p_show_payment_status','p_show_accommodation'],array['p_opens_at','p_closes_at','p_invite_image_path']);
       return reservations_private.update_public_registration_settings(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_event_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_enabled')::boolean,p_args->>'p_registration_mode',p_args->>'p_full_policy',nullif(p_args->>'p_opens_at','')::timestamptz,nullif(p_args->>'p_closes_at','')::timestamptz,(p_args->>'p_show_payment_status')::boolean,(p_args->>'p_show_accommodation')::boolean,nullif(p_args->>'p_invite_image_path',''));
     when 'update_public_registration_member_profile' then
-      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_expected_revision','p_member_key','p_full_name','p_phone','p_gender','p_date_of_birth','p_governorate','p_church','p_city_or_village','p_service_sector','p_service_sector_other']);
-      return reservations_private.update_public_registration_member_profile(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_member_key')::uuid,p_args->>'p_full_name',p_args->>'p_phone',p_args->>'p_gender',nullif(p_args->>'p_date_of_birth','')::date,p_args->>'p_governorate',p_args->>'p_church',p_args->>'p_city_or_village',p_args->>'p_service_sector',p_args->>'p_service_sector_other');
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_expected_revision','p_member_key','p_full_name','p_phone','p_gender','p_date_of_birth','p_governorate','p_church','p_city_or_village','p_service_sector','p_service_sector_other','p_role','p_guardian_member_key','p_booking_type_id']);
+      return reservations_private.update_public_registration_member_profile(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_expected_revision')::bigint,(p_args->>'p_member_key')::uuid,p_args->>'p_full_name',p_args->>'p_phone',p_args->>'p_gender',nullif(p_args->>'p_date_of_birth','')::date,p_args->>'p_governorate',p_args->>'p_church',p_args->>'p_city_or_village',p_args->>'p_service_sector',p_args->>'p_service_sector_other',p_args->>'p_role',nullif(p_args->>'p_guardian_member_key','')::uuid,nullif(p_args->>'p_booking_type_id','')::uuid);
     when 'stage_public_registration_invitation' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_phone','p_custom_message']);
       return platform_private.stage_public_registration_invitation(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_event_id')::uuid,p_args->>'p_phone',p_args->>'p_custom_message');
@@ -1039,6 +1039,7 @@ when 'upsert_notification_push_subscription' then
     when 'update_booking_type' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_expected_revision','p_name','p_code','p_price','p_active','p_display_order','p_eligible_attendance_segments']);
     when 'create_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_person_id','p_person_update_revision','p_gender','p_date_of_birth','p_identity_resolution_token','p_identity_resolution_decision']);
     when 'update_participant_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_gender','p_date_of_birth','p_person_update_revision']);
+    when 'correct_public_registration_member_role' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_member_id','p_role','p_guardian_member_key','p_booking_type_id']);
     when 'cancel_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_reason','p_non_refundable_amount','p_refunded_amount','p_credit_amount','p_pending_refund_amount']);
     when 'disburse_refund' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_amount','p_disbursed_on','p_payment_method','p_payment_method_other','p_reference','p_reason']);
     when 'redeem_person_credit' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_person_id','p_settlement_id','p_expected_revision','p_amount','p_reason']);
@@ -10286,16 +10287,13 @@ CREATE FUNCTION "reservations"."mutate"("p_device_id" "uuid", "p_operation" "tex
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare v_result jsonb; v_intent_id uuid; v_operation_id uuid:=nullif(p_args->>'p_operation_id','')::uuid;
+declare v_result jsonb;v_intent_id uuid;v_operation_id uuid:=nullif(p_args->>'p_operation_id','')::uuid;
 begin
- if p_operation='create_event' then
-   v_result:=reservations_private.create_event_authorized(p_device_id,p_args);
- else
-   v_result:=reservations.mutate_pre_authorization_architecture_reconciliation(p_device_id,p_operation,p_args);
- end if;
+ if p_operation='create_event' then v_result:=reservations_private.create_event_authorized(p_device_id,p_args);
+ elsif p_operation='correct_public_registration_member_role' then v_result:=reservations_private.correct_approved_public_registration_member_role(p_device_id,p_args);
+ else v_result:=reservations.mutate_pre_authorization_architecture_reconciliation(p_device_id,p_operation,p_args);end if;
  v_intent_id:=platform_private.stage_reservations_business_communication(p_operation,v_operation_id,p_args,v_result);
- if v_intent_id is not null then v_result:=v_result||jsonb_build_object('communicationIntentId',v_intent_id); end if;
- return v_result;
+ if v_intent_id is not null then v_result:=v_result||jsonb_build_object('communicationIntentId',v_intent_id);end if;return v_result;
 end $$;
 
 
@@ -11205,44 +11203,6 @@ end $$;
 
 
 --
--- Name: capture_public_registration_guardian_child(); Type: FUNCTION; Schema: reservations_private; Owner: -
---
-
-CREATE FUNCTION "reservations_private"."capture_public_registration_guardian_child"() RETURNS "trigger"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare v_event reservations.events%rowtype;v_guardian uuid;v_actor uuid;v_existing reservations.event_guardian_children%rowtype;
-begin
- if new.role not in('child_paid','child_dependent') or new.resolved_person_id is null then return new;end if;
- select e.* into v_event from reservations.public_registration_requests r
-  join reservations.events e on e.id=r.event_id where r.id=new.request_id for key share;
- select resolved_person_id into v_guardian from reservations.public_registration_request_members
-  where request_id=new.request_id and member_key=new.guardian_member_key;
- if v_guardian is null then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_INVALID' using errcode='22023';end if;
- if new.role='child_paid' and (new.booking_id is null or not exists(
-  select 1 from reservations.bookings b join reservations.participants p
-   on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id
-  where b.id=new.booking_id and b.event_id=v_event.id and b.scope_partition_id=v_event.scope_partition_id
-   and p.person_id=new.resolved_person_id)) then
-  raise exception 'PUBLIC_REGISTRATION_CHILD_BOOKING_INVALID' using errcode='22023';
- end if;
- select r.decided_by into v_actor from reservations.public_registration_requests r where r.id=new.request_id;
- insert into reservations.event_guardian_children(scope_partition_id,event_id,guardian_person_id,
-  child_person_id,child_role,child_booking_id,request_member_id,created_by)
- values(v_event.scope_partition_id,v_event.id,v_guardian,new.resolved_person_id,new.role,new.booking_id,new.id,v_actor)
- on conflict(event_id,child_person_id) do nothing;
- select * into v_existing from reservations.event_guardian_children
-  where event_id=v_event.id and child_person_id=new.resolved_person_id;
- if v_existing.guardian_person_id is distinct from v_guardian or v_existing.child_role<>new.role
-   or v_existing.request_member_id<>new.id then
-  raise exception 'PUBLIC_REGISTRATION_CHILD_GUARDIAN_CONFLICT' using errcode='40001';
- end if;
- return new;
-end $$;
-
-
---
 -- Name: complete_operation("uuid", "jsonb", "text", "jsonb", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
@@ -11294,6 +11254,62 @@ begin
   raise exception 'RESERVATIONS_CONFERENCE_ACCESS_REQUIRED' using errcode='42501';
  end if;
  return v_context||jsonb_build_object('conferenceId',p_conference_id,'scopeType','conference','scopePartitionId',p_conference_id);
+end $$;
+
+
+--
+-- Name: correct_approved_public_registration_member_role("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."correct_approved_public_registration_member_role"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare m reservations.public_registration_request_members%rowtype;r reservations.public_registration_requests%rowtype;e reservations.events%rowtype;b reservations.bookings%rowtype;
+ctx jsonb;replay jsonb;result jsonb;created jsonb;v_actor uuid;v_target text:=p_args->>'p_role';v_guardian uuid:=nullif(p_args->>'p_guardian_member_key','')::uuid;v_type uuid:=nullif(p_args->>'p_booking_type_id','')::uuid;v_op uuid:=(p_args->>'p_operation_id')::uuid;v_age int;v_booking_id uuid;
+begin
+ perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_member_id','p_role','p_guardian_member_key','p_booking_type_id']);
+ select * into m from reservations.public_registration_request_members where id=(p_args->>'p_member_id')::uuid for update;
+ if not found or m.review_state<>'approved' or m.resolved_person_id is null then raise exception 'PUBLIC_REGISTRATION_APPROVED_MEMBER_NOT_FOUND' using errcode='P0002';end if;
+ select * into r from reservations.public_registration_requests where id=m.request_id;
+ select * into e from reservations.events where id=r.event_id;
+ ctx:=reservations_private.resolve_event_scope(p_device_id,e.id,'reservations.booking.update');v_actor:=(ctx->>'actorUserId')::uuid;
+ replay:=reservations_private.begin_operation(v_op,ctx,'correct_public_registration_member_role',p_args);if replay is not null then return replay;end if;
+ if v_target not in('adult','child_paid','child_dependent') or m.ordinal=0 then raise exception 'PUBLIC_REGISTRATION_MEMBER_ROLE_TRANSITION_INVALID' using errcode='22023';end if;
+ if v_target like 'child_%' then
+  if v_guardian is null or not exists(select 1 from reservations.public_registration_request_members g where g.request_id=m.request_id and g.member_key=v_guardian and g.review_state='approved' and g.role in('primary','adult') and g.resolved_person_id is not null) then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_INVALID' using errcode='22023';end if;
+ else if v_guardian is not null then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_NOT_ALLOWED' using errcode='22023';end if;end if;
+ if (v_target='child_dependent' and v_type is not null) or (v_target<>'child_dependent' and v_type is null) then raise exception 'PUBLIC_REGISTRATION_BOOKING_TYPE_ROLE_MISMATCH' using errcode='22023';end if;
+ if v_type is not null and not exists(select 1 from reservations.booking_types bt where bt.id=v_type and bt.event_id=e.id and (bt.active or bt.id=m.booking_type_id)) then raise exception 'PUBLIC_REGISTRATION_BOOKING_TYPE_INVALID' using errcode='22023';end if;
+ v_age:=reservations_private.require_public_registration_member_age(e.start_date,m.date_of_birth,v_target);
+ if v_target='adult' and char_length(btrim(m.phone))<7 then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_REQUIRED' using errcode='22023';end if;
+
+ if v_target='child_dependent' and m.booking_id is not null then
+  select * into b from reservations.bookings where id=m.booking_id for update;
+  if b.lifecycle_status<>'active' then raise exception 'PUBLIC_REGISTRATION_ROLE_BOOKING_NOT_ACTIVE' using errcode='55000';end if;
+  if exists(select 1 from reservations.payments where booking_id=b.id and status='active')
+    or exists(select 1 from reservations.attendance_records where booking_id=b.id and attended)
+    or exists(select 1 from public.conference_accommodation_occupancies o join public.conference_participations cp on cp.id=o.participation_id where cp.person_id=m.resolved_person_id and cp.conference_id=e.conference_id)
+    or exists(select 1 from public.conference_room_assignments ra join public.conference_accommodation_occupancies o on o.id=ra.key_holder_occupancy_id join public.conference_participations cp on cp.id=o.participation_id where cp.person_id=m.resolved_person_id and cp.conference_id=e.conference_id)
+    or exists(select 1 from reservations.operational_reviews where booking_id=b.id and review_status='completed')
+  then raise exception 'PUBLIC_REGISTRATION_ROLE_TRANSITION_HAS_OPERATIONAL_STATE' using errcode='55000';end if;
+  update reservations.public_registration_request_members set role='child_dependent',guardian_member_key=v_guardian,booking_type_id=null,booking_id=null where id=m.id;
+  update reservations.bookings set lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,deleted_by_device_id=p_device_id,revision=revision+1,updated_at=statement_timestamp(),updated_by=v_actor where id=b.id;
+  v_booking_id:=null;
+ elsif m.booking_id is null then
+  created:=reservations.mutate(p_device_id,'create_booking',reservations_private.public_registration_booking_args(uuid_generate_v5(v_op,'role-transition-booking'),e.id,v_type,m.full_name,case when v_target='child_paid' then coalesce(nullif(btrim(m.phone),''),(select phone from reservations.public_registration_request_members where request_id=m.request_id and member_key=v_guardian)) else m.phone end,v_age,m.church,m.governorate,m.city_or_village,m.service_sector,m.service_sector_other,m.notes,m.gender,m.date_of_birth,m.resolved_person_id));
+  v_booking_id=(created->>'bookingId')::uuid;
+  update reservations.public_registration_request_members set role=v_target,guardian_member_key=case when v_target='child_paid' then v_guardian end,booking_type_id=v_type,booking_id=v_booking_id where id=m.id;
+ else
+  select * into b from reservations.bookings where id=m.booking_id for update;
+  if b.lifecycle_status<>'active' then raise exception 'PUBLIC_REGISTRATION_ROLE_BOOKING_NOT_ACTIVE' using errcode='55000';end if;
+  update reservations.bookings set booking_type_id=v_type,booking_type_name_snapshot=bt.name,price_snapshot=bt.price,attendance_segments_snapshot=bt.eligible_attendance_segments,revision=reservations.bookings.revision+1,updated_at=statement_timestamp(),updated_by=v_actor from reservations.booking_types bt where reservations.bookings.id=b.id and bt.id=v_type;
+  v_booking_id=b.id;
+  update reservations.public_registration_request_members set role=v_target,guardian_member_key=case when v_target='child_paid' then v_guardian end,booking_type_id=v_type where id=m.id;
+ end if;
+ result:=jsonb_build_object('memberId',m.id,'role',v_target,'bookingId',v_booking_id);
+ perform reservations_private.audit(ctx,'public_registration.member_role_corrected','public_registration_request_member',m.id,v_op,to_jsonb(m),result);
+ return reservations_private.complete_operation(v_op,ctx,'correct_public_registration_member_role',p_args,result);
 end $$;
 
 
@@ -13123,6 +13139,45 @@ end $$;
 
 
 --
+-- Name: sync_public_registration_family_member("uuid", "uuid"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."sync_public_registration_family_member"("p_member_id" "uuid", "p_actor" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare m reservations.public_registration_request_members%rowtype;r reservations.public_registration_requests%rowtype;e reservations.events%rowtype;
+g reservations.public_registration_request_members%rowtype;v_guardian_participation uuid;v_child_participation uuid;
+begin
+ if p_member_id is null or p_actor is null then raise exception 'PUBLIC_REGISTRATION_FAMILY_SYNC_ARGUMENT_INVALID' using errcode='22023';end if;
+ select * into m from reservations.public_registration_request_members where id=p_member_id for update;
+ if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002';end if;
+ select * into r from reservations.public_registration_requests where id=m.request_id;
+ select * into e from reservations.events where id=r.event_id;
+ if m.review_state<>'approved' or m.resolved_person_id is null then delete from reservations.event_guardian_children where request_member_id=m.id;return jsonb_build_object('memberId',m.id,'synced',false);end if;
+ if m.role in('child_paid','child_dependent') then
+  select * into g from reservations.public_registration_request_members where request_id=m.request_id and member_key=m.guardian_member_key and review_state='approved' and resolved_person_id is not null;
+  if not found or g.id=m.id then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_INVALID' using errcode='22023';end if;
+  if m.role='child_paid' and (m.booking_id is null or not exists(select 1 from reservations.bookings b join reservations.participants p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id where b.id=m.booking_id and b.event_id=e.id and p.person_id=m.resolved_person_id and b.lifecycle_status='active')) then raise exception 'PUBLIC_REGISTRATION_CHILD_BOOKING_INVALID' using errcode='22023';end if;
+  insert into reservations.event_guardian_children(scope_partition_id,event_id,guardian_person_id,child_person_id,child_role,child_booking_id,request_member_id,created_by)
+  values(e.scope_partition_id,e.id,g.resolved_person_id,m.resolved_person_id,m.role,case when m.role='child_paid' then m.booking_id end,m.id,p_actor)
+  on conflict(request_member_id) do update set guardian_person_id=excluded.guardian_person_id,child_person_id=excluded.child_person_id,child_role=excluded.child_role,child_booking_id=excluded.child_booking_id;
+ else delete from reservations.event_guardian_children where request_member_id=m.id;end if;
+ if e.conference_id is not null then
+  select cp.id into v_child_participation from public.conference_participations cp where cp.conference_id=e.conference_id and cp.person_id=m.resolved_person_id;
+  if m.role in('child_paid','child_dependent') then
+   select cp.id into v_guardian_participation from public.conference_participations cp where cp.conference_id=e.conference_id and cp.person_id=g.resolved_person_id and cp.status='active';
+   if v_guardian_participation is null then insert into public.conference_participations(conference_id,person_id,status,created_by,updated_by) values(e.conference_id,g.resolved_person_id,'active',p_actor,p_actor) returning id into v_guardian_participation;end if;
+   if v_child_participation is null then insert into public.conference_participations(conference_id,person_id,status,guardian_participation_id,created_by,updated_by) values(e.conference_id,m.resolved_person_id,'active',v_guardian_participation,p_actor,p_actor) returning id into v_child_participation;
+   else update public.conference_participations set guardian_participation_id=v_guardian_participation,status='active',revision=revision+1,updated_at=statement_timestamp(),updated_by=p_actor where id=v_child_participation and (guardian_participation_id is distinct from v_guardian_participation or status<>'active');end if;
+  elsif v_child_participation is not null then update public.conference_participations set guardian_participation_id=null,revision=revision+1,updated_at=statement_timestamp(),updated_by=p_actor where id=v_child_participation and guardian_participation_id is not null;end if;
+  perform reservations_private.sync_public_registration_family_participations(e.id,p_actor);
+ end if;
+ return jsonb_build_object('memberId',m.id,'synced',true,'role',m.role,'bookingId',m.booking_id);
+end $$;
+
+
+--
 -- Name: sync_public_registration_family_member_trigger(); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
@@ -13130,12 +13185,11 @@ CREATE FUNCTION "reservations_private"."sync_public_registration_family_member_t
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare v_event_id uuid;v_actor uuid;
+declare v_actor uuid;
 begin
- if new.review_state<>'approved' or new.resolved_person_id is null then return new; end if;
- if tg_op='UPDATE' and old.review_state='approved' and old.resolved_person_id is not distinct from new.resolved_person_id and old.booking_id is not distinct from new.booking_id then return new; end if;
- select r.event_id,coalesce(new.decided_by,r.decided_by) into v_event_id,v_actor from reservations.public_registration_requests r where r.id=new.request_id;
- if v_event_id is not null and v_actor is not null then perform reservations_private.sync_public_registration_family_participations(v_event_id,v_actor); end if;
+ if tg_op='UPDATE' and old.review_state is not distinct from new.review_state and old.resolved_person_id is not distinct from new.resolved_person_id and old.booking_id is not distinct from new.booking_id and old.role is not distinct from new.role and old.guardian_member_key is not distinct from new.guardian_member_key and old.booking_type_id is not distinct from new.booking_type_id then return new;end if;
+ select coalesce(new.decided_by,r.decided_by,r.updated_by) into v_actor from reservations.public_registration_requests r where r.id=new.request_id;
+ if v_actor is not null then perform reservations_private.sync_public_registration_family_member(new.id,v_actor);end if;
  return new;
 end $$;
 
@@ -13170,96 +13224,48 @@ end $$;
 
 
 --
--- Name: update_public_registration_member_profile("uuid", "uuid", "uuid", bigint, "uuid", "text", "text", "text", "date", "text", "text", "text", "text", "text"); Type: FUNCTION; Schema: reservations_private; Owner: -
+-- Name: update_public_registration_member_profile("uuid", "uuid", "uuid", bigint, "uuid", "text", "text", "text", "date", "text", "text", "text", "text", "text", "text", "uuid", "uuid"); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
-CREATE FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text") RETURNS "jsonb"
+CREATE FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text", "p_role" "text", "p_guardian_member_key" "uuid", "p_booking_type_id" "uuid") RETURNS "jsonb"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-declare
- r reservations.public_registration_requests%rowtype;
- m reservations.public_registration_request_members%rowtype;
- e reservations.events%rowtype;
- ctx jsonb; oldv jsonb; newv jsonb;
- v_full_name text:=nullif(btrim(coalesce(p_full_name,'')),'');
- v_phone text:=btrim(coalesce(p_phone,''));
- v_governorate text:=nullif(btrim(coalesce(p_governorate,'')),'');
- v_church text:=btrim(coalesce(p_church,''));
- v_city text:=btrim(coalesce(p_city_or_village,''));
- v_sector text:=btrim(coalesce(p_service_sector,''));
- v_sector_other text:=nullif(btrim(coalesce(p_service_sector_other,'')),'');
- v_primary_phone text;
+declare r reservations.public_registration_requests%rowtype;m reservations.public_registration_request_members%rowtype;e reservations.events%rowtype;
+ctx jsonb;oldv jsonb;newv jsonb;v_full_name text:=nullif(btrim(coalesce(p_full_name,'')),'');v_phone text:=btrim(coalesce(p_phone,''));
+v_governorate text:=nullif(btrim(coalesce(p_governorate,'')),'');v_church text:=btrim(coalesce(p_church,''));v_city text:=btrim(coalesce(p_city_or_village,''));
+v_sector text:=btrim(coalesce(p_service_sector,''));v_sector_other text:=nullif(btrim(coalesce(p_service_sector_other,'')),'');v_primary_phone text;
 begin
- if p_device_id is null or p_operation_id is null or p_request_id is null or p_member_key is null or p_expected_revision is null
-    or v_full_name is null or char_length(v_full_name)>200
-    or p_gender not in('male','female') or p_date_of_birth is null
-    or v_governorate is null or char_length(v_governorate)>120
-    or char_length(v_church)>200 or char_length(v_city)>160 or char_length(v_phone)>20
-    or v_sector not in('widows','widows-daughters','discipleship-primary-prep','discipleship-secondary-university','worship','media','servant-preparation','administration','house-of-prayer','other')
-    or (v_sector='other' and v_sector_other is null) or (v_sector<>'other' and v_sector_other is not null)
- then raise exception 'PUBLIC_REGISTRATION_PROFILE_DATA_INVALID' using errcode='22023'; end if;
-
+ if p_role not in('primary','adult','child_paid','child_dependent') then raise exception 'PUBLIC_REGISTRATION_MEMBER_ROLE_INVALID' using errcode='22023';end if;
  select * into r from reservations.public_registration_requests where id=p_request_id for update;
- if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002'; end if;
+ if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode='P0002';end if;
  ctx:=reservations_private.resolve_event_scope(p_device_id,r.event_id,'reservations.booking.create');
- if r.revision<>p_expected_revision then raise exception 'PUBLIC_REGISTRATION_REQUEST_REVISION_CONFLICT' using errcode='40001'; end if;
- if r.state not in('submitted','under_review','waitlisted') then raise exception 'PUBLIC_REGISTRATION_REQUEST_STATE_INVALID' using errcode='22023'; end if;
-
+ if r.revision<>p_expected_revision then raise exception 'PUBLIC_REGISTRATION_REQUEST_REVISION_CONFLICT' using errcode='40001';end if;
+ if r.state not in('submitted','under_review','waitlisted') then raise exception 'PUBLIC_REGISTRATION_REQUEST_STATE_INVALID' using errcode='22023';end if;
  select * into e from reservations.events where id=r.event_id for key share;
- if not found then raise exception 'PUBLIC_REGISTRATION_EVENT_NOT_FOUND' using errcode='P0002'; end if;
- perform reservations_private.require_public_registration_member_age(e.start_date,p_date_of_birth,
-   (select role from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key));
-
  select * into m from reservations.public_registration_request_members where request_id=r.id and member_key=p_member_key for update;
- if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002'; end if;
-
- if m.role in('primary','adult') and char_length(v_phone)<7 then
-   raise exception 'PUBLIC_REGISTRATION_MEMBER_PHONE_REQUIRED' using errcode='22023';
+ if not found then raise exception 'PUBLIC_REGISTRATION_MEMBER_NOT_FOUND' using errcode='P0002';end if;
+ if m.review_state='approved' or m.booking_id is not null then raise exception 'PUBLIC_REGISTRATION_MEMBER_ALREADY_APPROVED' using errcode='22023';end if;
+ if m.ordinal=0 and p_role<>'primary' then raise exception 'PUBLIC_REGISTRATION_PRIMARY_ROLE_REQUIRED' using errcode='22023';end if;
+ if m.ordinal<>0 and p_role='primary' then raise exception 'PUBLIC_REGISTRATION_PRIMARY_ROLE_RESERVED' using errcode='22023';end if;
+ if p_role in('child_paid','child_dependent') then
+   if p_guardian_member_key is null or p_guardian_member_key=p_member_key or not exists(select 1 from reservations.public_registration_request_members g where g.request_id=r.id and g.member_key=p_guardian_member_key and g.role in('primary','adult')) then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_INVALID' using errcode='22023';end if;
+ else
+   if p_guardian_member_key is not null then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_NOT_ALLOWED' using errcode='22023';end if;
  end if;
- if m.role='adult' then
-   select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;
-   if platform_private.person_phone_key(v_phone)=platform_private.person_phone_key(v_primary_phone) then
-     raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';
-   end if;
- end if;
-
- if m.role in('child_paid','child_dependent') and not exists(
-   select 1 from reservations.public_registration_request_members g
-   where g.request_id=r.id and g.member_key=m.guardian_member_key
-     and btrim(g.governorate)=v_governorate and btrim(g.church)=v_church and btrim(g.city_or_village)=v_city
- ) then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_CONTEXT_MISMATCH' using errcode='22023'; end if;
-
- oldv:=jsonb_build_object('memberKey',m.member_key,'fullName',m.full_name,'phone',m.phone,'gender',m.gender,'dateOfBirth',m.date_of_birth,
-   'governorate',m.governorate,'church',m.church,'cityOrVillage',m.city_or_village,'serviceSector',m.service_sector,
-   'serviceSectorOther',m.service_sector_other,'revision',r.revision);
-
- update reservations.public_registration_request_members
- set full_name=v_full_name,phone=v_phone,gender=p_gender,date_of_birth=p_date_of_birth,
-     governorate=v_governorate,church=v_church,city_or_village=v_city,
-     service_sector=v_sector,service_sector_other=v_sector_other
- where id=m.id;
-
- if m.role in('primary','adult') then
-   update reservations.public_registration_request_members
-   set governorate=v_governorate,church=v_church,city_or_village=v_city
-   where request_id=r.id and guardian_member_key=m.member_key;
- end if;
-
- if m.ordinal=0 then
-   update reservations.public_registration_requests
-   set submitted_full_name=v_full_name,submitted_phone=v_phone,submitted_gender=p_gender,submitted_date_of_birth=p_date_of_birth,
-       submitted_governorate=v_governorate,submitted_church=v_church,submitted_city_or_village=v_city,
-       submitted_service_sector=v_sector,submitted_service_sector_other=v_sector_other
-   where id=r.id;
- end if;
-
- update reservations.public_registration_requests set revision=revision+1,updated_at=statement_timestamp()
- where id=r.id returning * into r;
-
- newv:=jsonb_build_object('memberKey',m.member_key,'fullName',v_full_name,'phone',v_phone,'gender',p_gender,'dateOfBirth',p_date_of_birth,
-   'governorate',v_governorate,'church',v_church,'cityOrVillage',v_city,'serviceSector',v_sector,
-   'serviceSectorOther',v_sector_other,'revision',r.revision);
+ if (p_role='child_dependent' and p_booking_type_id is not null) or (p_role<>'child_dependent' and p_booking_type_id is null) then raise exception 'PUBLIC_REGISTRATION_BOOKING_TYPE_ROLE_MISMATCH' using errcode='22023';end if;
+ if p_booking_type_id is not null and not exists(select 1 from reservations.booking_types bt where bt.id=p_booking_type_id and bt.event_id=e.id and bt.active) then raise exception 'PUBLIC_REGISTRATION_BOOKING_TYPE_INVALID' using errcode='22023';end if;
+ perform reservations_private.require_public_registration_member_age(e.start_date,p_date_of_birth,p_role);
+ if v_full_name is null or char_length(v_full_name)>200 or p_gender not in('male','female') or v_governorate is null or char_length(v_phone)>20 then raise exception 'PUBLIC_REGISTRATION_PROFILE_DATA_INVALID' using errcode='22023';end if;
+ if p_role in('primary','adult') and char_length(v_phone)<7 then raise exception 'PUBLIC_REGISTRATION_MEMBER_PHONE_REQUIRED' using errcode='22023';end if;
+ if p_role='adult' then select phone into v_primary_phone from reservations.public_registration_request_members where request_id=r.id and ordinal=0;if platform_private.person_phone_key(v_phone)=platform_private.person_phone_key(v_primary_phone) then raise exception 'PUBLIC_REGISTRATION_ADULT_PHONE_MUST_BE_INDEPENDENT' using errcode='22023';end if;end if;
+ oldv:=to_jsonb(m);
+ update reservations.public_registration_request_members set full_name=v_full_name,phone=v_phone,gender=p_gender,date_of_birth=p_date_of_birth,governorate=v_governorate,church=v_church,city_or_village=v_city,service_sector=v_sector,service_sector_other=v_sector_other,role=p_role,guardian_member_key=p_guardian_member_key,booking_type_id=p_booking_type_id where id=m.id;
+ if p_role in('primary','adult') then update reservations.public_registration_request_members set governorate=v_governorate,church=v_church,city_or_village=v_city where request_id=r.id and guardian_member_key=m.member_key;end if;
+ if m.ordinal=0 then update reservations.public_registration_requests set booking_type_id=p_booking_type_id,submitted_full_name=v_full_name,submitted_phone=v_phone,submitted_gender=p_gender,submitted_date_of_birth=p_date_of_birth,submitted_governorate=v_governorate,submitted_church=v_church,submitted_city_or_village=v_city,submitted_service_sector=v_sector,submitted_service_sector_other=v_sector_other where id=r.id;end if;
+ update reservations.public_registration_requests set revision=revision+1,updated_at=statement_timestamp() where id=r.id returning * into r;
+ select * into m from reservations.public_registration_request_members where id=m.id;
+ newv:=to_jsonb(m)||jsonb_build_object('revision',r.revision);
  perform reservations_private.audit(ctx,'public_registration.profile_corrected','public_registration_request',r.id,p_operation_id,oldv,newv);
  return jsonb_build_object('requestId',r.id,'revision',r.revision,'members',reservations_private.public_registration_members_json(r.id));
 end $$;
@@ -18674,17 +18680,10 @@ CREATE TRIGGER "participants_normalize_phone_storage" BEFORE INSERT OR UPDATE OF
 
 
 --
--- Name: public_registration_request_members public_registration_family_root_projection; Type: TRIGGER; Schema: reservations; Owner: -
+-- Name: public_registration_request_members public_registration_family_projection; Type: TRIGGER; Schema: reservations; Owner: -
 --
 
-CREATE TRIGGER "public_registration_family_root_projection" AFTER INSERT OR UPDATE OF "review_state", "resolved_person_id", "booking_id" ON "reservations"."public_registration_request_members" FOR EACH ROW EXECUTE FUNCTION "reservations_private"."sync_public_registration_family_member_trigger"();
-
-
---
--- Name: public_registration_request_members public_registration_guardian_child_capture; Type: TRIGGER; Schema: reservations; Owner: -
---
-
-CREATE TRIGGER "public_registration_guardian_child_capture" AFTER UPDATE OF "resolved_person_id", "booking_id" ON "reservations"."public_registration_request_members" FOR EACH ROW WHEN ((("new"."resolved_person_id" IS NOT NULL) AND ("new"."role" = ANY (ARRAY['child_paid'::"text", 'child_dependent'::"text"])))) EXECUTE FUNCTION "reservations_private"."capture_public_registration_guardian_child"();
+CREATE TRIGGER "public_registration_family_projection" AFTER INSERT OR UPDATE OF "review_state", "resolved_person_id", "booking_id", "role", "guardian_member_key", "booking_type_id" ON "reservations"."public_registration_request_members" FOR EACH ROW EXECUTE FUNCTION "reservations_private"."sync_public_registration_family_member_trigger"();
 
 
 --
@@ -24398,13 +24397,6 @@ REVOKE ALL ON FUNCTION "reservations_private"."cancel_booking_scoped"("p_device_
 
 
 --
--- Name: FUNCTION "capture_public_registration_guardian_child"(); Type: ACL; Schema: reservations_private; Owner: -
---
-
-REVOKE ALL ON FUNCTION "reservations_private"."capture_public_registration_guardian_child"() FROM PUBLIC;
-
-
---
 -- Name: FUNCTION "complete_operation"("p_operation_id" "uuid", "p_context" "jsonb", "p_operation" "text", "p_args" "jsonb", "p_result" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -24424,6 +24416,13 @@ REVOKE ALL ON FUNCTION "reservations_private"."complete_standalone_create"("p_op
 
 REVOKE ALL ON FUNCTION "reservations_private"."conference_context"("p_device_id" "uuid", "p_conference_id" "uuid", "p_permission" "text") FROM PUBLIC;
 GRANT ALL ON FUNCTION "reservations_private"."conference_context"("p_device_id" "uuid", "p_conference_id" "uuid", "p_permission" "text") TO "service_role";
+
+
+--
+-- Name: FUNCTION "correct_approved_public_registration_member_role"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."correct_approved_public_registration_member_role"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
 
 
 --
@@ -24698,6 +24697,13 @@ REVOKE ALL ON FUNCTION "reservations_private"."sync_family_after_conference_part
 
 
 --
+-- Name: FUNCTION "sync_public_registration_family_member"("p_member_id" "uuid", "p_actor" "uuid"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."sync_public_registration_family_member"("p_member_id" "uuid", "p_actor" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "sync_public_registration_family_member_trigger"(); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -24712,10 +24718,10 @@ REVOKE ALL ON FUNCTION "reservations_private"."sync_public_registration_family_p
 
 
 --
--- Name: FUNCTION "update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text"); Type: ACL; Schema: reservations_private; Owner: -
+-- Name: FUNCTION "update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text", "p_role" "text", "p_guardian_member_key" "uuid", "p_booking_type_id" "uuid"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
-REVOKE ALL ON FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text") FROM PUBLIC;
+REVOKE ALL ON FUNCTION "reservations_private"."update_public_registration_member_profile"("p_device_id" "uuid", "p_operation_id" "uuid", "p_request_id" "uuid", "p_expected_revision" bigint, "p_member_key" "uuid", "p_full_name" "text", "p_phone" "text", "p_gender" "text", "p_date_of_birth" "date", "p_governorate" "text", "p_church" "text", "p_city_or_village" "text", "p_service_sector" "text", "p_service_sector_other" "text", "p_role" "text", "p_guardian_member_key" "uuid", "p_booking_type_id" "uuid") FROM PUBLIC;
 
 
 --
@@ -25056,4 +25062,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict g6Y49Mn87AXKxxveEYHquPIWe3XzO3aDfKowGKkEb9rPiQG89yJvCB6eSWh0fl0
+\unrestrict bGO5KxRJUYLGUONVEFfzRjwXij4Al3R8s7F23SwFQ3f2mrQ7ngUbvN1f6HKnXeS
