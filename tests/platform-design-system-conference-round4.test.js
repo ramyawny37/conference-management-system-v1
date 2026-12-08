@@ -53,7 +53,7 @@ test('canonical accommodation composes shared states with scoped responsive patt
   const start=script.indexOf('function renderCanonicalAccommodation(');
   const end=script.indexOf('\nfunction deactivateAccommodationRoom',start);
   const renderer=script.slice(start,end);
-  for(const marker of ['accommodation-toolbar','accommodation-canonical-summary','accommodation-room-toolbar','accommodation-compact-occupants','ui-state--loading','ui-state--error','ui-state--denied'])assert.match(renderer,new RegExp(marker));
+  for(const marker of ['accommodation-toolbar','accommodation-canonical-summary','accommodation-room-actions','accommodation-compact-occupants','ui-state--loading','ui-state--error','ui-state--denied'])assert.match(renderer,new RegExp(marker));
   assert.ok(renderer.indexOf('accommodation-toolbar-search')<renderer.indexOf("h+='</section>'"));
   assert.ok(renderer.indexOf("renderAccommodationQuickFilters('canonical-accommodation-filter-strip')")<renderer.indexOf("h+='</section>'"));
   assert.doesNotMatch(renderer,/style="/);
