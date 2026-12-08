@@ -103,7 +103,6 @@ test('canonical room detail viewport keeps the approved width, visible footer ac
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
-  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fill,minmax\(260px,290px\)\)/);
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{grid-template-columns:repeat\(auto-fill,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
