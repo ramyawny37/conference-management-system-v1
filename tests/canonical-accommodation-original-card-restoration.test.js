@@ -54,7 +54,7 @@ test('compact card excludes full person metadata and keeps full actions in room 
 });
 
 test('restored density uses the approved compact width and shared design tokens',()=>{
-  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(280px,310px\)\)/);
+  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(300px,330px\)\)/);
   assert.match(css,/accommodation-compact-person/);
   assert.match(css,/var\(--platform-surface-soft\)/);
   assert.match(css,/canonical-room-child/);
@@ -82,6 +82,7 @@ test('compact room restores arrival and key tools while room closure uses the ca
     confirm:()=>true,
     getConferenceOperationalDay:()=>4,
     showToast:()=>{},formatCanonicalAccommodationAssignmentFailure:()=>'',
+    crypto:{randomUUID:()=> '00000000-0000-4000-8000-000000000001'},
     window:{PlatformIntegration:{saveConferenceFamilyAccommodationDraft:(id,payload)=>{mutation={id,payload};return Promise.resolve(true);}}},
     canonicalAccommodationMutation:value=>value
   });
@@ -101,7 +102,7 @@ test('canonical room detail viewport keeps the approved width, visible footer ac
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fill,minmax\(260px,290px\)\)/);
-  assert.match(css,/#tab0 \.accommodation-floor-rooms\{grid-template-columns:repeat\(auto-fill,minmax\(280px,310px\)\)/);
+  assert.match(css,/#tab0 \.accommodation-floor-rooms\{grid-template-columns:repeat\(auto-fill,minmax\(300px,330px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[\s\S]*?min-height:44px/);
