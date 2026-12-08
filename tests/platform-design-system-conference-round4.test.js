@@ -119,6 +119,6 @@ test('canonical room settings and summary preserve approved compact geometry',()
 
 test('room editor keeps one canonical closed-state control and no legacy flex label geometry',()=>{
   assert.equal([...index.matchAll(/class="room-closed-state"/g)].length,1);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{min-height:42px/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state\{[^}]*display:flex;[^}]*min-height:42px/);\n  assert.match(style,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
   assert.doesNotMatch(style,/\.guest-slot-label\{flex-basis:64px\}/);
 });
