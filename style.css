@@ -1266,17 +1266,17 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-dashboard .floor-container.is-collapsed>.rooms-grid{display:none}
 #tab0 .accommodation-dashboard .accommodation-room-card.rcard{padding:0;overflow:visible}
 #tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0}
-#tab0 .accommodation-dashboard .accommodation-compact-person{display:flex;min-width:0;min-height:38px;flex-direction:column;justify-content:center;gap:3px;padding:4px 5px;border:1px solid var(--platform-border);border-radius:8px;background:#fbfdff;color:var(--platform-text);font-size:9px;overflow:hidden}
+#tab0 .accommodation-dashboard .accommodation-compact-person{display:flex;min-width:0;min-height:40px;flex-direction:column;justify-content:center;gap:3px;padding:4px 5px;border:1px solid var(--platform-border);border-radius:8px;background:#fbfdff;color:var(--platform-text);font-size:9px;overflow:hidden}
 #tab0 .accommodation-dashboard .accommodation-compact-person:last-child{border-bottom:1px solid var(--platform-border)}
 #tab0 .accommodation-dashboard .accommodation-compact-person.is-child{padding-inline-start:5px;background:var(--platform-surface-soft)}
 #tab0 .accommodation-dashboard .accommodation-compact-person-main{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;min-width:0}
-#tab0 .accommodation-dashboard .accommodation-compact-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#274766;font-size:9px;font-weight:var(--platform-compact-font-weight-bold)}
-#tab0 .accommodation-dashboard .accommodation-compact-meta{display:flex;min-width:0;align-items:center;gap:3px;overflow:hidden}
-#tab0 .accommodation-dashboard .accommodation-family-root-note,#tab0 .accommodation-dashboard .accommodation-child-bed-badge,#tab0 .accommodation-dashboard .accommodation-child-guardian-note,#tab0 .accommodation-dashboard .accommodation-guardian-missing{display:block;min-width:0;max-width:100%;padding:2px 4px;border-radius:var(--platform-radius-pill);font-size:7px;font-weight:var(--platform-compact-font-weight-bold);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tab0 .accommodation-dashboard .accommodation-compact-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#274766;font-size:10px;font-weight:var(--platform-compact-font-weight-bold);line-height:1.35}
+#tab0 .accommodation-dashboard .accommodation-compact-meta{display:flex;min-width:0;align-items:center;gap:3px;overflow:visible}
+#tab0 .accommodation-dashboard .accommodation-family-root-note,#tab0 .accommodation-dashboard .accommodation-child-bed-badge,#tab0 .accommodation-dashboard .accommodation-child-guardian-note,#tab0 .accommodation-dashboard .accommodation-guardian-missing{display:block;min-width:0;max-width:100%;padding:2px 4px;border-radius:var(--platform-radius-pill);font-size:7px;font-weight:var(--platform-compact-font-weight-bold);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 #tab0 .accommodation-dashboard .accommodation-family-root-note{background:#eef4fa;color:#45647e}
 #tab0 .accommodation-dashboard .accommodation-child-bed-badge,#tab0 .accommodation-dashboard .accommodation-child-guardian-note{background:var(--platform-warning-soft);color:var(--platform-warning)}
-#tab0 .accommodation-dashboard .accommodation-child-bed-badge{flex:1 1 auto}
-#tab0 .accommodation-dashboard .accommodation-child-guardian-note{flex:0 1 auto}
+#tab0 .accommodation-dashboard .accommodation-child-bed-badge{flex:1 1 58%;max-height:2.5em;overflow:hidden}
+#tab0 .accommodation-dashboard .accommodation-child-guardian-note{flex:0 1 42%;max-height:2.5em;overflow:hidden}
 #tab0 .accommodation-dashboard .accommodation-guardian-missing{background:var(--platform-danger-soft);color:var(--platform-danger)}
 #tab0 .accommodation-dashboard .accommodation-compact-key{font-size:11px}
 #roomModal.canonical-room-readonly .canonical-room-child{margin-inline-start:26px;border-color:#efd9a8;background:#fffaf0}
