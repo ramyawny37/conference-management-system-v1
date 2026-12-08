@@ -77,7 +77,7 @@ test('person eligibility combines gender and child independently and prefers dyn
 });
 
 test('unified room add and replacement pickers reuse the same candidate filter contract',()=>{
-  for(const id of ['canonicalRoomCandidateGenderFilter','canonicalRoomCandidateChildFilter','canonicalRoomCandidateBookingTypeFilter','canonicalRoomCandidatePeriodFilter'])assert.match(script,new RegExp(id));
+  for(const contract of ['canonical-room-filter-check','roomFilterGender','roomFilterCategory','roomFilterBookingType','roomFilterPeriod','roomFilterGovernorate','roomFilterCity','roomFilterChurch'])assert.match(script,new RegExp(contract));
   const slot=functionSource(script,'renderCanonicalAccommodationRoomSlotCandidates');
   const replacement=functionSource(script,'renderCanonicalAccommodationReplacementCandidates');
   assert.match(slot,/canonicalAccommodationRoomCandidateFilterState/);
