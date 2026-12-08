@@ -1469,7 +1469,6 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .canonical-room-stay-fields{gap:6px}
 #roomModal.canonical-room-readonly .canonical-room-stay-fields label{min-height:34px}
 #roomModal.canonical-room-readonly .canonical-room-stay-fields input,#roomModal.canonical-room-readonly .canonical-room-stay-fields select{min-height:32px}
-#roomModal.canonical-room-readonly .canonical-room-guest-actions{gap:5px}
 #roomModal.canonical-room-readonly .canonical-room-action{width:32px;height:32px;min-width:32px;min-height:32px}
 #roomModal.canonical-room-readonly .canonical-room-child{padding:7px 9px;background:#fbfdff}
 #roomModal.canonical-room-readonly .canonical-room-child .guest-slot-person strong{font-size:11px}
