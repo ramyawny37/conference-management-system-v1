@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "packageId": "conference-controlled-production-3-6-2-c2f623c7-v1",
+  "packageId": "conference-controlled-production-3-6-2-0e070512-v1",
   "releaseVersion": "3.6.2",
-  "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
+  "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
   "productionProjectRef": "mpezfbvcdfxpgflehuot",
   "forbiddenProjectRefs": [
     "gppwltrifgfxrkzvvxoe"
@@ -384,34 +384,235 @@
       "sourceSha256": "d420a403c1b097bad4cfe9cef9775e8f1017bb083891e7d5fee98ca7293b0a86",
       "executable": false,
       "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261206064910",
+      "logicalSourceVersion": "20261206090000",
+      "name": "public_registration_recovery_without_push_possession",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261206090000_public_registration_recovery_without_push_possession.sql",
+      "sourceSha256": "e5644caf574fc8f785ee2be2d1e78796282df699a5fecd47a8420f3a5665d5ac",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261206231013",
+      "logicalSourceVersion": "20261206195000",
+      "name": "whatsapp_130472_manual_retry_after_contact",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261206195000_whatsapp_130472_manual_retry_after_contact.sql",
+      "sourceSha256": "3a671080cb3ad577d194cca423a92c5f7a414652895dce505afb8d7cd3d03b6c",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207005036",
+      "logicalSourceVersion": "20261207002540",
+      "name": "family_root_financial_tracking",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207002540_family_root_financial_tracking.sql",
+      "sourceSha256": "45ed4a0acd0bc3ed2f5b4c663ad43361521044c0f878b702a0cb4dc2d0356944",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207005041",
+      "logicalSourceVersion": "20261207003430",
+      "name": "family_root_payment_recipient_projection",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207003430_family_root_payment_recipient_projection.sql",
+      "sourceSha256": "30acf5a2dbe24594578f8caf56b475b6af9889285fcb41d62be9cc50352a5465",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207012632",
+      "logicalSourceVersion": "20261207013000",
+      "name": "notification_resource_read_inbox",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207013000_notification_resource_read_inbox.sql",
+      "sourceSha256": "f4a082b5a6fee5cb86d018ac7950a8d887e69855e8679762b1eb4033c6e1bfd3",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207084618",
+      "logicalSourceVersion": "20261207103000",
+      "name": "fix_public_registration_unread_list_grouping",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207103000_fix_public_registration_unread_list_grouping.sql",
+      "sourceSha256": "91f1b3ab7f9346e27f8a19d13709a195bd53499bebbecb4ad2dbe7995f687ea1",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207090117",
+      "logicalSourceVersion": "20261207121500",
+      "name": "public_registration_decision_consumes_unread",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207121500_public_registration_decision_consumes_unread.sql",
+      "sourceSha256": "e6038b702aec1987dc3fe0bcfdfe1871d457360be0c8b312945d2e2aa2cbe202",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207094113",
+      "logicalSourceVersion": "20261207133000",
+      "name": "public_registration_existing_person_update_choice",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207133000_public_registration_existing_person_update_choice.sql",
+      "sourceSha256": "f17d2af81f64ca4a74d5b61def850abb17444995f7253c0bde09017edf942281",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207115007",
+      "logicalSourceVersion": "20261207114000",
+      "name": "restore_pending_account_approval_capability",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207114000_restore_pending_account_approval_capability.sql",
+      "sourceSha256": "95ab0de03b6ad1120bc51f4cf73baeddffd6a060fcbd20337c1b98b43de75121",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207115704",
+      "logicalSourceVersion": "20261207121000",
+      "name": "fix_account_approval_operation_intent_contract",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207121000_fix_account_approval_operation_intent_contract.sql",
+      "sourceSha256": "726ad7223eb882bc21c36545493bab7ccc0b780a24c43a9e8a4123052c4d305b",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207220856",
+      "logicalSourceVersion": "20261207110608",
+      "name": "reservations_operations_accommodation_arrival_key_context",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207110608_reservations_operations_accommodation_arrival_key_context.sql",
+      "sourceSha256": "d5e106493d36e39258323687d040a7760bcbd40dcff633a9bb3ef75e29bbbde1",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207220859",
+      "logicalSourceVersion": "20261207163621",
+      "name": "reservations_operations_arrival_room_key_contract",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207163621_reservations_operations_arrival_room_key_contract.sql",
+      "sourceSha256": "531be94020b137a7e22318de69abc6f95a260503d4bc3f04464764b14e3ce140",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207220903",
+      "logicalSourceVersion": "20261207212000",
+      "name": "decouple_reservations_mutations_from_invalid_communication_phone",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261207212000_decouple_reservations_mutations_from_invalid_communication_phone.sql",
+      "sourceSha256": "740faf56a388a111ec9efb467630af8214d4315f15d84ca18b01cffb2ee6ca1b",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208082907",
+      "logicalSourceVersion": "20261208083500",
+      "name": "fix_public_registration_paid_child_guardian_projection",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208083500_fix_public_registration_paid_child_guardian_projection.sql",
+      "sourceSha256": "babff56e22ccffd4e4b861e4d5a61dee5b412a4b90ed017416e6cc8077311b86",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194716",
+      "logicalSourceVersion": "20261208164500",
+      "name": "canonical_person_phone_storage",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208164500_canonical_person_phone_storage.sql",
+      "sourceSha256": "c4aa454a123ab130b753aed4bc0c3729063d77daca15e564bbd81aff43056cd4",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194719",
+      "logicalSourceVersion": "20261208212000",
+      "name": "canonical_family_member_projection",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208212000_canonical_family_member_projection.sql",
+      "sourceSha256": "e06bf14ec647f4c4e2f26c41db39a3c21c4cf0c797017e155047a72ef2e51fa8",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194722",
+      "logicalSourceVersion": "20261208214500",
+      "name": "public_registration_member_role_correction",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208214500_public_registration_member_role_correction.sql",
+      "sourceSha256": "5ac96dc602ae093c31e9eedb83147efdcc2076889a9eace1df4f4300ed885e73",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194724",
+      "logicalSourceVersion": "20261208221500",
+      "name": "approved_member_role_correction",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208221500_approved_member_role_correction.sql",
+      "sourceSha256": "03a5333128cf0a18fa92db4a71d666f4f55d10a3ef9fcdbbcf3fdd3cdad98837",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194727",
+      "logicalSourceVersion": "20261208222500",
+      "name": "approved_member_role_correction_dispatch",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208222500_approved_member_role_correction_dispatch.sql",
+      "sourceSha256": "d02689fec0d50e5b0d05252b30c0e5f008f25a536c42552f51861baf701955c6",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208194731",
+      "logicalSourceVersion": "20261208224000",
+      "name": "family_context_member_identity",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208224000_family_context_member_identity.sql",
+      "sourceSha256": "203e6fed0b1d96462773929d611d7c4bc935dbe76f44efd8b4fbd94d13d974d0",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261208201553",
+      "logicalSourceVersion": "20261208230000",
+      "name": "fix_family_projection_trigger_actor",
+      "representation": "ESTABLISHED_PRODUCTION_HISTORY_SOURCE",
+      "sourceFile": "supabase/migrations/20261208230000_fix_family_projection_trigger_actor.sql",
+      "sourceSha256": "390da7784876cd2b27031d26caed120fdce1d57db89e31fcee4f6d60b71de0fb",
+      "executable": false,
+      "sourcePolicy": "Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed."
+    },
+    {
+      "version": "20261207115746",
+      "name": "preserve_historical_account_approval_operation_intents",
+      "representation": "ESTABLISHED_PRODUCTION_CONDITIONAL_RECONCILIATION",
+      "executable": false,
+      "sourcePolicy": "Production records this reconciliation as applied, but no canonical repository source exists at this checkpoint; it is verification-only and must never be replayed."
     }
   ],
   "migrationClassification": [],
-  "executionEntries": [
-    {
-      "order": 1,
-      "version": "20261206195000",
-      "name": "whatsapp_130472_manual_retry_after_contact",
-      "sourceFile": "supabase/migrations/20261206195000_whatsapp_130472_manual_retry_after_contact.sql",
-      "sourceSha256": "3a671080cb3ad577d194cca423a92c5f7a414652895dce505afb8d7cd3d03b6c",
-      "action": "APPLY_ONCE",
-      "executable": true,
-      "idempotencyKey": "cms-production-3-6-2-c2f623c7:20261206195000_whatsapp_130472_manual_retry_after_contact",
-      "transaction": {
-        "startsExplicitly": true,
-        "commitsExplicitly": true
-      },
-      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
-    }
-  ],
+  "executionEntries": [],
   "edgeRelease": [
     {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
       "sourceSha256": "22463ae36214340cd7970a5a408dd4b478beb78b57e72771a1022808047bddd2",
-      "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
-      "currentProductionVersion": 29,
-      "approvedDevelopmentVersion": 76,
+      "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
+      "currentProductionVersion": 31,
+      "approvedDevelopmentVersion": 77,
       "verifyJwt": true,
       "promotionRequired": false
     },
@@ -419,11 +620,11 @@
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
       "sourceSha256": "35c3e53507dd628295cca4ac59ab4596a2bbc7301d0dadeff7c507af6c67bdbf",
-      "releaseSha": "c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b",
-      "currentProductionVersion": 18,
-      "approvedDevelopmentVersion": 50,
+      "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
+      "currentProductionVersion": 19,
+      "approvedDevelopmentVersion": 52,
       "verifyJwt": false,
-      "promotionRequired": true
+      "promotionRequired": false
     }
   ]
 }

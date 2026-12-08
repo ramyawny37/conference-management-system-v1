@@ -169,7 +169,28 @@ const productionAppliedIncrementalMigrations=[
   ['20261205200000_reservations_late_link_guardian_children.sql','20261205182055'],
   ['20261205210000_guardian_projection_active_parent_guard.sql','20261205182102'],
   ['20261205203000_reconcile_existing_linked_guardian_children.sql','20261205182109'],
-  ['20261206065907_communication_booking_followup_request_link.sql','20261206072507']
+  ['20261206065907_communication_booking_followup_request_link.sql','20261206072507'],
+  ['20261206090000_public_registration_recovery_without_push_possession.sql','20261206064910'],
+  ['20261206195000_whatsapp_130472_manual_retry_after_contact.sql','20261206231013'],
+  ['20261207002540_family_root_financial_tracking.sql','20261207005036'],
+  ['20261207003430_family_root_payment_recipient_projection.sql','20261207005041'],
+  ['20261207013000_notification_resource_read_inbox.sql','20261207012632'],
+  ['20261207103000_fix_public_registration_unread_list_grouping.sql','20261207084618'],
+  ['20261207121500_public_registration_decision_consumes_unread.sql','20261207090117'],
+  ['20261207133000_public_registration_existing_person_update_choice.sql','20261207094113'],
+  ['20261207114000_restore_pending_account_approval_capability.sql','20261207115007'],
+  ['20261207121000_fix_account_approval_operation_intent_contract.sql','20261207115704'],
+  ['20261207110608_reservations_operations_accommodation_arrival_key_context.sql','20261207220856'],
+  ['20261207163621_reservations_operations_arrival_room_key_contract.sql','20261207220859'],
+  ['20261207212000_decouple_reservations_mutations_from_invalid_communication_phone.sql','20261207220903'],
+  ['20261208083500_fix_public_registration_paid_child_guardian_projection.sql','20261208082907'],
+  ['20261208164500_canonical_person_phone_storage.sql','20261208194716'],
+  ['20261208212000_canonical_family_member_projection.sql','20261208194719'],
+  ['20261208214500_public_registration_member_role_correction.sql','20261208194722'],
+  ['20261208221500_approved_member_role_correction.sql','20261208194724'],
+  ['20261208222500_approved_member_role_correction_dispatch.sql','20261208194727'],
+  ['20261208224000_family_context_member_identity.sql','20261208194731'],
+  ['20261208230000_fix_family_projection_trigger_actor.sql','20261208201553']
 ].map(([name,productionVersion])=>({
   version:productionVersion,
   logicalSourceVersion:version(name),
@@ -181,10 +202,17 @@ const productionAppliedIncrementalMigrations=[
   sourcePolicy:'Production history records this logical migration under its actual apply-time version; canonical source provenance is verification-only and must not be replayed.'
 }));
 establishedProductionHistory.push(...productionAppliedIncrementalMigrations);
+establishedProductionHistory.push({
+  version:'20261207115746',
+  name:'preserve_historical_account_approval_operation_intents',
+  representation:'ESTABLISHED_PRODUCTION_CONDITIONAL_RECONCILIATION',
+  executable:false,
+  sourcePolicy:'Production records this reconciliation as applied, but no canonical repository source exists at this checkpoint; it is verification-only and must never be replayed.'
+});
 const releaseVersion='3.6.2';
-const releaseSha='c2f623c7f4fd8efc009da0d2b9dc08b2e4fec61b';
-const releaseTag='3-6-2-c2f623c7';
-const incrementalMigrationNames=['20261206195000_whatsapp_130472_manual_retry_after_contact.sql'];
+const releaseSha='0e070512da3cf6cedb19d5b2b750163c9d78cd83';
+const releaseTag='3-6-2-0e070512';
+const incrementalMigrationNames=[];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
@@ -218,8 +246,8 @@ for(const entry of incrementalEntries){
   }
 }
 const edgeRelease=[
-  ['platform-device-operation',29,76,true,false],
-  ['platform-notifications',18,50,false,true]
+  ['platform-device-operation',31,77,true,false],
+  ['platform-notifications',19,52,false,false]
 ].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt,promotionRequired])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
