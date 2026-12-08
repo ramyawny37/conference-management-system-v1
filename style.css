@@ -1265,12 +1265,6 @@ tr:nth-child(even) td{background:#F7FBFF}
 /* The canonical renderer reuses the original accommodation card and workspace shell. */
 #tab0 .accommodation-dashboard .floor-container.is-collapsed>.rooms-grid{display:none}
 #tab0 .accommodation-dashboard .accommodation-room-card.rcard{padding:0;overflow:visible}
-#tab0 .accommodation-dashboard .accommodation-room-card.rcard 
-
-
-
-
-
 #tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0}
 #tab0 .accommodation-dashboard .accommodation-compact-person{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:3px;min-width:0;min-height:28px;padding:4px 6px;border:1px solid var(--platform-border);border-radius:8px;background:#fbfdff;color:var(--platform-text);font-size:9px}
 #tab0 .accommodation-dashboard .accommodation-compact-person:last-child{border-bottom:1px solid var(--platform-border)}
@@ -1560,7 +1554,8 @@ tr:nth-child(even) td{background:#F7FBFF}
 @media(max-width:600px){
  #tab0 .accommodation-floor-rooms{grid-template-columns:minmax(0,1fr);gap:11px;padding:8px}
  #tab0 .accommodation-room-ops-card{width:100%;border-radius:15px}
- #tab0 .accommodation-room-card-head{padding:10px 11px}#tab0 .accommodation-room-card-body{padding:7px 9px 9px}\n #tab0 .accommodation-dashboard .accommodation-compact-occupants{grid-template-columns:minmax(0,1fr)}
+ #tab0 .accommodation-room-card-head{padding:10px 11px}#tab0 .accommodation-room-card-body{padding:7px 9px 9px}
+ #tab0 .accommodation-dashboard .accommodation-compact-occupants{grid-template-columns:minmax(0,1fr)}
  #tab0 .accommodation-room-number{font-size:18px}
  #tab0 .accommodation-room-actions{grid-template-columns:minmax(0,1fr) 46px 46px}
  #tab0 .accommodation-room-actions .btn{min-width:0;min-height:46px;padding:7px}
