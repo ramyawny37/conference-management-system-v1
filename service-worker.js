@@ -9,7 +9,7 @@ const CACHE_NAMESPACE = IS_DEVELOPMENT
 const CACHE_PREFIX = CACHE_NAMESPACE + 'conference-manager-core-';
 const CACHE_REVISION = IS_DEVELOPMENT
   ? 'development-source-af79922293f6-design-foundation-v1'
-  : 'production-3-6-2-accommodation-room-command-v2';
+  : 'production-3-6-2-accommodation-room-ops-v1';
 // Reinstall the Development worker for the canonical Reservations runtime and Communications center navigation.
 const CACHE_NAME = CACHE_PREFIX + 'v' + APP_VERSION + '-' + CACHE_REVISION;
 const CORE_ASSETS = [
