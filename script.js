@@ -2709,6 +2709,10 @@ function canonicalAccommodationFamilyMatchesBookingType(item,bookingType,partici
 function canonicalAccommodationParticipationMatchesFilters(item,filters,participations){
   item=item||{};filters=filters||{};
   var person=item.person||{},bookings=item.bookings||[],isChild=!!item.guardianParticipationId,gender=String(person.gender||'').trim().toLowerCase();
+  if(!filters.genders&&filters.gender&&filters.gender!=='all')filters.genders=[filters.gender];
+  if(!filters.categories){filters.categories=[];if(filters.child&&filters.child!=='all')filters.categories.push(filters.child);if(filters.family&&filters.family!=='all')filters.categories.push(filters.family);}
+  if(!filters.bookingTypes&&filters.bookingType&&filters.bookingType!=='all')filters.bookingTypes=[filters.bookingType];
+  if(!filters.periods&&filters.period&&filters.period!=='all')filters.periods=[filters.period];
   var normalizedGender=['male','ذكر','m'].indexOf(gender)>=0?'male':['female','أنثى','انثى','f'].indexOf(gender)>=0?'female':'unspecified';
   var familyKey=canonicalAccommodationFamilyGroupKey(item),familyMembers=(participations||[]).filter(function(member){return canonicalAccommodationFamilyGroupKey(member)===familyKey;}),familySearch=familyMembers.map(function(member){var p=member.person||{};return [p.fullName,p.phone,p.church,member.familyRootFullName,member.guardianFullName].join(' ');}).join(' ');
   if(filters.query&&normalizePersonKey(familySearch||[person.fullName,person.phone,person.church,item.familyRootFullName,item.guardianFullName].join(' ')).indexOf(filters.query)<0)return false;
