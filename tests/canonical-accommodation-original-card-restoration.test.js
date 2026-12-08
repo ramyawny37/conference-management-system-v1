@@ -174,3 +174,13 @@ test('canonical room viewport keeps one scroll owner and resets settings lifecyc
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-information-grid>\.room-closed-state>input\{[^}]*width:18px;[^}]*height:18px/);
   assert.match(script,/if\(roomBody\)roomBody\.scrollTop=0;[\s\S]*settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;\}/);
 });
+
+
+test('room filter escapes the scrolling body and settings preserve the user viewport',()=>{
+  assert.match(script,/filterAnchor\.appendChild\(filterPeopleButton\);roomKeyAction\.appendChild\(filterAnchor\);ge\('roomModal'\)\.appendChild\(candidateFilters\)/);
+  assert.doesNotMatch(script,/filterAnchor\.appendChild\(candidateFilters\)/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.canonical-room-candidate-filters\{display:none;position:fixed;z-index:10020/);
+  assert.match(script,/roomSettingsScrollTop=roomBody\.scrollTop/);
+  assert.match(script,/requestAnimationFrame\(function\(\)\{requestAnimationFrame\(function\(\)\{roomBody\.scrollTop=roomSettingsScrollTop;/);
+  assert.doesNotMatch(script,/settingsPanel\.ontoggle=function\(\)\{if\(roomBody\)roomBody\.scrollTop=0;/);
+});
