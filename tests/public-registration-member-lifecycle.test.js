@@ -57,3 +57,12 @@ test('original family approval uses deterministic member operations and one cano
  assert.match(replayCutover,/approve_public_registration_member\(p_device_id,child_operation,r\.id,m\.member_key,choice,pid,p_reason\)/);
  assert.doesNotMatch(replayCutover,/child_operation:=extensions\.gen_random_uuid\(\)/);
 });
+
+const familyProjection=fs.readFileSync('supabase/migrations/20261208212000_canonical_family_member_projection.sql','utf8');
+const familyActorCorrection=fs.readFileSync('supabase/migrations/20261208230000_fix_family_projection_trigger_actor.sql','utf8');
+test('family projection trigger reads only persisted actor columns',()=>{
+ assert.match(familyProjection,/coalesce\(new\.decided_by,r\.decided_by\)/);
+ assert.doesNotMatch(familyProjection,/r\.updated_by/);
+ assert.match(familyActorCorrection,/coalesce\(new\.decided_by,r\.decided_by\)/);
+ assert.doesNotMatch(familyActorCorrection,/r\.updated_by/);
+});
