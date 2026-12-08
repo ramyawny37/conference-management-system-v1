@@ -31,6 +31,7 @@ on:
       - 'tools/production-release/assert-canonical-ambient-grants.sql'
       - 'tools/production-release/assert-canonical-default-grants.sql'
       - 'tools/production-release/rehearse-clean-bootstrap.sh'
+      - 'tools/production-release/canonical-clean-bootstrap.sql'
       - 'tests/fixtures/supabase-managed-foundation.sql'
       - 'tools/production-release/canonical-full-foundation-acceptance.sql'
       - '.github/workflows/validate-zero-data-production-preparation.yml'
