@@ -3410,8 +3410,10 @@ function setCanonicalAccommodationRoomClosed(roomId,closed){
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room||room.isClosed===closed)return false;
   if(!confirm(closed?'إغلاق الغرفة؟':'فتح الغرفة؟'))return false;
-  var payload={p_room_id:room.roomId,p_expected_revision:Number(room.revision),p_room_number:String(room.roomNumber||''),p_base_capacity:Number(room.baseCapacity||0),p_extra_bed_capacity:Number(room.extraBedCapacity||0),p_notes:room.notes||null,p_is_closed:closed,p_closed_day:closed?getConferenceOperationalDay(current):null,p_position:Number(room.position||0)};
-  return canonicalAccommodationMutation(window.PlatformIntegration.mutateConferenceAccommodationStructure(current.id,'update_accommodation_room',payload),closed?'✅ تم إغلاق الغرفة':'✅ تم فتح الغرفة',formatCanonicalAccommodationAssignmentFailure);
+  var integration=window.PlatformIntegration,structure={roomNumber:String(room.roomNumber||''),baseCapacity:Number(room.baseCapacity||0),extraBedCapacity:Number(room.extraBedCapacity||0),notes:String(room.notes||''),isClosed:closed,closedDay:closed?getConferenceOperationalDay(current):null,position:Number(room.position||0)};
+  if(!integration||typeof integration.saveConferenceFamilyAccommodationDraft!=='function'){showToast('مسار حفظ الغرفة غير متاح.','#E74C3C');return false;}
+  var draft={operationId:crypto.randomUUID(),roomDraft:{roomId:String(room.roomId),expectedRevision:Number(room.revision),expectedAssignmentRevision:Number(room.roomAssignmentRevision||0),structure:structure},guardian:null,children:[],stays:[]};
+  return canonicalAccommodationMutation(integration.saveConferenceFamilyAccommodationDraft(current.id,draft),closed?'✅ تم إغلاق الغرفة':'✅ تم فتح الغرفة',formatCanonicalAccommodationAssignmentFailure);
 }
 
 function openCanonicalAccommodationRoomDetails(roomId){
