@@ -3498,8 +3498,6 @@ function openCanonicalAccommodationRoomDetails(roomId){
     var guestsHeading=guestsSection&&guestsSection.querySelector('.room-modal-section-title');
     guestsSection&&guestsSection.querySelectorAll('.canonical-room-candidate-filters').forEach(function(previous){previous.remove();});
     var candidateFilters=document.createElement('div');candidateFilters.className='canonical-room-candidate-filters';candidateFilters.setAttribute('aria-label','فلاتر اختيار النزلاء');candidateFilters.innerHTML='<div id="canonicalRoomCandidateFilterPanel" class="canonical-room-filter-panel"></div>';
-    if(guestsSection)guestsSection.insertBefore(candidateFilters,ge('m_guests'));else ge('m_guests').prepend(candidateFilters);
-    populateCanonicalAccommodationRoomCandidateFilters(canonicalAccommodationRoomEditorDraft.participations);
     var roomKeyAction=document.createElement('div');
     roomKeyAction.className='canonical-room-shared-actions canonical-room-family-draft-actions';
     var addFamilyChildButton=document.createElement('button');
@@ -3508,7 +3506,9 @@ function openCanonicalAccommodationRoomDetails(roomId){
     addFamilyChildButton.textContent='+ إضافة طفل';
     addFamilyChildButton.addEventListener('click',function(){addCanonicalAccommodationChildFromRoom(room.roomId,null,null);});
     roomKeyAction.appendChild(addFamilyChildButton);
-    var filterPeopleButton=document.createElement('button');filterPeopleButton.type='button';filterPeopleButton.id='canonicalRoomFilterToggle';filterPeopleButton.className='btn btn-gray btn-sm canonical-room-filter-toggle';filterPeopleButton.innerHTML='☷ فلترة الأشخاص <span id="canonicalRoomFilterCount" class="canonical-room-filter-count" hidden>0</span>';filterPeopleButton.addEventListener('click',function(){var modal=ge('roomModal'),open=modal.classList.toggle('show-candidate-filters');filterPeopleButton.setAttribute('aria-expanded',open?'true':'false');});roomKeyAction.appendChild(filterPeopleButton);
+    var filterAnchor=document.createElement('div');filterAnchor.className='canonical-room-filter-anchor';
+    var filterPeopleButton=document.createElement('button');filterPeopleButton.type='button';filterPeopleButton.id='canonicalRoomFilterToggle';filterPeopleButton.className='btn btn-gray btn-sm canonical-room-filter-toggle';filterPeopleButton.setAttribute('aria-haspopup','true');filterPeopleButton.setAttribute('aria-expanded','false');filterPeopleButton.innerHTML='☷ فلترة الأشخاص <span id="canonicalRoomFilterCount" class="canonical-room-filter-count" hidden>0</span>';filterPeopleButton.addEventListener('click',function(){var modal=ge('roomModal'),open=modal.classList.toggle('show-candidate-filters');filterPeopleButton.setAttribute('aria-expanded',open?'true':'false');});filterAnchor.appendChild(filterPeopleButton);filterAnchor.appendChild(candidateFilters);roomKeyAction.appendChild(filterAnchor);
+    populateCanonicalAccommodationRoomCandidateFilters(canonicalAccommodationRoomEditorDraft.participations);
     var familyStatus=document.createElement('span');
     familyStatus.id='canonicalRoomFamilyDraftStatus';
     familyStatus.className='person-meta';
