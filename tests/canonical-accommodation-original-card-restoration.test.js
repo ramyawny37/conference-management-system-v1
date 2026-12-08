@@ -118,9 +118,9 @@ test('canonical room command center owns the approved blueprint without supersed
   assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;max-height:100dvh;height:100dvh;/);
 });
 
-test('canonical room viewport uses intrinsic height with one scroll body and a sibling footer',()=>{
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:auto;max-height:calc\(100dvh - 24px\);/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;[^}]*overflow-y:auto/);
+test('canonical room viewport uses a stable viewport shell with one scroll body and a sibling footer',()=>{
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center\{width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:calc\(100dvh - 24px\);max-height:calc\(100dvh - 24px\);/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:1 1 0;flex-direction:column;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
   assert.match(htmlSource,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
