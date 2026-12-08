@@ -138,14 +138,14 @@ test('canonical room viewport uses a stable viewport shell with one scroll body 
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-center>\.mbody\{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;[^}]*overflow-y:auto/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{position:relative;z-index:6;display:grid;grid-template-columns:1fr 1\.25fr;flex:0 0 auto;/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.room-modal-footer\{[^}]*position:sticky/);
-  assert.match(htmlSource,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer">/);
+  assert.match(htmlSource,/<\/details>\s*<\/div>\s*<div class="row room-modal-footer ui-dialog-actions">/);
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
   assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
   assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
   assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
-  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax\(250px,.9fr\) minmax\(420px,1.45fr\);grid-template-areas:"identity stay" "replace stay" "status status"/);
+  assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-areas:"identity" "stay" "replace" "status"/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
   assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
   const emptySlotOwner=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-empty-slot\{([^}]*)\}/);
@@ -188,9 +188,9 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 
 
 test('room accommodation note stays visible outside collapsed settings',()=>{
-  const noteSection=htmlSource.indexOf('class="room-modal-section room-visible-note-section"');
+  const noteSection=htmlSource.indexOf('class="room-modal-section room-visible-note-section ui-editor-note"');
   const noteInput=htmlSource.indexOf('id="m_notes"',noteSection);
-  const settingsPanel=htmlSource.indexOf('<details class="room-modal-section room-information-section room-settings-panel">',noteInput);
+  const settingsPanel=htmlSource.indexOf('<details class="room-modal-section room-information-section room-settings-panel ui-editor-disclosure">',noteInput);
   assert.ok(noteSection>=0&&noteInput>noteSection&&settingsPanel>noteInput,'room note must stay visible before collapsed room settings');
   assert.ok(css.includes('#roomModal.canonical-room-readonly .room-visible-note-section{order:3;display:grid;'),'visible room note must keep its canonical layout owner');
   assert.ok(css.includes('#roomModal.canonical-room-readonly .room-visible-note-input{'),'visible room note input must keep its canonical owner');
@@ -202,8 +202,8 @@ test('room detail command center keeps the compact information hierarchy',()=>{
   const occupantIdentity=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   assert.ok(occupantCard&&occupantIdentity,'clean occupant card and identity owners must remain present');
   assert.match(occupantCard[1],/display:grid/);
-  assert.match(occupantCard[1],/grid-template-columns:minmax\(250px,.9fr\) minmax\(420px,1.45fr\)/);
-  assert.match(occupantCard[1],/grid-template-areas:"identity stay" "replace stay" "status status"/);
+  assert.match(occupantCard[1],/grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(occupantCard[1],/grid-template-areas:"identity" "stay" "replace" "status"/);
   assert.match(occupantCard[1],/padding:10px 12px/);
   assert.match(occupantIdentity[1],/display:grid/);
   assert.match(occupantIdentity[1],/grid-template-areas:"person actions" "bed actions"/);
@@ -217,7 +217,7 @@ test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(roomActionOwner[1],/min-height:34px/);
   const settingsSummaryOwner=css.match(/#roomModal\.canonical-room-readonly \.room-settings-summary\{([^}]*)\}/);
   assert.ok(settingsSummaryOwner,'room settings summary owner must remain present');
-  for(const property of [/display:grid/,/grid-template-columns:34px minmax\(150px,auto\) minmax\(0,1fr\)/,/align-items:center/,/gap:8px/,/min-height:52px/,/padding:6px 10px/])assert.match(settingsSummaryOwner[1],property);
+  for(const property of [/display:grid/,/grid-template-columns:34px minmax\(150px,auto\) minmax\(0,1fr\)/,/align-items:center/,/gap:8px/,/min-height:52px/,/padding:8px 11px/])assert.match(settingsSummaryOwner[1],property);
 });
 
 test('canonical room viewport keeps one scroll owner and preserves settings toggle position',()=>{
