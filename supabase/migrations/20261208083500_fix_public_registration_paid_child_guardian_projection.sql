@@ -24,3 +24,5 @@ revoke all on function reservations_private.approve_public_registration_member(u
   from public, anon, authenticated, service_role;
 
 commit;
+
+-- Release invariant: canonical-clean-bootstrap.sql must carry this exact guardian projection definition.
