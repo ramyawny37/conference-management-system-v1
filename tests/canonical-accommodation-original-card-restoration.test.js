@@ -181,6 +181,12 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
 });
 
 
+test('room accommodation note stays visible outside collapsed settings',()=>{
+  assert.match(index,/class="room-modal-section room-visible-note-section"[\\s\\S]*?id="m_notes"[\\s\\S]*?<details class="room-modal-section room-information-section room-settings-panel">/);
+  assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-section\\{order:3;display:grid;/);
+  assert.match(css,/#roomModal\\.canonical-room-readonly \\.room-visible-note-input\\{/);
+});
+
 test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-command-summary>div\{min-height:58px;padding:7px 10px;border-radius:12px\}/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:flex;flex-direction:column;gap:8px;min-height:0;[^}]*padding:10px 12px/);
