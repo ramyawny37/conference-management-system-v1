@@ -260,7 +260,7 @@ test('canonical accommodation filters extra beds children and accompanied guests
   const quickStart=scriptSource.indexOf('function renderAccommodationQuickFilters(');
   const quickEnd=scriptSource.indexOf('function ',quickStart+10);
   const quickFilters=scriptSource.slice(quickStart,quickEnd);
-  for(const filter of ["['extra-beds','bed','أسرة إضافية']","['children','users','أطفال']","['accompanied','users','مرافقون']"]){
+  for(const filter of ["['extra-beds','bed','نزلاء على سرير إضافي']","['room-extra-bed','bed','بها سرير إضافي']","['bunk','bed','بها أسرّة علوي/أرضي']","['children','users','أطفال']","['accompanied','users','مرافقون']"]){
     assert.ok(quickFilters.includes(filter),'missing canonical sidebar filter '+filter);
   }
 });

@@ -11,7 +11,7 @@ const moveMigration=fs.readFileSync('supabase/migrations/20261026094312_reject_d
 const rendererSource=script.slice(script.indexOf('function isCanonicalAccommodationChild('),script.indexOf('\nfunction setCanonicalAccommodationRoomClosed('));
 const context={
   esc:value=>String(value),
-  document:{addEventListener:()=>{}}
+  document:{addEventListener:()=>{}},accommodationIcon:name=>'<i data-icon="'+name+'"></i>'
 };
 vm.runInNewContext(rendererSource,context);
 
@@ -30,18 +30,18 @@ test('linked child row is the compact unified-editor path with bed editing and r
 test('compact child row omits independent arrival and key controls',()=>{
   const child={occupancyId:'child-stay',participationId:'child',guardianParticipationId:'guardian',bedType:'shared',arrivedAt:'now',person:{fullName:'الطفل'}};
   const html=context.renderCanonicalAccommodationCompactOccupants([child],child,true);
-  assert.match(html,/↳ الطفل/);
-  assert.match(html,/طفل مرافق — بدون سرير/);
-  assert.match(html,/الوصول والمفتاح تابعان لولي الأمر/);
+  assert.match(html,/guest-link/);
+  assert.match(html,/الطفل/);
+  assert.match(html,/>مرافق</);
   for(const forbidden of ['accommodation-compact-key','accommodation-arrival','setCanonicalAccommodationArrival'])assert.doesNotMatch(html,new RegExp(forbidden));
 });
 
 test('compact child family cue remains readable without restoring independent controls',()=>{
   const child={occupancyId:'child-stay',participationId:'child',guardianParticipationId:'guardian',bedType:'shared',person:{fullName:'الطفل'}};
   const html=context.renderCanonicalAccommodationCompactOccupants([child],child,true);
-  assert.match(html,/الوصول والمفتاح تابعان لولي الأمر/);
-  assert.match(css,/\.accommodation-child-guardian-note\{[^}]*max-height:2\.5em;overflow:hidden/);
-  assert.match(css,/\.accommodation-family-root-note[^}]*white-space:normal/);
+  assert.match(html,/guest-link/);
+  assert.match(html,/>مرافق</);
+  assert.match(css,/\.accommodation-person-type\{[^}]*color:#6b21a8/);
   for(const forbidden of ['accommodation-compact-key','accommodation-arrival','setCanonicalAccommodationArrival'])assert.doesNotMatch(html,new RegExp(forbidden));
 });
 

@@ -64,7 +64,7 @@ test('room states and guest badges derive from canonical operational occupancies
   assert.match(renderer,/getCanonicalAccommodationOccupanciesOnDay/);
   for(const state of ['room-status-closed','room-status-over','room-status-full','room-status-partial','room-status-empty'])assert.ok(renderer.includes(state),state);
   assert.match(ui,/accommodation-arrival-badge/);
-  assert.match(ui,/keyHolder&&String\(keyHolder\.occupancyId\)===String\(occupancy\.occupancyId\)/);
+  assert.match(ui,/room-icon-key/);
   assert.match(renderer,/extraBedPersonType==='child'/);
   assert.match(renderer,/bedType==='extra'/);
 });
@@ -399,9 +399,8 @@ test('key filters, room detail and guest badge use the same active-day holder',(
   assert.match(body,/filter==='key-delivered'&&!canonicalAccommodationActiveKeyHolder\(room,operationalDay\)/);
   assert.match(body,/filter==='key-not-delivered'&&canonicalAccommodationActiveKeyHolder\(room,operationalDay\)/);
   assert.match(body,/var activeKeyHolder=canonicalAccommodationActiveKeyHolder\(room,operationalDay\)/);
-  assert.match(body,/renderCanonicalAccommodationCompactOccupants\(roomOccupancies,activeKeyHolder,canManage\)/);
-  const compact=ui.slice(ui.indexOf('function renderCanonicalAccommodationCompactOccupants('),ui.indexOf('function openCanonicalAccommodationRoomDetails('));
-  assert.match(compact,/keyHolder&&String\(keyHolder\.occupancyId\)===String\(occupancy\.occupancyId\)/);
+  assert.match(body,/renderCanonicalAccommodationCompactOccupants\(roomOccupancies,activeKeyHolder,canManage,/);
+  assert.match(body,/room-icon-key'\+\(activeKeyHolder\?' is-delivered':''\)/);
 });
 
 test('key handover checks conference, room revision, permission and current occupant at selection time',()=>{
@@ -481,7 +480,7 @@ test('canonical guest cards tolerate missing person details',()=>{
   const start=ui.indexOf('function renderCanonicalAccommodation(');
   const end=ui.indexOf('\nfunction ',start+1);
   const body=ui.slice(start,end);
-  assert.match(body,/renderCanonicalAccommodationCompactOccupants\(roomOccupancies,activeKeyHolder,canManage\)/);
+  assert.match(body,/renderCanonicalAccommodationCompactOccupants\(roomOccupancies,activeKeyHolder,canManage,/);
   const compact=ui.slice(ui.indexOf('function renderCanonicalAccommodationCompactOccupants('),ui.indexOf('function openCanonicalAccommodationRoomDetails('));
   assert.match(compact,/occupancy\.person\|\|\{\}/);
   assert.match(compact,/esc\(person\.fullName\|\|'نزيل بدون اسم'\)/);

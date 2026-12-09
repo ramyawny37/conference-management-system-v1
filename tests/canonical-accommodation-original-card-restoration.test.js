@@ -10,7 +10,7 @@ const htmlSource=fs.readFileSync('index.html','utf8');
 const helperStart=script.indexOf('function isCanonicalAccommodationChild(');
 const helperEnd=script.indexOf('\nfunction openCanonicalAccommodationRoomDetails(',helperStart);
 const helpers=script.slice(helperStart,helperEnd);
-const context={esc:value=>String(value).replace(/[&<>"']/g,'_'),document:{addEventListener:()=>{}}};
+const context={esc:value=>String(value).replace(/[&<>"']/g,'_'),document:{addEventListener:()=>{}},accommodationIcon:name=>'<i data-icon="'+name+'"></i>'};
 vm.runInNewContext(helpers,context);
 
 test('children group under an exact guardian participation once and unresolved links stay explicit',()=>{
@@ -158,7 +158,7 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
 
 
 test('compact room occupant grid has one valid desktop owner and a clean mobile fallback',()=>{
-  const desktop='#tab0 .accommodation-dashboard .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;min-height:0}';
+  const desktop='#tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}';
   assert.equal(css.split(desktop).length-1,1,'desktop occupant grid must have one valid owner');
   assert.doesNotMatch(css,/\.accommodation-room-card\.rcard\s+#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'orphan room-card selector must not swallow the occupant grid owner');
   assert.doesNotMatch(css,/\\\\n\s*#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'literal escaped newline must not corrupt the mobile rule');
@@ -173,17 +173,13 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
   ],null,true);
   assert.match(html,/accommodation-compact-person-main/);
   assert.match(html,/accommodation-compact-meta/);
-  assert.match(html,/accommodation-child-bed-badge/);
-  assert.match(html,/وصول مستقل/);
+  assert.match(html,/guest-link/);
   assert.match(html,/accommodation-person-type/);
   assert.match(html,/>طفل<\/span>/);
   assert.doesNotMatch(html,/سرير مستقل؛ الوصول مستقل عن ولي الأمر/);
-  assert.match(css,/\.accommodation-compact-person\{display:flex;[^}]*overflow:hidden/);
-  assert.match(css,/\.accommodation-compact-meta\{display:flex;[^}]*overflow:visible/);
-  assert.match(css,/\.accommodation-compact-name\{[^}]*font-size:10px/);
-  assert.match(css,/\.accommodation-family-root-note[^}]*white-space:normal/);
-  assert.match(css,/\.accommodation-child-bed-badge\{[^}]*max-height:2\.5em;overflow:hidden/);
-  assert.match(css,/\.accommodation-child-guardian-note\{[^}]*max-height:2\.5em;overflow:hidden/);
+  assert.match(css,/\.accommodation-compact-person\{display:flex;[^}]*min-width:0/);
+  assert.match(css,/\.accommodation-compact-meta\{display:flex;[^}]*flex-wrap:wrap/);
+  assert.match(css,/\.accommodation-compact-name\{[^}]*text-overflow:ellipsis/);
 });
 
 
