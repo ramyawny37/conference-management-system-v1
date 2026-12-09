@@ -1362,7 +1362,7 @@ tr:nth-child(even) td{background:#F7FBFF}
 
 /* Canonical room editor — one clean visual owner. Functional IDs and mutation contracts stay in script.js. */
 #roomModal.canonical-room-readonly{align-items:flex-start;justify-content:center;padding:14px;overflow:hidden;background:rgba(14,35,57,.58);backdrop-filter:blur(3px)}
-#roomModal.canonical-room-readonly .room-command-center{display:flex;width:min(860px,calc(100vw - 32px));max-width:860px;font-size:13px;height:auto;max-height:calc(100dvh - 32px);min-height:0;flex-direction:column;overflow:hidden;border-radius:28px;background:#f6f8fd}
+#roomModal.canonical-room-readonly .room-command-center{display:flex;width:min(780px,calc(100vw - 32px));max-width:780px;font-size:12px;height:auto;max-height:calc(100dvh - 32px);min-height:0;flex-direction:column;overflow:hidden;border-radius:28px;background:#f6f8fd}
 #roomModal.canonical-room-readonly .room-modal-header{min-height:56px;padding:8px 16px;background:var(--platform-primary)}
 #roomModal.canonical-room-readonly .room-modal-heading strong{font-size:22px;font-weight:900}#roomModal.canonical-room-readonly .room-modal-heading small{margin-top:2px;font-size:11px;opacity:.9}
 #roomModal.canonical-room-readonly .room-command-center>.mbody{display:flex;min-height:0;flex:0 1 auto;flex-direction:column;gap:8px;padding:10px;overflow-y:auto;overscroll-behavior:contain}
@@ -1570,3 +1570,25 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .room-settings-panel[open] .room-information-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
 #roomModal.canonical-room-readonly .room-settings-summary{grid-template-columns:28px minmax(0,1fr);min-height:44px}
 #roomModal.canonical-room-readonly .room-settings-summary small{display:none}
+/* Room settings: inline strip next to add-child, no duplicated fields */
+#roomModal.canonical-room-readonly .room-stay-history-section{grid-row:3}
+#roomModal.canonical-room-readonly .room-guests-section{grid-row:1/span 4}
+#roomModal.canonical-room-readonly .room-guests-section .room-settings-panel{margin:0 0 10px;border:0;background:transparent;overflow:visible}
+#roomModal.canonical-room-readonly .room-guests-section .room-settings-summary{display:none}
+#roomModal.canonical-room-readonly .room-guests-section .room-settings-panel[open] .room-information-grid{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;padding:0;border:0}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .room-modal-field:has(#m_num),#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .room-modal-field:has(#m_beds){display:none}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .room-modal-field{flex:0 1 auto;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:12px}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .room-modal-field input{width:64px;min-height:30px;padding:3px 8px}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .lbl{margin:0;font-size:11px;white-space:nowrap}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .canonical-room-extra-info{margin:0;font-size:10px;white-space:nowrap}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid>.room-closed-state{min-height:0;padding:5px 10px;font-size:11px}
+/* smaller dialog */
+#roomModal.canonical-room-readonly .room-modal-header{min-height:64px;padding:10px 16px}
+#roomModal.canonical-room-readonly .room-modal-number{font-size:34px}
+#roomModal.canonical-room-readonly .room-modal-heading strong{font-size:16px}
+#roomModal.canonical-room-readonly .room-command-center>.mbody{grid-template-columns:minmax(0,1fr) 250px;gap:10px;padding:10px 12px}
+#roomModal .room-key-card,#roomModal.canonical-room-readonly .room-key-card,#roomModal.canonical-room-readonly .room-visible-note-section{padding:10px;border-radius:16px}
+#roomModal .room-key-option{padding:7px 10px}
+#roomModal .room-key-confirm{min-height:38px}
+#roomModal.canonical-room-readonly .room-modal-footer .btn{min-height:40px}
+#roomModal .room-add-button{min-height:32px;padding:4px 14px}
