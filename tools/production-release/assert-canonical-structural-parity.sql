@@ -2,6 +2,7 @@
 -- Structural fingerprints captured from current Development after canonical family-root participation projection, family-wide request tracking, payment-to-family-root recipient projection, booking/payment/accommodation follow-up requestReference, Gupshup 4003 reviewed manual-retry policy, and the 130472 manual-only retry eligibility change. Family Root remains separate from guardian semantics. Reviewed functions include platform_private.render_current_communication_draft, public.public_registration_gateway, reservations.public_registration_recover_family, and platform_private.communication_delivery_retry_eligible; 130472 is eligible only for explicit manual retry. Function count is 368 and the digest below was recomputed directly from Development after canonical notification resource-read, bounded unread registration-list aggregation, and the canonical family projection trigger actor correction; no data is read or copied.
 -- Current fingerprint also includes the provider-neutral customer conversation tables and billing gateway definitions.
 -- Fingerprints are derived from Development and must move with the matching guard assertions.
+-- Customer conversation snapshot support changes function digest without changing function count.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
