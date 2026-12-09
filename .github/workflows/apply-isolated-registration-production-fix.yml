@@ -1,4 +1,5 @@
 name: Apply isolated registration production fix
+# Trigger verified branch-local application
 on:
   push:
     branches: [production-fix-registration-correction-only]
