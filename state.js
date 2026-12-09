@@ -160,10 +160,6 @@ function cloneApplicationStorageData(value){
   return JSON.parse(JSON.stringify(value));
 }
 
-function isValidStoredAppData(value){
-  return !!(value&&typeof value==='object'&&!Array.isArray(value)&&
-    Array.isArray(value.conferences));
-}
 
 function restoreSafeSingleCurrentConferenceSelection(target){
   // A local record is not authorization. Sole-conference restoration remains
@@ -306,66 +302,4 @@ if(typeof window.addEventListener==='function'){
   window.addEventListener('platform-session-reset',resetConferenceRuntimeSelection);
 }
 
-function getStorageUsageReport(){
-  function measureBytes(value){
-    var json;
-    try{
-      json=JSON.stringify(value);
-    }catch(e){
-      return 0;
-    }
-    if(typeof json!=='string')json='';
-    try{
-      if(typeof Blob==='function')return new Blob([json]).size;
-    }catch(e){}
-    return json.length*2;
-  }
 
-  function sizeEntry(value){
-    var bytes=measureBytes(value);
-    return {bytes:bytes,kb:Math.round((bytes/1024)*100)/100};
-  }
-
-  var conferences=Array.isArray(appData&&appData.conferences)?appData.conferences:[];
-  var backups=Array.isArray(appData&&appData.backups)?appData.backups:[];
-  var archives=Array.isArray(appData&&appData.archives)?appData.archives:[];
-  var templates=Array.isArray(appData&&appData.templates)?appData.templates:[];
-  var houseTemplates=Array.isArray(appData&&appData.houseTemplates)?appData.houseTemplates:[];
-  var branding=conferences.map(function(conference){
-    return conference&&conference.branding?conference.branding:null;
-  });
-
-  return {
-    total:sizeEntry(appData),
-    conferences:sizeEntry(conferences),
-    backups:sizeEntry(backups),
-    archives:sizeEntry(archives),
-    trash:sizeEntry(appData&&appData.trash?appData.trash:{}),
-    templates:sizeEntry(templates),
-    houseTemplates:sizeEntry(houseTemplates),
-    peopleDb:sizeEntry(appData&&appData.peopleDb?appData.peopleDb:{}),
-    branding:sizeEntry(branding),
-    backupsCount:backups.length,
-    archivesCount:archives.length,
-    templatesCount:templates.length,
-    conferencesCount:conferences.length
-  };
-}
-
-function logStorageUsageReport(){
-  var report=getStorageUsageReport();
-  var rows={};
-  ['total','conferences','backups','archives','trash','templates','houseTemplates','peopleDb','branding'].forEach(function(section){
-    rows[section]={bytes:report[section].bytes,kb:report[section].kb};
-  });
-  console.log('تقرير استخدام مساحة التخزين التقريبي');
-  if(typeof console.table==='function')console.table(rows);
-  else console.log(rows);
-  console.log('الأعداد',{
-    conferences:report.conferencesCount,
-    backups:report.backupsCount,
-    archives:report.archivesCount,
-    templates:report.templatesCount
-  });
-  return report;
-}

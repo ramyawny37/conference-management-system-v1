@@ -101,29 +101,8 @@ function getRoomBeds(room) {
   return buildTemporaryRoomBeds(room);
 }
 
-function getAvailableBeds(room) {
-  if (!room) return [];
-  var roomBeds=getRoomBeds(room);
-  var available = [];
-  for (var i = 0; i < roomBeds.length; i++) {
-    if (!roomBeds[i].guestId || roomBeds[i].status === 'available') {
-      available.push(roomBeds[i]);
-    }
-  }
-  return available;
-}
 
-function getOccupiedBeds(room) {
-  if (!room) return [];
-  var roomBeds=getRoomBeds(room);
-  var occupied = [];
-  for (var i = 0; i < roomBeds.length; i++) {
-    if (roomBeds[i].guestId && roomBeds[i].status === 'occupied') {
-      occupied.push(roomBeds[i]);
-    }
-  }
-  return occupied;
-}
+
 
 function countRoomOccupancy(room){
   var adults = 0;
@@ -131,21 +110,7 @@ function countRoomOccupancy(room){
   return adults;
 }
 
-function normalizeAccommodationArrivalDay(value,days){
-  days=parseInt(days,10);
-  if(!isFinite(days)||days<1)days=1;
-  var arrivalDay=parseInt(value,10);
-  if(!isFinite(arrivalDay)||arrivalDay<1)arrivalDay=1;
-  if(arrivalDay>days)arrivalDay=days;
-  return arrivalDay;
-}
 
-function isAccommodationStayRangeValid(arrivalDay,leftDay,days){
-  arrivalDay=normalizeAccommodationArrivalDay(arrivalDay,days);
-  if(leftDay===null||leftDay===undefined||leftDay==='')return true;
-  leftDay=parseInt(leftDay,10);
-  return isFinite(leftDay)&&leftDay>arrivalDay;
-}
 
 function syncRoomGuestBedTypes(room){
   if(!room) return room;
@@ -172,69 +137,11 @@ function syncRoomGuestBedTypes(room){
   return room;
 }
 
-function prepareTransfer(sourceRoom, targetRoom, guestsToMoveCount, options) {
-  options = options || {};
 
-  if (!targetRoom) {
-    return { canTransfer: false, needsExtraBeds: 0, reason: 'INVALID_TARGET', message: 'الغرفة الهدف غير صالحة.' };
-  }
-  if (!sourceRoom || sourceRoom.id === targetRoom.id) {
-    return { canTransfer: false, needsExtraBeds: 0, reason: 'SAME_ROOM', message: 'لا يمكن النقل إلى نفس الغرفة.' };
-  }
-  if (targetRoom.closed) {
-    return { canTransfer: false, needsExtraBeds: 0, reason: 'ROOM_CLOSED', message: 'الغرفة الهدف مغلقة.' };
-  }
-  if (options.sameHouseOnly && options.sourceHouseId && options.targetHouseId && options.sourceHouseId !== options.targetHouseId) {
-    return { canTransfer: false, needsExtraBeds: 0, reason: 'DIFFERENT_HOUSE', message: 'لا يمكن نقل غرفة كاملة إلى بيت آخر.' };
-  }
 
-  var currentOccupancy = countRoomOccupancy(targetRoom);
-  var baseCapacity = typeof targetRoom.beds === 'number' ? targetRoom.beds : (targetRoom.beds ? targetRoom.beds.length : 1);
-  var extraBeds = parseInt(targetRoom.extraBeds || 0, 10);
-  var totalCapacity = baseCapacity + extraBeds;
-  var finalOccupancy = currentOccupancy + guestsToMoveCount;
 
-  var neededExtraBeds = 0;
-  var isSufficient = finalOccupancy <= totalCapacity;
-  if (!isSufficient) {
-    neededExtraBeds = finalOccupancy - (baseCapacity + extraBeds);
-  }
 
-  return {
-    canTransfer: true,
-    needsExtraBeds: neededExtraBeds,
-    isCapacitySufficient: isSufficient,
-    reason: null
-  };
-}
 
-function getAllBeds() {
-  var allBeds = [];
-  getAllRooms().forEach(function(room) {
-    getRoomBeds(room).forEach(function(bed) {
-      // ES5 compatible object creation with context
-      var bedWithContext = {}; // Create a new object
-      for (var key in bed) {
-        if (Object.prototype.hasOwnProperty.call(bed, key)) {
-          bedWithContext[key] = bed[key];
-        }
-      }
-      bedWithContext.room = room; // Add context
-      allBeds.push(bedWithContext);
-    });
-  });
-  return allBeds;
-}
-
-function getBedById(bedId) {
-  var allBeds = getAllBeds();
-  for (var i = 0; i < allBeds.length; i++) {
-    if (allBeds[i].id === bedId) {
-      return allBeds[i];
-    }
-  }
-  return null;
-}
 
 function getHouseTemplateById(id) {
   var templates = appData.houseTemplates || [];

@@ -1,17 +1,6 @@
-function getGuests() {
-  var current = getCurrentConference();
-  return current ? (current.guests || []) : [];
-}
 
-function getGuestById(id) {
-  var guests = getGuests();
-  for (var i = 0; i < guests.length; i++) {
-    if (guests[i].id === id) {
-      return guests[i];
-    }
-  }
-  return null;
-}
+
+
 
 function normalizePersonRecord(person){
   person = person || {};
@@ -229,10 +218,7 @@ function getAssignedPersonIdsInCurrentConference(excludeRoomId){
   return assigned;
 }
 
-function isPersonAssignedElsewhere(personId, excludeRoomId){
-  if(!personId) return false;
-  return !!getAssignedPersonIdsInCurrentConference(excludeRoomId)[personId];
-}
+
 
 function refreshPeopleDatalist(options){
   options = options || {};
@@ -288,12 +274,3 @@ function getAssignedPersonIdsInHouses(houses, excludeRoomId){
   return assigned;
 }
 
-function findPersonByName(name){
-  var key = normalizePersonKey(name);
-  if(!key) return null;
-  var people = getPeopleList();
-  for(var i=0;i<people.length;i++){
-    if(normalizePersonKey(people[i].fullName) === key) return people[i];
-  }
-  return null;
-}

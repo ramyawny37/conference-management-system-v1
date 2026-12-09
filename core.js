@@ -1,29 +1,3 @@
-function createDefaultConferenceData(){
-  var now = new Date().toISOString();
-  return {
-    id: uid(),
-    name: 'المؤتمر',
-    startDate: '',
-    endDate: '',
-    days: 1,
-    nights: 0,
-    schedule: [],
-    restaurantV3: createDefaultRestaurantV3(),
-    accommodationV3: createDefaultAccommodationV3(),
-    airConditioningV3: createDefaultAirConditioningV3(),
-    financialV3: createDefaultFinancialV3(),
-    houses: [],
-    accommodationDisplayedRoomIds: [],
-    accommodationDisplayStateInitialized: true,
-    activityLog: [],
-    skipPeopleMigration: true,
-    peopleDb: { version: '1.0.0', people: [] },
-    status: 'active',
-    completedAt: null,
-    createdAt: now,
-    updatedAt: now
-  };
-}
 
 function getCurrentConference(){
   // Safety check for unit testing or strange states
@@ -754,13 +728,6 @@ function isPersonPresentAccommodationDay(person,day){
   return arrivalDay<=dayNumber&&(!isFinite(leftDay)||leftDay<1||leftDay>dayNumber);
 }
 
-function getPersonNightCount(person,conference){
-  var count=0;
-  buildAccommodationNightSchedule(conference).forEach(function(night){
-    if(isPersonStayingNight(person,night))count++;
-  });
-  return count;
-}
 
 function getPersonDayCount(person,conference){
   var count=0;

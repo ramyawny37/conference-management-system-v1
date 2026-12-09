@@ -1059,14 +1059,6 @@ function saveLastTab(tabId){
   } catch (e) {}
 }
 
-function getStoredApplicationView(){
-  try{
-    var storedView=localStorage.getItem(APPLICATION_VIEW_KEY);
-    if(storedView==='startup'||storedView==='application')return storedView;
-    if(localStorage.getItem(LAST_APPLICATION_TAB_KEY)==='home')return 'startup';
-  }catch(e){}
-  return 'application';
-}
 
 function saveApplicationView(view){
   if(view!=='startup'&&view!=='application')return;
@@ -2055,119 +2047,10 @@ function exportV3ReportsExcel(){
 // ═══════════════════════════════════════════════════════
 // STATS BAR
 // ═══════════════════════════════════════════════════════
-function statsHtml(section){
-  var current = getCurrentConference();
-  if (!current) return '';
-  var allRooms = getAllRooms();
-  var activeC = 0;
-  for (var i = 0; i < allRooms.length; i++) {
-    if (!allRooms[i].closed) {
-      activeC++;
-    }
-  }
-  var closedC = allRooms.length - activeC;
-  var ag=activeGuests();
-  var extraBedChildren=allRooms.reduce(function(total,room){
-    return total+getConferenceRoomPeopleOnDay(room,undefined,current).filter(function(person){return person.bedType==='extra'&&person.extraBedPersonType==='child'}).length;
-  },0);
-  var linkedStats=getCanonicalConferenceCoreLink(current.id);
-  var displayedAdults=linkedStats?ag.adults.length:Math.max(0,ag.adults.length-extraBedChildren);
-  var displayedChildren=linkedStats?ag.children.length:ag.children.length+extraBedChildren;
-  var baseBeds=allRooms.reduce(function(a,r){return a+(parseInt(r.beds,10)||0)},0);
-  var extraBeds=allRooms.reduce(function(a,r){return a+(parseInt(r.extraBeds,10)||0)},0);
-  var totalBeds=baseBeds+extraBeds;
-  var usedExtraBeds=allRooms.reduce(function(total,room){
-    return total+getConferenceRoomPeopleOnDay(room,undefined,current).filter(function(person){return person.bedType==='extra'}).length;
-  },0);
-  var availableExtraBeds=Math.max(0,extraBeds-usedExtraBeds);
-  var activeOccupants=[];
-  allRooms.forEach(function(room){activeOccupants=activeOccupants.concat(getAccommodationOccupants(room));});
-  var occupiedRooms=allRooms.filter(function(room){return getAccommodationOccupants(room).length>0;}).length;
-  var arrivedCount=activeOccupants.filter(function(person){return person.arrived===true;}).length;
-  var deliveredKeys=allRooms.filter(function(room){return !!room.keyHolderPersonId;}).length;
-  var emptyRooms=Math.max(0,allRooms.length-occupiedRooms);
-  var notArrivedCount=Math.max(0,activeOccupants.length-arrivedCount);
-  var undeliveredKeys=Math.max(0,allRooms.length-deliveredKeys);
-  var occupancyPercent=totalBeds?Math.round((activeOccupants.length/totalBeds)*100):0;
-  var tSeats=0,tUsed=0;
-  getConferenceTransportVehicles(current).forEach(function(t){
-    tSeats+=t.capacity;
-    var usedSeatsInTransport = 0;
-    for (var i = 0; i < t.seats.length; i++) {
-      var s = t.seats[i];
-      if (s.name && s.type !== 'child_shared' && s.type !== 'infant') {
-        usedSeatsInTransport++;
-      }
-    }
-    tUsed += usedSeatsInTransport;
-  });
-  var h='<div class="stats accommodation-summary-grid">';
-  h+='<div class="stat-card accommodation-summary-card stat-rooms"><span class="accommodation-summary-icon">'+accommodationIcon('building')+'</span><div class="stat-val accommodation-summary-value">'+activeC+'<small>'+(closedC?' +'+closedC:'')+'</small></div><div class="stat-lbl accommodation-summary-label">إجمالي الغرف</div><span class="accommodation-summary-meta"><span>غرفة</span></span></div>';
-  h+='<div class="stat-card accommodation-summary-card stat-guests"><span class="accommodation-summary-icon">'+accommodationIcon('users')+'</span><div class="stat-val accommodation-summary-value">'+activeOccupants.length+'</div><div class="stat-lbl accommodation-summary-label">إجمالي النزلاء</div><span class="accommodation-summary-meta"><span>نزيل</span></span></div>';
-  h+='<div class="stat-card accommodation-summary-card stat-occupied"><span class="accommodation-summary-icon">'+accommodationIcon('bed')+'</span><div class="stat-val accommodation-summary-value">'+occupiedRooms+'</div><div class="stat-lbl accommodation-summary-label">الغرف المشغولة</div><span class="accommodation-summary-meta"><span>غرفة</span><small>فارغة: '+emptyRooms+'</small></span></div>';
-  h+='<div class="stat-card accommodation-summary-card stat-arrived"><span class="accommodation-summary-icon">'+accommodationIcon('checkCircle')+'</span><div class="stat-val accommodation-summary-value">'+arrivedCount+'</div><div class="stat-lbl accommodation-summary-label">النزلاء الذين وصلوا</div><span class="accommodation-summary-meta"><span>نزيل</span><small>لم يصلوا: '+notArrivedCount+'</small></span></div>';
-  h+='<div class="stat-card accommodation-summary-card stat-keys"><span class="accommodation-summary-icon">'+accommodationIcon('key')+'</span><div class="stat-val accommodation-summary-value">'+deliveredKeys+'</div><div class="stat-lbl accommodation-summary-label">المفاتيح المسلمة</div><span class="accommodation-summary-meta"><span>غرفة</span><small>غير مسلمة: '+undeliveredKeys+'</small></span></div>';
-  h+='<div class="stat-card accommodation-summary-card stat-rate"><span class="accommodation-summary-icon">'+accommodationIcon('chart')+'</span><div class="stat-val accommodation-summary-value">'+occupancyPercent+'%</div><div class="stat-lbl accommodation-summary-label">نسبة الإشغال</div><span class="accommodation-summary-meta"><span>من السعة</span></span></div>';
-  h+='</div>';
-  var secondary='<div class="accommodation-secondary-summary" aria-label="ملخص إضافي للتسكين"><span>'+accommodationIcon('user')+' الأطفال: <strong>'+displayedChildren+'</strong></span><span>'+accommodationIcon('bed')+' الأسرة الإضافية: <strong>'+extraBeds+'</strong></span><span>المتاح: <strong>'+availableExtraBeds+'</strong></span></div>';
-  if(section==='primary')return h;
-  if(section==='secondary')return secondary;
-  return h+secondary;
-}
 
 // ═══════════════════════════════════════════════════════
 // TAB 0: ROOMS
 // ═══════════════════════════════════════════════════════
-function getAccommodationActivitySnapshot(houses){
-  var snapshot={rooms:{},guests:{},children:{}};
-  (houses||[]).forEach(function(house){
-    (house.floors||[]).forEach(function(floor){
-      (floor.rooms||[]).forEach(function(room){
-        var roomInfo={id:room.id||'',number:room.number||'',beds:parseInt(room.beds,10)||1,extraBeds:parseInt(room.extraBeds,10)||0,notes:room.notes||'',closed:!!room.closed,closedDay:room.closedDay||null};
-        snapshot.rooms[roomInfo.id]=roomInfo;
-        (room.guests||[]).forEach(function(guest,index){
-          var key=guest.id||guest.guestId||guest.personId||('guest:'+roomInfo.id+':'+index+':'+(guest.name||''));
-          snapshot.guests[key]={id:guest.id||guest.guestId||guest.personId||'',name:gn(guest)||guest.name||'',roomId:roomInfo.id,roomNumber:roomInfo.number,data:JSON.stringify([guest.personId||'',guest.name||'',guest.arrivalDay||1,guest.leftDay||'',guest.bedType||'',guest.extraBedPersonType||''])};
-        });
-        (room.children||[]).forEach(function(child,index){
-          var key=child.personId||child.id||('child:'+(child.name||'')+'|'+(child.guardianPersonId||child.guardian||'')+'|'+index);
-          snapshot.children[key]={id:child.id||child.personId||'',name:child.name||'',roomId:roomInfo.id,roomNumber:roomInfo.number,data:JSON.stringify([child.personId||'',child.name||'',child.guardianPersonId||'',child.guardian||'',child.arrivalDay||1,child.leftDay||''])};
-        });
-      });
-    });
-  });
-  return snapshot;
-}
-function logAccommodationChanges(beforeHouses,afterHouses,options){
-  options=options||{};
-  var before=getAccommodationActivitySnapshot(beforeHouses);
-  var after=getAccommodationActivitySnapshot(afterHouses);
-  var fullMove=options.fullRoomMove||null;
-  var fullMoveOccurred=!!fullMove&&(Object.keys(after.guests).some(function(key){return before.guests[key]&&before.guests[key].roomId===fullMove.sourceId&&after.guests[key].roomId===fullMove.targetId})||Object.keys(after.children).some(function(key){return before.children[key]&&before.children[key].roomId===fullMove.sourceId&&after.children[key].roomId===fullMove.targetId}));
-  Object.keys(after.rooms).forEach(function(roomId){
-    var oldRoom=before.rooms[roomId];
-    var room=after.rooms[roomId];
-    if(!oldRoom){addActivityLog('room_created','تم إنشاء الغرفة '+room.number,{section:'accommodation',entityType:'room',entityId:roomId});return}
-    if(oldRoom.number!==room.number||oldRoom.beds!==room.beds||oldRoom.notes!==room.notes||oldRoom.closedDay!==room.closedDay)addActivityLog('room_updated','تم تعديل بيانات الغرفة '+room.number,{details:'السعة: '+room.beds+(room.notes?' — الملاحظات: '+room.notes:''),section:'accommodation',entityType:'room',entityId:roomId});
-    if(oldRoom.closed!==room.closed)addActivityLog(room.closed?'room_closed':'room_opened',room.closed?'تم غلق الغرفة '+room.number:'تم فتح الغرفة '+room.number,{section:'accommodation',entityType:'room',entityId:roomId});
-    if(oldRoom.extraBeds!==room.extraBeds){
-      addActivityLog(room.extraBeds>oldRoom.extraBeds?'extra_bed_added':'extra_bed_removed',room.extraBeds>oldRoom.extraBeds?'تم إضافة سرير إضافي بالغرفة '+room.number:'تم إزالة سرير إضافي من الغرفة '+room.number,{details:'عدد الأسرة الإضافية: '+room.extraBeds,section:'accommodation',entityType:'room',entityId:roomId});
-    }
-  });
-  Object.keys(before.rooms).forEach(function(roomId){if(!after.rooms[roomId])addActivityLog('room_deleted','تم حذف الغرفة '+before.rooms[roomId].number,{section:'accommodation',entityType:'room',entityId:roomId})});
-  if(fullMoveOccurred)addActivityLog('room_occupancy_moved','تم نقل تسكين الغرفة '+fullMove.sourceNumber+' إلى الغرفة '+fullMove.targetNumber,{details:'الغرفة السابقة: '+fullMove.sourceNumber+' — الغرفة الجديدة: '+fullMove.targetNumber,section:'accommodation',entityType:'room',entityId:fullMove.targetId||''});
-  Object.keys(after.guests).forEach(function(key){
-    var oldGuest=before.guests[key];
-    var guest=after.guests[key];
-    if(!oldGuest){addActivityLog('guest_added','تم إضافة '+guest.name+' إلى الغرفة '+guest.roomNumber,{section:'accommodation',entityType:'person',entityId:guest.id});return}
-    if(oldGuest.roomId!==guest.roomId){
-      if(!fullMoveOccurred||oldGuest.roomId!==fullMove.sourceId||guest.roomId!==fullMove.targetId)addActivityLog('guest_moved','تم نقل '+guest.name+' من الغرفة '+oldGuest.roomNumber+' إلى الغرفة '+guest.roomNumber,{details:'الغرفة السابقة: '+oldGuest.roomNumber+' — الغرفة الجديدة: '+guest.roomNumber,section:'accommodation',entityType:'person',entityId:guest.id});
-    }else if(oldGuest.data!==guest.data)addActivityLog('guest_updated','تم تعديل بيانات '+guest.name+' داخل الغرفة '+guest.roomNumber,{section:'accommodation',entityType:'person',entityId:guest.id});
-  });
-  Object.keys(before.guests).forEach(function(key){var guest=before.guests[key];if(!after.guests[key]&&(!fullMoveOccurred||guest.roomId!==fullMove.sourceId))addActivityLog('guest_removed','تم حذف '+guest.name+' من الغرفة '+guest.roomNumber,{section:'accommodation',entityType:'person',entityId:guest.id})});
-  Object.keys(after.children).forEach(function(key){var child=after.children[key];var oldChild=before.children[key];if(!oldChild)addActivityLog('child_added','تم إضافة طفل مرافق '+child.name+' إلى الغرفة '+child.roomNumber,{section:'accommodation',entityType:'child',entityId:child.id});else if(oldChild.roomId===child.roomId&&oldChild.data!==child.data)addActivityLog('guest_updated','تم تعديل بيانات '+child.name+' داخل الغرفة '+child.roomNumber,{section:'accommodation',entityType:'child',entityId:child.id})});
-  Object.keys(before.children).forEach(function(key){var child=before.children[key];if(!after.children[key]&&(!fullMoveOccurred||child.roomId!==fullMove.sourceId))addActivityLog('child_removed','تم حذف طفل مرافق من الغرفة '+child.roomNumber,{details:child.name,section:'accommodation',entityType:'child',entityId:child.id})});
-}
 
 function getAccommodationPersonDisplayName(person){
   if(typeof person==='string'){
@@ -2287,10 +2170,6 @@ function beginAccommodationEditing(){
   return window.ConferenceEditLockManager.beginAccommodationEdit();
 }
 
-function endAccommodationEditing(){
-  if(!window.ConferenceEditLockManager)return Promise.resolve(false);
-  return window.ConferenceEditLockManager.endAccommodationEdit();
-}
 
 function requireAccommodationMutation(){
   return !!(window.ConferenceEditLockManager&&
@@ -4406,24 +4285,6 @@ function getSharedRiderGuardianSeat(rider, fallbackSeatNumber){
   return normalizeTransportSeatNumber(rider.guardianSeat || rider.note || fallbackSeatNumber);
 }
 
-function isTransportChildAssignedElsewhere(child, transportId, seatNumber, riderIndex){
-  var current = getCurrentConference();
-  var found = false;
-  getConferenceTransportVehicles(current).some(function(transport){
-    return (transport.seats || []).some(function(seat){
-      if(!(transport.id === transportId && seat.seat === seatNumber) && seat.name && (seat.type === 'child_shared' || seat.type === 'child_seat')){
-        if(child.personId && seat.personId ? child.personId === seat.personId : child.name === seat.name){ found = true; return true; }
-      }
-      return (seat.riders || []).some(function(storedRider,index){
-        if(transport.id === transportId && seat.seat === seatNumber && index === riderIndex) return false;
-        var rider = getTransportRiderData(storedRider);
-        if(rider.type !== 'child_shared') return false;
-        return child.personId && rider.personId ? child.personId === rider.personId : child.name === rider.name;
-      });
-    });
-  });
-  return found;
-}
 
 function renderManualSharedChildren(){
   var container = ge('s_manual_children_list');
@@ -5790,7 +5651,6 @@ function downloadCardPng(key,button){
   });
 }
 function selAll(v){document.querySelectorAll('#cardsGrid .guest-card').forEach(function(el){selectedCards[el.dataset.key]=v});renderCards()}
-function cardText(k){var c=document.querySelector('.guest-card[data-key="'+k+'"]');if(!c)return'';var l=[];c.querySelectorAll('.gc-row').forEach(function(r){var s=r.querySelectorAll('span');if(s.length>=2)l.push(s[0].textContent+': '+s[1].textContent)});return'🪪 بطاقة ضيف\n'+l.join('\n')+'\nأهلاً وسهلاً 🌟'}
 var shareCenterCardKey='';
 function getShareCenterCard(){
   if(!shareCenterCardKey||typeof CardEngine==='undefined'||!CardEngine||typeof CardEngine.getCardByKey!=='function')return null;
@@ -6248,27 +6108,7 @@ function conferenceStatusText(conference){
   return '';
 }
 
-function conferenceStatusBadge(conference){
-  var statusText = conferenceStatusText(conference);
-  var background = conference && conference.status === 'completed' ? '#E8EAF6' : '#D5F5E3';
-  var color = conference && conference.status === 'completed' ? '#3949AB' : '#1E8449';
-  return '<span style="display:inline-block;padding:2px 8px;border-radius:10px;background:'+background+';color:'+color+';font-size:10px;font-weight:700">'+statusText+'</span>';
-}
 
-function renderStartupConferenceGroup(title, emptyMessage, conferences){
-  var html = '<div style="margin:14px 0 8px;font-weight:700;color:#1F4E79">'+title+'</div>';
-  if(!conferences.length){
-    return html + '<div style="padding:10px;background:#F7FBFF;border-radius:8px;color:#7A8EA6;text-align:center;font-size:11px">'+emptyMessage+'</div>';
-  }
-  html += '<div style="display:flex;flex-direction:column;gap:10px">';
-  conferences.forEach(function(conf){
-    html += '<div style="padding:12px;background:#F7FBFF;border:1px solid #E3EEF9;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">';
-    html += '<div><div style="display:flex;align-items:center;gap:7px;font-weight:600;color:#1F4E79">'+esc(conf.name || 'المؤتمر')+' '+conferenceStatusBadge(conf)+'</div>';
-    html += '<div style="font-size:12px;color:#666">'+esc(conf.startDate || '-')+' — '+esc(conf.endDate || '-')+'</div></div>';
-    html += '<button class="btn btn-blue btn-sm" onclick="openConferenceFromStartup(\''+conf.id+'\')">فتح</button></div>';
-  });
-  return html + '</div>';
-}
 
 function getStartupConferenceParticipantCount(conference){
   var link=conference&&getCanonicalConferenceCoreLink(conference.id);
