@@ -22,8 +22,7 @@ begin
  else raise exception 'COMMUNICATION_SOURCE_TYPE_UNSUPPORTED' using errcode='22023';end if;
  if payload is null then raise exception 'COMMUNICATION_SOURCE_NOT_FOUND' using errcode='P0002';end if;
  return jsonb_build_object('revision',greatest(coalesce(revision_value,1),1),'fingerprint',encode(extensions.digest(convert_to(payload::text,'UTF8'),'sha256'),'hex'),'dependencies',payload);
-end $function$
-
+end $function$;
 
 create or replace function platform_private.send_customer_service_message(p_device uuid,p_event uuid,p_conversation uuid,p_operation uuid,p_body text)
 returns jsonb language plpgsql security definer set search_path='' as $function$
