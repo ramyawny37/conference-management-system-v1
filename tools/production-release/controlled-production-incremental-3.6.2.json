@@ -619,7 +619,7 @@
     {
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
-      "sourceSha256": "99fa0aa9930cb441c77a03337c5e5ca21174ef5d501585dcca9e3f21f3247bfc",
+      "sourceSha256": "94ed0d9e5c7891ef07076c960214b01ebe8dfe154c694f395c43c01fa609e6df",
       "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
       "currentProductionVersion": 19,
       "approvedDevelopmentVersion": 53,
