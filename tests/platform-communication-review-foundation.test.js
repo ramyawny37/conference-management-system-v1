@@ -32,7 +32,7 @@ assert.match(operations,/review_required=true,auto_send=false/);
 assert.match(operations,/platform\.execute_device_operation/);
 assert.match(operations,/revoke all on function platform_private\.review_communication_intent/);
 assert.doesNotMatch(operations,/grant execute .*anon|grant execute .*authenticated/i);
-assert.match(foundationGate,/\('platform',28,0\)/);
+assert.match(foundationGate,/\('platform',29,0\)/);
 assert.match(parityGate,/FOUNDATION_STRUCTURAL_PARITY_FAILED/);
 assert.match(parityGate,/FOUNDATION_STRUCTURAL_PARITY_PASS/);
 assert.match(parityGate,/WITH rels AS/);assert.match(parityGate,/cols AS/);assert.match(parityGate,/funcs AS/);assert.match(parityGate,/policies AS/);
