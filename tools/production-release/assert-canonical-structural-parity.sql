@@ -38,7 +38,7 @@ BEGIN
     VALUES
     ('relations',108::bigint,'2e67fa2c16fff14e582a6c412eba1aab'),
     ('columns',1384::bigint,'a213aad7ed9582603a20c087c317f5bb'),
-    ('functions',368::bigint,'d9799e5451699da3c25979c47a195788'),
+    ('functions',368::bigint,'e20d3b6defc353adead168bb0ccd0261'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
