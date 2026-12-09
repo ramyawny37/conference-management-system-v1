@@ -3498,7 +3498,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   ge('m_beds').value=Number(room.baseCapacity||0);
   ge('m_extra_beds').value=Number(room.extraBedCapacity||0);
   var manualExtraField=ge('m_extra_beds'),manualExtraLabel=manualExtraField&&manualExtraField.closest('.room-modal-field')&&manualExtraField.closest('.room-modal-field').querySelector('label');
-  if(manualExtraLabel)manualExtraLabel.textContent='أسرة إضافية يدوية (تعديل السعة)';
+  if(manualExtraLabel)manualExtraLabel.textContent='أسرّة إضافية';
   ge('m_closed').checked=room.isClosed===true;
   ge('m_closed_day').value=room.closedDay==null?'':String(room.closedDay);
   ge('m_notes').value=room.notes||'';
@@ -3583,7 +3583,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   if(childrenSection)childrenSection.style.display=unlinkedChildren.length?'':'none';
   var roomBody=ge('roomModal').querySelector('.room-command-center>.mbody'),settingsPanel=ge('roomModal').querySelector('.room-settings-panel');
   if(roomBody)roomBody.scrollTop=0;
-  if(settingsPanel){var guestsSectionHost=ge('m_guests_sec'),guestsTitleHost=guestsSectionHost&&guestsSectionHost.querySelector('.room-modal-section-title');if(guestsTitleHost&&settingsPanel.parentNode!==guestsSectionHost)guestsTitleHost.insertAdjacentElement('afterend',settingsPanel);var roomSettingsScrollTop=0;settingsPanel.open=true;settingsPanel.onpointerdown=function(event){if(roomBody&&event.target.closest('.room-settings-summary'))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.onkeydown=function(event){if(roomBody&&event.target.closest('.room-settings-summary')&&(event.key==='Enter'||event.key===' '))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.ontoggle=function(){if(!roomBody)return;requestAnimationFrame(function(){requestAnimationFrame(function(){roomBody.scrollTop=roomSettingsScrollTop;});});};}
+  if(settingsPanel){var guestsSectionHost=ge('m_guests_sec'),guestsTitleHost=guestsSectionHost&&guestsSectionHost.querySelector('.room-modal-section-title');if(guestsTitleHost&&settingsPanel.parentNode!==guestsTitleHost)guestsTitleHost.appendChild(settingsPanel);var roomSettingsScrollTop=0;settingsPanel.open=true;settingsPanel.onpointerdown=function(event){if(roomBody&&event.target.closest('.room-settings-summary'))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.onkeydown=function(event){if(roomBody&&event.target.closest('.room-settings-summary')&&(event.key==='Enter'||event.key===' '))roomSettingsScrollTop=roomBody.scrollTop;};settingsPanel.ontoggle=function(){if(!roomBody)return;requestAnimationFrame(function(){requestAnimationFrame(function(){roomBody.scrollTop=roomSettingsScrollTop;});});};}
   document.removeEventListener('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true);document.removeEventListener('keydown',handleCanonicalAccommodationRoomFilterDismiss,true);document.addEventListener('pointerdown',handleCanonicalAccommodationRoomFilterDismiss,true);document.addEventListener('keydown',handleCanonicalAccommodationRoomFilterDismiss,true);
   ge('roomModal').style.display='flex';
   if(roomBody)roomBody.scrollTop=0;
