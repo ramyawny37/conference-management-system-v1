@@ -1341,11 +1341,11 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-room-card.room-status-partial{--room-status-color:#9a4a05}
 #tab0 .accommodation-room-card.room-status-over{--room-status-color:#b42318}
 #tab0 .accommodation-room-card.room-status-closed{--room-status-color:#475569}
-#tab0 .accommodation-room-ops-card{position:relative;display:flex;min-width:0;flex-direction:column;border:1px solid #dbe6f0;border-inline-start:5px solid var(--room-status-color);border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(17,54,88,.08);transition:box-shadow .18s ease}
+#tab0 .accommodation-room-ops-card{align-self:start;position:relative;display:flex;min-width:0;flex-direction:column;border:1px solid #dbe6f0;border-inline-start:5px solid var(--room-status-color);border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(17,54,88,.08);transition:box-shadow .18s ease}
 #tab0 .accommodation-room-ops-card:hover{box-shadow:0 12px 28px rgba(17,54,88,.14)}
 #tab0 .accommodation-room-card-head{display:flex;align-items:center;gap:8px;padding:9px 11px 6px}
 #tab0 .accommodation-room-card-open{display:flex;min-width:0;align-items:center;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
-#tab0 .accommodation-room-number{display:flex;align-items:baseline;gap:6px;color:var(--room-status-color);font-size:16px;font-weight:900}
+#tab0 .accommodation-room-number{display:flex;white-space:nowrap;align-items:baseline;gap:6px;color:var(--room-status-color);font-size:16px;font-weight:900}
 #tab0 .accommodation-room-number small{color:#6b7f92;font-size:10px;font-weight:700}
 #tab0 .room-icons{display:flex;flex:1 1 auto;align-items:center;gap:4px;min-width:0}
 #tab0 .room-icon{position:relative;display:inline-flex;align-items:center;gap:2px;min-width:24px;height:24px;justify-content:center;padding:0 5px;border:0;border-radius:8px;background:#eef3f8;color:#52667a;font-size:10px;font-weight:800;cursor:default}
@@ -1363,9 +1363,9 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-compact-person.is-available{align-items:center;border-style:dashed;background:transparent;color:#6b7f92;font-size:10px;font-weight:700}
 #tab0 .accommodation-compact-person-main{display:flex;align-items:center;gap:4px;min-width:0}
 #tab0 .accommodation-compact-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1f3b57;font-size:11px;font-weight:700}
-#tab0 .guest-age{color:#6b7f92;font-size:10px}
+#tab0 .guest-age{flex:0 0 auto;color:#6b7f92;font-size:10px;white-space:nowrap}
 #tab0 .guest-link{display:inline-flex;color:#6b21a8}#tab0 .guest-link .app-icon{font-size:12px}
-#tab0 .accommodation-arrival{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
+#tab0 .accommodation-arrival{position:relative;display:inline-flex;flex:0 0 22px;align-items:center;justify-content:center;width:22px;min-width:22px;max-width:22px;height:22px;min-height:22px;padding:0;font-size:0;border:0;border-radius:50%;background:transparent;cursor:pointer}
 #tab0 .accommodation-arrival .app-icon{font-size:16px}
 #tab0 .accommodation-arrival.arrived{color:#0c6b3c}#tab0 .accommodation-arrival.not-arrived,#tab0 .guest-state.not-arrived{color:#94a3b3}
 #tab0 .guest-state{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center}#tab0 .guest-state .app-icon{font-size:16px}#tab0 .guest-state.arrived{color:#0c6b3c}

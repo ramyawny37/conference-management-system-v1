@@ -62,7 +62,7 @@ test('restored density uses the approved compact width and shared design tokens'
 });
 
 test('canonical accommodation room card has one visual owner and no superseded mobile selectors',()=>{
-  assert.equal((css.match(/#tab0 \.accommodation-room-ops-card\{position:relative;display:flex/g)||[]).length,1,'room operations card must have one canonical base visual owner');
+  assert.equal((css.match(/#tab0 \.accommodation-room-ops-card\{align-self:start;position:relative;display:flex/g)||[]).length,1,'room operations card must have one canonical base visual owner');
   assert.doesNotMatch(css,/#tab0 \.accommodation-room-ops-card\{width:100%;border-radius:15px\}/,'retired mobile room-card skin must stay removed');
   assert.doesNotMatch(css,/#tab0 \.accommodation-room-card\{border:1px solid var\(--platform-reservations-border\)/,'legacy room-card skin must stay retired');
   assert.doesNotMatch(css,/#tab0 \.accommodation-room-card\{position:relative;z-index:0;display:flex/,'intermediate room-card geometry must stay retired');
