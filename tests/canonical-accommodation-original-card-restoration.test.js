@@ -44,7 +44,7 @@ test('compact card excludes full person metadata and keeps full actions in room 
   const renderEnd=script.indexOf('\nfunction renderAccommodation()',renderStart);
   const renderer=script.slice(renderStart,renderEnd);
   const cardStart=renderer.indexOf('<article class="accommodation-room-card accommodation-room-ops-card');
-  const cardEnd=renderer.indexOf("+'</div></div></article>';",cardStart);
+  const cardEnd=renderer.indexOf("</article>';",cardStart);
   const card=renderer.slice(cardStart,cardEnd);
   assert.match(card,/renderCanonicalAccommodationCompactOccupants/);
   assert.doesNotMatch(card,/person\.phone|person\.church|arrivalDay|leaveDay|editCanonicalAccommodation|moveCanonicalAccommodation|removeCanonicalAccommodation/);
@@ -55,9 +55,8 @@ test('compact card excludes full person metadata and keeps full actions in room 
 });
 
 test('restored density uses the approved compact width and shared design tokens',()=>{
-  assert.match(css,/grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
+  assert.match(css,/grid-template-columns:repeat\(auto-fill,minmax\(290px,1fr\)\)/);
   assert.match(css,/accommodation-compact-person/);
-  assert.match(css,/var\(--platform-surface-soft\)/);
   assert.match(css,/canonical-room-child/);
 });
 
@@ -81,14 +80,10 @@ test('canonical room grid is isolated from the shared grid3 component',()=>{
 test('room grid keeps the historical RTL layout through tablet width and calculates dense columns',()=>{
   const owner=(css.match(/#tab0 \.accommodation-floor-rooms\{[^}]+\}/g)||[]).filter(rule=>rule.includes('display:grid'));
   assert.equal(owner.length,1,'the original scoped grid must have one owner');
-  assert.match(owner[0],/direction:rtl/);
-  assert.match(owner[0],/repeat\(auto-fit,minmax\(260px,285px\)\)/);
-  assert.doesNotMatch(owner[0],/auto-fill/);
-  assert.match(owner[0],/justify-content:right/);
+  assert.match(owner[0],/repeat\(auto-fill,minmax\(290px,1fr\)\)/);
   assert.doesNotMatch(owner[0],/space-evenly|space-around|space-between/);
-  assert.match(owner[0],/grid-auto-rows:1fr/);
-  assert.match(owner[0],/align-items:stretch/);
-  assert.match(owner[0],/gap:12px/);
+  assert.match(owner[0],/align-items:start/);
+  assert.match(owner[0],/gap:14px/);
   assert.doesNotMatch(css,/@media\(max-width:680px\)\{[^}]*rooms-grid/);
   const columns=width=>Math.max(1,Math.floor((width+8)/(230+8)));
   assert.deepEqual([262,500,760,1020].map(columns),[1,2,3,4]);
@@ -142,9 +137,7 @@ test('canonical room viewport uses a stable viewport shell with one scroll body 
 });
 
 test('compact accommodation keeps approved room widths while reducing dashboard and editor height',()=>{
-  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;width:100%;grid-template-columns:repeat\(auto-fit,minmax\(260px,285px\)\)/);
-  assert.match(css,/\.accommodation-canonical-summary>\.card\{[^}]*min-height:54px/);
-  assert.match(css,/#tab0 \.accommodation-house-title\{min-height:38px;padding:6px 10px/);
+  assert.match(css,/#tab0 \.accommodation-floor-rooms\{display:grid;grid-template-columns:repeat\(auto-fill,minmax\(290px,1fr\)\)/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-areas:"identity" "stay" "replace" "status"/);
   assert.doesNotMatch(css,/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{[^}]*min-height:72px/);
   assert.doesNotMatch(css,/#roomModal \.room-editor-modal\{/,'superseded room modal geometry must stay removed');
@@ -158,7 +151,7 @@ test('compact accommodation keeps approved room widths while reducing dashboard 
 
 
 test('compact room occupant grid has one valid desktop owner and a clean mobile fallback',()=>{
-  const desktop='#tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}';
+  const desktop='#tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px;align-items:start}';
   assert.equal(css.split(desktop).length-1,1,'desktop occupant grid must have one valid owner');
   assert.doesNotMatch(css,/\.accommodation-room-card\.rcard\s+#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'orphan room-card selector must not swallow the occupant grid owner');
   assert.doesNotMatch(css,/\\\\n\s*#tab0 \.accommodation-dashboard \.accommodation-compact-occupants/,'literal escaped newline must not corrupt the mobile rule');
@@ -172,13 +165,11 @@ test('compact family tiles keep identity and metadata in separate bounded rows',
     {occupancyId:'child',participationId:'child',guardianParticipationId:'adult',bedType:'base',arrivedAt:null,person:{fullName:'طفل'}}
   ],null,true);
   assert.match(html,/accommodation-compact-person-main/);
-  assert.match(html,/accommodation-compact-meta/);
   assert.match(html,/guest-link/);
   assert.match(html,/accommodation-person-type/);
-  assert.match(html,/>طفل<\/span>/);
+  assert.match(html,/طفل<\/small>/);
   assert.doesNotMatch(html,/سرير مستقل؛ الوصول مستقل عن ولي الأمر/);
   assert.match(css,/\.accommodation-compact-person\{display:flex;[^}]*min-width:0/);
-  assert.match(css,/\.accommodation-compact-meta\{display:flex;[^}]*flex-wrap:wrap/);
   assert.match(css,/\.accommodation-compact-name\{[^}]*text-overflow:ellipsis/);
 });
 

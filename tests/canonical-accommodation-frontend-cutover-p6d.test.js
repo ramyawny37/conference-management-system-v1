@@ -189,7 +189,7 @@ test('canonical room hierarchy restores house, floor, extra-bed and stay-history
   const start=scriptSource.indexOf('function renderCanonicalAccommodation(state){');
   const end=scriptSource.indexOf('function ',start+10);
   const render=scriptSource.slice(start,end);
-  for(const token of ['house.description','accommodation-house-description','floorOccupants','floorCapacity','accommodation-floor-summary','extraUsed+\'/\'+extraBeds']){
+  for(const token of ['house.description','accommodation-house-description','extraUsed+\'/\'+extraBeds']){
     assert.ok(render.includes(token),'missing restored canonical room detail '+token);
   }
   const details=scriptSource.slice(scriptSource.indexOf('function openCanonicalAccommodationRoomDetails('),start);
@@ -207,7 +207,7 @@ test('canonical accommodation summary calculates occupancy and bed totals from c
   const end=scriptSource.indexOf('function ',start+10);
   assert.ok(start>=0&&end>start);
   const render=scriptSource.slice(start,end);
-  for(const token of ['totalBaseBeds','totalExtraBeds','extraBedsUsed','childrenCount','occupancyPercent','accommodation-secondary-summary']){
+  for(const token of ['totalBaseBeds','totalExtraBeds','extraBedsUsed','childrenCount','occupancyPercent','filterCounts']){
     assert.ok(render.includes(token),'missing canonical summary '+token);
   }
   assert.ok(render.includes('usableAccommodationOccupancyPercent(occupiedBeds,totalBeds)'));
@@ -260,7 +260,7 @@ test('canonical accommodation filters extra beds children and accompanied guests
   const quickStart=scriptSource.indexOf('function renderAccommodationQuickFilters(');
   const quickEnd=scriptSource.indexOf('function ',quickStart+10);
   const quickFilters=scriptSource.slice(quickStart,quickEnd);
-  for(const filter of ["['extra-beds','bed','نزلاء على سرير إضافي']","['room-extra-bed','bed','بها سرير إضافي']","['bunk','bed','بها أسرّة علوي/أرضي']","['children','users','أطفال']","['accompanied','users','مرافقون']"]){
+  for(const filter of ["['extra-beds','نزلاء على سرير إضافي']","['room-extra-bed','بها سرير إضافي']","['bunk','بها أسرّة علوي/أرضي']","['children','أطفال']","['accompanied','مرافقون']"]){
     assert.ok(quickFilters.includes(filter),'missing canonical sidebar filter '+filter);
   }
 });

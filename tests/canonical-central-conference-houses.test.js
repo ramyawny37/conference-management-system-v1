@@ -21,7 +21,7 @@ test("directory and assignment are protected, audited, revisioned and idempotent
  assert.match(sql,/APPROVED_DEVICE_SESSION_REQUIRED/);
 });
 test("runtime selects central houses and no longer exposes conference structure creation",()=>{
- assert.match(ui,/اختيار بيت من بيوت المؤتمرات/);
+ assert.match(ui,/إضافة بيت وغرف للمؤتمر/);
  assert.match(ui,/CanonicalConferenceHouses\.assign/);
  assert.doesNotMatch(edge,/['"]create_accommodation_house['"]/);
  assert.doesNotMatch(edge,/['"]create_accommodation_room['"]/);

@@ -82,7 +82,7 @@ assert.match(stateSource,/var accommodationSearchQuery='';/,
   'query must be transient UI state');
 assert.doesNotMatch(stateSource,/localStorage[^\n]*accommodationSearchQuery|accommodationSearchQuery[^\n]*localStorage/,
   'query must not use localStorage');
-assert.match(styleSource,/@media\(max-width:600px\)\{\.accommodation-search-controls/,
+assert.match(styleSource,/@media\(max-width:600px\)\{#tab0 \.accommodation-hero\{[^}]*\}#tab0 \.accommodation-hero-title h1\{[^}]*\}#tab0 \.accommodation-toolbar-row\{flex-direction:column/,
   'search controls must include a mobile layout');
 
 assert.match(indexSource,/data-conference-tab="5">البحث</,

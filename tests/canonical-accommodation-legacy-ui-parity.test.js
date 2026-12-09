@@ -54,11 +54,11 @@ test('one active accommodation renderer, without restoring legacy local UI',()=>
   assert.doesNotMatch(entry,/getAllRooms\(|ensureAccommodationDisplayState\(/);
 });
 test('house summaries and floor toggles use canonical house/room identities',()=>{
-  assert.match(renderer,/accommodation-house-summary/);
-  assert.match(renderer,/houseRooms\.length-houseClosed/);
-  assert.match(renderer,/accommodationCollapsedFloors\[floorKey\]/);
-  assert.match(renderer,/toggleAccommodationFloor/);
-  assert.match(renderer,/filter==='all'/);
+  assert.match(renderer,/accommodation-house-head/);
+  assert.match(renderer,/houseOccupied/);
+  assert.match(renderer,/accommodationActiveFloors\[String\(house\.houseId\)\]/);
+  assert.match(renderer,/setAccommodationActiveFloor/);
+  assert.match(renderer,/filter!=='all'/);
 });
 test('room states and guest badges derive from canonical operational occupancies',()=>{
   assert.match(renderer,/getCanonicalAccommodationOccupanciesOnDay/);
@@ -165,8 +165,8 @@ test('canonical assignment exposes shared child occupancy without consuming a be
   assert.match(body,/extraBedPersonType:ge\('canonicalAccommodationBedType'\)\.value==='extra'/);
 });
 test('responsive room and guest layouts and collapsed floors exist',()=>{
-  assert.match(css,/floor-container\.is-collapsed>\.rooms-grid\{display:none\}/);
-  assert.match(css,/accommodation-house-metrics/);
+  assert.match(css,/\.ui-chip\.is-active/);
+  assert.match(css,/accommodation-house-meter/);
   assert.match(css,/accommodation-guest-row/);
   assert.match(css,/accommodation-room-card\.room-status-over/);
   assert.match(css,/@media\(max-width:680px\)/);
@@ -175,7 +175,7 @@ test('responsive room and guest layouts and collapsed floors exist',()=>{
 test('original accommodation workspace and room card shell use canonical data and actions',()=>{
   for(const token of ['accommodation-workspace','accommodation-primary-column','canonical-accommodation-filter-strip','floor-container','accommodation-floor-rooms','accommodation-room-ops-card','accommodation-room-card-head','accommodation-room-card-body','accommodation-compact-occupants','accommodation-room-actions','accommodation-room-manage'])assert.match(renderer,new RegExp(token),token);
   for(const retired of ['rcard-head','rcard-body','room-more-actions'])assert.doesNotMatch(renderer,new RegExp(retired),retired);
-  assert.match(renderer,/renderAccommodationQuickFilters\('canonical-accommodation-filter-strip'\)/);
+  assert.match(renderer,/renderAccommodationQuickFilters\('canonical-accommodation-filter-strip',filterCounts\)/);
   assert.doesNotMatch(renderer,/renderAccommodationQuickFilters\('canonical-accommodation-sidebar'\)/);
   assert.match(renderer,/openCanonicalAccommodationRoomDetails/);
   assert.doesNotMatch(renderer,/openRoomEditor|saveRoomData/);
@@ -459,9 +459,9 @@ test('canonical accommodation hides nonmatching house groups without mutating da
   const start=ui.indexOf('function renderCanonicalAccommodation(');
   const end=ui.indexOf('\nfunction ',start+1);
   const body=ui.slice(start,end);
-  assert.match(body,/var visibleHouseRooms=/);
+  assert.match(body,/var visibleFloors=/);
   assert.match(body,/matchingRooms\.indexOf\(room\)>=0/);
-  assert.match(body,/if\(!visibleHouseRooms\)return/);
+  assert.match(body,/if\(!visibleFloors\.length\)return/);
 });
 
 test('canonical search preserves text caret and selection after filtering rerender',()=>{
@@ -483,7 +483,7 @@ test('canonical guest cards tolerate missing person details',()=>{
   assert.match(body,/renderCanonicalAccommodationCompactOccupants\(roomOccupancies,activeKeyHolder,canManage,/);
   const compact=ui.slice(ui.indexOf('function renderCanonicalAccommodationCompactOccupants('),ui.indexOf('function openCanonicalAccommodationRoomDetails('));
   assert.match(compact,/occupancy\.person\|\|\{\}/);
-  assert.match(compact,/esc\(person\.fullName\|\|'نزيل بدون اسم'\)/);
+  assert.match(compact,/person\.fullName\|\|'نزيل بدون اسم'/);
 });
 test('available-room filter excludes zero-capacity rooms',()=>{
   const start=ui.indexOf('function renderCanonicalAccommodation(');

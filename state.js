@@ -16,7 +16,7 @@ var appData = {
 var currentTab=0,editRoomId=null,editTransId=null,editSeatTransId=null,editSeatNum=null,editHouseId=null;
 var accommodationSearchQuery='';
 var accommodationQuickFilter='all';
-var accommodationCollapsedFloors={};
+var accommodationActiveFloors={};
 var conferenceHouseSelectorState={status:'idle',conferenceId:null,generation:null,directory:null,selectedHouseId:null,selectedRooms:{}};
 var settingsTab='general';
 var selectedHouseTemplateId=null;

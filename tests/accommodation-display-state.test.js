@@ -84,6 +84,6 @@ var canonicalStart=script.indexOf('function renderCanonicalAccommodation(');
 var canonicalBody=script.slice(canonicalStart,renderStart);
 assert.ok(canonicalBody.includes("var canManage=currentConferenceSectionCapability('accommodationManage')"),
   'canonical room actions must use the protected accommodation capability');
-assert.ok(canonicalBody.includes("+(canManage?'<div class=\"row\""),
+assert.ok(canonicalBody.includes("if(canManage)h+='<button type=\"button\" class=\"btn accommodation-house-release\""),
   'read-only canonical rendering must omit administrative room actions');
 console.log('accommodation display state tests: passed');

@@ -35,6 +35,10 @@
     menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
     panelClose:'<path d="M4 4h16v16H4zM10 4v16m4-11-3 3 3 3"/>',
     modules:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+    link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    userx:'<circle cx="9" cy="8" r="4"/><path d="M2 21c1-4 3.5-6 7-6M16 9l5 5M21 9l-5 5"/>',
+    child:'<circle cx="12" cy="7" r="3"/><path d="M7 21v-6a5 5 0 0 1 10 0v6"/>',
+    bunk:'<path d="M4 3v18M20 3v18M4 8h16M4 16h16"/><path d="M7 12h4M13 20h4"/>',
     bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>'
   };
 
