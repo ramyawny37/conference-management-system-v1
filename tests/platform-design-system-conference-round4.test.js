@@ -15,7 +15,7 @@ const guide=read('docs/platform-design-system.md');
 test('design layers have one documented runtime owner and deterministic cache graph',()=>{
   const assets=[
     'shared-design-tokens.css?rev=platform-soft-controls-v5',
-    'style.css?rev=accommodation-approved-design-v6',
+    'style.css?rev=accommodation-approved-design-v7',
     'canonical-platform-shell.css?rev=platform-design-cutover-canonical-v2'
   ];
   for(const asset of assets){
@@ -78,7 +78,7 @@ test('canonical room command center fits the approved compact shared-pattern blu
   assert.match(index,/room-command-summary ui-summary-strip/);
   assert.match(tokens,/\.ui-operational-dialog\{/);
   assert.match(tokens,/\.ui-summary-strip\{/);
-  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(980px,calc\(100vw - 32px\)\);max-width:980px;height:auto;max-height:calc\(100dvh - 32px\);/);
+  assert.match(style,/#roomModal\.canonical-room-readonly \.room-command-center\{display:flex;width:min\(860px,calc\(100vw - 32px\)\);max-width:860px;font-size:13px;height:auto;max-height:calc\(100dvh - 32px\);/);
   const row=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)\{([^}]*)\}/);
   const head=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   const actions=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head>\.canonical-room-guest-actions\{([^}]*)\}/);
