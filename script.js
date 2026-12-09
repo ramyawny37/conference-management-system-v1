@@ -3379,7 +3379,7 @@ function renderCanonicalAccommodationRoomAddPanel(){
     return normalizePersonKey([person.fullName,person.phone,person.church].join(' ')).indexOf(query)>=0;
   });
   var shown=state.expanded?list:list.slice(0,3);
-  var h='<div class="room-add-head"><strong>إضافة نزيل</strong><span class="ui-pill">متاح '+free+'</span></div>';
+  var h='<div class="room-add-head"><strong>إضافة نزيل</strong><span class="ui-pill">متاح '+free+'</span><span id="roomAddFilterSlot" class="room-add-filter-slot"></span></div>';
   h+='<label class="room-add-search"><span aria-hidden="true">'+accommodationIcon('search')+'</span><input type="search" id="roomAddSearch" value="'+esc(state.query)+'" placeholder="ابحث بالاسم أو الهاتف أو الكنيسة..." autocomplete="off" oninput="updateCanonicalAccommodationRoomAddSearch(this.value)"></label>';
   h+='<div class="room-add-chips">'+filters.map(function(item){var count=base.filter(function(candidate){return canonicalAccommodationRoomAddMatches(candidate,item[0],pool);}).length;return '<button type="button" class="ui-chip'+(state.filter===item[0]?' is-active':'')+'" onclick="setCanonicalAccommodationRoomAddFilter(\''+item[0]+'\')">'+item[1]+'<i>'+count+'</i></button>';}).join('')+'</div>';
   h+='<div class="room-add-list">'+(shown.length?shown.map(function(item){
@@ -3388,8 +3388,12 @@ function renderCanonicalAccommodationRoomAddPanel(){
   }).join(''):'<div class="ui-state modal-empty-state">لا توجد نتائج</div>')+'</div>';
   if(!state.expanded&&list.length>3)h+='<button type="button" class="room-add-more" onclick="expandCanonicalAccommodationRoomAddList()">عرض '+(list.length-3)+' أسماء أخرى ⌄</button>';
   h+='<div class="room-add-extra"><button type="button" class="btn btn-gray btn-sm" onclick="addCanonicalAccommodationNewPersonToRoom()">'+accommodationIcon('plus')+' شخص جديد</button></div>';
+  var filterAnchor=document.querySelector('#roomModal .canonical-room-filter-anchor');
+  if(filterAnchor)filterAnchor.remove();
   var focused=document.activeElement&&document.activeElement.id==='roomAddSearch',selection=focused?document.activeElement.selectionStart:null;
   host.innerHTML=h;
+  var filterSlot=ge('roomAddFilterSlot');
+  if(filterSlot&&filterAnchor)filterSlot.appendChild(filterAnchor);
   if(focused){var input=ge('roomAddSearch');if(input){input.focus();if(selection!==null)input.setSelectionRange(selection,selection);}}
   return true;
 }

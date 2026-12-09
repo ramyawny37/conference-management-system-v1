@@ -1531,3 +1531,6 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal .room-add-button{min-height:36px;padding:6px 16px}
 #roomModal .room-add-more{border:0;background:transparent;color:#1558c0;font-weight:800;cursor:pointer}
 #roomModal .room-add-extra{display:flex;justify-content:flex-start}
+#roomModal .room-add-head{gap:10px}
+#roomModal .room-add-filter-slot{margin-inline-start:auto}
+@media(min-width:901px){#platformShell{zoom:.85}}
