@@ -1,7 +1,7 @@
 begin;
 create table platform.customer_conversation_event_links(
  conversation_id uuid not null references platform.customer_conversations(id) on delete cascade,
- event_id uuid not null references platform.events(id) on delete cascade,
+ event_id uuid not null references reservations.events(id) on delete cascade,
  booking_id uuid references reservations.bookings(id) on delete set null,
  linked_person_id uuid references platform.people(id) on delete set null,
  link_source text not null check(link_source in('automatic','manual','legacy')),
