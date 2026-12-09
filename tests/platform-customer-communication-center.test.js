@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
-const migration=fs.readFileSync('supabase/migrations/20261209125426_unified_customer_communication_center.sql','utf8');const scopeBilling=fs.readFileSync('supabase/migrations/20261209140000_customer_communication_scope_and_billing.sql','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261209125426_unified_customer_communication_center.sql','utf8');const scopeBilling=fs.readFileSync('supabase/migrations/20261209140000_customer_communication_scope_and_billing.sql','utf8');const conversationSnapshot=fs.readFileSync('supabase/migrations/20261209145500_customer_conversation_intent_snapshot.sql','utf8');
 const edge=fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
 const device=fs.readFileSync('supabase/functions/platform-device-operation/index.ts','utf8');
 test('customer conversations reuse canonical phone, intent, delivery and device authorities',()=>{for(const value of ['normalize_communication_phone_destination','canonical_phone_storage','platform.communication_intents','platform.notification_channel_deliveries','resolve_event_scope','customer.service.freeform'])assert.match(migration,new RegExp(value.replaceAll('.','\\.')));assert.doesNotMatch(migration,/create table\s+.*phone/i);});
@@ -11,3 +11,5 @@ test('conversation tables are forced-RLS and browser roles receive no direct tab
 
 test('event inbox excludes global unlinked conversations',()=>{assert.match(scopeBilling,/where c\.event_id=\(ctx->>'eventId'\)::uuid/);assert.doesNotMatch(scopeBilling,/c\.event_id=\(ctx->>'eventId'\)::uuid or c\.event_id is null/);assert.doesNotMatch(scopeBilling,/event_id=\(ctx->>'eventId'\)::uuid or event_id is null/);});
 test('Gupshup billing events are persisted against provider message ids',()=>{for(const value of ["billing-event","record_billing","billingSource","payloadFingerprint"]){assert.match(edge,new RegExp(value));}assert.match(scopeBilling,/customer_communication_provider_observations/);assert.match(scopeBilling,/provider_message_id=p_args->>'providerMessageId'/);});
+
+test('customer conversation intents have a stable canonical source snapshot',()=>{assert.match(conversationSnapshot,/p_source_type='customer_conversation'/);assert.match(conversationSnapshot,/jsonb_build_object\('conversationId',c\.id,'channel',c\.channel,'destination',c\.normalized_destination\)/);assert.match(conversationSnapshot,/where i\.source_aggregate_type='customer_conversation'/);assert.doesNotMatch(conversationSnapshot,/c\.id::text\|\|':'\|\|p_operation/);});
