@@ -1602,3 +1602,6 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .room-guests-section .room-information-grid .lbl{font-size:10px}
 #roomModal.canonical-room-readonly .room-guests-section .room-information-grid .canonical-room-extra-info{display:none}
 #roomModal.canonical-room-readonly .room-guests-section .room-information-grid>.room-closed-state>input{width:16px;height:16px;min-width:16px;min-height:16px}
+#roomModal.canonical-room-readonly .room-guests-section .room-modal-section-title>.room-settings-panel{flex:1 1 300px;max-width:100%}
+#roomModal.canonical-room-readonly .room-guests-section .room-settings-panel[open] .room-information-grid{flex-wrap:wrap;max-width:100%}
+#roomModal.canonical-room-readonly .room-guests-section .room-information-grid .room-modal-field:has(#m_closed_day) input{width:56px}
