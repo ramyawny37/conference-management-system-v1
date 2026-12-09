@@ -2991,14 +2991,14 @@ function setCanonicalAccommodationArrival(occupancyId,arrived){
   });
 }
 
-function setCanonicalAccommodationRoomKey(roomId){
+function setCanonicalAccommodationRoomKey(roomId,presetHolderOccupancyId){
   if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room)return false;
   var conferenceId=String(current.id),generation=conferenceTabHydrationGeneration,day=getConferenceOperationalDay(current);
   var occupants=getCanonicalAccommodationOccupanciesOnDay(room,day).filter(function(item){return !isCanonicalAccommodationChild(item);});
   var options=[{label:'إلغاء تسجيل تسليم المفتاح',searchText:'إلغاء',data:null}].concat(occupants.map(function(item){var person=item.person||{};return {label:person.fullName||'نزيل بدون اسم',searchText:[person.fullName||'',person.phone||'',person.church||''].join(' '),data:item};}));
-  openSearchableSelectDialog('اختر مستلم مفتاح الغرفة',options,function(holder){
+  var applyKeyHolder=function(holder){
     var selectedConference=getCurrentConference(),latestRoom=findCanonicalAccommodationEntity('room',roomId);
     if(generation!==conferenceTabHydrationGeneration||!selectedConference||String(selectedConference.id)!==conferenceId||!latestRoom||String(latestRoom.roomAssignmentRevision)!==String(room.roomAssignmentRevision)){
       showToast('تغير المؤتمر أو بيانات الغرفة. أعد فتح اختيار مستلم المفتاح.','#E74C3C');return false;
@@ -3016,7 +3016,13 @@ function setCanonicalAccommodationRoomKey(roomId){
       showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','#E74C3C');return false;
     }
     return canonicalAccommodationMutation(window.PlatformIntegration.setConferenceAccommodationRoomKey(selectedConference.id,latestRoom.roomId,latestRoom.roomAssignmentRevision,holder&&holder.occupancyId),'🔑 تم تحديث تسليم المفتاح');
-  });
+  };
+  if(presetHolderOccupancyId!==undefined){
+    var presetHolder=presetHolderOccupancyId===null?null:occupants.filter(function(item){return String(item.occupancyId)===String(presetHolderOccupancyId);})[0];
+    if(presetHolderOccupancyId!==null&&!presetHolder){showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','#E74C3C');return false;}
+    return applyKeyHolder(presetHolder);
+  }
+  openSearchableSelectDialog('اختر مستلم مفتاح الغرفة',options,applyKeyHolder);
 }
 
 function canonicalAccommodationActiveKeyHolder(room,day){
@@ -3312,6 +3318,35 @@ function setCanonicalAccommodationRoomClosed(roomId,closed){
   return canonicalAccommodationMutation(integration.saveConferenceFamilyAccommodationDraft(current.id,draft),closed?'✅ تم إغلاق الغرفة':'✅ تم فتح الغرفة',formatCanonicalAccommodationAssignmentFailure);
 }
 
+function renderCanonicalAccommodationRoomDialogChrome(room,location,occupancies,keyHolder,canManage){
+  var bedOccupancies=occupancies.filter(function(item){return item.bedType!=='shared';}),capacity=Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);
+  var state=room.isClosed?['closed','مغلقة']:bedOccupancies.length>capacity?['over','تجاوز السعة']:bedOccupancies.length>=capacity&&capacity>0?['full','مكتملة']:occupancies.length?['partial','مشغولة جزئيًا']:['empty','فارغة'];
+  var modal=ge('roomModal');
+  ['full','partial','empty','closed','over'].forEach(function(name){modal.classList.remove('room-dialog-'+name);});
+  modal.classList.add('room-dialog-'+state[0]);
+  ge('rmNumber').textContent=room.roomNumber||'';
+  ge('rmTitle').textContent='غرفة '+room.roomNumber+(location?' · '+location.house.name+' · '+location.floor.name:'');
+  ge('rmContext').textContent='';
+  ge('rmStatusPill').textContent=state[1];
+  ge('rmGuestsPill').textContent=occupancies.length+' نزلاء';
+  var adults=occupancies.filter(function(item){return !isCanonicalAccommodationChild(item);});
+  var h='<div class="room-key-head"><span class="room-key-icon">'+accommodationIcon('key')+'</span><div><strong>المفتاح</strong><small class="'+(keyHolder?'is-delivered':'')+'">'+(keyHolder?'مُسلَّم':'لم يُسلَّم بعد')+'</small></div></div>';
+  if(!adults.length)h+='<p class="room-key-hint">أضف نزيلًا بالغًا أولًا ثم اختر مستلم المفتاح.</p>';
+  else{
+    h+='<p class="room-key-hint">اختر مين استلم المفتاح فعليًا من نزلاء الغرفة:</p><div class="room-key-options" role="radiogroup">';
+    adults.forEach(function(item){var person=item.person||{};h+='<label class="room-key-option"><input type="radio" name="roomKeyHolder" value="'+esc(item.occupancyId)+'"'+(keyHolder&&String(keyHolder.occupancyId)===String(item.occupancyId)?' checked':'')+(canManage?'':' disabled')+'><span><strong>'+esc(person.fullName||'نزيل بدون اسم')+'</strong><small>'+(person.age!==undefined&&person.age!==null&&person.age!==''?esc(person.age)+' سنة · ':'')+(item.arrivedAt?'وصل':'لم يصل')+'</small></span></label>';});
+    h+='</div>';
+    if(canManage)h+='<button type="button" class="btn btn-blue room-key-confirm" onclick="confirmCanonicalAccommodationRoomKeyFromDialog(\''+esc(room.roomId)+'\')">تأكيد التسليم</button>'+(keyHolder?'<button type="button" class="room-key-clear" onclick="setCanonicalAccommodationRoomKey(\''+esc(room.roomId)+'\',null)">إلغاء تسجيل التسليم</button>':'');
+  }
+  ge('roomModalKeyCard').innerHTML=h;
+}
+
+function confirmCanonicalAccommodationRoomKeyFromDialog(roomId){
+  var selected=document.querySelector('#roomModalKeyCard input[name="roomKeyHolder"]:checked');
+  if(!selected){showToast('اختر مستلم المفتاح أولًا.','#E74C3C');return false;}
+  return setCanonicalAccommodationRoomKey(roomId,selected.value);
+}
+
 function openCanonicalAccommodationRoomDetails(roomId){
   var room=findCanonicalAccommodationEntity('room',roomId),current=getCurrentConference();
   if(!room||!current)return false;
@@ -3339,6 +3374,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   ge('rmTitle').textContent='غرفة '+room.roomNumber;
   ge('roomModal').classList.add('canonical-room-readonly');
   ge('rmContext').textContent=(location?location.house.name+' • '+location.floor.name:'');
+  renderCanonicalAccommodationRoomDialogChrome(room,location,occupancies,keyHolder,canManage);
   ge('m_num').value=room.roomNumber||'';
   ge('m_beds').value=Number(room.baseCapacity||0);
   ge('m_extra_beds').value=Number(room.extraBedCapacity||0);
