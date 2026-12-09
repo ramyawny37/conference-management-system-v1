@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 0EftlpSplwHcIKZiNSiVZnPZu7aNvyxde3JWuKqESD67aWJiPYH0LUm8OXem1dr
+\restrict 36S6FZ5YzSryGjW9DVm6KtJBXiga6w4N9nvX6Q8Skkz1gu6Foh7UtNBOtvHUZhO
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -316,6 +316,62 @@ begin
     pg_catalog.jsonb_build_object('bootstrap',true),null,null,'bootstrap');
   return v_authorization_id;
 end; $$;
+
+
+--
+-- Name: communication_provider_gateway("text", "jsonb"); Type: FUNCTION; Schema: platform; Owner: -
+--
+
+CREATE FUNCTION "platform"."communication_provider_gateway"("p_operation" "text", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_destination text;v_match jsonb;v_conversation platform.customer_conversations%rowtype;v_message platform.customer_conversation_messages%rowtype;v_ts timestamptz;v_delivery uuid;v_lease uuid;v_status text;v_result jsonb;
+begin
+ if coalesce(auth.jwt()->>'role','')<>'service_role' then raise exception 'PLATFORM_NOTIFICATION_BACKEND_REQUIRED' using errcode='42501';end if;
+ if p_operation='record_inbound' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['provider','providerMessageId','providerEventId','source','messageType','body','providerTimestamp','metadata','billing','payloadFingerprint']);
+  if p_args->>'provider'<>'gupshup' or nullif(btrim(p_args->>'providerMessageId'),'') is null or nullif(btrim(p_args->>'payloadFingerprint'),'') is null then raise exception 'CUSTOMER_INBOUND_INVALID' using errcode='22023';end if;
+  v_destination:=platform_private.normalize_communication_phone_destination(p_args->>'source');v_ts:=coalesce(nullif(p_args->>'providerTimestamp','')::timestamptz,statement_timestamp());v_match:=platform_private.resolve_customer_conversation_match(v_destination);
+  insert into platform.customer_conversations(channel,normalized_destination,linked_person_id,event_id,booking_id,link_state,last_customer_message_at,service_window_expires_at,last_message_at)
+  values('whatsapp',v_destination,nullif(v_match->>'personId','')::uuid,nullif(v_match->>'eventId','')::uuid,nullif(v_match->>'bookingId','')::uuid,v_match->>'linkState',v_ts,v_ts+interval '24 hours',v_ts)
+  on conflict(channel,normalized_destination) do update set
+   linked_person_id=coalesce(platform.customer_conversations.linked_person_id,excluded.linked_person_id),event_id=coalesce(platform.customer_conversations.event_id,excluded.event_id),booking_id=coalesce(platform.customer_conversations.booking_id,excluded.booking_id),
+   link_state=case when platform.customer_conversations.link_state='linked' then 'linked' else excluded.link_state end,last_customer_message_at=greatest(platform.customer_conversations.last_customer_message_at,excluded.last_customer_message_at),
+   service_window_expires_at=greatest(platform.customer_conversations.last_customer_message_at,excluded.last_customer_message_at)+interval '24 hours',last_message_at=greatest(platform.customer_conversations.last_message_at,excluded.last_message_at),updated_at=statement_timestamp()
+  returning * into v_conversation;
+  insert into platform.customer_conversation_messages(conversation_id,direction,channel,provider,provider_message_id,provider_event_id,message_type,body,content_metadata,provider_timestamp,created_at)
+  values(v_conversation.id,'inbound','whatsapp','gupshup',p_args->>'providerMessageId',nullif(p_args->>'providerEventId',''),p_args->>'messageType',nullif(p_args->>'body',''),coalesce(p_args->'metadata','{}'),v_ts,v_ts)
+  on conflict(provider,provider_message_id) do nothing returning * into v_message;
+  if v_message.id is null then select * into v_message from platform.customer_conversation_messages where provider='gupshup' and provider_message_id=p_args->>'providerMessageId';return jsonb_build_object('conversationId',v_message.conversation_id,'messageId',v_message.id,'duplicate',true);end if;
+  if jsonb_typeof(p_args->'billing')='object' and p_args->'billing'<>'{}'::jsonb then
+   insert into platform.customer_communication_provider_observations(message_id,provider,event_kind,billable,category,pricing_type,cost,currency,payload_fingerprint)
+   values(v_message.id,'gupshup','inbound',case when p_args->'billing'?'billable' then (p_args->'billing'->>'billable')::boolean end,nullif(p_args->'billing'->>'category',''),nullif(p_args->'billing'->>'pricingType',''),nullif(p_args->'billing'->>'cost','')::numeric,nullif(p_args->'billing'->>'currency',''),p_args->>'payloadFingerprint') on conflict do nothing;
+  end if;
+  if v_conversation.event_id is not null then perform platform_private.enqueue_notification_core('communication.whatsapp.inbound','reservations','customer_conversation',v_conversation.id::text,'event',v_conversation.event_id::text,'رسالة WhatsApp جديدة',coalesce((select full_name from platform.people where id=v_conversation.linked_person_id),v_destination)||': '||left(coalesce(v_message.body,'رسالة جديدة'),120),'./#/reservations/communications?eventId='||v_conversation.event_id::text||'&conversationId='||v_conversation.id::text,'communication-inbound:'||v_message.id::text);end if;
+  return jsonb_build_object('conversationId',v_conversation.id,'messageId',v_message.id,'duplicate',false,'linkState',v_conversation.link_state,'serviceWindowExpiresAt',v_conversation.service_window_expires_at);
+ elsif p_operation='claim_customer_service' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['limit']);v_lease:=extensions.gen_random_uuid();
+  with candidates as(select d.id from platform.notification_channel_deliveries d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel join platform.customer_conversation_messages m on m.notification_delivery_id=d.id join platform.customer_conversations c on c.id=m.conversation_id where d.channel='whatsapp' and i.message_purpose='customer.service.freeform' and i.review_state='ready' and d.status in('pending','failed') and d.attempt_count<5 and c.service_window_expires_at>statement_timestamp() and(d.next_attempt_at is null or d.next_attempt_at<=statement_timestamp())and(d.lease_expires_at is null or d.lease_expires_at<=statement_timestamp()) order by d.created_at for update of d skip locked limit least(greatest((p_args->>'limit')::int,1),100)),claimed as(update platform.notification_channel_deliveries d set lease_token=v_lease,lease_expires_at=statement_timestamp()+interval '2 minutes' from candidates c where d.id=c.id returning d.*)
+  select coalesce(jsonb_agg(jsonb_build_object('deliveryId',d.id,'leaseToken',d.lease_token,'destination',i.normalized_destination,'body',i.draft_render_data->>'body') order by d.created_at),'[]') into v_result from claimed d join platform.communication_intents i on i.notification_event_id=d.notification_event_id and i.destination_id=d.destination_id and i.intended_channel=d.channel;return v_result;
+ elsif p_operation='mark_customer_service' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['deliveryId','leaseToken','status','errorCode','providerMessageId','providerResponse']);v_delivery:=(p_args->>'deliveryId')::uuid;v_lease:=(p_args->>'leaseToken')::uuid;v_status:=p_args->>'status';
+  if v_status not in('sent','failed','submission_uncertain') then raise exception 'CUSTOMER_SERVICE_STATUS_INVALID' using errcode='22023';end if;
+  update platform.notification_channel_deliveries set status=v_status,attempt_count=attempt_count+1,last_attempt_at=statement_timestamp(),last_error_code=nullif(p_args->>'errorCode',''),provider_message_id=case when v_status='sent' then nullif(p_args->>'providerMessageId','') else provider_message_id end,delivered_at=case when v_status='sent' then statement_timestamp() else delivered_at end,next_attempt_at=case when v_status='failed' then statement_timestamp()+make_interval(secs=>least(1800,30*(2^least(attempt_count,6)))) else null end,lease_token=null,lease_expires_at=null where id=v_delivery and lease_token=v_lease and lease_expires_at>statement_timestamp();if not found then raise exception 'PLATFORM_NOTIFICATION_DELIVERY_LEASE_INVALID' using errcode='42501';end if;
+  update platform.customer_conversation_messages set delivery_status=v_status,provider_message_id=coalesce(nullif(p_args->>'providerMessageId',''),provider_message_id) where notification_delivery_id=v_delivery;
+  return jsonb_build_object('deliveryId',v_delivery,'status',v_status);
+ elsif p_operation='record_billing' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['providerMessageId','billable','category','pricingType','billingSource','payloadFingerprint']);
+  if nullif(btrim(p_args->>'providerMessageId'),'') is null or nullif(btrim(p_args->>'payloadFingerprint'),'') is null then raise exception 'CUSTOMER_BILLING_INVALID' using errcode='22023';end if;
+  select * into v_message from platform.customer_conversation_messages where provider='gupshup' and provider_message_id=p_args->>'providerMessageId';
+  if v_message.id is null then return jsonb_build_object('linked',false);end if;
+  insert into platform.customer_communication_provider_observations(message_id,provider,event_kind,billable,category,pricing_type,payload_fingerprint)
+  values(v_message.id,'gupshup','billing:'||coalesce(nullif(p_args->>'billingSource',''),'unknown'),
+    case when p_args?'billable' and jsonb_typeof(p_args->'billable')='boolean' then (p_args->>'billable')::boolean end,
+    nullif(p_args->>'category',''),nullif(p_args->>'pricingType',''),p_args->>'payloadFingerprint')
+  on conflict(provider,payload_fingerprint) do nothing;
+  return jsonb_build_object('linked',true,'messageId',v_message.id); else raise exception 'CUSTOMER_COMMUNICATION_PROVIDER_OPERATION_NOT_ALLOWED' using errcode='42501';end if;
+end $$;
 
 
 --
@@ -954,6 +1010,16 @@ when 'upsert_notification_push_subscription' then
     when 'prepare_accommodation_communications' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_id']);
       return platform_private.prepare_accommodation_communications(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_event_id')::uuid,nullif(p_args->>'p_booking_id','')::uuid);
+    when 'list_customer_conversations' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id'],array['p_query','p_unread_only','p_link_state','p_window']);return platform_private.list_customer_conversations(v_session.device_id,(p_args->>'p_event_id')::uuid,p_args->>'p_query',coalesce((p_args->>'p_unread_only')::boolean,false),p_args->>'p_link_state',p_args->>'p_window');
+    when 'get_customer_conversation' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_conversation_id'],array['p_mark_read']);return platform_private.get_customer_conversation(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_conversation_id')::uuid,coalesce((p_args->>'p_mark_read')::boolean,false));
+    when 'open_customer_conversation' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_booking_id']);return platform_private.open_customer_conversation(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_booking_id')::uuid);
+    when 'send_customer_service_message' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_conversation_id','p_operation_id','p_body']);return platform_private.send_customer_service_message(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_conversation_id')::uuid,(p_args->>'p_operation_id')::uuid,p_args->>'p_body');
+    when 'link_customer_conversation' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_conversation_id','p_person_id'],array['p_booking_id']);return platform_private.link_customer_conversation(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_conversation_id')::uuid,(p_args->>'p_person_id')::uuid,nullif(p_args->>'p_booking_id','')::uuid);
     when 'list_communication_intents' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id'],array['p_state']);
       return platform_private.list_communication_intents(v_session.device_id,(p_args->>'p_event_id')::uuid,p_args->>'p_state');
@@ -2912,6 +2978,22 @@ end $$;
 
 
 --
+-- Name: get_customer_conversation("uuid", "uuid", "uuid", boolean); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."get_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_mark_read" boolean) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb;uid uuid;c platform.customer_conversations%rowtype;messages jsonb;
+begin ctx:=reservations_private.resolve_event_scope(p_device,p_event,'reservations.communication.view');uid:=(ctx->>'actorUserId')::uuid;select * into c from platform.customer_conversations where id=p_conversation and event_id=(ctx->>'eventId')::uuid;if not found then raise exception 'CUSTOMER_CONVERSATION_NOT_FOUND' using errcode='P0002';end if;
+ if p_mark_read then insert into platform.customer_conversation_reads(conversation_id,user_id,last_read_at)values(c.id,uid,statement_timestamp())on conflict(conversation_id,user_id)do update set last_read_at=excluded.last_read_at;end if;
+ select coalesce(jsonb_agg(jsonb_build_object('messageId',m.id,'direction',m.direction,'provider',m.provider,'messageType',m.message_type,'body',m.body,'deliveryStatus',m.delivery_status,'providerTimestamp',m.provider_timestamp,'createdAt',m.created_at)order by m.created_at,m.id),'[]')into messages from platform.customer_conversation_messages m where m.conversation_id=c.id;
+ return jsonb_build_object('conversationId',c.id,'destination',c.normalized_destination,'linkState',c.link_state,'personId',c.linked_person_id,'customerName',(select full_name from platform.people where id=c.linked_person_id),'eventId',c.event_id,'bookingId',c.booking_id,'lastCustomerMessageAt',c.last_customer_message_at,'serviceWindowExpiresAt',c.service_window_expires_at,'serviceWindowOpen',c.service_window_expires_at>statement_timestamp(),'messages',messages);
+end $$;
+
+
+--
 -- Name: get_notification_push_subscription_state("uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -3141,6 +3223,18 @@ $_$;
 
 
 --
+-- Name: link_customer_conversation("uuid", "uuid", "uuid", "uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."link_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_person" "uuid", "p_booking" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb;c platform.customer_conversations%rowtype;
+begin ctx:=reservations_private.resolve_event_scope(p_device,p_event,'reservations.communication.manage');if not exists(select 1 from platform.people where id=p_person)then raise exception 'CUSTOMER_PERSON_NOT_FOUND' using errcode='P0002';end if;if p_booking is not null and not exists(select 1 from reservations.bookings b join reservations.participants rp on rp.id=b.participant_id and rp.scope_partition_id=b.scope_partition_id where b.id=p_booking and b.event_id=(ctx->>'eventId')::uuid and rp.person_id=p_person)then raise exception 'CUSTOMER_BOOKING_LINK_INVALID' using errcode='42501';end if;update platform.customer_conversations set linked_person_id=p_person,event_id=(ctx->>'eventId')::uuid,booking_id=p_booking,link_state='linked',updated_at=statement_timestamp()where id=p_conversation and(event_id is null or event_id=(ctx->>'eventId')::uuid)returning * into c;if not found then raise exception 'CUSTOMER_CONVERSATION_NOT_FOUND' using errcode='P0002';end if;return jsonb_build_object('conversationId',c.id,'linkState',c.link_state,'personId',c.linked_person_id,'eventId',c.event_id,'bookingId',c.booking_id);end $$;
+
+
+--
 -- Name: list_communication_intents("uuid", "uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -3187,6 +3281,23 @@ begin
   order by d.created_at desc,d.id limit 1
  )delivery on true;
  return jsonb_build_object('eventId',(context->>'eventId')::uuid,'intents',result);
+end $$;
+
+
+--
+-- Name: list_customer_conversations("uuid", "uuid", "text", boolean, "text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."list_customer_conversations"("p_device" "uuid", "p_event" "uuid", "p_query" "text", "p_unread_only" boolean, "p_link_state" "text", "p_window" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb;uid uuid;rows jsonb;
+begin ctx:=reservations_private.resolve_event_scope(p_device,p_event,'reservations.communication.view');uid:=(ctx->>'actorUserId')::uuid;
+ select coalesce(jsonb_agg(jsonb_build_object('conversationId',c.id,'destination',c.normalized_destination,'linkState',c.link_state,'personId',c.linked_person_id,'customerName',pe.full_name,'eventId',c.event_id,'bookingId',c.booking_id,'lastCustomerMessageAt',c.last_customer_message_at,'serviceWindowExpiresAt',c.service_window_expires_at,'serviceWindowOpen',c.service_window_expires_at>statement_timestamp(),'lastMessageAt',c.last_message_at,'lastMessage',lm.body,'unreadCount',(select count(*) from platform.customer_conversation_messages m left join platform.customer_conversation_reads r on r.conversation_id=c.id and r.user_id=uid where m.conversation_id=c.id and m.direction='inbound' and m.created_at>coalesce(r.last_read_at,'epoch'::timestamptz))) order by c.last_message_at desc),'[]') into rows
+ from platform.customer_conversations c left join platform.people pe on pe.id=c.linked_person_id left join lateral(select m.body from platform.customer_conversation_messages m where m.conversation_id=c.id order by m.created_at desc,m.id desc limit 1)lm on true
+ where c.event_id=(ctx->>'eventId')::uuid and(nullif(btrim(p_query),'') is null or pe.full_name ilike '%'||p_query||'%' or c.normalized_destination like '%'||pg_catalog.regexp_replace(pg_catalog.translate(p_query,'٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹','01234567890123456789'),'[^0-9]','','g')||'%') and(not p_unread_only or exists(select 1 from platform.customer_conversation_messages m left join platform.customer_conversation_reads r on r.conversation_id=c.id and r.user_id=uid where m.conversation_id=c.id and m.direction='inbound' and m.created_at>coalesce(r.last_read_at,'epoch'::timestamptz))) and(p_link_state is null or c.link_state=p_link_state) and(p_window is null or(p_window='open' and c.service_window_expires_at>statement_timestamp())or(p_window='closed' and coalesce(c.service_window_expires_at,'epoch'::timestamptz)<=statement_timestamp()));
+ return jsonb_build_object('eventId',(ctx->>'eventId')::uuid,'conversations',rows);
 end $$;
 
 
@@ -3352,6 +3463,29 @@ CREATE FUNCTION "platform_private"."notification_user_is_authorized"("p_user_id"
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$select platform_private.is_account_approved(p_user_id) and (p_module_key='platform' or (p_module_key='reservations' and p_resource_type='event' and p_resource_id is not null and platform_private.user_has_module_permission_for(p_user_id,'reservations.booking.create','event',p_resource_id)) or (p_module_key not in('platform','reservations') and platform_private.user_has_module_permission_for(p_user_id,p_module_key||'.module.access',null,null)))$$;
+
+
+--
+-- Name: open_customer_conversation("uuid", "uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."open_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_booking" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb;person uuid;phone text;conversation platform.customer_conversations%rowtype;
+begin
+ ctx:=reservations_private.resolve_event_scope(p_device,p_event,'reservations.communication.view');
+ select rp.person_id,pe.phone into person,phone from reservations.bookings b join reservations.participants rp on rp.id=b.participant_id and rp.scope_partition_id=b.scope_partition_id join platform.people pe on pe.id=rp.person_id where b.id=p_booking and b.event_id=(ctx->>'eventId')::uuid and b.lifecycle_status='active';
+ if person is null or nullif(btrim(phone),'') is null then raise exception 'CUSTOMER_CONVERSATION_DESTINATION_UNAVAILABLE' using errcode='P0002';end if;
+ phone:=platform_private.normalize_communication_phone_destination(phone);
+ insert into platform.customer_conversations(channel,normalized_destination,linked_person_id,event_id,booking_id,link_state)
+ values('whatsapp',phone,person,(ctx->>'eventId')::uuid,p_booking,'linked')
+ on conflict(channel,normalized_destination)do update set linked_person_id=case when platform.customer_conversations.link_state='linked' then platform.customer_conversations.linked_person_id else excluded.linked_person_id end,event_id=case when platform.customer_conversations.link_state='linked' then platform.customer_conversations.event_id else excluded.event_id end,booking_id=case when platform.customer_conversations.link_state='linked' then platform.customer_conversations.booking_id else excluded.booking_id end,link_state='linked',updated_at=statement_timestamp()
+ returning * into conversation;
+ if conversation.linked_person_id is distinct from person or conversation.event_id is distinct from (ctx->>'eventId')::uuid then raise exception 'CUSTOMER_CONVERSATION_LINK_CONFLICT' using errcode='42501';end if;
+ return jsonb_build_object('conversationId',conversation.id,'eventId',conversation.event_id,'bookingId',conversation.booking_id);
+end $$;
 
 
 --
@@ -4368,6 +4502,26 @@ $$;
 
 
 --
+-- Name: resolve_customer_conversation_match("text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."resolve_customer_conversation_match"("p_destination" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_phone text:=platform_private.canonical_phone_storage(p_destination);v_count int;v_person uuid;v_event uuid;v_booking uuid;
+begin
+ select count(distinct p.id),(array_agg(p.id order by p.id))[1] into v_count,v_person from platform.people p where p.phone=v_phone;
+ if v_count<>1 then return jsonb_build_object('linkState',case when v_count>1 then 'ambiguous' else 'unlinked' end);end if;
+ select (array_agg(x.event_id order by x.event_id))[1],(array_agg(x.booking_id order by x.booking_id))[1] into v_event,v_booking from(
+  select b.event_id,b.id booking_id from reservations.bookings b join reservations.participants rp on rp.id=b.participant_id and rp.scope_partition_id=b.scope_partition_id
+  where rp.person_id=v_person and b.lifecycle_status='active'
+ )x having count(distinct x.event_id)=1;
+ return jsonb_build_object('linkState','linked','personId',v_person,'eventId',v_event,'bookingId',v_booking);
+end $$;
+
+
+--
 -- Name: resolve_startup_device_authorization_status("uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -4882,6 +5036,30 @@ end; $$;
 
 
 --
+-- Name: send_customer_service_message("uuid", "uuid", "uuid", "uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."send_customer_service_message"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_operation" "uuid", "p_body" "text") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb;actor uuid;c platform.customer_conversations%rowtype;ne uuid;dest uuid;intent uuid;delivery uuid;message uuid;fingerprint text;
+begin ctx:=reservations_private.resolve_event_scope(p_device,p_event,'reservations.communication.send');actor:=(ctx->>'actorUserId')::uuid;if p_operation is null or char_length(btrim(coalesce(p_body,''))) not between 1 and 2000 then raise exception 'CUSTOMER_SERVICE_MESSAGE_INVALID' using errcode='22023';end if;
+ select * into c from platform.customer_conversations where id=p_conversation and(event_id=(ctx->>'eventId')::uuid or event_id is null)for update;if not found then raise exception 'CUSTOMER_CONVERSATION_NOT_FOUND' using errcode='P0002';end if;if c.service_window_expires_at is null or c.service_window_expires_at<=statement_timestamp() then raise exception 'CUSTOMER_SERVICE_WINDOW_CLOSED' using errcode='42501';end if;
+ insert into platform.notification_events(event_type,module_key,resource_type,resource_id,scope_type,scope_id,title,body,target_url,dedupe_key)values('communication.whatsapp.service','reservations','customer_conversation',c.id::text,'event',(ctx->>'eventId'),'رسالة خدمة WhatsApp',left(btrim(p_body),500),'./#/reservations/communications?eventId='||(ctx->>'eventId')||'&conversationId='||c.id,'customer-service:'||p_operation)on conflict(dedupe_key)do nothing returning id into ne;if ne is null then select id into ne from platform.notification_events where dedupe_key='customer-service:'||p_operation;end if;
+ insert into platform.notification_destinations(notification_event_id,destination_kind,destination)values(ne,'phone',c.normalized_destination)on conflict do nothing;select id into dest from platform.notification_destinations where notification_event_id=ne and destination_kind='phone' and destination=c.normalized_destination;
+ fingerprint:=encode(extensions.digest(convert_to(c.id::text||':'||p_operation::text||':'||btrim(p_body),'UTF8'),'sha256'),'hex');
+ insert into platform.communication_intents(event_id,notification_event_id,destination_id,source_aggregate_type,source_aggregate_id,source_revision,dependency_fingerprint,operation_identity,normalized_destination,intended_channel,message_purpose,draft_render_data,review_state,reviewed_by,reviewed_at,created_by,updated_by)
+ values((ctx->>'eventId')::uuid,ne,dest,'customer_conversation',c.id::text,1,fingerprint,p_operation::text,c.normalized_destination,'whatsapp','customer.service.freeform',jsonb_build_object('body',btrim(p_body)), 'ready',actor,statement_timestamp(),actor,actor)on conflict(operation_identity,normalized_destination,intended_channel,policy_version)do nothing returning id into intent;
+ if intent is null then select id into intent from platform.communication_intents where operation_identity=p_operation::text and normalized_destination=c.normalized_destination and intended_channel='whatsapp';end if;
+ insert into platform.notification_channel_deliveries(notification_event_id,destination_id,channel)values(ne,dest,'whatsapp')on conflict do nothing;select id into delivery from platform.notification_channel_deliveries where notification_event_id=ne and destination_id=dest and channel='whatsapp';
+ insert into platform.customer_conversation_messages(conversation_id,direction,channel,provider,message_type,body,communication_intent_id,notification_delivery_id,delivery_status,business_context)values(c.id,'outbound','whatsapp','gupshup','text',btrim(p_body),intent,delivery,'pending',jsonb_build_object('eventId',(ctx->>'eventId'),'operationId',p_operation))on conflict do nothing returning id into message;
+ update platform.customer_conversations set event_id=coalesce(event_id,(ctx->>'eventId')::uuid),last_message_at=statement_timestamp(),updated_at=statement_timestamp()where id=c.id;
+ return jsonb_build_object('conversationId',c.id,'messageId',message,'deliveryId',delivery,'status','pending');
+end $$;
+
+
+--
 -- Name: set_conference_automatic_extra_bed_source(); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -5175,6 +5353,17 @@ begin
   return new;
 end
 $$;
+
+
+--
+-- Name: sync_customer_message_delivery(); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."sync_customer_message_delivery"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin if new.channel='whatsapp' and(new.status is distinct from old.status or new.provider_message_id is distinct from old.provider_message_id)then update platform.customer_conversation_messages set delivery_status=new.status,provider_message_id=coalesce(new.provider_message_id,provider_message_id)where notification_delivery_id=new.id;end if;return new;end $$;
 
 
 --
@@ -13483,6 +13672,100 @@ ALTER TABLE ONLY "platform"."communication_intents" FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: customer_communication_provider_observations; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."customer_communication_provider_observations" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "message_id" "uuid" NOT NULL,
+    "provider" "text" NOT NULL,
+    "event_kind" "text" NOT NULL,
+    "billable" boolean,
+    "category" "text",
+    "pricing_type" "text",
+    "cost" numeric,
+    "currency" "text",
+    "payload_fingerprint" "text" NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL
+);
+
+ALTER TABLE ONLY "platform"."customer_communication_provider_observations" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: customer_conversation_messages; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."customer_conversation_messages" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "conversation_id" "uuid" NOT NULL,
+    "direction" "text" NOT NULL,
+    "channel" "text" NOT NULL,
+    "provider" "text" NOT NULL,
+    "provider_message_id" "text",
+    "provider_event_id" "text",
+    "message_type" "text" NOT NULL,
+    "body" "text",
+    "content_metadata" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "communication_intent_id" "uuid",
+    "notification_delivery_id" "uuid",
+    "business_context" "jsonb" DEFAULT '{}'::"jsonb" NOT NULL,
+    "delivery_status" "text",
+    "provider_timestamp" timestamp with time zone,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    CONSTRAINT "customer_conversation_messages_business_context_check" CHECK (("jsonb_typeof"("business_context") = 'object'::"text")),
+    CONSTRAINT "customer_conversation_messages_channel_check" CHECK (("channel" = 'whatsapp'::"text")),
+    CONSTRAINT "customer_conversation_messages_content_metadata_check" CHECK (("jsonb_typeof"("content_metadata") = 'object'::"text")),
+    CONSTRAINT "customer_conversation_messages_delivery_status_check" CHECK (("delivery_status" = ANY (ARRAY['pending'::"text", 'sent'::"text", 'delivered'::"text", 'read'::"text", 'failed'::"text", 'submission_uncertain'::"text", 'expired'::"text", 'cancelled'::"text"]))),
+    CONSTRAINT "customer_conversation_messages_direction_check" CHECK (("direction" = ANY (ARRAY['inbound'::"text", 'outbound'::"text"])))
+);
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: customer_conversation_reads; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."customer_conversation_reads" (
+    "conversation_id" "uuid" NOT NULL,
+    "user_id" "uuid" NOT NULL,
+    "last_read_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL
+);
+
+ALTER TABLE ONLY "platform"."customer_conversation_reads" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: customer_conversations; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."customer_conversations" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "channel" "text" NOT NULL,
+    "normalized_destination" "text" NOT NULL,
+    "linked_person_id" "uuid",
+    "event_id" "uuid",
+    "booking_id" "uuid",
+    "link_state" "text" DEFAULT 'unlinked'::"text" NOT NULL,
+    "last_customer_message_at" timestamp with time zone,
+    "service_window_expires_at" timestamp with time zone,
+    "last_message_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    CONSTRAINT "customer_conversations_channel_check" CHECK (("channel" = 'whatsapp'::"text")),
+    CONSTRAINT "customer_conversations_check" CHECK ((NOT ("service_window_expires_at" IS DISTINCT FROM
+CASE
+    WHEN ("last_customer_message_at" IS NULL) THEN NULL::timestamp with time zone
+    ELSE ("last_customer_message_at" + '24:00:00'::interval)
+END))),
+    CONSTRAINT "customer_conversations_link_state_check" CHECK (("link_state" = ANY (ARRAY['linked'::"text", 'ambiguous'::"text", 'unlinked'::"text"])))
+);
+
+ALTER TABLE ONLY "platform"."customer_conversations" FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: device_key_bindings; Type: TABLE; Schema: platform; Owner: -
 --
 
@@ -16096,6 +16379,70 @@ ALTER TABLE ONLY "platform"."communication_intents"
 
 
 --
+-- Name: customer_communication_provider_observations customer_communication_provide_provider_payload_fingerprint_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_communication_provider_observations"
+    ADD CONSTRAINT "customer_communication_provide_provider_payload_fingerprint_key" UNIQUE ("provider", "payload_fingerprint");
+
+
+--
+-- Name: customer_communication_provider_observations customer_communication_provider_observations_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_communication_provider_observations"
+    ADD CONSTRAINT "customer_communication_provider_observations_pkey" PRIMARY KEY ("id");
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_pkey" PRIMARY KEY ("id");
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_provider_provider_event_id_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_provider_provider_event_id_key" UNIQUE ("provider", "provider_event_id");
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_provider_provider_message_id_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_provider_provider_message_id_key" UNIQUE ("provider", "provider_message_id");
+
+
+--
+-- Name: customer_conversation_reads customer_conversation_reads_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_reads"
+    ADD CONSTRAINT "customer_conversation_reads_pkey" PRIMARY KEY ("conversation_id", "user_id");
+
+
+--
+-- Name: customer_conversations customer_conversations_channel_normalized_destination_key; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversations"
+    ADD CONSTRAINT "customer_conversations_channel_normalized_destination_key" UNIQUE ("channel", "normalized_destination");
+
+
+--
+-- Name: customer_conversations customer_conversations_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversations"
+    ADD CONSTRAINT "customer_conversations_pkey" PRIMARY KEY ("id");
+
+
+--
 -- Name: device_key_bindings device_key_bindings_device_id_public_key_thumbprint_key; Type: CONSTRAINT; Schema: platform; Owner: -
 --
 
@@ -17811,6 +18158,62 @@ CREATE INDEX "communication_intents_source_idx" ON "platform"."communication_int
 
 
 --
+-- Name: customer_conversation_messages_delivery_uidx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE UNIQUE INDEX "customer_conversation_messages_delivery_uidx" ON "platform"."customer_conversation_messages" USING "btree" ("notification_delivery_id") WHERE ("notification_delivery_id" IS NOT NULL);
+
+
+--
+-- Name: customer_conversation_messages_intent_uidx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE UNIQUE INDEX "customer_conversation_messages_intent_uidx" ON "platform"."customer_conversation_messages" USING "btree" ("communication_intent_id") WHERE ("communication_intent_id" IS NOT NULL);
+
+
+--
+-- Name: customer_conversation_messages_timeline_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_conversation_messages_timeline_idx" ON "platform"."customer_conversation_messages" USING "btree" ("conversation_id", "created_at", "id");
+
+
+--
+-- Name: customer_conversation_reads_user_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_conversation_reads_user_idx" ON "platform"."customer_conversation_reads" USING "btree" ("user_id");
+
+
+--
+-- Name: customer_conversations_booking_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_conversations_booking_idx" ON "platform"."customer_conversations" USING "btree" ("booking_id") WHERE ("booking_id" IS NOT NULL);
+
+
+--
+-- Name: customer_conversations_event_recent_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_conversations_event_recent_idx" ON "platform"."customer_conversations" USING "btree" ("event_id", "last_message_at" DESC);
+
+
+--
+-- Name: customer_conversations_person_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_conversations_person_idx" ON "platform"."customer_conversations" USING "btree" ("linked_person_id") WHERE ("linked_person_id" IS NOT NULL);
+
+
+--
+-- Name: customer_provider_observations_message_idx; Type: INDEX; Schema: platform; Owner: -
+--
+
+CREATE INDEX "customer_provider_observations_message_idx" ON "platform"."customer_communication_provider_observations" USING "btree" ("message_id");
+
+
+--
 -- Name: device_authorizations_device_idx; Type: INDEX; Schema: platform; Owner: -
 --
 
@@ -18371,6 +18774,13 @@ CREATE TRIGGER "canonical_device_authorization_security_credential_guard" BEFORE
 
 
 --
+-- Name: notification_channel_deliveries customer_message_delivery_sync; Type: TRIGGER; Schema: platform; Owner: -
+--
+
+CREATE TRIGGER "customer_message_delivery_sync" AFTER UPDATE OF "status", "provider_message_id" ON "platform"."notification_channel_deliveries" FOR EACH ROW EXECUTE FUNCTION "platform_private"."sync_customer_message_delivery"();
+
+
+--
 -- Name: user_device_authorizations device_authorizations_set_updated_at; Type: TRIGGER; Schema: platform; Owner: -
 --
 
@@ -18921,6 +19331,78 @@ ALTER TABLE ONLY "platform"."communication_intents"
 
 ALTER TABLE ONLY "platform"."communication_intents"
     ADD CONSTRAINT "communication_intents_updated_by_fkey" FOREIGN KEY ("updated_by") REFERENCES "platform"."profiles"("user_id") ON DELETE RESTRICT;
+
+
+--
+-- Name: customer_communication_provider_observations customer_communication_provider_observations_message_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_communication_provider_observations"
+    ADD CONSTRAINT "customer_communication_provider_observations_message_id_fkey" FOREIGN KEY ("message_id") REFERENCES "platform"."customer_conversation_messages"("id") ON DELETE CASCADE;
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_communication_intent_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_communication_intent_id_fkey" FOREIGN KEY ("communication_intent_id") REFERENCES "platform"."communication_intents"("id") ON DELETE SET NULL;
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_conversation_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "platform"."customer_conversations"("id") ON DELETE CASCADE;
+
+
+--
+-- Name: customer_conversation_messages customer_conversation_messages_notification_delivery_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_messages"
+    ADD CONSTRAINT "customer_conversation_messages_notification_delivery_id_fkey" FOREIGN KEY ("notification_delivery_id") REFERENCES "platform"."notification_channel_deliveries"("id") ON DELETE SET NULL;
+
+
+--
+-- Name: customer_conversation_reads customer_conversation_reads_conversation_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_reads"
+    ADD CONSTRAINT "customer_conversation_reads_conversation_id_fkey" FOREIGN KEY ("conversation_id") REFERENCES "platform"."customer_conversations"("id") ON DELETE CASCADE;
+
+
+--
+-- Name: customer_conversation_reads customer_conversation_reads_user_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversation_reads"
+    ADD CONSTRAINT "customer_conversation_reads_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "platform"."profiles"("user_id") ON DELETE CASCADE;
+
+
+--
+-- Name: customer_conversations customer_conversations_booking_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversations"
+    ADD CONSTRAINT "customer_conversations_booking_id_fkey" FOREIGN KEY ("booking_id") REFERENCES "reservations"."bookings"("id") ON DELETE SET NULL;
+
+
+--
+-- Name: customer_conversations customer_conversations_event_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversations"
+    ADD CONSTRAINT "customer_conversations_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "reservations"."events"("id") ON DELETE SET NULL;
+
+
+--
+-- Name: customer_conversations customer_conversations_linked_person_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."customer_conversations"
+    ADD CONSTRAINT "customer_conversations_linked_person_id_fkey" FOREIGN KEY ("linked_person_id") REFERENCES "platform"."people"("id") ON DELETE SET NULL;
 
 
 --
@@ -21451,6 +21933,30 @@ ALTER TABLE "platform"."communication_intent_versions" ENABLE ROW LEVEL SECURITY
 ALTER TABLE "platform"."communication_intents" ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: customer_communication_provider_observations; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."customer_communication_provider_observations" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_conversation_messages; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."customer_conversation_messages" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_conversation_reads; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."customer_conversation_reads" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: customer_conversations; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."customer_conversations" ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: user_device_authorizations device_authorizations_select_self_or_platform_viewer; Type: POLICY; Schema: platform; Owner: -
 --
 
@@ -22201,6 +22707,14 @@ REVOKE ALL ON FUNCTION "platform"."bootstrap_first_platform_owner"("p_user_id" "
 
 
 --
+-- Name: FUNCTION "communication_provider_gateway"("p_operation" "text", "p_args" "jsonb"); Type: ACL; Schema: platform; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform"."communication_provider_gateway"("p_operation" "text", "p_args" "jsonb") FROM PUBLIC;
+GRANT ALL ON FUNCTION "platform"."communication_provider_gateway"("p_operation" "text", "p_args" "jsonb") TO "service_role";
+
+
+--
 -- Name: FUNCTION "complete_device_binding_recovery"("p_user_id" "uuid", "p_device_id" "uuid", "p_authorization_id" "uuid", "p_challenge_id" "uuid", "p_replacement_binding_id" "uuid", "p_public_key_thumbprint" "text", "p_public_key_jwk" "jsonb", "p_recovery_reason" "text", "p_assertion_jti" "uuid", "p_assertion_hash" "bytea", "p_assertion_issued_at" timestamp with time zone, "p_assertion_expires_at" timestamp with time zone); Type: ACL; Schema: platform; Owner: -
 --
 
@@ -22704,6 +23218,13 @@ REVOKE ALL ON FUNCTION "platform_private"."get_communication_event_policy"("p_de
 
 
 --
+-- Name: FUNCTION "get_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_mark_read" boolean); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."get_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_mark_read" boolean) FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "get_notification_push_subscription_state"("p_actor_device_id" "uuid", "p_endpoint" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -22789,10 +23310,24 @@ REVOKE ALL ON FUNCTION "platform_private"."is_prepared_jpeg_data_url"("p_value" 
 
 
 --
+-- Name: FUNCTION "link_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_person" "uuid", "p_booking" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."link_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_person" "uuid", "p_booking" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."list_communication_intents"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "list_customer_conversations"("p_device" "uuid", "p_event" "uuid", "p_query" "text", "p_unread_only" boolean, "p_link_state" "text", "p_window" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."list_customer_conversations"("p_device" "uuid", "p_event" "uuid", "p_query" "text", "p_unread_only" boolean, "p_link_state" "text", "p_window" "text") FROM PUBLIC;
 
 
 --
@@ -22850,6 +23385,13 @@ REVOKE ALL ON FUNCTION "platform_private"."notification_subscription_is_authoriz
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."notification_user_is_authorized"("p_user_id" "uuid", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "open_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_booking" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."open_customer_conversation"("p_device" "uuid", "p_event" "uuid", "p_booking" "uuid") FROM PUBLIC;
 
 
 --
@@ -23085,6 +23627,13 @@ REVOKE ALL ON FUNCTION "platform_private"."reservations_person_identity_candidat
 
 
 --
+-- Name: FUNCTION "resolve_customer_conversation_match"("p_destination" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."resolve_customer_conversation_match"("p_destination" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "resolve_startup_device_authorization_status"("p_user_id" "uuid", "p_device_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -23163,6 +23712,13 @@ REVOKE ALL ON FUNCTION "platform_private"."seed_access_reference_data"() FROM PU
 
 
 --
+-- Name: FUNCTION "send_customer_service_message"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_operation" "uuid", "p_body" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."send_customer_service_message"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_operation" "uuid", "p_body" "text") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "set_conference_automatic_extra_bed_source"(); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -23223,6 +23779,13 @@ REVOKE ALL ON FUNCTION "platform_private"."stage_reservations_business_communica
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."stamp_whatsapp_send_acceptance"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "sync_customer_message_delivery"(); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."sync_customer_message_delivery"() FROM PUBLIC;
 
 
 --
@@ -25068,4 +25631,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 0EftlpSplwHcIKZiNSiVZnPZu7aNvyxde3JWuKqESD67aWJiPYH0LUm8OXem1dr
+\unrestrict 36S6FZ5YzSryGjW9DVm6KtJBXiga6w4N9nvX6Q8Skkz1gu6Foh7UtNBOtvHUZhO
