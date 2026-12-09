@@ -1,4 +1,4 @@
--- Read-only access parity gate, captured from current Development after the canonical external delivery receipt table and service-role access were added.
+-- Read-only access parity gate, captured from current Development after the canonical external delivery receipt and customer communication provider gateway service-role access were added.
 -- Checks effective explicit/default ACL entries for anon/authenticated/service_role.
 -- Must be executed on a disposable clean bootstrap after grants are restored.
 DO $access$
@@ -20,7 +20,7 @@ BEGIN
       AND r.rolname IN ('anon','authenticated','service_role')
   )
   SELECT count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) INTO actual_count,actual_digest FROM grants;
-  IF actual_count<>347 OR actual_digest<>'c9e19cd0b364ab4eab6bd0264fdddec9' THEN
+  IF actual_count<>348 OR actual_digest<>'8e947dc4ee247025d3617108ee522d73' THEN
     RAISE EXCEPTION 'FOUNDATION_ACCESS_PARITY_FAILED: entries=% digest=%',actual_count,actual_digest;
   END IF;
   RAISE NOTICE 'FOUNDATION_ACCESS_PARITY_PASS';
