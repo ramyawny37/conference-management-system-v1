@@ -1612,3 +1612,16 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-departed-row{display:flex;align-items:center;gap:8px;margin-top:6px;padding:6px 10px;border-radius:12px;background:#f1f5f9;color:#64748b;font-size:12px;opacity:.85}
 #tab0 .accommodation-departed-row .guest-avatar{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#e2e8f0;font-size:11px;font-weight:800}
 #tab0 .accommodation-departed-row small{margin-inline-start:auto}
+/* Pending (selected, unsaved) guest row + linked child row layout */
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 10px;padding:10px 12px;border:1.5px dashed #1558c0;border-inline-start:5px solid #1558c0;border-radius:14px;background:#f4f8ff;grid-template-columns:none;grid-template-areas:none}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected>*{grid-area:auto;position:static}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .guest-slot-label,#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .canonical-room-slot-create{display:none}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .canonical-room-slot-picker{flex:1 1 180px;display:flex;align-items:center;gap:6px;min-width:0}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .canonical-room-slot-picker input[type=search]{flex:1;min-width:0;min-height:32px;border:0;background:transparent;font-weight:800;font-size:14px;color:#0f3f86;padding:0}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .guest-slot-day{display:inline-flex;align-items:center;gap:4px;margin:0}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .guest-slot-day input{width:56px;min-height:30px;padding:2px 6px;font-size:12px}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .guest-slot-day .lbl{margin:0;font-size:11px}
+#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected .person-meta,#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected>small,#roomModal.canonical-room-readonly .canonical-room-empty-slot.is-selected>p{flex:1 0 100%;margin:0;font-size:11px;color:#1558c0}
+#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.canonical-room-child[data-canonical-stay]{display:flex;flex-direction:column;align-items:stretch;grid-template-areas:none}
+#roomModal.canonical-room-readonly .canonical-room-child>.canonical-room-person-head{order:1}
+#roomModal.canonical-room-readonly .canonical-room-child>.canonical-room-stay-details{order:2;grid-area:auto}

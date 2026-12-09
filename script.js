@@ -3705,7 +3705,7 @@ function saveCanonicalAccommodationRoomData(){
     var arrivalText=String(ge('canonicalRoomStayArrival_'+occupancyId).value||'').trim(),leaveText=String(ge('canonicalRoomStayLeave_'+occupancyId).value||'').trim(),extraType=bedType==='extra'?ge('canonicalRoomStayExtraType_'+occupancyId).value:null;
     if(!/^\d+$/.test(arrivalText)||Number(arrivalText)<1||leaveText&&(!/^\d+$/.test(leaveText)||Number(leaveText)<=Number(arrivalText))||['base','extra','shared'].indexOf(bedType)<0){invalid=true;return;}
     var replacementInput=ge('canonicalRoomReplacementSearch_'+occupancyId);
-    if(replacementInput&&replacementInput.value!==original.personName&&!original.replacementParticipationId){invalid=true;return;}
+    if(replacementInput&&String(replacementInput.value||'').trim()&&replacementInput.value!==original.personName&&!original.replacementParticipationId){invalid=true;return;}
     if(original.replacementParticipationId){
       if(original.hasLinkedChildren){invalid=true;return;}
       if(Number(arrivalText)!==original.arrivalDay||(leaveText?Number(leaveText):null)!==original.leaveDay){invalid=true;return;}

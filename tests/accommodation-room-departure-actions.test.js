@@ -59,3 +59,8 @@ test('departed guests are counted from stay phase and the card quick actions are
   const save=script.slice(script.indexOf('function saveCanonicalAccommodationRoomData('),script.indexOf('\nfunction renderCanonicalAccommodation('));
   assert.doesNotMatch(save,/guardianLeave/,'child leave days are synchronized centrally by the database, never sent from the client');
 });
+
+test('an untouched empty replacement search never invalidates the room save',()=>{
+  const save=script.slice(script.indexOf('function saveCanonicalAccommodationRoomData('),script.indexOf('\nfunction renderCanonicalAccommodation('));
+  assert.match(save,/replacementInput&&String\(replacementInput\.value\|\|''\)\.trim\(\)&&replacementInput\.value!==original\.personName/);
+});
