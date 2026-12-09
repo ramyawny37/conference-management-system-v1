@@ -18,7 +18,7 @@ vm.runInNewContext(rendererSource,context);
 test('linked child row is the compact unified-editor path with bed editing and removal only',()=>{
   const child={occupancyId:'child-stay',participationId:'child',guardianParticipationId:'guardian',bedType:'shared',arrivalDay:1,leaveDay:4,arrivedAt:'now',person:{fullName:'الطفل',phone:'010',church:'الكنيسة'}};
   const html=context.renderCanonicalAccommodationDetailOccupant(child,{occupancyId:'child-stay'},true,true,false,null);
-  assert.match(html,/↳ الطفل/);
+  assert.match(html,/>الطفل</);
   assert.match(html,/canonicalRoomStayBed_child-stay/);
   assert.match(html,/>بدون سرير</);
   assert.match(html,/الوصول والمفتاح تابعان لولي الأمر/);

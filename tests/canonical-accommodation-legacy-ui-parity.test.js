@@ -63,7 +63,7 @@ test('house summaries and floor toggles use canonical house/room identities',()=
 test('room states and guest badges derive from canonical operational occupancies',()=>{
   assert.match(renderer,/getCanonicalAccommodationOccupanciesOnDay/);
   for(const state of ['room-status-closed','room-status-over','room-status-full','room-status-partial','room-status-empty'])assert.ok(renderer.includes(state),state);
-  assert.match(ui,/accommodation-arrival-badge/);
+  assert.match(ui,/accommodation-arrival/);
   assert.match(ui,/room-icon-key/);
   assert.match(renderer,/extraBedPersonType==='child'/);
   assert.match(renderer,/bedType==='extra'/);

@@ -26,7 +26,7 @@ test('the room owns one persistent family action while guardian selection only u
     getCanonicalAccommodationRoomSlotDraft:()=>slot,ge:id=>dom.window.document.getElementById(id),
     String
   };
-  vm.runInNewContext(topFunction(scriptSource,'renderCanonicalAccommodationRoomSlotGuardianActions')+'\n'+topFunction(scriptSource,'selectCanonicalAccommodationRoomSlotParticipation')+';this.select=selectCanonicalAccommodationRoomSlotParticipation;',context);
+  vm.runInNewContext(topFunction(scriptSource,'refreshCanonicalAccommodationRoomSlotRows')+'\n'+topFunction(scriptSource,'renderCanonicalAccommodationRoomSlotGuardianActions')+'\n'+topFunction(scriptSource,'selectCanonicalAccommodationRoomSlotParticipation')+';this.select=selectCanonicalAccommodationRoomSlotParticipation;',context);
   assert.equal(context.select('base_0','guardian-1'),true);
   assert.equal(dom.window.document.querySelectorAll('.canonical-room-family-draft-actions button').length,1);
   assert.match(dom.window.document.getElementById('canonicalRoomFamilyDraftStatus').textContent,/تم اختيار ولي الأمر/);

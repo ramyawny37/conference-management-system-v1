@@ -120,8 +120,8 @@ test('canonical room command center owns the approved blueprint without supersed
   const identityOwner=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   assert.ok(identityOwner,'occupant identity owner must remain present');
   assert.match(identityOwner[1],/display:grid/);
-  assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
-  assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
+  assert.match(identityOwner[1],/grid-template-columns:auto minmax\(0,1fr\) auto auto/);
+  assert.match(identityOwner[1],/grid-template-areas:"avatar person chip actions"/);
   assert.match(script,/class="canonical-room-person-name"/);
   assert.match(script,/class="canonical-room-replace-panel"/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
@@ -193,7 +193,7 @@ test('room detail command center keeps the compact information hierarchy',()=>{
   assert.match(occupantCard[1],/grid-template-areas:"identity" "stay" "replace" "status"/);
   assert.match(occupantCard[1],/padding:10px 12px/);
   assert.match(occupantIdentity[1],/display:grid/);
-  assert.match(occupantIdentity[1],/grid-template-areas:"person actions" "bed actions"/);
+  assert.match(occupantIdentity[1],/grid-template-areas:"avatar person chip actions"/);
   assert.ok(css.includes('#roomModal.canonical-room-readonly .canonical-room-person-name{display:block;overflow:hidden;color:var(--platform-primary-dark);font-size:16px;font-weight:900;'),'occupant name must remain visually primary');
   assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr));'),'stay fields must size by data role rather than equal quarters');
   const roomActionOwner=css.match(/#roomModal\.canonical-room-readonly \.canonical-room-action\{([^}]*)\}/);

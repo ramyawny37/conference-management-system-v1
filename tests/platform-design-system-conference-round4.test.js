@@ -15,7 +15,7 @@ const guide=read('docs/platform-design-system.md');
 test('design layers have one documented runtime owner and deterministic cache graph',()=>{
   const assets=[
     'shared-design-tokens.css?rev=platform-soft-controls-v5',
-    'style.css?rev=accommodation-approved-design-v4',
+    'style.css?rev=accommodation-approved-design-v5',
     'canonical-platform-shell.css?rev=platform-design-cutover-canonical-v2'
   ];
   for(const asset of assets){
@@ -86,7 +86,7 @@ test('canonical room command center fits the approved compact shared-pattern blu
   const icons=tokens.match(/\.ui-icon-button\{([^}]*)\}/);
   assert.ok(row&&head&&actions&&stay&&icons,'canonical room card, identity head, stay fields and shared icon control must remain present');
   assert.match(row[1],/display:grid;grid-template-columns:minmax\(0,1fr\);grid-template-areas:"identity" "stay" "replace" "status"/);
-  assert.match(head[1],/grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"person actions" "bed actions"/);
+  assert.match(head[1],/grid-template-columns:auto minmax\(0,1fr\) auto auto;grid-template-areas:"avatar person chip actions"/);
   assert.match(actions[1],/gap:6px/);
   assert.match(stay[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
@@ -99,8 +99,8 @@ test('canonical room command center keeps one desktop owner and one mobile full-
   const stayOwner=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
   assert.ok(identityOwner&&stayOwner,'identity and stay owners must remain canonical');
   assert.match(identityOwner[1],/display:grid/);
-  assert.match(identityOwner[1],/grid-template-columns:minmax\(0,1fr\) auto/);
-  assert.match(identityOwner[1],/grid-template-areas:"person actions" "bed actions"/);
+  assert.match(identityOwner[1],/grid-template-columns:auto minmax\(0,1fr\) auto auto/);
+  assert.match(identityOwner[1],/grid-template-areas:"avatar person chip actions"/);
   assert.match(stayOwner[1],/display:grid/);
   assert.match(stayOwner[1],/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
