@@ -26,7 +26,7 @@
 
 <title>منظومة الإدارة المتكاملة</title>
 <link rel="stylesheet" href="shared-design-tokens.css?rev=platform-soft-controls-v5">
-<link rel="stylesheet" href="style.css?rev=accommodation-approved-design-v7">
+<link rel="stylesheet" href="style.css?rev=accommodation-approved-design-v8">
 <link rel="stylesheet" href="modules/reservations/reservations-module.css?rev=source-b2f8483e0cec">
 <link rel="stylesheet" href="canonical-platform-shell.css?rev=platform-design-cutover-canonical-v2">
 </head>
@@ -263,6 +263,8 @@
       <label class="room-visible-note-label" for="m_notes"><strong>ملاحظة الغرفة</strong><small>تظهر دائمًا لأنها مرتبطة بتسكين الغرفة</small></label>
       <input id="m_notes" class="room-visible-note-input" placeholder="مثال: الأسرة معًا، احتياج خاص، ترتيب تسكين مهم">
     </section>
+
+    <section id="roomStayHistory" class="room-modal-section room-stay-history-section" hidden></section>
 
     <details class="room-modal-section room-information-section room-settings-panel ui-editor-disclosure">
       <summary class="room-settings-summary"><span>⚙️</span><strong>بيانات وإعدادات الغرفة</strong><small>السعة وحالة الإتاحة</small></summary>
@@ -680,7 +682,7 @@
 <script src="js/warehouse/party-management.js?rev=warehouse-party-management-v1"></script>
 <script src="js/warehouse/remaining-operations.js?rev=adjustment-conversion-ux-v1"></script>
 <script src="js/warehouse/workspace.js?rev=item-unit-add-ui-v1"></script>
-<script src="script.js?rev=accommodation-approved-design-v7"></script>
+<script src="script.js?rev=accommodation-approved-design-v8"></script>
 <script src="version.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {

@@ -3568,8 +3568,9 @@ function openCanonicalAccommodationRoomDetails(roomId){
   var unlinkedChildren=occupancyGroups.unlinkedChildren;
   ge('m_children').innerHTML=unlinkedChildren.map(function(occupancy){return renderExisting(occupancy,null,true,true);}).join('');
   if(otherRoomStays.length){
-    ge('m_guests').innerHTML+='<div class="canonical-room-stay-history"><strong>سجل الإقامات الأخرى</strong>'+otherRoomStays.map(function(occupancy){var person=occupancy.person||{},phase=getCanonicalAccommodationStayPhase(occupancy,day),phaseLabel=phase==='upcoming'?'قادمة':phase==='departed'?'منتهية':'غير نشطة';return '<div class="guest-person-row canonical-room-guest"><div class="guest-slot-person"><strong>'+esc(person.fullName||'نزيل بدون اسم')+'</strong><div class="person-meta">'+phaseLabel+' • وصول يوم '+Number(occupancy.arrivalDay)+(occupancy.leaveDay==null?'':' • مغادرة يوم '+Number(occupancy.leaveDay))+'</div></div></div>';}).join('')+'</div>';
+    var historyHost=ge('roomStayHistory');if(historyHost){historyHost.hidden=false;historyHost.innerHTML='<div class="canonical-room-stay-history"><strong>سجل الإقامات الأخرى</strong>'+otherRoomStays.map(function(occupancy){var person=occupancy.person||{},phase=getCanonicalAccommodationStayPhase(occupancy,day),phaseLabel=phase==='upcoming'?'قادمة':phase==='departed'?'منتهية':'غير نشطة';return '<div class="guest-person-row canonical-room-guest"><div class="guest-slot-person"><strong>'+esc(person.fullName||'نزيل بدون اسم')+'</strong><div class="person-meta">'+phaseLabel+' • وصول يوم '+Number(occupancy.arrivalDay)+(occupancy.leaveDay==null?'':' • مغادرة يوم '+Number(occupancy.leaveDay))+'</div></div></div>';}).join('')+'</div>';}
   }
+  if(!otherRoomStays.length){var emptyHistory=ge('roomStayHistory');if(emptyHistory){emptyHistory.hidden=true;emptyHistory.innerHTML='';}}
   updateCanonicalAccommodationRoomDraftSummary();
   refreshCanonicalAccommodationRoomSlotRows();
   renderCanonicalAccommodationRoomAddPanel();

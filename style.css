@@ -1546,3 +1546,20 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .canonical-room-action{width:30px;height:30px;min-width:30px;min-height:30px}
 #roomModal .room-add-panel{padding:12px;gap:8px}
 #roomModal .room-add-row{padding:6px 9px}
+/* Room dialog: design parity (no top summary, compact rows, side history) */
+#roomModal.canonical-room-readonly .room-command-summary{display:none}
+#roomModal.canonical-room-readonly .room-guests-section{grid-row:1/span 4}
+#roomModal.canonical-room-readonly .room-key-card{grid-row:1}
+#roomModal.canonical-room-readonly .room-visible-note-section{grid-row:2}
+#roomModal.canonical-room-readonly .room-stay-history-section{grid-column:2;grid-row:3;padding:12px;border-radius:18px;background:#fff;box-shadow:0 4px 14px #13233b14;font-size:12px}
+#roomModal.canonical-room-readonly .room-stay-history-section[hidden]{display:none}
+#roomModal.canonical-room-readonly .room-stay-history-section .guest-person-row{margin:6px 0 0;padding:6px 8px;border:1px solid #e3ebf5;border-radius:10px;background:#f7faff}
+#roomModal.canonical-room-readonly .room-children-section{grid-row:5}
+#roomModal.canonical-room-readonly .room-settings-panel{grid-row:6}
+#roomModal.canonical-room-readonly .room-guests-section .room-modal-section-title>span{display:none}
+#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest[data-canonical-stay]{gap:0;row-gap:0}
+#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.canonical-room-child[data-canonical-stay]{position:relative;grid-template-columns:minmax(0,1fr);margin:-4px 0 10px;margin-inline-start:28px}
+#roomModal.canonical-room-readonly .canonical-room-child .guest-link{position:absolute;top:-10px;inset-inline-end:10px;grid-area:auto;z-index:2}
+#roomModal.canonical-room-readonly .canonical-room-stay-details{margin-top:2px}
+#roomModal.canonical-room-readonly .canonical-room-stay-details[open]{margin-top:8px;padding-top:8px;border-top:1px solid #e6edf3}
+#roomModal.canonical-room-readonly .canonical-room-family-draft-actions .person-meta{display:none}
