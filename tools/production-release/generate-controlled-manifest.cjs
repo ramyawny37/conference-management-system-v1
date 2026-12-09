@@ -247,7 +247,7 @@ for(const entry of incrementalEntries){
 }
 const edgeRelease=[
   ['platform-device-operation',31,78,true,false],
-  ['platform-notifications',19,53,false,false]
+  ['platform-notifications',19,54,false,false]
 ].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt,promotionRequired])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
