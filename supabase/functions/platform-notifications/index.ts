@@ -26,6 +26,33 @@ async function handleGupshupWebhook(req:Request){
   if(recorded.error){console.error(JSON.stringify({code:'GUPSHUP_INBOUND_PERSIST_FAILED'}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}})}
   return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
  }
+ const billingEvents:Array<{id:string;billable:boolean|null;category:string;pricingType:string;billingSource:string}>=[];
+ if(String(event?.type||'')==='billing-event'){
+  const deductions=event?.payload?.deductions&&typeof event.payload.deductions==='object'?event.payload.deductions:{};
+  const references=event?.payload?.references&&typeof event.payload.references==='object'?event.payload.references:{};
+  const id=String(references.gsId||references.gs_id||references.id||'').trim();
+  if(id)billingEvents.push({id,billable:typeof deductions.billable==='boolean'?deductions.billable:null,category:String(deductions.category||deductions.conversationType||'').trim(),pricingType:String(deductions.type||'').trim(),billingSource:String(deductions.source||'').trim()});
+ }else if(Array.isArray(event?.entry)){
+  const expectedAppId=String(Deno.env.get('GUPSHUP_APP_ID')||'').trim();
+  if(expectedAppId&&String(event?.gs_app_id||'')!==expectedAppId)return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+  for(const entry of event.entry)for(const change of Array.isArray(entry?.changes)?entry.changes:[]){
+   if(String(change?.field||'')!=='billing-event')continue;
+   const billing=change?.value?.billing&&typeof change.value.billing==='object'?change.value.billing:{};
+   const deductions=billing?.deductions&&typeof billing.deductions==='object'?billing.deductions:{};
+   const references=billing?.references&&typeof billing.references==='object'?billing.references:{};
+   const id=String(references.gs_id||references.gsId||references.id||'').trim();
+   if(id)billingEvents.push({id,billable:typeof deductions.billable==='boolean'?deductions.billable:null,category:String(deductions.category||deductions.conversation_type||'').trim(),pricingType:String(deductions.type||'').trim(),billingSource:String(deductions.source||'').trim()});
+  }
+ }
+ if(billingEvents.length){
+  const db=service();
+  for(const item of billingEvents){
+   const fingerprint=await sha256Hex(raw+'|billing|'+item.id+'|'+item.category+'|'+item.pricingType+'|'+String(item.billable));
+   const result=await db.schema('platform').rpc('communication_provider_gateway',{p_operation:'record_billing',p_args:{providerMessageId:item.id,billable:item.billable,category:item.category,pricingType:item.pricingType,billingSource:item.billingSource,payloadFingerprint:fingerprint}});
+   if(result.error){console.error(JSON.stringify({code:'GUPSHUP_BILLING_PERSIST_FAILED'}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}})}
+  }
+  return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+ }
  const receipts:Array<{id:string;status:string;timestamp:string;errorCode:string}>=[];
  if(String(event?.type||'')==='message-event'){
   if(String(event?.app||'')!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
