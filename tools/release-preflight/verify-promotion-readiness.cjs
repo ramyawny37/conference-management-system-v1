@@ -64,7 +64,7 @@ function verifyManifest(revision){
   if(!Array.isArray(edges)||edges.length!==2)fail('INCREMENTAL_EDGE_CONTRACT_INVALID');
   const expectedEdges=new Map([
     ['platform-device-operation',[31,78,true,false]],
-    ['platform-notifications',[19,53,false,false]]
+    ['platform-notifications',[19,54,false,false]]
   ]);
   for(const edge of edges){
     const expected=expectedEdges.get(edge.slug);
