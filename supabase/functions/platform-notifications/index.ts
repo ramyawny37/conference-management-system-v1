@@ -4,6 +4,8 @@ function required(name:string){const v=String(Deno.env.get(name)||'').trim();if(
 function json(status:number,body:unknown){return new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}})}
 function service(){const key=JSON.parse(required('SUPABASE_SECRET_KEYS'))['default'];if(!key)throw new Error('MISSING_SUPABASE_SECRET_KEYS');return createClient(required('SUPABASE_URL'),required('SUPABASE_SERVICE_ROLE_KEY'),{auth:{persistSession:false,autoRefreshToken:false}})}
 async function sha256Hex(value:string){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function providerTimestamp(value:unknown){const number=Number(value||'');return Number.isFinite(number)&&number>0?new Date(number<1e12?number*1000:number).toISOString():''}
+function gupshupInbound(event:any){if(String(event?.type||'')!=='message')return null;const item=event?.payload&&typeof event.payload==='object'?event.payload:{};const id=String(item.id||'').trim(),source=String(item.source||item.sender?.phone||'').trim(),messageType=String(item.type||'').trim().toLowerCase(),content=item.payload&&typeof item.payload==='object'?item.payload:{};if(!id||!source||!messageType)return null;const body=messageType==='text'?String(content.text||'').trim():messageType==='button_reply'||messageType==='list_reply'?String(content.title||content.postbackText||content.text||'').trim():String(content.caption||'').trim();return {id,source,messageType,body,providerEventId:String(event.timestamp||'').trim()+'|'+id,timestamp:providerTimestamp(event.timestamp),metadata:{sender:item.sender&&typeof item.sender==='object'?{name:String(item.sender.name||'').slice(0,160)}:{},context:item.context&&typeof item.context==='object'?{id:String(item.context.id||''),gsId:String(item.context.gsId||'')}:{},content:messageType==='text'?{}:{type:messageType}},billing:event?.pricing&&typeof event.pricing==='object'?{billable:event.pricing.billable,category:event.pricing.category,pricingType:event.pricing.pricing_type,cost:event.pricing.cost,currency:event.pricing.currency}:{}}}
 type GupshupTemplateParam=string|{key:string;prefix?:string;prepend?:string};
 type GupshupTemplateConfig={id:string;paramKeys?:GupshupTemplateParam[];media?:{type:'image'|'video'|'document';key:string;bucket?:string}};
 function templateMap(){const parsed=JSON.parse(required('GUPSHUP_TEMPLATE_MAP'));if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('GUPSHUP_TEMPLATE_MAP_INVALID');for(const [purpose,cfg] of Object.entries(parsed as Record<string,GupshupTemplateConfig>)){if(!cfg?.id||!Array.isArray(cfg.paramKeys||[])||!(cfg.paramKeys||[]).every(p=>typeof p==='string'?!!p.trim():!!p&&typeof p.key==='string'&&!!p.key.trim()))throw new Error('GUPSHUP_TEMPLATE_CONFIG_INVALID_'+purpose);if(cfg.media&&(!['image','video','document'].includes(cfg.media.type)||!cfg.media.key))throw new Error('GUPSHUP_TEMPLATE_MEDIA_CONFIG_INVALID_'+purpose);}return parsed as Record<string,GupshupTemplateConfig>}
@@ -16,6 +18,14 @@ async function handleGupshupWebhook(req:Request){
  let mismatch=0;for(let i=0;i<expected.length;i++)mismatch|=expected.charCodeAt(i)^supplied.charCodeAt(i);
  if(mismatch!==0)return new Response(null,{status:401,headers:{'Cache-Control':'no-store'}});
  let event:any;try{event=JSON.parse(raw)}catch{return new Response(null,{status:400,headers:{'Cache-Control':'no-store'}})}
+ if(String(event?.app||'')&&String(event.app)!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
+ const inbound=gupshupInbound(event);
+ if(inbound){
+  const db=service(),fingerprint=await sha256Hex(raw+'|inbound|'+inbound.id);
+  const recorded=await db.schema('platform').rpc('communication_provider_gateway',{p_operation:'record_inbound',p_args:{provider:'gupshup',providerMessageId:inbound.id,providerEventId:inbound.providerEventId,source:inbound.source,messageType:inbound.messageType,body:inbound.body,providerTimestamp:inbound.timestamp,metadata:inbound.metadata,billing:inbound.billing,payloadFingerprint:fingerprint}});
+  if(recorded.error){console.error(JSON.stringify({code:'GUPSHUP_INBOUND_PERSIST_FAILED'}));return new Response(null,{status:503,headers:{'Cache-Control':'no-store','Retry-After':'5'}})}
+  return new Response(null,{status:200,headers:{'Cache-Control':'no-store'}});
+ }
  const receipts:Array<{id:string;status:string;timestamp:string;errorCode:string}>=[];
  if(String(event?.type||'')==='message-event'){
   if(String(event?.app||'')!==required('GUPSHUP_APP_NAME'))return new Response(null,{status:403,headers:{'Cache-Control':'no-store'}});
@@ -118,6 +128,18 @@ async function sendGupshup(db:any){
  }
  return {claimed:deliveries.length,sent,failed,uncertain};
 }
+async function sendGupshupCustomerService(db:any){
+ if(String(Deno.env.get('GUPSHUP_ENABLED')||'').trim().toLowerCase()!=='true')return {claimed:0,sent:0,failed:0,uncertain:0};
+ const apiKey=required('GUPSHUP_API_KEY'),source=required('GUPSHUP_SOURCE_PHONE_NUMBER').replace(/[^0-9]/g,''),appName=required('GUPSHUP_APP_NAME');
+ const pending=await db.schema('platform').rpc('communication_provider_gateway',{p_operation:'claim_customer_service',p_args:{limit:100}});if(pending.error)throw pending.error;
+ const deliveries=Array.isArray(pending.data)?pending.data:[];let sent=0,failed=0,uncertain=0;
+ for(const item of deliveries){let status='failed',errorCode='',providerMessageId='',requestStarted=false,responseReceived=false;let providerResponse:{httpStatus?:number;description?:string}={};
+  try{const form=new URLSearchParams();form.set('channel','whatsapp');form.set('source',source);form.set('destination',String(item.destination||'').replace(/[^0-9]/g,''));form.set('src.name',appName);form.set('message',JSON.stringify({type:'text',text:String(item.body||'')}));requestStarted=true;const res=await fetch('https://api.gupshup.io/wa/api/v1/msg',{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});responseReceived=true;const raw=await res.text();let out:any=null;try{out=JSON.parse(raw)}catch{}providerResponse={httpStatus:res.status,description:String(out?.message||out?.error?.message||'').slice(0,1000)};if(!res.ok||String(out?.status||'').toLowerCase()!=='submitted'||!out?.messageId){errorCode=String(out?.code||out?.message||res.status||'GUPSHUP_SEND_REJECTED');if(res.status>=500||res.ok&&!out?.messageId){status='submission_uncertain';errorCode='WHATSAPP_SUBMISSION_UNCERTAIN';uncertain++;}else failed++;}else{providerMessageId=String(out.messageId);status='sent';sent++;}}
+  catch(error){status=requestStarted&&!responseReceived?'submission_uncertain':'failed';errorCode=status==='submission_uncertain'?'WHATSAPP_SUBMISSION_UNCERTAIN':String((error as {message?:unknown})?.message||'GUPSHUP_SEND_FAILED');status==='submission_uncertain'?uncertain++:failed++;}
+  const marked=await db.schema('platform').rpc('communication_provider_gateway',{p_operation:'mark_customer_service',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode,providerMessageId,providerResponse}});if(marked.error)console.error(JSON.stringify({code:'PLATFORM_CUSTOMER_SERVICE_MARK_FAILED',deliveryId:item.deliveryId}));
+ }
+ return {claimed:deliveries.length,sent,failed,uncertain};
+}
 Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});try{
  const url=new URL(req.url);
  if(req.method==='POST'&&req.headers.has('x-gupshup-webhook-token'))return await handleGupshupWebhook(req);
@@ -130,6 +152,6 @@ Deno.serve(async req=>{if(req.method==='OPTIONS')return new Response(null,{statu
  const pending=await db.schema('platform').rpc('notification_gateway',{p_operation:'claim',p_args:{limit:100}});if(pending.error)throw pending.error;
  const deliveries=Array.isArray(pending.data)?pending.data:[];if(deliveries.length)webpush.setVapidDetails(required('PLATFORM_WEB_PUSH_VAPID_SUBJECT'),required('PLATFORM_WEB_PUSH_VAPID_PUBLIC_KEY'),required('PLATFORM_WEB_PUSH_VAPID_PRIVATE_KEY'));
  let sent=0,failed=0;for(const item of deliveries){let status='sent',errorCode='';try{await webpush.sendNotification({endpoint:item.endpoint,keys:{p256dh:item.p256dh,auth:item.auth}},JSON.stringify({notificationEventId:item.notificationEventId,title:item.title,body:item.body,url:(()=>{const target=String(item.targetUrl||'./');if(item.audience==='applicant')return target;const separator=target.includes('?')?'&':'?';return target+separator+'notificationOpen='+encodeURIComponent(String(item.notificationEventId||''))})(),type:item.eventType}),{TTL:86400,urgency:'high'});sent++}catch(error){const code=Number((error as {statusCode?:number}).statusCode||0);status=code===404||code===410?'expired':'failed';errorCode=code?String(code):'WEB_PUSH_SEND_FAILED';failed++}const marked=await db.schema('platform').rpc('notification_gateway',{p_operation:'mark',p_args:{deliveryId:item.deliveryId,leaseToken:item.leaseToken,status,errorCode}});if(marked.error)console.error(JSON.stringify({code:'PLATFORM_NOTIFICATION_MARK_FAILED',deliveryId:item.deliveryId}))}
- const whatsapp=await sendGupshup(db);
- return json(200,{ok:true,data:{notificationEventId:queued?.data?.notificationEventId||null,staged:staged.data||null,sent,failed,gupshup:whatsapp}});
+ const whatsapp=await sendGupshup(db),customerService=await sendGupshupCustomerService(db);
+ return json(200,{ok:true,data:{notificationEventId:queued?.data?.notificationEventId||null,staged:staged.data||null,sent,failed,gupshup:whatsapp,customerService}});
  }catch(error){const raw=String((error as {message?:unknown})?.message||error||'');const code=/^[A-Z][A-Z0-9_]{2,95}$/.test(raw)?raw:'PLATFORM_NOTIFICATION_FAILED';console.error(JSON.stringify({code,timestamp:new Date().toISOString()}));return json(code==='PLATFORM_NOTIFICATION_BACKEND_REQUIRED'?403:code.startsWith('MISSING_')?503:422,{ok:false,error:{code}})}});

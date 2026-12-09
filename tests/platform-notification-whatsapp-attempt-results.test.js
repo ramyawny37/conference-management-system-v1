@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const source = fs.readFileSync('supabase/functions/platform-notifications/index.ts','utf8');
 // Execute the actual adapter body; erase only its four TypeScript annotations.
-const adapter = source.slice(source.indexOf('async function sendGupshup(db:'), source.indexOf('Deno.serve('))
+const adapter = source.slice(source.indexOf('async function sendGupshup(db:'), source.indexOf('async function sendGupshupCustomerService(db:'))
   .replace('db:any','db').replace(':{httpStatus?:number;description?:string}','')
   .replace('out:any','out').replace(' as {message?:unknown}','');
 async function run(response, throws = false) {

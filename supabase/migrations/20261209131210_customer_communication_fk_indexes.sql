@@ -1,0 +1,6 @@
+begin;
+create index customer_conversations_person_idx on platform.customer_conversations(linked_person_id) where linked_person_id is not null;
+create index customer_conversations_booking_idx on platform.customer_conversations(booking_id) where booking_id is not null;
+create index customer_conversation_reads_user_idx on platform.customer_conversation_reads(user_id);
+create index customer_provider_observations_message_idx on platform.customer_communication_provider_observations(message_id);
+commit;

@@ -129,8 +129,8 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(incrementalPackage.establishedProductionHistoryVerification.every(entry=>entry.executable===false),true);
   assert.equal(Array.isArray(incremental.edgeRelease),true);
   assert.deepEqual(incremental.edgeRelease.map(edge=>[edge.slug,edge.currentProductionVersion,edge.approvedDevelopmentVersion,edge.promotionRequired]),[
-    ['platform-device-operation',31,77,false],
-    ['platform-notifications',19,52,false]
+    ['platform-device-operation',31,78,false],
+    ['platform-notifications',19,53,false]
   ]);
   for(const entry of manifest.packageModel.establishedProductionHistory){assert.equal(entry.executable,false);assert.equal(manifest.entries.some(controlled=>controlled.version===entry.version),false);}
 });

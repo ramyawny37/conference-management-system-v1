@@ -637,20 +637,20 @@
         {
           "slug": "platform-device-operation",
           "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-          "sourceSha256": "22463ae36214340cd7970a5a408dd4b478beb78b57e72771a1022808047bddd2",
+        "sourceSha256": "59fa0ddb487534bf79544cf0e635c1458af604202c2bcdbe31c6ffb846ac3d27",
           "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
           "currentProductionVersion": 31,
-          "approvedDevelopmentVersion": 77,
+        "approvedDevelopmentVersion": 78,
           "verifyJwt": true,
           "promotionRequired": false
         },
         {
           "slug": "platform-notifications",
           "sourceFile": "supabase/functions/platform-notifications/index.ts",
-          "sourceSha256": "35c3e53507dd628295cca4ac59ab4596a2bbc7301d0dadeff7c507af6c67bdbf",
+        "sourceSha256": "99fa0aa9930cb441c77a03337c5e5ca21174ef5d501585dcca9e3f21f3247bfc",
           "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
           "currentProductionVersion": 19,
-          "approvedDevelopmentVersion": 52,
+        "approvedDevelopmentVersion": 53,
           "verifyJwt": false,
           "promotionRequired": false
         }
