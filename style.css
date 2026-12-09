@@ -1625,3 +1625,14 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.canonical-room-child[data-canonical-stay]{display:flex;flex-direction:column;align-items:stretch;grid-template-areas:none}
 #roomModal.canonical-room-readonly .canonical-room-child>.canonical-room-person-head{order:1}
 #roomModal.canonical-room-readonly .canonical-room-child>.canonical-room-stay-details{order:2;grid-area:auto}
+/* Compact popover picker (key holder / move target) */
+#searchableSelectModal.is-popover{background:transparent;align-items:flex-start;justify-content:flex-start}
+#searchableSelectModal.is-popover>div{position:fixed;width:300px;max-width:calc(100vw - 16px);min-width:0;border-radius:16px;box-shadow:0 12px 32px #13233b38;border:1px solid #dbe5f3;font-size:12px}
+#searchableSelectModal.is-popover .mhead{min-height:36px;padding:6px 12px;background:#fff;color:#0f3f86;border-bottom:1px solid #e6edf3}
+#searchableSelectModal.is-popover .mhead>span:first-child{font-size:13px;font-weight:800}
+#searchableSelectModal.is-popover .mhead>span:last-child{width:26px;height:26px;background:#eef3fb;color:#0f3f86}
+#searchableSelectModal.is-popover .mbody{padding:8px}
+#searchableSelectModal.is-popover input{min-height:34px;font-size:12px;padding:4px 10px}
+#searchableSelectModal.is-popover #searchableSelectList{max-height:220px!important}
+#searchableSelectModal.is-popover #searchableSelectList>*{min-height:32px;padding:5px 10px;font-size:12px;border-radius:10px}
+#searchableSelectModal.is-popover .row{display:none}

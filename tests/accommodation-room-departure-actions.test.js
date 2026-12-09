@@ -55,7 +55,8 @@ test('departed guests are counted from stay phase and the card quick actions are
   assert.match(script,/filter==='departed'&&!getCanonicalAccommodationDepartedOnDay/);
   assert.match(script,/function addCanonicalAccommodationRoomExtraBed\(/);
   assert.match(script,/extraBedCapacity:Number\(room\.extraBedCapacity\|\|0\)\+1/);
-  assert.match(script,/stageCanonicalAccommodationRoomRemoval\(id,false\)/);
+  assert.match(script,/function clearCanonicalAccommodationRoom\(/);
+  assert.match(script,/function moveCanonicalAccommodationWholeRoom\(/);
   const save=script.slice(script.indexOf('function saveCanonicalAccommodationRoomData('),script.indexOf('\nfunction renderCanonicalAccommodation('));
   assert.doesNotMatch(save,/guardianLeave/,'child leave days are synchronized centrally by the database, never sent from the client');
 });
