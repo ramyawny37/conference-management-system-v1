@@ -1563,3 +1563,10 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .canonical-room-stay-details{margin-top:2px}
 #roomModal.canonical-room-readonly .canonical-room-stay-details[open]{margin-top:8px;padding-top:8px;border-top:1px solid #e6edf3}
 #roomModal.canonical-room-readonly .canonical-room-family-draft-actions .person-meta{display:none}
+/* Room settings panel lives in the side column */
+#roomModal.canonical-room-readonly .room-settings-panel{grid-column:2;grid-row:3}
+#roomModal.canonical-room-readonly .room-stay-history-section{grid-row:4}
+#roomModal.canonical-room-readonly .room-guests-section{grid-row:1/span 5}
+#roomModal.canonical-room-readonly .room-settings-panel[open] .room-information-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+#roomModal.canonical-room-readonly .room-settings-summary{grid-template-columns:28px minmax(0,1fr);min-height:44px}
+#roomModal.canonical-room-readonly .room-settings-summary small{display:none}

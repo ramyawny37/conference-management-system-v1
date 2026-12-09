@@ -2619,6 +2619,7 @@ function canonicalAccommodationRoomCandidateFilterState(query){
 }
 function refreshCanonicalAccommodationRoomCandidateLists(){
   if(!canonicalAccommodationRoomEditorDraft)return false;
+  if(ge('roomAddPanel')){canonicalAccommodationRoomAddState.expanded=false;renderCanonicalAccommodationRoomAddPanel();}
   document.querySelectorAll('#roomModal .canonical-room-slot-candidates.is-open').forEach(function(list){var input=list.parentElement&&list.parentElement.querySelector('input[type="search"]');if(!input)return;var replacement=input.id.match(/^canonicalRoomReplacementSearch_(.+)$/),slot=input.id.match(/^canonicalRoomSlotSearch_(.+)$/);if(replacement)renderCanonicalAccommodationReplacementCandidates(replacement[1]);else if(slot)renderCanonicalAccommodationRoomSlotCandidates(slot[1]);});
   return true;
 }
@@ -3372,8 +3373,10 @@ function renderCanonicalAccommodationRoomAddPanel(){
   var filters=[['unhoused','غير مسكّنين'],['all','الكل'],['male','ذكور'],['female','إناث'],['children','أطفال'],['church','نفس الكنيسة']];
   var query=normalizePersonKey(state.query||'');
   var base=pool.all;
+  var advanced=canonicalAccommodationRoomCandidateFilterState('');
   var list=base.filter(function(item){
     if(!canonicalAccommodationRoomAddMatches(item,state.filter,pool))return false;
+    if(!canonicalAccommodationParticipationMatchesFilters(item,advanced,draft.participations))return false;
     if(!query)return true;
     var person=item.person||{};
     return normalizePersonKey([person.fullName,person.phone,person.church].join(' ')).indexOf(query)>=0;
