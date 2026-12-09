@@ -1,6 +1,6 @@
 -- Read-only exact structural parity gate for a clean, disposable Supabase-compatible target.
 -- Structural fingerprints captured from current Development after canonical family-root participation projection, family-wide request tracking, payment-to-family-root recipient projection, booking/payment/accommodation follow-up requestReference, Gupshup 4003 reviewed manual-retry policy, and the 130472 manual-only retry eligibility change. Family Root remains separate from guardian semantics. Reviewed functions include platform_private.render_current_communication_draft, public.public_registration_gateway, reservations.public_registration_recover_family, and platform_private.communication_delivery_retry_eligible; 130472 is eligible only for explicit manual retry. Function count is 368 and the digest below was recomputed directly from Development after canonical notification resource-read, bounded unread registration-list aggregation, and the canonical family projection trigger actor correction; no data is read or copied.
--- Current fingerprint also includes the provider-neutral customer conversation tables and billing gateway definitions.
+-- Current fingerprint also includes the provider-neutral customer conversation tables, conversation-event associations, scoped inbox functions, and billing gateway definitions.
 -- Fingerprints are derived from Development and must move with the matching guard assertions.
 -- Customer conversation snapshot support changes function digest without changing function count.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
@@ -37,9 +37,9 @@ BEGIN
     UNION ALL SELECT 'policies',count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) FROM policies
   ), expected(kind,objects,digest) AS (
     VALUES
-    ('relations',108::bigint,'2e67fa2c16fff14e582a6c412eba1aab'),
-    ('columns',1384::bigint,'a213aad7ed9582603a20c087c317f5bb'),
-    ('functions',368::bigint,'e20d3b6defc353adead168bb0ccd0261'),
+    ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
+    ('columns',1391::bigint,'c38959fb28b725e1859f289e7720ca31'),
+    ('functions',368::bigint,'b534eedfe73aa5192622135b62986da6'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
