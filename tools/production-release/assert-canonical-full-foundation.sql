@@ -1,4 +1,4 @@
--- FAIL-CLOSED, read-only verification. Run with psql -v ON_ERROR_STOP=1.
+-- FAIL-CLOSED, read-only verification. Run with psql -v ON_ERROR_STOP=1.\n-- Platform table-count guard is synchronized with the communication foundation contract test.
 -- Only after a clean bootstrap in a disposable Supabase-compatible database.
 -- Expected counts are current Development foundation counts; platform=29 includes the canonical communication review, customer conversation, and conversation-event association tables. Structural fingerprints remain authoritative and are updated with the same Development schema change.
 DO $foundation_acceptance$
