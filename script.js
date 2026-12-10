@@ -2722,12 +2722,12 @@ function syncCanonicalAccommodationReplacementFields(){
   return replacing;
 }
 function formatCanonicalAccommodationAssignmentFailure(error){
-  var code=String(error&&error.code||'');
+  var code=String(error&&(error.applicationCode||error.diagnostic&&error.diagnostic.applicationCode)||error&&error.code||'');
   if(code==='PLATFORM_OPERATION_NOT_ALLOWED'||/PLATFORM_OPERATION_NOT_ALLOWED/.test(String(error&&error.message||'')))return 'هذا التعديل على هيكل الغرفة (إغلاق الغرفة أو تعديل بياناتها) غير متاح من قاعدة البيانات حاليًا. السرير الإضافي والتسكين غير متأثرين.';
+  if(/CLOSURE_CONFLICT/.test(code)||/CLOSURE_CONFLICT/.test(String(error&&error.message||'')))return 'لا يمكن إغلاق الغرفة لأن بها إقامات نشطة حالية أو قادمة. احذفها أو انقلها أولًا ثم أغلق الغرفة.';
   if(code==='23P01'||/OVERLAP|EXCLUSION|CONFLICT/.test(code))return 'تغيرت بيانات التسكين على جهاز آخر أو توجد إقامة متداخلة. أعد اختيار الفترة والشخص.';
   if(code==='FAMILY_CHILD_GUARDIAN_MISMATCH'||/FAMILY_CHILD_GUARDIAN_MISMATCH/.test(String(error&&error.message||'')))return 'الطفل مرتبط بولي أمر مختلف. اختر ولي الأمر المرتبط به من المشاركين، ولا يمكن تغيير العلاقة من التسكين.';
   if(/SHARED_CHILD_GUARDIAN/.test(code)||/SHARED_CHILD_GUARDIAN/.test(String(error&&error.message||'')))return 'إقامة الطفل مع المرافق تتطلب ربطه بمرافق نشط ومسكن في الغرفة نفسها طوال الفترة.';
-  if(/CLOSURE_CONFLICT/.test(code)||/CLOSURE_CONFLICT/.test(String(error&&error.message||'')))return 'لا يمكن إغلاق الغرفة وبها نزلاء إقامتهم مستمرة. سجّل مغادرتهم أو انقلهم أولًا ثم أغلق الغرفة.';
   if(/CAPACITY|FULL/.test(code))return 'لا توجد سعة متاحة لهذه الفترة.';
   return 'تعذر حفظ بيانات التسكين.';
 }
@@ -3464,7 +3464,7 @@ function setCanonicalAccommodationRoomClosed(roomId,closed){
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room||room.isClosed===closed)return false;
   if(closed){
-    var closeDay=getConferenceOperationalDay(current),blocking=(room.occupancies||[]).filter(function(item){return (Number(item.arrivalDay)>=closeDay||item.leaveDay==null||Number(item.leaveDay)>closeDay);});
+    var closeDay=getConferenceOperationalDay(current),blocking=(room.occupancies||[]).filter(function(item){return (!item.participationStatus||item.participationStatus==='active')&&(Number(item.arrivalDay)>=closeDay||item.leaveDay==null||Number(item.leaveDay)>closeDay);});
     if(blocking.length){showToast('لا يمكن إغلاق الغرفة وبها '+blocking.length+' نزيل إقامتهم مستمرة. سجّل مغادرتهم أو انقلهم أولًا.','#E74C3C');return false;}
   }
   if(!confirm(closed?'إغلاق الغرفة؟':'فتح الغرفة؟'))return false;

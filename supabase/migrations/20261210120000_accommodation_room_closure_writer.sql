@@ -9,7 +9,7 @@ begin
   if p_is_closed and (p_closed_day is null or p_closed_day<1) then raise exception 'ACCOMMODATION_CLOSURE_INVALID' using errcode='22023'; end if;
   if not p_is_closed and p_closed_day is not null then raise exception 'ACCOMMODATION_CLOSURE_INVALID' using errcode='22023'; end if;
   if not platform_private.conference_room_is_assigned(p_conference,p_room) then raise exception 'ACCOMMODATION_ROOM_NOT_FOUND' using errcode='P0002'; end if;
-  if p_is_closed and exists(select 1 from public.conference_accommodation_occupancies o where o.room_id=p_room and (o.arrival_day>=p_closed_day or o.leave_day is null or o.leave_day>p_closed_day)) then
+  if p_is_closed and exists(select 1 from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id where o.room_id=p_room and p.status='active' and (o.arrival_day>=p_closed_day or o.leave_day is null or o.leave_day>p_closed_day)) then
     raise exception 'ACCOMMODATION_CLOSURE_CONFLICT' using errcode='55000';
   end if;
   update public.conference_accommodation_rooms set is_closed=p_is_closed,closed_day=p_closed_day,revision=revision+1,updated_at=statement_timestamp(),updated_by=p_actor where id=p_room;
