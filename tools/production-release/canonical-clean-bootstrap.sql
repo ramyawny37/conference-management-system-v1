@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict mD0yH8jwyUhTDibzHEgYMKBxWAOhWkzJDyNc28rjgo6EF5L0eku6YRhHCBblnc2
+\restrict ngUit993VhMrpLJ05Ej7SKf8jsqQIiZNI6oon6yEHHN2mY09hae6FXu17sjuCyn
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2467,6 +2467,18 @@ $$;
 
 
 --
+-- Name: conference_room_closed_day("uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."conference_room_closed_day"("p_conference" "uuid", "p_room" "uuid") RETURNS integer
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select (select ra.closed_day from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.room_id=p_room)
+$$;
+
+
+--
 -- Name: conference_room_has_capacity("uuid", "uuid", "text", integer, integer, "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2506,6 +2518,18 @@ CREATE FUNCTION "platform_private"."conference_room_is_assigned"("p_conference" 
     SET "search_path" TO ''
     AS $$
  select exists(select 1 from public.conference_room_assignments a where a.conference_id=p_conference and a.room_id=p_room)
+$$;
+
+
+--
+-- Name: conference_room_is_closed("uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."conference_room_is_closed"("p_conference" "uuid", "p_room" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select coalesce((select ra.is_closed from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.room_id=p_room),false)
 $$;
 
 
@@ -3414,6 +3438,42 @@ $_$;
 
 
 --
+-- Name: module_level_authorizes("uuid", "text", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."module_level_authorizes"("p_user_id" "uuid", "p_module_key" "text", "p_permission_key" "text") RETURNS "uuid"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+ select g.id
+ from platform.permission_grants g join platform.permissions mp on mp.id=g.permission_id
+ where g.user_id=p_user_id and g.scope_type='module' and g.resource_type is null and g.resource_id is null
+  and g.revoked_at is null and mp.status='active' and mp.domain=p_module_key
+  and p_permission_key like p_module_key||'.%'
+  and (
+   (mp.code=p_module_key||'.module.manage' and p_permission_key=p_module_key||'.module.access')
+   or (mp.code=p_module_key||'.module.read' and (p_permission_key=p_module_key||'.module.access' or right(p_permission_key,5)='.view'))
+   or (mp.code=p_module_key||'.module.operate' and not platform_private.module_operate_excludes(p_permission_key))
+  )
+ order by (mp.code=p_module_key||'.module.operate') desc,(mp.code=p_module_key||'.module.read') desc
+ limit 1;
+$$;
+
+
+--
+-- Name: module_operate_excludes("text"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."module_operate_excludes"("p_permission_key" "text") RETURNS boolean
+    LANGUAGE "sql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+ select p_permission_key like '%.module.manage'
+  or p_permission_key in('conference.members.manage','conference.lifecycle.delete','conference.lifecycle.archive','conference.data.restore');
+$$;
+
+
+--
 -- Name: normalize_communication_phone_destination("text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -4234,7 +4294,21 @@ CREATE FUNCTION "platform_private"."require_conference_house_directory_context"(
 declare context jsonb; actor uuid;
 begin
  if p_permission not in('conference.houses.view','conference.houses.manage') then raise exception 'HOUSE_DIRECTORY_ARGUMENT_INVALID' using errcode='22023'; end if;
- context:=public.require_effective_module_permission(p_device,'conference',p_permission,null,null);
+ if p_permission='conference.houses.view' then
+  begin
+   context:=public.require_effective_module_permission(p_device,'conference',p_permission,null,null);
+  exception when sqlstate '42501' then
+   actor:=public.require_current_approved_device(p_device);
+   if not exists(
+     select 1 from platform.permission_grants g join platform.permissions pr on pr.id=g.permission_id
+     where g.user_id=actor and g.revoked_at is null and pr.code='conference.accommodation.view' and pr.status='active')
+    and platform_private.module_level_authorizes(actor,'conference','conference.accommodation.view') is null
+   then raise; end if;
+   context:=jsonb_build_object('actorUserId',actor,'actorDeviceId',p_device,'moduleKey','conference','permissionKey',p_permission,'resourceType',null,'resourceId',null,'authoritySource','accommodation_view','grantId',null,'roleCode',null);
+  end;
+ else
+  context:=public.require_effective_module_permission(p_device,'conference',p_permission,null,null);
+ end if;
  actor:=(context->>'actorUserId')::uuid;
  if platform_private.validated_phase1c_device_authorization(actor,p_device) is null then raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501'; end if;
  return context;
@@ -5100,6 +5174,26 @@ end $$;
 
 
 --
+-- Name: set_accommodation_room_closure("uuid", "uuid", boolean, integer, "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."set_accommodation_room_closure"("p_conference" "uuid", "p_room" "uuid", "p_is_closed" boolean, "p_closed_day" integer, "p_actor" "uuid") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if p_is_closed is null then raise exception 'ACCOMMODATION_CLOSURE_INVALID' using errcode='22023'; end if;
+  if p_is_closed and (p_closed_day is null or p_closed_day<1) then raise exception 'ACCOMMODATION_CLOSURE_INVALID' using errcode='22023'; end if;
+  if not p_is_closed and p_closed_day is not null then raise exception 'ACCOMMODATION_CLOSURE_INVALID' using errcode='22023'; end if;
+  if not platform_private.conference_room_is_assigned(p_conference,p_room) then raise exception 'ACCOMMODATION_ROOM_NOT_FOUND' using errcode='P0002'; end if;
+  if p_is_closed and exists(select 1 from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id where o.conference_id=p_conference and o.room_id=p_room and p.status='active' and (o.arrival_day>=p_closed_day or o.leave_day is null or o.leave_day>p_closed_day)) then
+    raise exception 'ACCOMMODATION_CLOSURE_CONFLICT' using errcode='55000';
+  end if;
+  update public.conference_room_assignments set is_closed=p_is_closed,closed_day=p_closed_day,revision=revision+1,updated_at=statement_timestamp(),updated_by=p_actor where conference_id=p_conference and room_id=p_room;
+end $$;
+
+
+--
 -- Name: set_conference_automatic_extra_bed_source(); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -5652,12 +5746,12 @@ CREATE FUNCTION "platform_private"."user_has_module_permission_for"("p_user_id" 
   platform_private.is_canonical_platform_owner(p_user_id)
   or exists(
    select 1 from platform.permission_grants g join platform.permissions p on p.id=g.permission_id
-   where g.user_id=p_user_id and g.revoked_at is null and p.status='active'
-    and p.code in(p_permission_key,case when p_permission_key=split_part(p_permission_key,'.',1)||'.module.access' then split_part(p_permission_key,'.',1)||'.module.manage' else p_permission_key end)
+   where g.user_id=p_user_id and g.revoked_at is null and p.status='active' and p.code=p_permission_key
     and ((p_resource_type is null and g.scope_type='module')
       or (g.scope_type='module' and p.allowed_scope_mode in('module','both'))
       or (g.scope_type='resource' and g.resource_type=p_resource_type and g.resource_id=p_resource_id))
   )
+  or platform_private.module_level_authorizes(p_user_id,split_part(p_permission_key,'.',1),p_permission_key) is not null
   or exists(
    select 1 from platform.user_roles a
    join platform.roles r on r.id=a.role_id
@@ -5665,8 +5759,7 @@ CREATE FUNCTION "platform_private"."user_has_module_permission_for"("p_user_id" 
    join platform.permissions p on p.id=rp.permission_id
    where a.user_id=p_user_id and a.revoked_at is null
     and (a.expires_at is null or a.expires_at>statement_timestamp())
-    and p.status='active'
-    and p.code in(p_permission_key,case when p_permission_key=split_part(p_permission_key,'.',1)||'.module.access' then split_part(p_permission_key,'.',1)||'.module.manage' else p_permission_key end)
+    and p.status='active' and p.code=p_permission_key
     and ((a.scope_type='platform' and a.scope_id is null and p_resource_type is null)
       or (a.scope_type='conference' and p_resource_type='conference' and a.scope_id::text=p_resource_id))
   )
@@ -6028,7 +6121,7 @@ begin
  if not found or participation.status<>'active' then raise exception 'ACTIVE_CONFERENCE_PARTICIPATION_REQUIRED' using errcode='42501';end if;
  select * into room from public.conference_accommodation_rooms where id=p_room and platform_private.conference_room_is_assigned(p_conference,id) for update;
  if not found then raise exception 'ACCOMMODATION_ROOM_NOT_FOUND' using errcode='P0002';end if;
- if room.is_closed and (room.closed_day is null or p_arrival>=room.closed_day or coalesce(p_leave,days+1)>room.closed_day) then raise exception 'ACCOMMODATION_ROOM_UNAVAILABLE' using errcode='55000';end if;
+ if platform_private.conference_room_is_closed(p_conference,room.id) and (platform_private.conference_room_closed_day(p_conference,room.id) is null or p_arrival>=platform_private.conference_room_closed_day(p_conference,room.id) or coalesce(p_leave,days+1)>platform_private.conference_room_closed_day(p_conference,room.id)) then raise exception 'ACCOMMODATION_ROOM_UNAVAILABLE' using errcode='55000';end if;
  if not (p_bed='extra' and p_extra_type='child' and participation.guardian_participation_id is not null) and not platform_private.conference_room_has_capacity(p_conference,p_room,p_bed,p_arrival,p_leave,null) then raise exception 'ACCOMMODATION_ROOM_CAPACITY_EXCEEDED' using errcode='55000';end if;
  insert into public.conference_accommodation_occupancies(conference_id,room_id,participation_id,arrival_day,leave_day,bed_type,extra_bed_person_type,created_by,updated_by)
  values(p_conference,p_room,p_participation,p_arrival,p_leave,p_bed,p_extra_type,actor,actor) returning * into row;
@@ -7273,7 +7366,7 @@ CREATE FUNCTION "public"."get_conference_accommodation"("p_device" "uuid", "p_co
 declare context jsonb;result jsonb;
 begin
  context:=platform_private.require_conference_accommodation_context(p_device,p_conference,'conference.accommodation.view',false);
- select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',r.is_closed,'closedDay',r.closed_day,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
+ select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',ra.is_closed,'closedDay',ra.closed_day,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
  return jsonb_build_object('conferenceId',p_conference,'houses',result,'pricing',platform_private.conference_accommodation_pricing_projection(p_conference));
 end $$;
 
@@ -8539,7 +8632,7 @@ begin
  allowed:=platform_private.is_canonical_platform_owner(a) or platform_private.user_has_module_permission_for(a,p_module_key||'.module.manage',null,null);
  if not allowed and p_module_key='conference' then allowed:=exists(select 1 from public.conferences c where c.deleted_at is null and platform_private.user_has_module_permission_for(a,'conference.members.manage','conference',c.id::text)); end if;
  if not allowed then raise exception 'MODULE_PERMISSION_REQUIRED' using errcode='42501'; end if;
- return coalesce((select jsonb_agg(jsonb_build_object('permissionKey',p.code,'displayName',p.code,'description',p.description,'allowedScopeMode',p.allowed_scope_mode,'allowedResourceType',p.allowed_resource_type,'sensitiveMutation',p.sensitive_mutation,'catalogVersion',1) order by p.code) from platform.permissions p where p.domain=p_module_key and p.status='active' and p.code not in(p_module_key||'.module.access',p_module_key||'.module.manage')),'[]'::jsonb);
+ return coalesce((select jsonb_agg(jsonb_build_object('permissionKey',p.code,'displayName',p.code,'description',p.description,'allowedScopeMode',p.allowed_scope_mode,'allowedResourceType',p.allowed_resource_type,'sensitiveMutation',p.sensitive_mutation,'catalogVersion',1) order by p.code) from platform.permissions p where p.domain=p_module_key and p.status='active' and p.code not like p_module_key||'.module.%'),'[]'::jsonb);
 end $$;
 
 
@@ -8752,7 +8845,7 @@ begin
  if current.revision<>p_expected then raise exception 'ACCOMMODATION_REVISION_CONFLICT' using errcode='40001';end if;
  select * into destination from public.conference_accommodation_rooms where id=p_room and platform_private.conference_room_is_assigned(p_conference,id);
  if not found then raise exception 'ACCOMMODATION_ROOM_NOT_FOUND' using errcode='P0002';end if;
- if destination.is_closed and (destination.closed_day is null or p_arrival>=destination.closed_day or coalesce(p_leave,days+1)>destination.closed_day) then raise exception 'ACCOMMODATION_ROOM_UNAVAILABLE' using errcode='55000';end if;
+ if platform_private.conference_room_is_closed(p_conference,destination.id) and (platform_private.conference_room_closed_day(p_conference,destination.id) is null or p_arrival>=platform_private.conference_room_closed_day(p_conference,destination.id) or coalesce(p_leave,days+1)>platform_private.conference_room_closed_day(p_conference,destination.id)) then raise exception 'ACCOMMODATION_ROOM_UNAVAILABLE' using errcode='55000';end if;
  select start_date into conference_start from public.conferences where id=p_conference;
  effective_day:=greatest(1,least(days+1,(current_date-conference_start+1)::integer));
  if p_arrival<effective_day and current.arrival_day<effective_day then raise exception 'ACCOMMODATION_HISTORICAL_TRANSFER_DAY_IMMUTABLE' using errcode='55000';end if;
@@ -9673,7 +9766,7 @@ begin
  if p_effective_day<old_stay.arrival_day or p_effective_day>=coalesce(old_stay.leave_day,days+1) then
    raise exception 'ACCOMMODATION_REPLACEMENT_DAY_OUTSIDE_STAY' using errcode='22023';
  end if;
- if room.is_closed and (room.closed_day is null or p_effective_day>=room.closed_day) then
+ if platform_private.conference_room_is_closed(p_conference,room.id) and (platform_private.conference_room_closed_day(p_conference,room.id) is null or p_effective_day>=platform_private.conference_room_closed_day(p_conference,room.id)) then
    raise exception 'ACCOMMODATION_ROOM_UNAVAILABLE' using errcode='55000';
  end if;
  if exists(select 1 from public.conference_accommodation_occupancies o
@@ -9831,9 +9924,10 @@ begin
  if v_requested_scope='resource' and (v_permission.allowed_scope_mode not in('resource','both') or v_permission.allowed_resource_type<>p_resource_type or p_resource_id is null or length(p_resource_id) not between 1 and 255 or p_resource_id<>btrim(p_resource_id)) then raise exception 'MODULE_PERMISSION_RESOURCE_TYPE_INVALID' using errcode='42501'; end if;
  if platform_private.is_canonical_platform_owner(v_actor) then return jsonb_build_object('actorUserId',v_actor,'actorDeviceId',p_actor_device_id,'moduleKey',p_module_key,'permissionKey',p_permission_key,'resourceType',p_resource_type,'resourceId',p_resource_id,'authoritySource','platform_owner','grantId',null,'roleCode','platform_owner'); end if;
  if v_requested_scope='resource' then select g.* into v_grant from platform.permission_grants g where g.user_id=v_actor and g.permission_id=v_permission.id and g.scope_type='resource' and g.resource_type=p_resource_type and g.resource_id=p_resource_id and g.revoked_at is null limit 1; end if;
- if v_grant.id is null and v_permission.allowed_scope_mode in('module','both') then select g.* into v_grant from platform.permission_grants g where g.user_id=v_actor and g.permission_id in(v_permission.id,case when p_permission_key=p_module_key||'.module.access' then (select id from platform.permissions where code=p_module_key||'.module.manage' and status='active') else v_permission.id end) and g.scope_type='module' and g.resource_type is null and g.resource_id is null and g.revoked_at is null limit 1; end if;
+ if v_grant.id is null and v_permission.allowed_scope_mode in('module','both') then select g.* into v_grant from platform.permission_grants g where g.user_id=v_actor and g.permission_id=v_permission.id and g.scope_type='module' and g.resource_type is null and g.resource_id is null and g.revoked_at is null limit 1; end if;
+ if v_grant.id is null then select g.* into v_grant from platform.permission_grants g where g.id=platform_private.module_level_authorizes(v_actor,p_module_key,p_permission_key); end if;
  if v_grant.id is not null then return jsonb_build_object('actorUserId',v_actor,'actorDeviceId',p_actor_device_id,'moduleKey',p_module_key,'permissionKey',p_permission_key,'resourceType',p_resource_type,'resourceId',p_resource_id,'authoritySource',case when v_grant.scope_type='module' then 'module_grant' else 'resource_grant' end,'grantId',v_grant.id,'roleCode',null); end if;
- select a.* into v_assignment from platform.user_roles a join platform.roles r on r.id=a.role_id join platform.role_permissions rp on rp.role_id=r.id join platform.permissions p on p.id=rp.permission_id where a.user_id=v_actor and a.revoked_at is null and (a.expires_at is null or a.expires_at>statement_timestamp()) and p.status='active' and p.code in(p_permission_key,case when p_permission_key=p_module_key||'.module.access' then p_module_key||'.module.manage' else p_permission_key end) and ((v_requested_scope='resource' and a.scope_type=p_resource_type and a.scope_id::text=p_resource_id) or (v_requested_scope='module' and a.scope_type='platform' and a.scope_id is null)) order by a.granted_at limit 1;
+ select a.* into v_assignment from platform.user_roles a join platform.roles r on r.id=a.role_id join platform.role_permissions rp on rp.role_id=r.id join platform.permissions p on p.id=rp.permission_id where a.user_id=v_actor and a.revoked_at is null and (a.expires_at is null or a.expires_at>statement_timestamp()) and p.status='active' and p.code=p_permission_key and ((v_requested_scope='resource' and a.scope_type=p_resource_type and a.scope_id::text=p_resource_id) or (v_requested_scope='module' and a.scope_type='platform' and a.scope_id is null)) order by a.granted_at limit 1;
  if v_assignment.id is null then raise exception 'MODULE_PERMISSION_REQUIRED' using errcode='42501'; end if;
  select code into v_role_code from platform.roles where id=v_assignment.role_id;
  return jsonb_build_object('actorUserId',v_actor,'actorDeviceId',p_actor_device_id,'moduleKey',p_module_key,'permissionKey',p_permission_key,'resourceType',p_resource_type,'resourceId',p_resource_id,'authoritySource','role','grantId',v_assignment.id,'roleCode',v_role_code);
@@ -10031,7 +10125,11 @@ begin
     if extra_capacity>room_assignment.extra_bed_capacity then
       update public.conference_room_assignments set extra_bed_capacity=extra_capacity,revision=revision+1,updated_at=statement_timestamp(),updated_by=actor where id=room_assignment.id;
     end if;
-    if (p_structure->>'baseCapacity')::integer>=room.base_capacity and (room.room_number is distinct from p_structure->>'roomNumber' or room.base_capacity is distinct from (p_structure->>'baseCapacity')::integer or coalesce(room.notes,'') is distinct from coalesce(p_structure->>'notes','') or room.is_closed is distinct from (p_structure->>'isClosed')::boolean or room.closed_day is distinct from (p_structure->>'closedDay')::integer or room.position is distinct from (p_structure->>'position')::integer) then
+    if room_assignment.is_closed is distinct from (p_structure->>'isClosed')::boolean or room_assignment.closed_day is distinct from (p_structure->>'closedDay')::integer then
+      perform platform_private.set_accommodation_room_closure(p_conference,p_room,(p_structure->>'isClosed')::boolean,(p_structure->>'closedDay')::integer,actor);
+      select * into room_assignment from public.conference_room_assignments where id=room_assignment.id;
+    end if;
+    if (p_structure->>'baseCapacity')::integer>=room.base_capacity and (room.room_number is distinct from p_structure->>'roomNumber' or room.base_capacity is distinct from (p_structure->>'baseCapacity')::integer or coalesce(room.notes,'') is distinct from coalesce(p_structure->>'notes','') or room.position is distinct from (p_structure->>'position')::integer) then
       structure_result:=public.mutate_conference_accommodation_structure(p_device,'update_room',jsonb_build_object('p_conference_id',p_conference,'p_room_id',p_room,'p_expected_revision',p_expected_revision,'p_room_number',p_structure->>'roomNumber','p_base_capacity',p_structure->'baseCapacity','p_extra_bed_capacity',room.extra_bed_capacity,'p_notes',p_structure->'notes','p_is_closed',p_structure->'isClosed','p_closed_day',p_structure->'closedDay','p_position',p_structure->'position'));
     end if;
   end if;
@@ -15178,6 +15276,9 @@ CREATE TABLE "public"."conference_room_assignments" (
     "key_delivered_at" timestamp with time zone,
     "key_delivered_by" "uuid",
     "extra_bed_capacity" integer DEFAULT 0 NOT NULL,
+    "is_closed" boolean DEFAULT false NOT NULL,
+    "closed_day" integer,
+    CONSTRAINT "conference_room_assignments_closure_check" CHECK ((("is_closed" AND ("closed_day" IS NOT NULL) AND ("closed_day" >= 1)) OR ((NOT "is_closed") AND ("closed_day" IS NULL)))),
     CONSTRAINT "conference_room_assignments_extra_bed_capacity_check" CHECK (("extra_bed_capacity" >= 0)),
     CONSTRAINT "conference_room_assignments_revision_check" CHECK (("revision" >= 1)),
     CONSTRAINT "conference_room_key_delivery_complete_check" CHECK (((("key_holder_occupancy_id" IS NULL) AND ("key_delivered_at" IS NULL) AND ("key_delivered_by" IS NULL)) OR (("key_holder_occupancy_id" IS NOT NULL) AND ("key_delivered_at" IS NOT NULL) AND ("key_delivered_by" IS NOT NULL))))
@@ -23201,6 +23302,13 @@ REVOKE ALL ON FUNCTION "platform_private"."conference_operational_day"("p_confer
 
 
 --
+-- Name: FUNCTION "conference_room_closed_day"("p_conference" "uuid", "p_room" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."conference_room_closed_day"("p_conference" "uuid", "p_room" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "conference_room_has_capacity"("p_conference" "uuid", "p_room" "uuid", "p_bed" "text", "p_arrival" integer, "p_leave" integer, "p_exclude_occupancy" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -23212,6 +23320,13 @@ REVOKE ALL ON FUNCTION "platform_private"."conference_room_has_capacity"("p_conf
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."conference_room_is_assigned"("p_conference" "uuid", "p_room" "uuid") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "conference_room_is_closed"("p_conference" "uuid", "p_room" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."conference_room_is_closed"("p_conference" "uuid", "p_room" "uuid") FROM PUBLIC;
 
 
 --
@@ -23460,6 +23575,20 @@ REVOKE ALL ON FUNCTION "platform_private"."mark_my_notification_read"("p_actor_d
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."mark_my_notification_resource_read"("p_actor_device_id" "uuid", "p_module_key" "text", "p_resource_type" "text", "p_resource_id" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "module_level_authorizes"("p_user_id" "uuid", "p_module_key" "text", "p_permission_key" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."module_level_authorizes"("p_user_id" "uuid", "p_module_key" "text", "p_permission_key" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "module_operate_excludes"("p_permission_key" "text"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."module_operate_excludes"("p_permission_key" "text") FROM PUBLIC;
 
 
 --
@@ -23827,6 +23956,13 @@ REVOKE ALL ON FUNCTION "platform_private"."seed_access_reference_data"() FROM PU
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."send_customer_service_message"("p_device" "uuid", "p_event" "uuid", "p_conversation" "uuid", "p_operation" "uuid", "p_body" "text") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "set_accommodation_room_closure"("p_conference" "uuid", "p_room" "uuid", "p_is_closed" boolean, "p_closed_day" integer, "p_actor" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."set_accommodation_room_closure"("p_conference" "uuid", "p_room" "uuid", "p_is_closed" boolean, "p_closed_day" integer, "p_actor" "uuid") FROM PUBLIC;
 
 
 --
@@ -25742,4 +25878,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict mD0yH8jwyUhTDibzHEgYMKBxWAOhWkzJDyNc28rjgo6EF5L0eku6YRhHCBblnc2
+\unrestrict ngUit993VhMrpLJ05Ej7SKf8jsqQIiZNI6oon6yEHHN2mY09hae6FXu17sjuCyn
