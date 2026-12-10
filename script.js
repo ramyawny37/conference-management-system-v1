@@ -8238,58 +8238,68 @@ function renderHouseTemplatesSettings() {
   var templates=state.houses||[];
   var selected=templates.filter(function(item){return String(item.houseId)===String(selectedHouseTemplateId);})[0]||templates[0]||null;
   selectedHouseTemplateId=selected?selected.houseId:null;
-  var h = '<div class="card">';
-  if (selected) {
-    h += '<div class="house-templates-heading"><div class="card-title">🏠 بيوت المؤتمرات</div>';
-    h += renderRoomTypeStatCards(getHouseTemplateRooms(selected),true);
-    h += '</div>';
-  } else {
-    h += '<div class="house-templates-heading"><div class="card-title">🏠 بيوت المؤتمرات</div></div>';
-  }
-  h += '<div class="house-templates-layout">';
-  h += '<aside class="house-templates-sidebar">';
-  h += '<button class="btn btn-purple house-create-button" onclick="createHouseTemplate()">➕ إنشاء بيت جديد</button>';
-  h += '<div class="house-template-list">';
-  if (templates.length) {
-    templates.forEach(function(ht) {
-      var active = selected && selected.houseId === ht.houseId;
-      var templateRooms=[];(ht.floors||[]).forEach(function(floor){templateRooms=templateRooms.concat(floor.rooms||[]);});
+  var allRooms=[],floorCount=0;
+  templates.forEach(function(house){floorCount+=(house.floors||[]).length;allRooms=allRooms.concat(getHouseTemplateRooms(house));});
+  var baseBeds=allRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0);},0);
+  var extraBeds=allRooms.reduce(function(total,room){return total+Number(room.extraBedCapacity||0);},0);
+  var roomTypeLabels={1:'فردية',2:'مزدوجة',3:'ثلاثية',4:'رباعية',5:'خماسية',6:'سداسية'};
+  function statCard(kind,icon,value,label){return '<div class="houses-kpi houses-kpi-'+kind+'"><span class="houses-kpi-icon">'+accommodationIcon(icon)+'</span><div><b>'+value+'</b><span>'+label+'</span></div></div>';}
+  var h='<div class="houses-page">';
+  h+='<header class="houses-page-head"><div><small>المؤتمرات ‹ بيوت المؤتمرات</small><h1>بيوت المؤتمرات</h1></div><button type="button" class="houses-primary-button" onclick="createHouseTemplate()">'+accommodationIcon('plus')+' إنشاء بيت جديد</button></header>';
+  h+='<div class="houses-kpis" dir="rtl" role="group" aria-label="ملخص البيوت">'+statCard('houses','building',templates.length,'البيوت')+statCard('floors','layers',floorCount,'الأدوار')+statCard('rooms','door',allRooms.length,'الغرف')+statCard('base','bed',baseBeds,'الأسرّة الأساسية')+statCard('extra','bed',extraBeds,'الأسرّة الإضافية')+'</div>';
+  h+='<div class="house-templates-layout">';
+  h+='<aside class="house-templates-sidebar">';
+  h+='<label class="houses-search">'+accommodationIcon('search')+'<input type="search" id="houseDirectorySearch" placeholder="بحث في البيوت" aria-label="بحث في البيوت" oninput="filterCanonicalHouseDirectoryList(this.value)"></label>';
+  h+='<div class="house-template-list" id="houseDirectoryList">';
+  if(templates.length){
+    templates.forEach(function(ht){
+      var active=selected&&selected.houseId===ht.houseId;
+      var templateRooms=getHouseTemplateRooms(ht);
       var templateBedTotal=templateRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
-      h += '<button type="button" class="house-template-list-card'+(active?' selected':'')+'" aria-pressed="'+(active?'true':'false')+'" onclick="selectCanonicalHouse(\'' + ht.houseId + '\')">';
-      h += '<strong>' + esc(ht.name || 'بيت غير مسمى') + (ht.isActive?'':' <span class="house-inactive-label">(موقوف)</span>') + '</strong>';
-      h += '<span>إجمالي الأسرة: '+templateBedTotal+'</span>';
-      h += '</button>';
+      h+='<button type="button" class="house-template-list-card'+(active?' selected':'')+'" data-house-name="'+esc(ht.name||'')+'" aria-pressed="'+(active?'true':'false')+'" onclick="selectCanonicalHouse(\''+ht.houseId+'\')"><span class="house-card-icon">'+accommodationIcon('building')+'</span><span class="house-card-text"><strong>'+esc(ht.name||'بيت غير مسمى')+(ht.isActive?'':' <em class="house-inactive-label">(موقوف)</em>')+'</strong><small>'+templateRooms.length+' غرفة · '+templateBedTotal+' سرير</small></span></button>';
     });
-  } else {
-    h += '<div class="ui-state ui-state--empty">أنشئ بيتًا جديدًا للبدء</div>';
-  }
-  h += '</div></aside>';
-  h += '<main class="house-template-details">';
+  }else h+='<div class="ui-state ui-state--empty">أنشئ بيتًا جديدًا للبدء</div>';
+  h+='<button type="button" class="house-create-card" onclick="createHouseTemplate()">'+accommodationIcon('plus')+'<span>إنشاء بيت جديد</span></button>';
+  h+='</div></aside>';
+  h+='<main class="house-template-details">';
   if(selected){
-    h+='<div class="house-template-details-header"><div class="house-template-details-title"><h3 class="house-template-name">'+esc(selected.name)+(selected.isActive?'':' <span class="house-inactive-label">(موقوف)</span>')+'</h3></div>';
-    h+='<div class="house-template-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseDirectory(\''+selected.houseId+'\')">✏️ تعديل البيت</button><button class="btn btn-green btn-sm" onclick="addCanonicalHouseFloor(\''+selected.houseId+'\')">➕ إضافة دور</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات البيت" title="المزيد">⋮</summary><div>'+(selected.isActive?'<button class="btn btn-gray btn-sm" onclick="deactivateCanonicalHouse(\''+selected.houseId+'\')">إيقاف البيت</button>':'<button class="btn btn-green btn-sm" onclick="reactivateCanonicalHouse(\''+selected.houseId+'\')">إعادة تفعيل البيت</button>')+'<button class="btn btn-red btn-sm" onclick="deleteCanonicalHouse(\''+selected.houseId+'\')">🗑️ حذف البيت</button></div></details></div></div>';
+    h+='<div class="house-template-details-header"><div class="house-template-details-title"><small>اسم البيت</small><h3 class="house-template-name">'+esc(selected.name)+(selected.isActive?'':' <em class="house-inactive-label">(موقوف)</em>')+'</h3></div>';
+    h+='<div class="house-template-actions"><button type="button" class="house-switch'+(selected.isActive?' is-on':'')+'" role="switch" aria-checked="'+(selected.isActive?'true':'false')+'" onclick="'+(selected.isActive?'deactivateCanonicalHouse':'reactivateCanonicalHouse')+'(\''+selected.houseId+'\')"><span class="house-switch-track"><span></span></span>'+(selected.isActive?'نشط':'موقوف')+'</button>';
+    h+='<button type="button" class="houses-icon-button" onclick="editCanonicalHouseDirectory(\''+selected.houseId+'\')" aria-label="تعديل البيت" title="تعديل البيت">'+accommodationIcon('edit')+'</button>';
+    h+='<button type="button" class="houses-outline-button" onclick="addCanonicalHouseFloor(\''+selected.houseId+'\')">'+accommodationIcon('layers')+' إضافة دور</button>';
+    h+='<details class="house-more-actions"><summary class="houses-icon-button" aria-label="المزيد من إجراءات البيت" title="المزيد">⋮</summary><div><button type="button" class="btn btn-red btn-sm" onclick="deleteCanonicalHouse(\''+selected.houseId+'\')">🗑️ حذف البيت</button></div></details></div></div>';
     h+='<div class="house-template-floors">';
     if(!(selected.floors||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد أدوار بعد. استخدم «إضافة دور» للبدء.</div>';
     var selectedHouseBedTotal=0;
     (selected.floors||[]).forEach(function(floor){
-      var floorBedTotal=(floor.rooms||[]).reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
+      var floorRooms=floor.rooms||[];
+      var floorBedTotal=floorRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
       selectedHouseBedTotal+=floorBedTotal;
-      h+='<section class="house-floor-accordion"><div class="house-floor-header"><div class="house-floor-summary"><strong class="house-floor-toggle">'+esc(floor.name)+'</strong><span class="house-floor-bed-total">إجمالي الأسرة: '+floorBedTotal+'</span></div>';
-      h+='<div class="house-floor-actions"><button class="btn btn-green btn-sm" onclick="addCanonicalHouseRoom(\''+floor.floorId+'\')">➕ إضافة غرفة</button><details class="house-more-actions"><summary class="btn btn-gray btn-sm" aria-label="المزيد من إجراءات الدور" title="المزيد">⋮</summary><div><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseFloor(\''+floor.floorId+'\')">✏️ تعديل الدور</button><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseFloor(\''+floor.floorId+'\')">🗑️ حذف الدور</button></div></details></div></div>';
-      h+='<div class="house-floor-content settings-branding-content-open"><div class="house-rooms-grid">';
-      if(!(floor.rooms||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد غرف في هذا الدور. استخدم «إضافة غرفة».</div>';
-      (floor.rooms||[]).forEach(function(room){
-        h+='<article class="house-room-card"><div class="house-room-info"><strong class="house-room-number">غرفة '+esc(room.roomNumber)+'</strong><div class="house-room-beds">أساسية: '+Number(room.baseCapacity||0)+' · إضافية: '+Number(room.extraBedCapacity||0)+'</div><div class="house-room-features">'+(room.hasAirConditioning!==false?'❄️ تكييف':'بدون تكييف')+' · '+(room.bathroomType==='internal'?'حمام داخلي':room.bathroomType==='external'?'حمام خارجي':'الحمام غير محدد')+'</div>'+(room.notes?'<div class="house-room-notes">📝 '+esc(room.notes)+'</div>':'')+'</div>';
-        h+='<div class="house-room-actions"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')">✏️ تعديل</button><button class="btn btn-red btn-sm" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')">🗑️ حذف</button></div></article>';
-      });
+      function roomRow(room){
+        var baseCount=Number(room.baseCapacity||0),extraCount=Number(room.extraBedCapacity||0);
+        var features=(room.hasAirConditioning!==false?'تكييف':'بدون تكييف')+' · '+(room.bathroomType==='internal'?'حمام داخلي':room.bathroomType==='external'?'حمام خارجي':'الحمام غير محدد');
+        return '<article class="house-room-card"><b class="house-room-number">'+esc(room.roomNumber)+'</b><span class="houses-chip houses-chip-blue">'+(roomTypeLabels[baseCount]||(baseCount+' أسرة'))+'</span><div class="house-room-info"><div class="house-room-features">'+features+'</div>'+(room.notes?'<div class="house-room-notes">'+esc(room.notes)+'</div>':'')+'</div><span class="house-room-beds house-room-beds-base">'+accommodationIcon('bed')+'أساسي <b>'+baseCount+'</b></span><span class="house-room-beds house-room-beds-extra">'+accommodationIcon('bed')+'إضافي <b>'+extraCount+'</b></span><div class="house-room-actions"><button type="button" class="houses-icon-button" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')" aria-label="تعديل الغرفة" title="تعديل الغرفة">'+accommodationIcon('edit')+'</button><button type="button" class="houses-icon-button houses-icon-danger" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')" aria-label="حذف الغرفة" title="حذف الغرفة">'+accommodationIcon('trash')+'</button></div></article>';
+      }
+      var visibleRooms=floorRooms.slice(0,4),hiddenRooms=floorRooms.slice(4);
+      h+='<section class="house-floor-accordion"><div class="house-floor-header"><span class="house-floor-icon">'+accommodationIcon('layers')+'</span><strong class="house-floor-toggle">'+esc(floor.name)+'</strong><span class="houses-chip houses-chip-blue">'+floorRooms.length+' غرف</span><span class="houses-chip houses-chip-green house-floor-bed-total">'+floorBedTotal+' سرير</span>';
+      h+='<div class="house-floor-actions"><button type="button" class="houses-outline-button" onclick="addCanonicalHouseRoom(\''+floor.floorId+'\')">'+accommodationIcon('plus')+' إضافة غرفة</button><button type="button" class="houses-icon-button" onclick="editCanonicalHouseFloor(\''+floor.floorId+'\')" aria-label="تعديل الدور" title="تعديل الدور">'+accommodationIcon('edit')+'</button><button type="button" class="houses-icon-button houses-icon-danger" onclick="deleteCanonicalHouseFloor(\''+floor.floorId+'\')" aria-label="حذف الدور" title="حذف الدور">'+accommodationIcon('trash')+'</button></div></div>';
+      h+='<div class="house-floor-content"><div class="house-rooms-grid">';
+      if(!floorRooms.length)h+='<div class="ui-state ui-state--empty">لا توجد غرف في هذا الدور. استخدم «إضافة غرفة».</div>';
+      h+=visibleRooms.map(roomRow).join('');
+      if(hiddenRooms.length)h+='<details class="house-rooms-more"><summary>عرض '+hiddenRooms.length+' غرف أخرى</summary>'+hiddenRooms.map(roomRow).join('')+'</details>';
       h+='</div></div></section>';
     });
     h+='<div class="house-bed-total">إجمالي عدد الأسرة في البيت: <strong>'+selectedHouseBedTotal+'</strong></div>';
+    h+='<div class="houses-note">'+accommodationIcon('alert')+' لا يمكن حذف غرفة فيها نزلاء مسكّنون في أي مؤتمر، ولا حذف دور فيه غرف.</div>';
     h+='</div>';
   }else h+='<div class="ui-state ui-state--empty">لا توجد بيوت محفوظة بعد</div>';
-  h += '</main></div>';
-  h += '</div>';
+  h+='</main></div></div>';
   return h;
+}
+function filterCanonicalHouseDirectoryList(value){
+  var query=String(value||'').trim().toLowerCase();
+  var cards=document.querySelectorAll('#houseDirectoryList .house-template-list-card');
+  Array.prototype.forEach.call(cards,function(card){card.hidden=!!query&&String(card.getAttribute('data-house-name')||'').toLowerCase().indexOf(query)<0;});
 }
 
 function refreshCanonicalHouseDirectory(message){if(currentTab===6&&settingsTab==='houses')renderSettings();if(message)showToast(message);return Promise.resolve(true);}
