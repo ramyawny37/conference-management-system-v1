@@ -93,3 +93,10 @@ test('module access levels are canonical grants: entry, read, operate; module.ma
   assert.match(uiSource,/الصلاحيات دي للتشغيل بس\. قبول الأجهزة وتفعيل الحسابات وإدارة الصلاحيات للمالك وحده/);
   assert.match(serviceSource,/\['access','read','operate','manage'\]/);
 });
+
+test('warehouse stock adjustment and its approval stay owner-only: excluded from full operation and from the catalog',()=>{
+  const migration=fs.readFileSync('supabase/migrations/20261210190000_warehouse_owner_only_stock_adjustments.sql','utf8');
+  assert.match(migration,/'warehouse\.stock\.adjust','warehouse\.stock\.approve'/);
+  assert.match(migration,/not platform_private\.module_operate_excludes\(p\.code\)/,'owner-only actions are never offered by the catalog');
+  assert.doesNotMatch(migration,/booking\.delete|payment\.void/,'booking deletion and payment voiding stay part of full operation');
+});
