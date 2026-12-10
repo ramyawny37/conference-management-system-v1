@@ -26,7 +26,7 @@
 
 <title>منظومة الإدارة المتكاملة</title>
 <link rel="stylesheet" href="shared-design-tokens.css?rev=platform-soft-controls-v5">
-<link rel="stylesheet" href="style.css?rev=accommodation-approved-design-v38">
+<link rel="stylesheet" href="style.css?rev=accommodation-approved-design-v39">
 <link rel="stylesheet" href="modules/reservations/reservations-module.css?rev=source-db1b08d8394f">
 <link rel="stylesheet" href="canonical-platform-shell.css?rev=platform-design-cutover-canonical-v5">
 </head>
@@ -262,6 +262,11 @@
     <section class="room-modal-section room-visible-note-section ui-editor-note">
       <label class="room-visible-note-label" for="m_notes"><strong>ملاحظة الغرفة</strong><small>تظهر دائمًا لأنها مرتبطة بتسكين الغرفة</small></label>
       <input id="m_notes" class="room-visible-note-input" placeholder="مثال: الأسرة معًا، احتياج خاص، ترتيب تسكين مهم">
+      <div class="room-note-extras">
+        <div class="room-modal-field"><label class="lbl">أسرة إضافية</label><input id="m_extra_beds" type="number" min="0" value="0"></div>
+        <label class="room-closed-state"><input type="checkbox" id="m_closed"> <span>الغرفة مغلقة مؤقتًا</span></label>
+        <div class="room-modal-field"><label class="lbl">من يوم</label><input id="m_closed_day" type="number" min="1" placeholder="اختياري"></div>
+      </div>
     </section>
 
     <section id="roomModalAcSection" class="room-modal-section room-ac-section"></section>
@@ -273,9 +278,6 @@
       <div class="room-information-grid">
         <div class="room-modal-field"><label class="lbl">رقم الغرفة</label><input id="m_num" placeholder="305"></div>
         <div class="room-modal-field"><label class="lbl">عدد الأسرة</label><input id="m_beds" type="number" min="1" value="1"></div>
-        <div class="room-modal-field"><label class="lbl">أسرة إضافية</label><input id="m_extra_beds" type="number" min="0" value="0"></div>
-        <label class="room-closed-state"><input type="checkbox" id="m_closed"> <span>الغرفة مغلقة مؤقتًا</span></label>
-        <div class="room-modal-field"><label class="lbl">من يوم</label><input id="m_closed_day" type="number" min="1" placeholder="اختياري"></div>
       </div>
     </details>
 
@@ -684,7 +686,7 @@
 <script src="js/warehouse/party-management.js?rev=warehouse-party-management-v1"></script>
 <script src="js/warehouse/remaining-operations.js?rev=adjustment-conversion-ux-v1"></script>
 <script src="js/warehouse/workspace.js?rev=item-unit-add-ui-v1"></script>
-<script src="script.js?rev=accommodation-approved-design-v38"></script>
+<script src="script.js?rev=accommodation-approved-design-v39"></script>
 <script src="version.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {

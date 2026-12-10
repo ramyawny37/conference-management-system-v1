@@ -1723,3 +1723,11 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomAcModal .room-ac-popover .mbody{display:grid;gap:8px;padding:14px}
 #roomAcModal .room-ac-popover input{min-height:42px;padding:6px 10px;border:1px solid #cbd9e5;border-radius:10px;font:inherit;text-align:center}
 #roomAcModal .room-ac-popover .mfoot{display:flex;justify-content:flex-start;gap:8px;padding:10px 14px 14px}
+
+/* Room note card: extra beds and temporary closure live beside the room note */
+#roomModal .room-note-extras{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:2px}
+#roomModal .room-note-extras .room-modal-field{display:flex;flex-direction:column;gap:3px;margin:0}
+#roomModal .room-note-extras .room-modal-field input{box-sizing:border-box;width:76px;min-height:36px;padding:6px 8px;border:1px solid #dfcfaa;border-radius:8px;background:#fff;color:#173b5b;font:inherit}
+#roomModal .room-note-extras .room-closed-state{display:flex;min-height:36px;align-items:center;gap:7px;padding:5px 10px;border:1px solid #e3d4ad;border-radius:9px;background:#fff;color:#72531b;font-size:12px;font-weight:900}
+#roomModal .room-note-extras .room-closed-state>input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;padding:0;accent-color:#1769aa}
+@media(max-width:600px){#roomModal .room-note-extras{display:grid;grid-template-columns:1fr 1fr;align-items:end}#roomModal .room-note-extras .room-closed-state{grid-column:1/-1;order:-1}#roomModal .room-note-extras .room-modal-field input{width:100%;min-height:44px}}
