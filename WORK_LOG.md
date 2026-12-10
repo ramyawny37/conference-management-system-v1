@@ -1,5 +1,33 @@
 # Work Log
 
+## 2026-12-10 — Permissions model, accommodation room closure, room air conditioning (handoff)
+
+### Working rules (still in force)
+- Work on `feature/accommodation-room-card`, push with `git push origin HEAD:develop`. `main` and Production stay untouched until the owner verifies and approves in writing.
+- Supabase work on Development project `gppwltrifgfxrkzvvxoe` only. No destructive database action without confirmation.
+- Preview deploy is the last step of each batch: dispatch `deploy-preview.yml` in `ramyawny37/conference-management-system-development-preview` with `inputs[platform_sha]=<SHA>`.
+- Every change to the Development schema needs a migration file in `supabase/migrations/`, then the structural fingerprint in `tools/production-release/assert-canonical-structural-parity.sql` (and `tests/production-zero-data-export-guards.test.js`) is re-pinned from the CI failure message.
+- Cache-busting revisions are pinned in `index.html`, `service-worker.js` and tests; bump them together.
+- Tests: 159 failures are the known baseline (needs local PostgreSQL); anything beyond that is new.
+
+### Decisions
+- Access levels per module: `module.access` (entry only), `module.read` (read everything), `module.operate` (operate everything except owner-only actions), `module.manage` (platform owner only, never granted from the UI).
+- Owner-only: all `*.module.manage`, `conference.members.manage`, `conference.lifecycle.delete`, `conference.lifecycle.archive`, `conference.data.restore`, `warehouse.stock.adjust`, `warehouse.stock.approve`. Booking deletion and payment voiding stay inside full operation.
+- Deleting and voiding form their own section ("حذف وإلغاء") in the permissions screen, driven by the action name.
+- Hidden, not locked: modules without entry access disappear from the sidebar and home; conference tabs without the matching server capability are hidden.
+- Reading the house/floor/room structure is allowed to anyone who can read accommodation. Editing it still needs `conference.houses.manage`.
+- Card editing has its own permission `conference.cards.manage`.
+- Room air conditioning is switched by hand per room and per conference (accommodation managers): periods of start day and optional end day; an open period runs to the end of the conference. Empty rooms are not counted unless switched on.
+
+### Migrations applied to Development, not yet on Production (apply in this order, only after approval)
+`20261210120000` room closure writer, `20261210130000` conference-scoped closure, `20261210150000` module access levels, `20261210160000` house directory read, `20261210170000` cards.manage and section capabilities, `20261210180000` manage capabilities, `20261210190000` owner-only stock actions, `20261210200000` room air conditioning periods.
+Development history also carries two stray entries from a reverted experiment (`module_visibility_in_system_access`, `revert_module_visibility_in_system_access`) without files.
+
+### Open work
+- Next: accounts and report read the air conditioning periods (actual operating days); move room closure fields into the room note card; mobile accommodation page and sheet per the approved mockups; day arrows in the hero (view only); "room has air conditioning / bathroom" option in conference houses.
+- Postponed by the owner: person editing from the accommodation page, performance, houses page.
+- Later: read-only mode for edit buttons in accounts, cards, restaurant and air conditioning (server capabilities `financeManage`, `brandingManage`, `restaurantManage`, `airConditioningManage` already exist).
+
 ## 2026-11-09 — Reservations dashboard correction and financial lifecycle audit
 
 ### Application commits
