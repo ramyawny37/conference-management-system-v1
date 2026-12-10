@@ -461,7 +461,7 @@ test('canonical accommodation hides nonmatching house groups without mutating da
   const body=ui.slice(start,end);
   assert.match(body,/var visibleFloors=/);
   assert.match(body,/matchingRooms\.indexOf\(room\)>=0/);
-  assert.match(body,/if\(!visibleFloors\.length\)return/);
+  assert.match(body,/if\(!visibleFloors\.length&&!closedRooms\.length\)return/);
 });
 
 test('canonical search preserves text caret and selection after filtering rerender',()=>{

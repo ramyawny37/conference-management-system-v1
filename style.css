@@ -1636,3 +1636,27 @@ tr:nth-child(even) td{background:#F7FBFF}
 #searchableSelectModal.is-popover #searchableSelectList{max-height:220px!important}
 #searchableSelectModal.is-popover #searchableSelectList>*{min-height:32px;padding:5px 10px;font-size:12px;border-radius:10px}
 #searchableSelectModal.is-popover .row{display:none}
+/* Available-slot pill, key mark, drag/drop, closed tab, calmer add panel */
+#tab0 .accommodation-compact-person.is-available{justify-content:center;min-height:26px;padding:2px 10px;border-width:1px;border-radius:99px;background:color-mix(in srgb,var(--rc) 9%,transparent);font-size:11px;font-weight:800;width:max-content;max-width:100%;margin-inline:auto}
+#tab0 .accommodation-compact-person.is-available .app-icon{font-size:12px}
+#tab0 .guest-key,#roomModal .guest-key{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#fff1d6;color:#9a4a05;flex:none}
+#tab0 .guest-key .app-icon,#roomModal .guest-key .app-icon{font-size:13px}
+#tab0 .accommodation-compact-person[draggable=true]{cursor:grab}
+#tab0 .accommodation-compact-person.is-dragging{opacity:.45}
+#tab0 .accommodation-room-card.is-drop-target{outline:2.5px dashed #1558c0;outline-offset:3px}
+#tab0 .accommodation-floor-tab.is-closed-tab{color:#475569}
+#tab0 .accommodation-floor-tab.is-closed-tab.is-active{background:#475569;border-color:#475569;color:#fff}
+#roomModal .room-add-panel{padding:9px 10px;gap:6px;border-radius:14px;background:#fbfcff;border-color:#e3ebf5}
+#roomModal .room-add-head{font-size:12px}
+#roomModal .room-add-head strong{font-size:12px;font-weight:800}
+#roomModal .room-add-head .ui-pill{font-size:11px;padding:1px 8px}
+#roomModal .room-add-search input{min-height:32px;font-size:12px}
+#roomModal .room-add-chips .ui-chip{padding:3px 9px;font-size:11px}
+#roomModal .room-add-row{padding:5px 8px;border-radius:10px}
+#roomModal .room-add-row .guest-avatar{width:26px;height:26px;font-size:11px}
+#roomModal .room-add-row strong{font-size:12px}
+#roomModal .room-add-row small{font-size:10px}
+#roomModal .room-add-tag{font-size:10px;padding:1px 7px}
+#roomModal .room-add-button{min-height:28px;padding:2px 12px;font-size:11px}
+#roomModal .room-add-more{font-size:11px}
+#roomModal .room-add-extra .btn{min-height:28px;font-size:11px}
