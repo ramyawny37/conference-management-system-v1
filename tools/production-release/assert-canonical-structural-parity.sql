@@ -4,7 +4,7 @@
 -- Fingerprints are derived from Development and must move with the matching guard assertions.
 -- Customer conversation snapshot support changes function digest without changing function count.
 -- Room closure columns, module access levels and the house directory read rule (migrations 20261210120000-160000) moved columns to 1393 and functions to 373.
--- Cards editing permission and conference section capabilities (migration 20261210170000) change the function digest only.
+-- Cards editing permission and conference section/manage capabilities (migrations 20261210170000-180000) change the function digest only.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -41,7 +41,7 @@ BEGIN
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
     ('columns',1393::bigint,'02144778350a27f8f9bbfa53d3d8b99a'),
-    ('functions',373::bigint,'a1a0ea53a323e2a6c9f4c6a186d3ae80'),
+    ('functions',373::bigint,'9f7f96f05f8eba9a6d2048a88a14bb28'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
