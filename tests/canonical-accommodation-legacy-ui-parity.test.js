@@ -56,8 +56,8 @@ test('one active accommodation renderer, without restoring legacy local UI',()=>
 test('house summaries and floor toggles use canonical house/room identities',()=>{
   assert.match(renderer,/accommodation-house-head/);
   assert.match(renderer,/houseOccupied/);
-  assert.match(renderer,/accommodationActiveFloors\[String\(house\.houseId\)\]/);
-  assert.match(renderer,/setAccommodationActiveFloor/);
+  assert.match(renderer,/accommodationOpenFloors\[key\]===true/);
+  assert.match(renderer,/toggleAccommodationFloor/);
   assert.match(renderer,/filter!=='all'/);
 });
 test('room states and guest badges derive from canonical operational occupancies',()=>{

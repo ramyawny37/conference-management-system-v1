@@ -1276,6 +1276,15 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-house-meter::-webkit-progress-value{border-radius:99px;background:linear-gradient(90deg,#1558c0,#4a9bf5)}
 #tab0 .accommodation-house-meter::-moz-progress-bar{border-radius:99px;background:linear-gradient(90deg,#1558c0,#4a9bf5)}
 #tab0 .accommodation-floor-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tab0 .accommodation-floor-section{margin-top:10px;border:1px solid #e1e9f5;border-radius:22px;background:#ffffffb3;overflow:hidden}
+#tab0 .accommodation-floor-toggle{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;background:none;color:#13233b;font:inherit;text-align:start;cursor:pointer}
+#tab0 .accommodation-floor-toggle strong{display:inline-flex;flex:1;min-width:0;align-items:center;gap:6px;font-size:15px}
+#tab0 .accommodation-floor-chevron{display:inline-flex;flex:none;color:#1e3a5f}
+#tab0 .accommodation-floor-chevron .app-icon{width:20px;height:20px;transition:transform .15s}
+#tab0 .accommodation-floor-section.is-open .accommodation-floor-chevron .app-icon{transform:rotate(180deg)}
+#tab0 .accommodation-floor-section:not(.is-open) .accommodation-floor-body{display:none}
+#tab0 .accommodation-floor-section.is-open .accommodation-floor-body{padding:0 10px 10px}
+#tab0 .accommodation-floor-section.is-closed-section .accommodation-floor-toggle strong{color:#475569}
 #tab0 .accommodation-house-release{min-height:38px;padding:0 16px;border:1px solid #f3c4bf;border-radius:99px;background:#fff;color:#b42318;font-weight:700}
 #tab0 .accommodation-house-description{margin:0;color:#5b6b80;font-size:12px}
 #tab0 .accommodation-floor-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
