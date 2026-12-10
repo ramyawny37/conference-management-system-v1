@@ -1660,7 +1660,5 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal .room-add-button{min-height:28px;padding:2px 12px;font-size:11px}
 #roomModal .room-add-more{font-size:11px}
 #roomModal .room-add-extra .btn{min-height:28px;font-size:11px}
-/* Available-slot pill: warm amber so it reads as an action, never as a guest */
-#tab0 .accommodation-compact-person.is-available{background:#fff3cf;border:1.5px solid #e3a400;color:#7a4b00;min-height:28px;padding:3px 12px;font-size:12px;font-weight:900;box-shadow:0 1px 0 rgba(227,164,0,.25)}
-#tab0 .accommodation-compact-person.is-available .app-icon{font-size:13px;color:#b36b00}
-#tab0 .accommodation-compact-person.is-available:hover:not(:disabled){background:#ffe7a3;border-color:#c98a00}
+/* Add-panel availability badge (inside the room dialog) */
+#roomModal .room-add-head .ui-pill{background:#fff3cf;border:1px solid #e3a400;color:#7a4b00;font-weight:900;font-size:12px;padding:2px 11px}
