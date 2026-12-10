@@ -3,6 +3,7 @@
 -- Current fingerprint also includes the provider-neutral customer conversation tables, conversation-event associations, scoped inbox functions, and billing gateway definitions.
 -- Fingerprints are derived from Development and must move with the matching guard assertions.
 -- Customer conversation snapshot support changes function digest without changing function count.
+-- Room closure columns, module access levels and the house directory read rule (migrations 20261210120000-160000) moved columns to 1393 and functions to 373.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -38,8 +39,8 @@ BEGIN
   ), expected(kind,objects,digest) AS (
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
-    ('columns',1391::bigint,'c38959fb28b725e1859f289e7720ca31'),
-    ('functions',368::bigint,'312d6b915d60fc9d4de7e70aaeb32b46'),
+    ('columns',1393::bigint,'02144778350a27f8f9bbfa53d3d8b99a'),
+    ('functions',373::bigint,'e561bfba942a6942607bfa55d78475ec'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
