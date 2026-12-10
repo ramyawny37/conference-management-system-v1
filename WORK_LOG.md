@@ -28,6 +28,7 @@
 - The promotion is larger than this session's work: 18 migration files differ between `main` and `develop` (nine customer communication migrations dated 20261209, plus the nine 20261210 migrations of this log), two Edge functions differ (`platform-notifications`, `platform-device-operation`), and the reservations module artifact moved.
 - The controlled package (`tools/production-release/generate-controlled-manifest.cjs`, `controlled-production-manifest.json`, `controlled-production-incremental-3.6.2.json`, `controlled-production-executor.cjs`) is built per release with hard-coded release version, release SHA, migration names and Edge versions, and its incremental entries are currently empty. The next release needs a new package generated for the new version before anything can be executed.
 - Production history must be compared with this list (read-only) before the package is built, so already applied migrations are not replayed.
+- Safety backup of `main` before the 3.6.4 promotion: branch `backup/main-before-3-6-4-20261210` at `12db875ddd3874d7fa35dbf78776b7cae785e8c0` (created 2026-12-10; a tag could not be pushed from this environment). Production data at that time (read-only count): 2 conferences, 42 rooms, 48 occupancies, 248 communication intents, 35 active grants. A Production database backup must be confirmed before any Production migration is applied.
 - The local run of the readiness check cannot pass here because `npm run check` needs PostgreSQL tools; it is expected to pass in CI.
 
 ### Open work
