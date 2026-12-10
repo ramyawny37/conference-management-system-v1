@@ -228,3 +228,11 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Missing guardian participation, missing paid-child participation, or conflicting guardian identity fails closed and rolls back the full link transaction.
 - Added regression test and seventh entry to controlled 3.6.2 incremental manifest/generator. No version bump.
 - Development migration successfully applied after correcting an overbroad precondition. No Production/main change. Real event data is not present in Development, so end-to-end live family UI test remains pending; CI and exact-SHA Preview must pass before promotion.
+
+
+## 2026-12-10 / 2026-12-11 — 3.6.4 promotion, house-cancel fix and accommodation UI round
+- Release 3.6.4 promoted: 18 migrations applied to Production sequentially, both Edge Functions deployed (hashes equal to Development), Production counts verified before and after, `main` fast-forwarded and then kept equal to `develop`. Backup branch `backup/main-before-3-6-4-20261210` points at the previous `main`.
+- Root-cause fix for cancelling a conference house: the server refused whenever any room assignment existed and the client showed a generic "occupancies" message. Migration 20261211000000 releases the house's empty rooms atomically and refuses only for housed guests; the client message now names the real reason. Applied to Development, then Production on the owner's instruction (data counts identical before/after). A 3.6.5 bump made in error was reverted at the owner's request; the version stays 3.6.4 and the migration is recorded in the 3.6.4 package.
+- Front end: mobile ring/hero restored to the blue card; AC dialog uses day lists and opens above the keyboard; house/room picker has foldable floors, whole-floor selection and internal scrolling; PWA remembers and restores the last route; accommodation floors fold with rooms inside, floor header shows occupied/total beds. A room-card fold was tried and reverted at the owner's request.
+- Validation each time: node --check, full test suite compared to the 159-failure baseline (no new failures), non-promotion readiness check, Preview deployed from the exact `develop` SHA. Final `main` = `develop` = `ecd67a42`, version 3.6.4.
+
