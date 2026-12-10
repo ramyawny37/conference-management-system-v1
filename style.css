@@ -1304,6 +1304,11 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 [data-tip]:hover::after,#tab0 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:30;bottom:calc(100% + 6px);inset-inline-start:0;max-width:220px;width:max-content;padding:6px 10px;border-radius:10px;background:#13233b;color:#fff;font-size:11.5px;font-weight:600;line-height:1.5;white-space:normal;pointer-events:none;box-shadow:0 8px 20px #0004}
 #tab0 .accommodation-room-status-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;background:#fff;color:var(--rc);font-size:11.5px;font-weight:700;white-space:nowrap}
 #tab0 .accommodation-room-card-body{display:block}
+#tab0 .accommodation-room-toggle{display:inline-flex;flex:none;width:32px;height:32px;align-items:center;justify-content:center;padding:0;border:0;border-radius:50%;background:#ffffffb3;color:#1e3a5f;cursor:pointer}
+#tab0 .accommodation-room-toggle .app-icon{width:18px;height:18px;transition:transform .15s}
+#tab0 .accommodation-room-card.is-expanded .accommodation-room-toggle .app-icon{transform:rotate(180deg)}
+#tab0 .accommodation-room-card:not(.is-expanded) .accommodation-room-card-body{display:none}
+#tab0 .accommodation-room-card:not(.is-expanded) .accommodation-room-actions>:not(.room-meter-count):not(.room-meter-bar){display:none}
 #tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px;align-items:start}
 #tab0 .accommodation-compact-person{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 3px #13233b14;color:inherit;text-align:start;font:inherit}
 #tab0 .accommodation-compact-person.is-child{grid-column:1/-1;border:1.5px solid #c4b5fd}
