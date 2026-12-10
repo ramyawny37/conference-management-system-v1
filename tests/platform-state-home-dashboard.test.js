@@ -62,6 +62,15 @@ test('one operational coordinator owns polling, reconnection and visibility refr
 test('session reset invalidates dashboard state and PWA caches its exact asset revision',()=>{
   assert.match(dashboard,/platform-session-reset[\s\S]*deactivate\(\)[\s\S]*lastState=null/);
   assert.ok(worker.includes(developmentCacheRevision));
-  assert.match(worker,/\.\/js\/platform-home-dashboard\.js\?rev=unified-platform-state-home-v3/);
-  assert.match(html,/js\/platform-home-dashboard\.js\?rev=unified-platform-state-home-v3/);
+  assert.match(worker,/\.\/js\/platform-home-dashboard\.js\?rev=unified-platform-state-home-v4/);
+  assert.match(html,/js\/platform-home-dashboard\.js\?rev=unified-platform-state-home-v4/);
+});
+
+test('modules the person cannot enter are hidden from the sidebar and the home cards, not shown as locked',()=>{
+  const source=require('node:fs').readFileSync('js/platform-home-dashboard.js','utf8');
+  assert.match(source,/function applyModuleVisibility\(map\)/);
+  assert.match(source,/data-platform-nav-group="conference"/);
+  assert.match(source,/state\.modules\.conference===false\?'':moduleCard\('conference'/);
+  assert.match(source,/applyModuleVisibility\(state\.modules\)/);
+  assert.match(source,/applyModuleVisibility\(null\)/,'a session reset must show everything again');
 });
