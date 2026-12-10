@@ -3,7 +3,7 @@
 -- Current fingerprint also includes the provider-neutral customer conversation tables, conversation-event associations, scoped inbox functions, and billing gateway definitions.
 -- Fingerprints are derived from Development and must move with the matching guard assertions.
 -- Customer conversation snapshot support changes function digest without changing function count.
--- Room closure columns, module access levels and the house directory read rule (migrations 20261210120000-160000) moved columns to 1393 and functions to 373.
+-- Room closure columns, module access levels and the house directory read rule (migrations 20261210120000-160000) moved columns to 1393 and functions to 373; room air conditioning periods (20261210200000) add one column (1394).
 -- Cards editing permission and conference section/manage capabilities (migrations 20261210170000-190000) change the function digest only.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
@@ -40,7 +40,7 @@ BEGIN
   ), expected(kind,objects,digest) AS (
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
-    ('columns',1393::bigint,'02144778350a27f8f9bbfa53d3d8b99a'),
+    ('columns',1394::bigint,'bc48a93b59624ad40e9b3ed233c61d79'),
     ('functions',373::bigint,'df4e4eb3d522c4ba298c39815c81aa71'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
