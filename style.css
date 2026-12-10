@@ -84,7 +84,20 @@
 #conferenceHouseSelectorModal .conference-house-selector-house{min-width:150px;border:1px solid var(--platform-border);background:var(--platform-surface);color:var(--platform-text-secondary)}
 #conferenceHouseSelectorModal .conference-house-selector-house.active{border-color:var(--platform-primary);background:#eaf4ff;color:var(--platform-primary-dark)}
 #conferenceHouseSelectorModal .conference-house-selector-summary{margin-bottom:10px;padding:9px 11px;border:1px solid var(--platform-border);border-radius:var(--platform-radius-control);background:var(--platform-surface);color:var(--platform-text-secondary);font-size:11px}
-#conferenceHouseSelectorModal .conference-house-selector-floors{max-height:48vh;overflow-y:auto}
+#conferenceHouseSelectorModal{overscroll-behavior:contain}
+body.house-selector-open{overflow:hidden}
+#conferenceHouseSelectorModal .mbody{display:flex;flex-direction:column;overflow:hidden}
+#conferenceHouseSelectorModal #conferenceHouseSelectorContent{display:flex;flex:1 1 auto;min-height:0;flex-direction:column}
+#conferenceHouseSelectorModal .conference-house-selector-houses,#conferenceHouseSelectorModal .conference-house-selector-summary{flex:none}
+#conferenceHouseSelectorModal .conference-house-selector-floors{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#conferenceHouseSelectorModal .conference-house-selector-actions{flex:none;position:static;margin:11px 0 0;padding:0;border:0;box-shadow:none;background:none}
+#conferenceHouseSelectorModal .conference-house-selector-floor-head{display:flex;align-items:center;gap:8px}
+#conferenceHouseSelectorModal .conference-house-selector-floor-toggle{display:flex;flex:1;min-width:0;align-items:center;gap:8px;padding:2px 0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+#conferenceHouseSelectorModal .conference-house-selector-floor .conference-house-selector-floor-toggle h3{margin:0;flex:1;min-width:0}
+#conferenceHouseSelectorModal .conference-house-selector-floor-toggle small{color:var(--platform-text-muted);font-size:10px;font-weight:700;white-space:nowrap}
+#conferenceHouseSelectorModal .conference-house-selector-floor-chevron{display:inline-flex;color:var(--platform-primary-dark)}
+#conferenceHouseSelectorModal .conference-house-selector-floor-all{flex:none;min-height:32px;padding:4px 12px;font-size:11px;white-space:nowrap}
+#conferenceHouseSelectorModal .conference-house-selector-floor.is-open .conference-house-selector-floor-head{margin-bottom:8px}
 #conferenceHouseSelectorModal .conference-house-selector-floor{margin-bottom:9px;padding:10px;border:1px solid var(--platform-border);border-radius:var(--platform-radius-control);background:var(--platform-surface)}
 #conferenceHouseSelectorModal .conference-house-selector-floor h3{margin:0 0 8px;color:var(--platform-primary-dark);font-size:12px}
 #conferenceHouseSelectorModal .conference-house-selector-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}

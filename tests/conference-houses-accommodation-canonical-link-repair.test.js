@@ -15,8 +15,8 @@ function runtime(options){
   let current={id:'conference-a'},generation=3;
   const calls=[],toasts=[],nodes={conferenceHouseSelectorModal:{style:{}},conferenceHouseSelectorContent:{innerHTML:''},conferenceHouseSelectorConfirm:{disabled:false,textContent:''}};
   const directory=options.directory||{houses:[
-    {houseId:'house-a',name:'House A',houseAssigned:false,floors:[{name:'F1',rooms:[{roomId:'room-a',roomNumber:'1',assigned:false,available:true},{roomId:'room-b',roomNumber:'2',assigned:false,available:true},{roomId:'room-c',roomNumber:'3',assigned:false,available:false}]}]},
-    {houseId:'house-b',name:'House B',houseAssigned:true,floors:[{name:'F2',rooms:[{roomId:'room-d',roomNumber:'4',assigned:true,available:true},{roomId:'room-e',roomNumber:'5',assigned:false,available:true}]}]}
+    {houseId:'house-a',name:'House A',houseAssigned:false,floors:[{floorId:'floor-1',name:'F1',rooms:[{roomId:'room-a',roomNumber:'1',assigned:false,available:true},{roomId:'room-b',roomNumber:'2',assigned:false,available:true},{roomId:'room-c',roomNumber:'3',assigned:false,available:false}]}]},
+    {houseId:'house-b',name:'House B',houseAssigned:true,floors:[{floorId:'floor-2',name:'F2',rooms:[{roomId:'room-d',roomNumber:'4',assigned:true,available:true},{roomId:'room-e',roomNumber:'5',assigned:false,available:true}]}]}
   ]};
   const service={
     listRoomOptions:id=>{calls.push(['list',id]);return Promise.resolve(directory);},
@@ -25,7 +25,7 @@ function runtime(options){
   };
   const sandbox={window:null,Promise,String,Object,conferenceTabHydrationGeneration:generation,conferenceHouseSelectorState:{status:'idle',conferenceId:null,generation:null,directory:null,selectedHouseId:null,selectedRooms:{}},
     getCurrentConference:()=>current,currentConferenceSectionCapability:()=>options.manage!==false,CanonicalConferenceHouses:service,
-    ge:id=>nodes[id]||null,esc:value=>String(value),showToast:(message,color)=>toasts.push([message,color]),confirm:()=>true,
+    ge:id=>nodes[id]||null,accommodationIcon:()=>'',document:{body:{classList:{add(){},remove(){}}}},esc:value=>String(value),showToast:(message,color)=>toasts.push([message,color]),confirm:()=>true,
     canonicalAccommodationMutation:promise=>{const startedId=current.id,startedGeneration=generation;return promise.then(value=>{calls.push(['refresh']);return options.hydrationFailure||current.id!==startedId||generation!==startedGeneration?false:value;});}};
   if(options.refreshedRooms)sandbox.canonicalAccommodationState=()=>({houses:[{floors:[{rooms:options.refreshedRooms.map(roomId=>({roomId}))}]}]});
   sandbox.window=sandbox;
@@ -53,6 +53,16 @@ test('house-first selector shows status, changes house, and cancellation clears 
   env.sandbox.toggleCanonicalConferenceRoomSelection('room-a',true);assert.equal(env.sandbox.conferenceHouseSelectorState.selectedRooms['room-a'],true);
   env.sandbox.selectCanonicalConferenceHouse('house-b');assert.equal(JSON.stringify(env.sandbox.conferenceHouseSelectorState.selectedRooms),'{}');
   env.sandbox.closeCanonicalConferenceHouseSelector();assert.equal(env.sandbox.conferenceHouseSelectorState.status,'idle');assert.deepEqual(env.calls,[['list','conference-a']]);
+});
+
+test('a floor can be folded and selected as a whole without touching unavailable or assigned rooms',async()=>{
+  const env=runtime();await env.sandbox.chooseCanonicalConferenceHouse();
+  assert.match(env.nodes.conferenceHouseSelectorContent.innerHTML,/تحديد الدور كله/);
+  env.sandbox.toggleCanonicalConferenceFloorSelection('floor-1');assert.equal(JSON.stringify(env.sandbox.conferenceHouseSelectorState.selectedRooms),JSON.stringify({'room-a':true,'room-b':true}));
+  env.sandbox.toggleCanonicalConferenceFloorSelection('floor-1');assert.equal(JSON.stringify(env.sandbox.conferenceHouseSelectorState.selectedRooms),'{}');
+  assert.match(env.nodes.conferenceHouseSelectorContent.innerHTML,/conference-house-selector-room /);
+  env.sandbox.toggleCanonicalConferenceFloorOpen('floor-1');assert.doesNotMatch(env.nodes.conferenceHouseSelectorContent.innerHTML,/conference-house-selector-room /);
+  env.sandbox.toggleCanonicalConferenceFloorOpen('floor-1');assert.match(env.nodes.conferenceHouseSelectorContent.innerHTML,/conference-house-selector-room /);
 });
 
 test('multiple rooms from one house assign sequentially and refresh once before success',async()=>{

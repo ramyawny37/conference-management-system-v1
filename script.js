@@ -2481,26 +2481,50 @@ function chooseCanonicalConferenceHouse(){
     if(generation!==conferenceTabHydrationGeneration||!selectedConference||String(selectedConference.id)!==conferenceId)throw {code:'CANONICAL_CONFERENCE_SCOPE_CHANGED'};
     var houses=(directory&&directory.houses||[]).filter(function(house){return (house.floors||[]).some(function(floor){return (floor.rooms||[]).length;});});
     if(!houses.length){showToast('لا توجد غرف في دليل بيوت المؤتمرات.','#5A7A9A');return false;}
-    conferenceHouseSelectorState={status:'ready',conferenceId:conferenceId,generation:generation,directory:{houses:houses},selectedHouseId:String(houses[0].houseId),selectedRooms:{}};
+    conferenceHouseSelectorState={status:'ready',conferenceId:conferenceId,generation:generation,directory:{houses:houses},selectedHouseId:String(houses[0].houseId),selectedRooms:{},floorOpen:{}};
     renderCanonicalConferenceHouseSelector();
-    var modal=ge('conferenceHouseSelectorModal');if(modal)modal.style.display='flex';
+    var modal=ge('conferenceHouseSelectorModal');if(modal){modal.style.display='flex';document.body.classList.add('house-selector-open');}
     return true;
   }).catch(function(error){showToast(String(error&&error.code||'')==='ROOM_CONFERENCE_PERIOD_OVERLAP'?'الغرفة مخصصة لمؤتمر آخر خلال فترة متداخلة.':'تعذر تخصيص غرفة المؤتمر.','#E74C3C');return false;});
 }
 
 function closeCanonicalConferenceHouseSelector(){
   var modal=ge('conferenceHouseSelectorModal');if(modal)modal.style.display='none';
-  conferenceHouseSelectorState={status:'idle',conferenceId:null,generation:null,directory:null,selectedHouseId:null,selectedRooms:{}};
+  conferenceHouseSelectorState={status:'idle',conferenceId:null,generation:null,directory:null,selectedHouseId:null,selectedRooms:{},floorOpen:{}};document.body.classList.remove('house-selector-open');
 }
 
 function selectCanonicalConferenceHouse(houseId){
   if(conferenceHouseSelectorState.status!=='ready')return false;
-  conferenceHouseSelectorState.selectedHouseId=String(houseId||'');conferenceHouseSelectorState.selectedRooms={};renderCanonicalConferenceHouseSelector();return true;
+  conferenceHouseSelectorState.selectedHouseId=String(houseId||'');conferenceHouseSelectorState.selectedRooms={};conferenceHouseSelectorState.floorOpen={};renderCanonicalConferenceHouseSelector();return true;
 }
 
 function toggleCanonicalConferenceRoomSelection(roomId,checked){
   if(conferenceHouseSelectorState.status!=='ready')return false;
   if(checked)conferenceHouseSelectorState.selectedRooms[String(roomId)]=true;else delete conferenceHouseSelectorState.selectedRooms[String(roomId)];
+  renderCanonicalConferenceHouseSelector();return true;
+}
+
+function canonicalConferenceFloorIsOpen(floorId,index){
+  var open=(conferenceHouseSelectorState.floorOpen||{})[String(floorId)];
+  return open===undefined?index===0:open===true;
+}
+
+function toggleCanonicalConferenceFloorOpen(floorId){
+  var state=conferenceHouseSelectorState,house=selectedCanonicalConferenceHouse(),index=house?(house.floors||[]).findIndex(function(floor){return String(floor.floorId)===String(floorId);}):-1;
+  if(state.status!=='ready'&&state.status!=='saving'||index<0)return false;
+  state.floorOpen=state.floorOpen||{};state.floorOpen[String(floorId)]=!canonicalConferenceFloorIsOpen(floorId,index);
+  renderCanonicalConferenceHouseSelector();return true;
+}
+
+function toggleCanonicalConferenceFloorSelection(floorId){
+  var state=conferenceHouseSelectorState,house=selectedCanonicalConferenceHouse();
+  if(state.status!=='ready'||!house)return false;
+  var floor=(house.floors||[]).find(function(item){return String(item.floorId)===String(floorId);});
+  if(!floor)return false;
+  var rooms=(floor.rooms||[]).filter(function(room){return room.assigned!==true&&room.available===true;});
+  if(!rooms.length)return false;
+  var allSelected=rooms.every(function(room){return state.selectedRooms[String(room.roomId)]===true;});
+  rooms.forEach(function(room){if(allSelected)delete state.selectedRooms[String(room.roomId)];else state.selectedRooms[String(room.roomId)]=true;});
   renderCanonicalConferenceHouseSelector();return true;
 }
 
@@ -2512,15 +2536,21 @@ function selectedCanonicalConferenceHouse(){
 function renderCanonicalConferenceHouseSelector(){
   var content=ge('conferenceHouseSelectorContent'),confirmButton=ge('conferenceHouseSelectorConfirm'),state=conferenceHouseSelectorState,house=selectedCanonicalConferenceHouse();
   if(!content||!house)return false;
-  var selectedCount=Object.keys(state.selectedRooms||{}).length;
+  var selectedCount=Object.keys(state.selectedRooms||{}).length,previousList=typeof content.querySelector==='function'?content.querySelector('.conference-house-selector-floors'):null,previousScroll=previousList?previousList.scrollTop:0;
   var h='<div class="conference-house-selector-houses">';
   (state.directory.houses||[]).forEach(function(item){h+='<button type="button" class="btn conference-house-selector-house '+(String(item.houseId)===String(house.houseId)?'active':'')+'" '+(state.status==='saving'?'disabled ':'')+'onclick="selectCanonicalConferenceHouse(\''+esc(item.houseId)+'\')">'+esc(item.name)+'</button>';});
   h+='</div><div class="conference-house-selector-summary">المحدد: <strong>'+selectedCount+'</strong> — اختر عدة غرف متاحة من البيت نفسه، ثم أكد الاختيار.</div><div class="conference-house-selector-floors">';
-  (house.floors||[]).forEach(function(floor){h+='<section class="conference-house-selector-floor"><h3>'+esc(floor.name)+'</h3><div class="conference-house-selector-rooms">';(floor.rooms||[]).forEach(function(room){
-    var assigned=room.assigned===true,available=room.available===true,selected=state.selectedRooms[String(room.roomId)]===true,status=assigned?'مخصصة بالفعل':available?'متاحة':'غير متاحة — متداخلة';
-    h+='<label class="conference-house-selector-room '+(assigned?'assigned':available?(selected?'selected':''):'unavailable')+'"><input type="checkbox" '+(assigned?'checked disabled':available&&state.status!=='saving'?'onchange="toggleCanonicalConferenceRoomSelection(\''+esc(room.roomId)+'\',this.checked)" '+(selected?'checked':''):'disabled '+(selected?'checked':''))+'><span>غرفة '+esc(room.roomNumber)+'<small>'+status+'</small></span></label>';
-  });h+='</div></section>';});
+  (house.floors||[]).forEach(function(floor,index){
+    var open=canonicalConferenceFloorIsOpen(floor.floorId,index),selectable=(floor.rooms||[]).filter(function(room){return room.assigned!==true&&room.available===true;}),chosen=selectable.filter(function(room){return state.selectedRooms[String(room.roomId)]===true;}).length,allChosen=selectable.length>0&&chosen===selectable.length,busy=state.status==='saving';
+    h+='<section class="conference-house-selector-floor'+(open?' is-open':'')+'"><div class="conference-house-selector-floor-head"><button type="button" class="conference-house-selector-floor-toggle" aria-expanded="'+open+'" onclick="toggleCanonicalConferenceFloorOpen(\''+esc(floor.floorId)+'\')"><span class="conference-house-selector-floor-chevron">'+accommodationIcon(open?'chevronUp':'chevronDown')+'</span><h3>'+esc(floor.name)+'</h3><small>'+(selectable.length?chosen+' / '+selectable.length+' متاحة':'لا غرف متاحة')+'</small></button>'+(selectable.length?'<button type="button" class="btn btn-gray btn-sm conference-house-selector-floor-all" '+(busy?'disabled ':'')+'onclick="toggleCanonicalConferenceFloorSelection(\''+esc(floor.floorId)+'\')">'+(allChosen?'إلغاء تحديد الدور':'تحديد الدور كله')+'</button>':'')+'</div>';
+    if(open){h+='<div class="conference-house-selector-rooms">';(floor.rooms||[]).forEach(function(room){
+      var assigned=room.assigned===true,available=room.available===true,selected=state.selectedRooms[String(room.roomId)]===true,status=assigned?'مخصصة بالفعل':available?'متاحة':'غير متاحة — متداخلة';
+      h+='<label class="conference-house-selector-room '+(assigned?'assigned':available?(selected?'selected':''):'unavailable')+'"><input type="checkbox" '+(assigned?'checked disabled':available&&state.status!=='saving'?'onchange="toggleCanonicalConferenceRoomSelection(\''+esc(room.roomId)+'\',this.checked)" '+(selected?'checked':''):'disabled '+(selected?'checked':''))+'><span>غرفة '+esc(room.roomNumber)+'<small>'+status+'</small></span></label>';
+    });h+='</div>';}
+    h+='</section>';
+  });
   content.innerHTML=h+'</div>';
+  var nextList=typeof content.querySelector==='function'?content.querySelector('.conference-house-selector-floors'):null;if(nextList&&previousScroll)nextList.scrollTop=previousScroll;
   if(confirmButton){confirmButton.disabled=state.status!=='ready'||selectedCount===0;confirmButton.textContent=state.status==='saving'?'جارٍ تخصيص الغرف...':'تأكيد الغرف المحددة ('+selectedCount+')';}
   return true;
 }
