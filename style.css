@@ -1701,6 +1701,7 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomAcModal .room-ac-popover .mbody{display:grid;gap:8px;padding:14px}
 #roomAcModal .room-ac-popover input{min-height:42px;padding:6px 10px;border:1px solid #cbd9e5;border-radius:10px;font:inherit;text-align:center}
 #roomAcModal .room-ac-popover .mfoot{display:flex;justify-content:flex-start;gap:8px;padding:10px 14px 14px}
+@media(max-width:600px){#roomAcModal{align-items:flex-start;padding-top:max(12vh,56px)}}
 
 /* Room note card: extra beds and temporary closure live beside the room note */
 #roomModal .room-note-extras{grid-column:1/-1;align-self:stretch;box-sizing:border-box;width:100%;margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:2px}

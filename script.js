@@ -3594,7 +3594,7 @@ function openCanonicalAccommodationRoomAc(roomId){
     html='<div class="modal room-ac-popover" role="dialog" aria-label="تكييف الغرفة"><div class="mhead"><strong>❄️ تشغيل تكييف غرفة '+esc(room.roomNumber)+'</strong></div><div class="mbody"><label class="lbl" for="roomAcStartDay">يبدأ من يوم</label><input id="roomAcStartDay" type="number" inputmode="numeric" min="1" max="'+days+'" value="'+Math.min(day,days)+'"><label class="lbl" for="roomAcEndDay">ينتهي في يوم (اختياري)</label><input id="roomAcEndDay" type="number" inputmode="numeric" min="1" max="'+days+'" placeholder="مفتوحة"><small class="person-meta">لو سبتها فاضية بيفضل شغال لحد نهاية المؤتمر، وتقدر تحدد النهاية في أي وقت.</small></div><div class="mfoot"><button type="button" class="btn btn-gray" onclick="closeCanonicalAccommodationRoomAc()">إلغاء</button><button type="button" class="btn btn-blue" onclick="confirmCanonicalAccommodationRoomAc(\''+esc(room.roomId)+'\',\'start\')">تشغيل التكييف</button></div></div>';
   }
   modal.innerHTML=html;modal.style.display='flex';
-  var field=ge(open?'roomAcStopDay':'roomAcStartDay');if(field&&field.focus)field.focus();
+  var field=ge(open?'roomAcStopDay':'roomAcStartDay');if(field&&field.focus&&window.innerWidth>=640)field.focus();
   return true;
 }
 function confirmCanonicalAccommodationRoomAc(roomId,mode){
