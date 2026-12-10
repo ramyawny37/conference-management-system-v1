@@ -26,6 +26,7 @@
           edit:!!(item.capabilities&&item.capabilities.edit===true),sync:!!(item.capabilities&&item.capabilities.sync===true),
           reports:!!(item.capabilities&&item.capabilities.reports===true),search:!!(item.capabilities&&item.capabilities.search===true),
           brandingManage:!!(item.capabilities&&item.capabilities.brandingManage===true),
+          financeManage:!!(item.capabilities&&item.capabilities.financeManage===true),restaurantManage:!!(item.capabilities&&item.capabilities.restaurantManage===true),airConditioningManage:!!(item.capabilities&&item.capabilities.airConditioningManage===true),
           peopleManage:!!(item.capabilities&&item.capabilities.peopleManage===true),
           accommodationManage:!!(item.capabilities&&item.capabilities.accommodationManage===true),
           transportManage:!!(item.capabilities&&item.capabilities.transportManage===true)
