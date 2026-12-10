@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict ngUit993VhMrpLJ05Ej7SKf8jsqQIiZNI6oon6yEHHN2mY09hae6FXu17sjuCyn
+\restrict T0zNPCXy0nZtQOowm4zPaJphOGFrzW5kmol9n4KFbqipVLQRavcc5fz6GyqjOTB
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -8445,7 +8445,10 @@ begin
         ('conference.cards.view','branding'),
         ('conference.accounts.view','finance'),
         ('conference.transport.view','transport'),
-        ('conference.restaurant.view','restaurant')
+        ('conference.restaurant.view','restaurant'),
+        ('conference.reports.view','reports'),
+        ('conference.search.view','search'),
+        ('conference.cards.manage','brandingManage')
       ) permissions(permission_code,capability_key)
       loop
         begin
@@ -9086,7 +9089,7 @@ begin
   session_ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;actor:=(session_ctx->>'user_id')::uuid;
   if session_ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (session_ctx->>'device_id')::uuid is distinct from p_device then raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';end if;
   authz:=platform_private.validated_phase1c_device_authorization(actor,p_device);if authz is null then raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';end if;
-  ctx:=platform_private.require_conference_branding_context(p_device,p_conference,'conference.lifecycle.manage',true);
+  ctx:=platform_private.require_conference_branding_context(p_device,p_conference,'conference.cards.manage',true);
   req:=jsonb_build_object('conferenceId',p_conference,'action',p_action,'expectedRevision',p_expected_revision,'payload',p_payload);
   perform pg_advisory_xact_lock(hashtextextended(actor::text||':conference-participation:'||p_operation_id::text,0));
   select * into prior from public.conference_participation_operations where actor_user_id=actor and operation_id=p_operation_id;
@@ -9112,7 +9115,7 @@ begin
   insert into platform.audit_events(actor_user_id,actor_device_authorization_id,domain,module,action,entity_type,entity_id,scope_type,old_values,new_values,metadata,operation_id,source)
   values(actor,authz,'platform','conference','conference.branding.changed','conference_branding',p_conference,'platform',
     jsonb_build_object('revision',before_row.revision,'action',p_action),jsonb_build_object('revision',after_row.revision,'action',p_action),
-    jsonb_build_object('conferenceId',p_conference,'permissionKey','conference.lifecycle.manage','authoritySource',ctx->>'authoritySource','grantId',ctx->'grantId'),p_operation_id,'rpc');
+    jsonb_build_object('conferenceId',p_conference,'permissionKey','conference.cards.manage','authoritySource',ctx->>'authoritySource','grantId',ctx->'grantId'),p_operation_id,'rpc');
   return result;
 end $$;
 
@@ -25878,4 +25881,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict ngUit993VhMrpLJ05Ej7SKf8jsqQIiZNI6oon6yEHHN2mY09hae6FXu17sjuCyn
+\unrestrict T0zNPCXy0nZtQOowm4zPaJphOGFrzW5kmol9n4KFbqipVLQRavcc5fz6GyqjOTB
