@@ -51,16 +51,27 @@ test('tab stays in loading state until every canonical dependency succeeds',asyn
   assert.deepEqual(env.renders,[1,1]);
 });
 
-test('failed and denied hydration never render stale tab data',async()=>{
-  for(const scenario of [{code:'NETWORK_FAILED',status:'error'},{code:'MODULE_PERMISSION_REQUIRED',status:'denied'}]){
+test('failed hydration and a denied core record never render stale tab data',async()=>{
+  const scenarios=[{code:'NETWORK_FAILED',status:'error',failing:'accommodation'},{code:'MODULE_PERMISSION_REQUIRED',status:'denied',failing:'core'}];
+  for(const scenario of scenarios){
     const env=hydrationRuntime(),s=env.sandbox;
     s.renderTab(1);const flight=s.hydrateConferenceTabDataOnDemand(1);
-    env.flights.core.resolve({});env.flights.people.resolve({});env.flights.transport.resolve({});env.flights.accommodation.reject({code:scenario.code});
+    for(const key of ['core','people','transport','accommodation'])if(key!==scenario.failing)env.flights[key].resolve({});
+    env.flights[scenario.failing].reject({code:scenario.code});
     await assert.rejects(flight);
     assert.equal(s.getConferenceTabHydrationState('conference-a',1).status,scenario.status);
     assert.deepEqual(env.renders,[]);
     assert.doesNotMatch(env.elements.tab1.innerHTML,/aria-busy="true"/);
   }
+});
+
+test('a denied optional section does not block the rest of the tab and is reported',async()=>{
+  const env=hydrationRuntime(),s=env.sandbox;
+  s.renderTab(1);const flight=s.hydrateConferenceTabDataOnDemand(1);
+  env.flights.core.resolve({});env.flights.people.resolve({});env.flights.accommodation.resolve({});env.flights.transport.reject({code:'MODULE_PERMISSION_REQUIRED'});
+  await flight;
+  assert.equal(s.getConferenceTabHydrationState('conference-a',1).status,'ready');
+  assert.deepEqual(Array.from(s.getConferenceTabDeniedSections('conference-a',1)),['النقل']);
 });
 
 test('late conference and session responses cannot redraw or publish ready state',async()=>{

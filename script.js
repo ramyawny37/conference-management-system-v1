@@ -1295,9 +1295,29 @@ function getConferenceTabHydrators(tabId){
   else if(tabId===6)hydrators.push(hydrateCanonicalConferenceParticipations,hydrateCanonicalConferenceBranding,hydrateCanonicalConferenceActivity);
   return hydrators;
 }
-function runConferenceHydrators(conferenceId,hydrators){
-  var seen=[];
-  return Promise.all(hydrators.filter(function(hydrator){if(typeof hydrator!=='function'||seen.indexOf(hydrator)>=0)return false;seen.push(hydrator);return true;}).map(function(hydrator){return Promise.resolve().then(function(){return hydrator(conferenceId,{silent:true,deferRender:true});});}));
+var conferenceTabDeniedSections=Object.create(null);
+function conferenceHydratorSectionLabel(hydrator){
+  if(hydrator===hydrateCanonicalConferenceParticipations)return 'الأشخاص';
+  if(hydrator===hydrateCanonicalConferenceAccommodation)return 'التسكين';
+  if(hydrator===hydrateCanonicalConferenceTransport)return 'النقل';
+  if(hydrator===hydrateCanonicalConferenceRestaurant)return 'المطعم';
+  if(hydrator===hydrateCanonicalConferenceBranding)return 'البطاقات';
+  if(hydrator===hydrateCanonicalConferenceActivity)return 'سجل النشاط';
+  return '';
+}
+// A section the person may not read must not block the rest of the tab.
+// The core record is mandatory; every other denied section is reported and skipped.
+function runConferenceHydrators(conferenceId,hydrators,tabId){
+  var seen=[],denied=[];
+  return Promise.all(hydrators.filter(function(hydrator){if(typeof hydrator!=='function'||seen.indexOf(hydrator)>=0)return false;seen.push(hydrator);return true;}).map(function(hydrator){return Promise.resolve().then(function(){return hydrator(conferenceId,{silent:true,deferRender:true});}).catch(function(error){
+    if(hydrator!==hydrateCanonicalConferenceCore&&isConferenceHydrationDenied(error)){var label=conferenceHydratorSectionLabel(hydrator);if(label&&denied.indexOf(label)<0)denied.push(label);return null;}
+    throw error;
+  });})).then(function(results){conferenceTabDeniedSections[String(conferenceId)+':'+tabId]=denied;return results;});
+}
+function getConferenceTabDeniedSections(conferenceId,tabId){return conferenceTabDeniedSections[String(conferenceId)+':'+tabId]||[];}
+function conferenceTabDeniedNotice(conferenceId,tabId){
+  var denied=getConferenceTabDeniedSections(conferenceId,tabId);
+  return denied.length?'<div class="ui-state settings-empty-state" role="status">بعض بيانات التاب غير متاحة لك ('+denied.join('، ')+'). بتظهر لك باقي الأقسام المسموح بيها.</div>':'';
 }
 function hydrateConferenceTabDataOnDemand(tabId){
   var current=getCurrentConference();
@@ -1308,7 +1328,7 @@ function hydrateConferenceTabDataOnDemand(tabId){
   if(conferenceTabHydrationFlights[key])return conferenceTabHydrationFlights[key];
   conferenceTabHydrationStates[key]={status:'loading',conferenceId:conferenceId,tabId:tabId,generation:generation,invalidation:invalidation,error:null};
   var holder={promise:null};
-  holder.promise=runConferenceHydrators(conferenceId,getConferenceTabHydrators(tabId)).then(function(results){
+  holder.promise=runConferenceHydrators(conferenceId,getConferenceTabHydrators(tabId),tabId).then(function(results){
     if(generation!==conferenceTabHydrationGeneration)throw {code:'CANONICAL_CONFERENCE_SESSION_CHANGED'};
     if(invalidation!==getConferenceTabHydrationInvalidation(conferenceId,tabId))throw {code:'CANONICAL_CONFERENCE_HYDRATION_STALE'};
     var current=getCurrentConference();
@@ -1351,7 +1371,9 @@ function renderConferenceTabContent(n){
 function renderReadyConferenceTab(tabId,conferenceId,generation,invalidation){
   var current=getCurrentConference(),state=getConferenceTabHydrationState(conferenceId,tabId);
   if(!current||String(current.id)!==String(conferenceId)||generation!==conferenceTabHydrationGeneration||invalidation!==getConferenceTabHydrationInvalidation(conferenceId,tabId)||!state||state.status!=='ready'||state.generation!==generation||state.invalidation!==invalidation)return false;
-  return renderConferenceTabContent(tabId);
+  var rendered=renderConferenceTabContent(tabId),notice=conferenceTabDeniedNotice(conferenceId,tabId),host=notice&&ge('tab'+tabId);
+  if(host)host.innerHTML=notice+host.innerHTML;
+  return rendered;
 }
 function renderTab(n){
   var current=getCurrentConference();
