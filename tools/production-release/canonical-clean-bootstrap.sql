@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict z95kPTMpTrteZBMdCgEEDkwu6XT5g9lEvZgefyS2k92sqBC8t9hbg8avfU9QOEk
+\restrict rROaXX7YgrFFgUC5Rkmq0Txo4Vz5zQCcwB06NhYoMMBfHcYeDnQrvSqO6tcRt0D
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -3469,7 +3469,8 @@ CREATE FUNCTION "platform_private"."module_operate_excludes"("p_permission_key" 
     SET "search_path" TO ''
     AS $$
  select p_permission_key like '%.module.manage'
-  or p_permission_key in('conference.members.manage','conference.lifecycle.delete','conference.lifecycle.archive','conference.data.restore');
+  or p_permission_key in('conference.members.manage','conference.lifecycle.delete','conference.lifecycle.archive','conference.data.restore',
+                         'warehouse.stock.adjust','warehouse.stock.approve');
 $$;
 
 
@@ -8638,7 +8639,7 @@ begin
  allowed:=platform_private.is_canonical_platform_owner(a) or platform_private.user_has_module_permission_for(a,p_module_key||'.module.manage',null,null);
  if not allowed and p_module_key='conference' then allowed:=exists(select 1 from public.conferences c where c.deleted_at is null and platform_private.user_has_module_permission_for(a,'conference.members.manage','conference',c.id::text)); end if;
  if not allowed then raise exception 'MODULE_PERMISSION_REQUIRED' using errcode='42501'; end if;
- return coalesce((select jsonb_agg(jsonb_build_object('permissionKey',p.code,'displayName',p.code,'description',p.description,'allowedScopeMode',p.allowed_scope_mode,'allowedResourceType',p.allowed_resource_type,'sensitiveMutation',p.sensitive_mutation,'catalogVersion',1) order by p.code) from platform.permissions p where p.domain=p_module_key and p.status='active' and p.code not like p_module_key||'.module.%'),'[]'::jsonb);
+ return coalesce((select jsonb_agg(jsonb_build_object('permissionKey',p.code,'displayName',p.code,'description',p.description,'allowedScopeMode',p.allowed_scope_mode,'allowedResourceType',p.allowed_resource_type,'sensitiveMutation',p.sensitive_mutation,'catalogVersion',1) order by p.code) from platform.permissions p where p.domain=p_module_key and p.status='active' and p.code not like p_module_key||'.module.%' and not platform_private.module_operate_excludes(p.code)),'[]'::jsonb);
 end $$;
 
 
@@ -25884,4 +25885,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict z95kPTMpTrteZBMdCgEEDkwu6XT5g9lEvZgefyS2k92sqBC8t9hbg8avfU9QOEk
+\unrestrict rROaXX7YgrFFgUC5Rkmq0Txo4Vz5zQCcwB06NhYoMMBfHcYeDnQrvSqO6tcRt0D
