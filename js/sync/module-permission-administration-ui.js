@@ -67,7 +67,16 @@
     return {level:level,partial:granted.length!==sectionCodes(section,level).length};
   }
 
-  function message(){return state.message?'<p class="mpx-message" role="status">'+esc(state.message)+'</p>':'';}
+  function message(){return '<p class="mpx-message" id="mpx_message" role="status"'+(state.message?'':' hidden')+'>'+esc(state.message)+'</p>';}
+  function setMessage(text){
+    state.message=text;
+    var node=root(),target=node&&node.querySelector('#mpx_message');
+    if(!target)return;
+    target.textContent=text;target.hidden=!text;
+    target.classList.remove('mpx-pop');
+    if(text){void target.offsetWidth;target.classList.add('mpx-pop');}
+  }
+  function setBusy(on){var node=root();if(node)node.classList.toggle('mpx-busy',on);}
   function scopeSwitch(){
     var scope=currentScope();
     return '<div class="mpx-scope" role="group" aria-label="نطاق الصلاحية"><button type="button" class="mpx-scope-option'+(scope==='all'?' on':'')+'" data-scope="all"><b>'+esc(cfg().nounAll)+'</b><span>القديم والجديد، من غير تحديد</span></button><button type="button" class="mpx-scope-option'+(scope==='some'?' on':'')+'" data-scope="some"><b>'+esc(cfg().nounSome)+'</b><span>كل '+esc(cfg().noun)+' بإعداده الخاص</span></button></div>';
@@ -78,7 +87,7 @@
   }
   function wideBox(){
     var note=state.ownerConfirmed?'':'<p class="mpx-note">منح مستوى على كل '+esc(cfg().noun)+' للمالك وحده.</p>';
-    return '<section class="mpx-box"><h4>يعمل إيه في '+esc(cfg().nounAll)+'؟</h4><p class="mpx-hint">بينطبق على الموجود وعلى أي '+esc(cfg().noun)+' يتضاف بعد كده.</p>'+levelOption(0,'مفيش وصول','الموديول مش ظاهر له')+levelOption(1,'قراءة فقط',cfg().readHelp)+levelOption(2,'تشغيل كامل',cfg().operateHelp)+note+'</section>';
+    return '<section class="mpx-box"><h4>يعمل إيه في '+esc(cfg().nounAll)+'؟</h4><p class="mpx-hint">بينطبق على الموجود وعلى أي '+esc(cfg().noun)+' يتضاف بعد كده.</p>'+'<div class="mpx-levels">'+levelOption(0,'مفيش وصول','الموديول مش ظاهر له')+levelOption(1,'قراءة فقط',cfg().readHelp)+levelOption(2,'تشغيل كامل',cfg().operateHelp)+'</div>'+note+'</section>';
   }
   function sectionRow(section,sectionIndex,resourceId){
     var info=sectionState(section,resourceId);
@@ -91,8 +100,8 @@
   }
   function itemCard(resourceId){
     var open=state.open[resourceId]===true;
-    var body=open?'<div class="mpx-item-body">'+sections().map(function(section,index){return sectionRow(section,index,resourceId);}).join('')+'</div>':'';
-    return '<article class="mpx-item"><div class="mpx-item-head" data-toggle-item="'+esc(resourceId)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div><b>'+esc(resourceName(resourceId))+'</b>'+(open?'':'<div class="mpx-tags">'+itemSummary(resourceId)+'</div>')+'</div><button type="button" class="mpx-remove" data-remove-item="'+esc(resourceId)+'">إزالة</button></div>'+body+'</article>';
+    var body=sections().map(function(section,index){return sectionRow(section,index,resourceId);}).join('');
+    return '<article class="mpx-item'+(open?' open':'')+(state.enterItem===resourceId?' mpx-enter':'')+'"><div class="mpx-item-head" data-toggle-item="'+esc(resourceId)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div class="mpx-item-title"><b>'+esc(resourceName(resourceId))+'</b><div class="mpx-tags">'+itemSummary(resourceId)+'</div></div><button type="button" class="mpx-remove" data-remove-item="'+esc(resourceId)+'">إزالة</button><i class="mpx-chevron" aria-hidden="true"></i></div><div class="mpx-collapse"><div class="mpx-collapse-inner"><div class="mpx-item-body">'+body+'</div></div></div></article>';
   }
   function someBox(){
     var ids=itemIds(),wide=wideLevel();
@@ -120,7 +129,7 @@
     var scope=currentScope();
     return '<section class="module-permission-details"><header class="module-permission-user"><div><h3>'+esc(state.selected.displayName||state.selected.email)+'</h3><span dir="ltr">'+esc(state.selected.email)+'</span></div><strong>'+esc(state.selected.accountStatus)+'</strong></header>'+
       '<section class="mpx-box"><h4>يشتغل على إيه في '+esc(cfg().label)+'؟</h4>'+scopeSwitch()+'</section>'+
-      (scope==='all'?wideBox():someBox())+legacyRoles()+'<p class="mpx-lock">'+esc(LOCK_NOTE)+'</p></section>';
+      '<div class="mpx-panel'+(state.enterPanel?' mpx-enter':'')+'">'+(scope==='all'?wideBox():someBox())+'</div>'+legacyRoles()+'<p class="mpx-lock">'+esc(LOCK_NOTE)+'</p></section>';
   }
   function html(){
     var title='<div class="settings-section-title">الأدوار والصلاحيات</div>';
@@ -128,7 +137,7 @@
     if(state.status==='denied')return '<section class="settings-section module-permission-screen">'+title+moduleSelector()+'<div class="ui-state settings-empty-state">هذه الشاشة غير متاحة للحساب الحالي.</div></section>';
     return '<section class="settings-section module-permission-screen">'+title+moduleSelector()+message()+'<div class="module-permission-layout"><aside><form id="module_permission_search"><label class="lbl" for="module_permission_query">فلترة بالاسم أو البريد الإلكتروني</label><div class="module-permission-search"><input id="module_permission_query" type="search" maxlength="160" value="'+esc(state.query)+'"><button class="btn btn-blue btn-sm" type="submit">تصفية</button></div></form>'+candidateList()+'</aside>'+details()+'</div></section>';
   }
-  function paint(){var node=root();if(node){node.innerHTML=html();bind(node);}}
+  function paint(){var node=root();if(node){node.innerHTML=html();bind(node);state.enterPanel=false;state.enterItem=null;}}
 
   function bind(node){
     if(node.__mpxBound)return;
@@ -140,12 +149,12 @@
       if(target.hasAttribute('data-remove-item')){event.stopPropagation();removeItem(target.getAttribute('data-remove-item'));return;}
       if(target.hasAttribute('data-module-permission-module'))selectModule(target.getAttribute('data-module-permission-module'));
       else if(target.hasAttribute('data-module-candidate'))select(target.getAttribute('data-module-candidate'));
-      else if(target.hasAttribute('data-scope')){state.scopeView=target.getAttribute('data-scope');paint();}
+      else if(target.hasAttribute('data-scope')){if(state.scopeView!==target.getAttribute('data-scope')||currentScope()!==target.getAttribute('data-scope')){state.scopeView=target.getAttribute('data-scope');state.enterPanel=true;paint();}}
       else if(target.hasAttribute('data-wide-level'))setWideLevel(Number(target.getAttribute('data-wide-level')));
       else if(target.hasAttribute('data-section-level'))setSectionLevel(target.getAttribute('data-resource'),Number(target.getAttribute('data-section')),Number(target.getAttribute('data-section-level')));
       else if(target.hasAttribute('data-add-item')){var picker=node.querySelector('#mpx_add_item');if(picker&&picker.value)addItem(picker.value);}
       else if(target.hasAttribute('data-role-revoke'))revokeRole(target);
-      else if(target.hasAttribute('data-toggle-item')){var id=target.getAttribute('data-toggle-item');state.open[id]=state.open[id]!==true;paint();}
+      else if(target.hasAttribute('data-toggle-item')){var id=target.getAttribute('data-toggle-item'),card=target.closest('.mpx-item');state.open[id]=state.open[id]!==true;if(card){card.classList.toggle('open',state.open[id]);target.setAttribute('aria-expanded',String(state.open[id]));}}
     });
   }
 
@@ -155,12 +164,17 @@
     var input={action:step.action,targetUserId:state.selected.userId,permissionKey:step.permission,resourceType:step.resourceType,resourceId:step.resourceId,grantId:step.grantId||null};
     return isLevelPermission(step.permission)?service().foundationMutation(state.moduleKey,input):service().catalogMutation(state.moduleKey,input);
   }
-  function runSteps(steps,doneMessage){
+  function markSelected(selector,attribute,value,scope){
+    var node=scope||root();if(!node)return;
+    node.querySelectorAll(selector).forEach(function(option){option.classList.toggle('on',option.getAttribute(attribute)===String(value));});
+  }
+  function runSteps(steps,doneMessage,optimistic){
     if(state.busy||!state.selected)return Promise.resolve(false);
     if(!steps.length)return Promise.resolve(true);
-    state.busy=true;state.message='جارٍ الحفظ…';paint();
+    state.busy=true;setBusy(true);setMessage('جارٍ الحفظ…');
+    if(typeof optimistic==='function')optimistic();
     return steps.reduce(function(promise,step){return promise.then(function(ok){return ok?runStep(step).then(function(response){return response.ok;}):false;});},Promise.resolve(true)).then(function(ok){
-      state.busy=false;state.message=ok?doneMessage:'تعذر إكمال الحفظ. راجع الصلاحيات الحالية وحاول تاني.';paint();return refreshGrants().then(function(){return ok;});
+      state.busy=false;setBusy(false);state.message=ok?doneMessage:'تعذر إكمال الحفظ. راجع الصلاحيات الحالية وحاول تاني.';return refreshGrants().then(function(){setMessage(state.message);return ok;});
     });
   }
   function itemSteps(resourceId,codes,present){
@@ -186,7 +200,7 @@
       if(!all.length)return Promise.resolve(true);
       if(!global.confirm('إلغاء كل صلاحيات هذا الحساب على '+cfg().label+'، بما فيها الإعدادات المحددة؟'))return Promise.resolve(false);
       all.forEach(function(grant){steps.push(revokeStep(grant));});
-      return runSteps(steps,'اتحفظ: مفيش وصول للموديول.');
+      return runSteps(steps,'اتحفظ: مفيش وصول للموديول.',function(){markSelected('[data-wide-level]','data-wide-level',0);});
     }
     var items=itemGrants();
     if(level===2&&!global.confirm('منح تشغيل كامل على '+cfg().nounAll+'؟ ده يشمل صلاحيات حساسة.'))return Promise.resolve(false);
@@ -197,7 +211,7 @@
     if(moduleGrant(drop))steps.push(revokeStep(moduleGrant(drop)));
     items.forEach(function(grant){steps.push(revokeStep(grant));});
     state.scopeView='all';
-    return runSteps(steps,level===2?'اتحفظ: تشغيل كامل على '+cfg().nounAll+'.':'اتحفظ: قراءة فقط على '+cfg().nounAll+'.');
+    return runSteps(steps,level===2?'اتحفظ: تشغيل كامل على '+cfg().nounAll+'.':'اتحفظ: قراءة فقط على '+cfg().nounAll+'.',function(){markSelected('[data-wide-level]','data-wide-level',level);});
   }
   function specificPrelude(){
     if(!confirmDropWide())return null;
@@ -208,7 +222,7 @@
     if(!prelude)return Promise.resolve(false);
     var base=sections()[BASE_SECTION];
     if(!base)return Promise.resolve(false);
-    state.open[resourceId]=true;
+    state.open[resourceId]=true;state.enterItem=resourceId;
     return runSteps(prelude.concat(itemSteps(resourceId,sectionCodes(base,1),false)),'اتضاف '+cfg().noun+'.');
   }
   function removeItem(resourceId){
@@ -230,7 +244,7 @@
     steps=steps.concat(itemSteps(resourceId,all.filter(function(code){return desired.indexOf(code)<0;}),true));
     steps=steps.concat(itemSteps(resourceId,desired,false));
     if(level>0&&sectionIndex!==BASE_SECTION)steps=steps.concat(itemSteps(resourceId,sectionCodes(sections()[BASE_SECTION],1),false));
-    return runSteps(steps,'اتحفظ: '+section.label+' — '+LEVEL_NAMES[level]+'.');
+    return runSteps(steps,'اتحفظ: '+section.label+' — '+LEVEL_NAMES[level]+'.',function(){var row=root()&&root().querySelector('[data-section="'+sectionIndex+'"][data-resource="'+resourceId+'"]');if(row)markSelected('[data-section-level]','data-section-level',level,row.parentNode);});
   }
   function revokeRole(button){
     if(state.busy||!state.selected||!global.confirm('تأكيد إلغاء هذا الدور؟'))return Promise.resolve(false);
