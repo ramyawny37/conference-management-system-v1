@@ -1096,7 +1096,7 @@ function resetAdministrativeViewScroll(){
 // Conference tabs the person has no read capability for are hidden, not entered.
 // Capabilities come from the server (list_accessible_conferences); without them (local
 // or not yet resolved conferences) nothing is hidden.
-var CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],2:['finance'],3:['accommodation','finance','transport','restaurant','people'],4:['branding'],5:['people'],6:['core']};
+var CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],2:['finance'],3:['reports'],4:['branding'],5:['search'],6:['core']};
 function conferenceTabAllowed(tabId){
   var current=getCurrentConference(),decision=currentConferenceRuntimeActivationDecision,caps=decision&&decision.capabilities;
   if(!current||!caps||typeof caps!=='object'||String(decision.conferenceId||'')!==String(current.id||''))return true;
