@@ -15,7 +15,7 @@ const guide=read('docs/platform-design-system.md');
 test('design layers have one documented runtime owner and deterministic cache graph',()=>{
   const assets=[
     'shared-design-tokens.css?rev=platform-soft-controls-v5',
-    'style.css?rev=accommodation-approved-design-v39',
+    'style.css?rev=accommodation-approved-design-v40',
     'canonical-platform-shell.css?rev=platform-design-cutover-canonical-v5'
   ];
   for(const asset of assets){
@@ -57,7 +57,7 @@ test('canonical accommodation composes shared states with scoped responsive patt
   assert.ok(renderer.indexOf('accommodation-toolbar-search')<renderer.indexOf("h+='</section>'"));
   assert.ok(renderer.indexOf("renderAccommodationQuickFilters('canonical-accommodation-filter-strip')")<renderer.indexOf("h+='</section>'"));
   assert.doesNotMatch(renderer,/style="/);
-  assert.match(renderer,/getConferenceOperationalDay\(getCurrentConference\(\)\)/);
+  assert.match(renderer,/getAccommodationViewDay\(getCurrentConference\(\)\)/);
   assert.match(renderer,/getCanonicalAccommodationOccupanciesOnDay\(room,operationalDay\)/);
   assert.match(renderer,/room\.isClosed\?'مغلقة'/);
   assert.match(renderer,/setCanonicalAccommodationRoomClosed/);

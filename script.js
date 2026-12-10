@@ -2294,6 +2294,32 @@ function reconcileAccommodationRoomKeyHolders(conference){
   });
 }
 
+function getConferenceTotalDays(conference){
+  conference=conference||getCurrentConference();
+  var start=conference&&new Date(conference.startDate||conference.start_date||''),end=conference&&new Date(conference.endDate||conference.end_date||'');
+  if(!start||isNaN(start.getTime())||!end||isNaN(end.getTime()))return getConferenceOperationalDay(conference);
+  start.setHours(0,0,0,0);end.setHours(0,0,0,0);
+  return Math.max(1,Math.floor((end.getTime()-start.getTime())/86400000)+1);
+}
+function getAccommodationViewDay(conference){
+  conference=conference||getCurrentConference();
+  var realDay=getConferenceOperationalDay(conference);
+  if(!conference||accommodationViewDayConferenceId!==String(conference.id)||!accommodationViewDay)return realDay;
+  return Math.max(1,Math.min(getConferenceTotalDays(conference),Number(accommodationViewDay)||realDay));
+}
+function isAccommodationViewOnly(conference){
+  conference=conference||getCurrentConference();
+  return getAccommodationViewDay(conference)!==getConferenceOperationalDay(conference);
+}
+function shiftAccommodationViewDay(delta){
+  var conference=getCurrentConference();if(!conference)return;
+  var next=Math.max(1,Math.min(getConferenceTotalDays(conference),getAccommodationViewDay(conference)+Number(delta||0)));
+  accommodationViewDayConferenceId=String(conference.id);
+  accommodationViewDay=next===getConferenceOperationalDay(conference)?null:next;
+  renderAccommodation();
+}
+function resetAccommodationViewDay(){accommodationViewDay=null;accommodationViewDayConferenceId=null;renderAccommodation();}
+
 function setAccommodationQuickFilter(filter){
   accommodationQuickFilter=filter||'all';
   renderAccommodation();
@@ -3779,6 +3805,7 @@ function confirmCanonicalAccommodationRoomKeyFromDialog(roomId){
 function openCanonicalAccommodationRoomDetails(roomId){
   var room=findCanonicalAccommodationEntity('room',roomId),current=getCurrentConference();
   if(!room||!current)return false;
+  if(isAccommodationViewOnly(current)){showToast('أنت تعرض يومًا آخر للعرض فقط. ارجع لليوم الحالي لفتح الغرفة.','#E67E22');return false;}
   var location=null;
   (canonicalAccommodationState().houses||[]).some(function(house){return (house.floors||[]).some(function(floor){return (floor.rooms||[]).some(function(item){if(String(item.roomId)!==String(roomId))return false;location={house:house,floor:floor};return true;});});});
   var day=getConferenceOperationalDay(current),occupancies=getCanonicalAccommodationOccupanciesOnDay(room,day),keyHolder=canonicalAccommodationActiveKeyHolder(room,day),canManage=currentConferenceSectionCapability('accommodationManage');
@@ -4006,8 +4033,9 @@ function renderCanonicalAccommodation(state){
     else h+='<div class="ui-state ui-state--error" role="alert">تعذر تحميل بيانات التسكين. <button type="button" class="btn btn-blue btn-sm" onclick="retryCanonicalConferenceAccommodation()">إعادة المحاولة</button></div>';
     h+='</main>';ge('tab0').innerHTML=h;return;
   }
-  var canManage=currentConferenceSectionCapability('accommodationManage');
-  var operationalDay=getConferenceOperationalDay(getCurrentConference());
+  var viewOnly=isAccommodationViewOnly(getCurrentConference());
+  var canManage=currentConferenceSectionCapability('accommodationManage')&&!viewOnly;
+  var operationalDay=getAccommodationViewDay(getCurrentConference());
   var houses=state.houses||[],rooms=[],roomSearchLocations={};houses.forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){rooms.push(room);roomSearchLocations[String(room.roomId)]={house:house.name||'',floor:floor.name||''};});});});
   var occupied=rooms.reduce(function(n,room){return n+getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length;},0);
   var occupiedRooms=rooms.filter(function(room){return getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length>0;}).length;
@@ -4071,7 +4099,8 @@ function renderCanonicalAccommodation(state){
   ['all','occupied','empty','available','room-extra-bed','bunk','closed','children','arrived','key-delivered','key-not-delivered','not-arrived','extra-beds','accompanied','departed'].forEach(function(name){filterCounts[name]=rooms.filter(function(room){return roomMatches(room,name,false);}).length;});
   var dayDate=(function(){var current=getCurrentConference(),start=current&&new Date(current.startDate||current.start_date||'');if(!start||isNaN(start.getTime()))return '';start.setDate(start.getDate()+Number(operationalDay||1)-1);return start.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});})();
   var conferenceTitle=(function(){var current=getCurrentConference();return current&&(current.name||current.title)||'';})();
-  h+='<section class="accommodation-hero" aria-label="ملخص التسكين"><span class="accommodation-hero-shape accommodation-hero-shape-a"></span><span class="accommodation-hero-shape accommodation-hero-shape-b"></span><div class="accommodation-hero-body"><div class="accommodation-ring" role="img" aria-label="نسبة الإشغال '+occupancyPercent+'%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="accommodation-ring-track" cx="18" cy="18" r="15.9155" pathLength="100"></circle><circle class="accommodation-ring-value" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Number(occupancyPercent)||0))+' 100"></circle></svg><b>'+occupancyPercent+'%</b><span>إشغال</span></div><div class="accommodation-hero-title"><small>المؤتمرات ‹ '+esc(conferenceTitle)+'</small><h1>التسكين</h1><div class="accommodation-hero-pills"><span>اليوم '+Number(operationalDay)+'</span><span>نسبة الإشغال من السعة المتاحة</span></div></div>'+(dayDate?'<div class="accommodation-day-picker"><small>اليوم التشغيلي</small><strong>'+esc(dayDate)+'</strong></div>':'')+'</div></section>';
+  h+='<section class="accommodation-hero" aria-label="ملخص التسكين"><span class="accommodation-hero-shape accommodation-hero-shape-a"></span><span class="accommodation-hero-shape accommodation-hero-shape-b"></span><div class="accommodation-hero-body"><div class="accommodation-ring" role="img" aria-label="نسبة الإشغال '+occupancyPercent+'%"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="accommodation-ring-track" cx="18" cy="18" r="15.9155" pathLength="100"></circle><circle class="accommodation-ring-value" cx="18" cy="18" r="15.9155" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Number(occupancyPercent)||0))+' 100"></circle></svg><b>'+occupancyPercent+'%</b><span>إشغال</span></div><div class="accommodation-hero-title"><small>المؤتمرات ‹ '+esc(conferenceTitle)+'</small><h1>التسكين</h1><div class="accommodation-hero-pills"><span>اليوم '+Number(operationalDay)+'</span><span>نسبة الإشغال من السعة المتاحة</span></div></div>'+(dayDate?'<div class="accommodation-day-picker"><button type="button" class="accommodation-day-step" aria-label="اليوم السابق"'+(operationalDay<=1?' disabled':'')+' onclick="shiftAccommodationViewDay(-1)">'+accommodationIcon('chevronRight')+'</button><div class="accommodation-day-label"><small>'+(viewOnly?'عرض فقط · اليوم التشغيلي':'اليوم التشغيلي')+'</small><strong>'+esc(dayDate)+'</strong></div><button type="button" class="accommodation-day-step" aria-label="اليوم التالي"'+(operationalDay>=getConferenceTotalDays(getCurrentConference())?' disabled':'')+' onclick="shiftAccommodationViewDay(1)">'+accommodationIcon('chevronLeft')+'</button></div>':'')+'</div></section>';
+  if(viewOnly)h+='<div class="accommodation-view-only-note" role="status"><span>تعرض سجل يوم '+Number(operationalDay)+' للعرض فقط — لا يمكن التعديل.</span><button type="button" class="btn btn-blue btn-sm" onclick="resetAccommodationViewDay()">العودة لليوم الحالي</button></div>';
   h+='<div class="accommodation-canonical-summary" role="group" aria-label="ملخص التسكين">';
   h+='<div class="accommodation-summary-rooms kpi-rooms"><span class="kpi-label">'+accommodationIcon('building')+'إجمالي الغرف</span><strong>'+rooms.length+'</strong><small>'+occupiedRooms+' مشغولة · '+emptyOpenRooms+' فارغة</small></div>';
   h+='<div class="accommodation-summary-guests kpi-guests"><span class="kpi-label">'+accommodationIcon('users')+'إجمالي النزلاء</span><strong>'+occupied+'</strong><small>نزيل في الغرف</small></div>';
