@@ -1661,4 +1661,16 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal .room-add-more{font-size:11px}
 #roomModal .room-add-extra .btn{min-height:28px;font-size:11px}
 /* Add-panel availability badge (inside the room dialog) */
-#roomModal .room-add-head .ui-pill{background:#fff3cf;border:1px solid #e3a400;color:#7a4b00;font-weight:900;font-size:12px;padding:2px 11px}
+#roomModal .room-add-head .ui-pill{background:#fff3cf;border:1px solid #e3a400;border-radius:999px;color:#7a4b00;font-weight:900;font-size:12px;padding:2px 12px}
+#roomModal .room-add-head strong{background:none;padding:0}
+
+/* Motion: calm, short, and disabled for people who prefer reduced motion */
+@keyframes accommodationRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes accommodationPop{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+#tab0 .accommodation-room-card{transition:transform .18s ease,box-shadow .18s ease}
+#tab0 .accommodation-room-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #13233b1f}
+#tab0 .accommodation-floor-tab,#tab0 .ui-chip,#tab0 .room-action{transition:background-color .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}
+#tab0 .room-action:hover:not(:disabled){transform:translateY(-1px)}
+#tab0 .accommodation-room-card.is-drop-target{transition:outline-offset .12s ease}
+#roomModal .room-command-center{animation:accommodationPop .22s ease both}
+@media(prefers-reduced-motion:reduce){#roomModal .room-command-center{animation:none}#tab0 .accommodation-room-card:hover,#tab0 .room-action:hover{transform:none}}
