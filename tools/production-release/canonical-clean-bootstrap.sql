@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict T0zNPCXy0nZtQOowm4zPaJphOGFrzW5kmol9n4KFbqipVLQRavcc5fz6GyqjOTB
+\restrict z95kPTMpTrteZBMdCgEEDkwu6XT5g9lEvZgefyS2k92sqBC8t9hbg8avfU9QOEk
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -8448,7 +8448,10 @@ begin
         ('conference.restaurant.view','restaurant'),
         ('conference.reports.view','reports'),
         ('conference.search.view','search'),
-        ('conference.cards.manage','brandingManage')
+        ('conference.cards.manage','brandingManage'),
+        ('conference.accounts.manage','financeManage'),
+        ('conference.restaurant.manage','restaurantManage'),
+        ('conference.air_conditioning.manage','airConditioningManage')
       ) permissions(permission_code,capability_key)
       loop
         begin
@@ -25881,4 +25884,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict T0zNPCXy0nZtQOowm4zPaJphOGFrzW5kmol9n4KFbqipVLQRavcc5fz6GyqjOTB
+\unrestrict z95kPTMpTrteZBMdCgEEDkwu6XT5g9lEvZgefyS2k92sqBC8t9hbg8avfU9QOEk
