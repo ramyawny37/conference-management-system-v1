@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict rROaXX7YgrFFgUC5Rkmq0Txo4Vz5zQCcwB06NhYoMMBfHcYeDnQrvSqO6tcRt0D
+\restrict IoOllcmQLHGUU68UvI1vn56AOCYmWYnPlw4Zzm0WfmTHiC4O8cOCmOFgDurMeBm
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -5221,6 +5221,66 @@ end $$;
 
 
 --
+-- Name: conference_room_assignments; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."conference_room_assignments" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "conference_id" "uuid" NOT NULL,
+    "house_assignment_id" "uuid" NOT NULL,
+    "house_id" "uuid" NOT NULL,
+    "room_id" "uuid" NOT NULL,
+    "revision" bigint DEFAULT 1 NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "created_by" "uuid" NOT NULL,
+    "updated_by" "uuid" NOT NULL,
+    "key_holder_occupancy_id" "uuid",
+    "key_delivered_at" timestamp with time zone,
+    "key_delivered_by" "uuid",
+    "extra_bed_capacity" integer DEFAULT 0 NOT NULL,
+    "is_closed" boolean DEFAULT false NOT NULL,
+    "closed_day" integer,
+    "ac_periods" "jsonb" DEFAULT '[]'::"jsonb" NOT NULL,
+    CONSTRAINT "conference_room_assignments_ac_periods_check" CHECK (("jsonb_typeof"("ac_periods") = 'array'::"text")),
+    CONSTRAINT "conference_room_assignments_closure_check" CHECK ((("is_closed" AND ("closed_day" IS NOT NULL) AND ("closed_day" >= 1)) OR ((NOT "is_closed") AND ("closed_day" IS NULL)))),
+    CONSTRAINT "conference_room_assignments_extra_bed_capacity_check" CHECK (("extra_bed_capacity" >= 0)),
+    CONSTRAINT "conference_room_assignments_revision_check" CHECK (("revision" >= 1)),
+    CONSTRAINT "conference_room_key_delivery_complete_check" CHECK (((("key_holder_occupancy_id" IS NULL) AND ("key_delivered_at" IS NULL) AND ("key_delivered_by" IS NULL)) OR (("key_holder_occupancy_id" IS NOT NULL) AND ("key_delivered_at" IS NOT NULL) AND ("key_delivered_by" IS NOT NULL))))
+);
+
+ALTER TABLE ONLY "public"."conference_room_assignments" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: set_room_air_conditioning_periods("uuid", "uuid", "jsonb", bigint, "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."set_room_air_conditioning_periods"("p_conference" "uuid", "p_room" "uuid", "p_periods" "jsonb", "p_expected" bigint, "p_actor" "uuid") RETURNS "public"."conference_room_assignments"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_duration integer; v_item jsonb; v_start integer; v_end integer; v_prev_end integer:=0; v_open boolean:=false; v_clean jsonb:='[]'::jsonb; v_assignment public.conference_room_assignments%rowtype;
+begin
+  if p_periods is null or jsonb_typeof(p_periods)<>'array' or jsonb_array_length(p_periods)>60 then raise exception 'ACCOMMODATION_AC_PERIODS_INVALID' using errcode='22023'; end if;
+  v_duration:=platform_private.conference_accommodation_duration(p_conference);
+  select * into v_assignment from public.conference_room_assignments where conference_id=p_conference and room_id=p_room for update;
+  if not found then raise exception 'ROOM_ASSIGNMENT_NOT_FOUND' using errcode='P0002'; end if;
+  if v_assignment.revision<>p_expected then raise exception 'ROOM_ASSIGNMENT_REVISION_CONFLICT' using errcode='40001'; end if;
+  for v_item in select value from jsonb_array_elements(p_periods) order by (value->>'startDay')::integer loop
+    perform platform_private.require_exact_jsonb_keys(v_item,array['startDay','endDay']);
+    if jsonb_typeof(v_item->'startDay') is distinct from 'number' or (v_item->'endDay' is not null and jsonb_typeof(v_item->'endDay') not in('number','null')) then raise exception 'ACCOMMODATION_AC_PERIODS_INVALID' using errcode='22023'; end if;
+    v_start:=(v_item->>'startDay')::integer; v_end:=nullif(v_item->>'endDay','')::integer;
+    if v_open or v_start<1 or v_start>v_duration or v_start<=v_prev_end or (v_end is not null and (v_end<v_start or v_end>v_duration)) then raise exception 'ACCOMMODATION_AC_PERIODS_INVALID' using errcode='22023'; end if;
+    if v_end is null then v_open:=true; else v_prev_end:=v_end; end if;
+    v_clean:=v_clean||jsonb_build_array(jsonb_build_object('startDay',v_start,'endDay',v_end));
+  end loop;
+  update public.conference_room_assignments set ac_periods=v_clean,revision=revision+1,updated_at=statement_timestamp(),updated_by=p_actor where id=v_assignment.id returning * into v_assignment;
+  return v_assignment;
+end $$;
+
+
+--
 -- Name: set_updated_at(); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -7367,7 +7427,7 @@ CREATE FUNCTION "public"."get_conference_accommodation"("p_device" "uuid", "p_co
 declare context jsonb;result jsonb;
 begin
  context:=platform_private.require_conference_accommodation_context(p_device,p_conference,'conference.accommodation.view',false);
- select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',ra.is_closed,'closedDay',ra.closed_day,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
+ select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',ra.is_closed,'closedDay',ra.closed_day,'acPeriods',ra.ac_periods,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
  return jsonb_build_object('conferenceId',p_conference,'houses',result,'pricing',platform_private.conference_accommodation_pricing_projection(p_conference));
 end $$;
 
@@ -8922,12 +8982,21 @@ declare
  assignment public.conference_room_assignments%rowtype;holder public.conference_accommodation_occupancies%rowtype;
  holder_participation public.conference_participations%rowtype;old_values jsonb;new_values jsonb;result jsonb;expected bigint;room_id uuid;holder_id uuid;
 begin
- if p_operation_id is null or p_operation not in('set_arrival','set_room_key','add_guardian_child') then raise exception 'ACCOMMODATION_OPERATION_INVALID' using errcode='22023';end if;
+ if p_operation_id is null or p_operation not in('set_arrival','set_room_key','add_guardian_child','set_room_air_conditioning') then raise exception 'ACCOMMODATION_OPERATION_INVALID' using errcode='22023';end if;
  ctx:=platform_private.require_conference_accommodation_context(p_device,p_conference,'conference.accommodation.manage',true);
  actor:=(ctx->>'actorUserId')::uuid;authz:=platform_private.validated_phase1c_device_authorization(actor,p_device);
- select ae.new_values into result from platform.audit_events ae where actor_user_id=actor and operation_id=p_operation_id and scope_id=p_conference and action=case when p_operation='set_arrival' then 'conference.accommodation.arrival_updated' when p_operation='set_room_key' then 'conference.accommodation.room_key_updated' else 'conference.accommodation.guardian_child_added' end limit 1;
+ select ae.new_values into result from platform.audit_events ae where actor_user_id=actor and operation_id=p_operation_id and scope_id=p_conference and action=case when p_operation='set_arrival' then 'conference.accommodation.arrival_updated' when p_operation='set_room_key' then 'conference.accommodation.room_key_updated' when p_operation='set_room_air_conditioning' then 'conference.accommodation.air_conditioning_updated' else 'conference.accommodation.guardian_child_added' end limit 1;
  if result is not null then return result||jsonb_build_object('status','duplicate');end if;
- if p_operation='add_guardian_child' then return public.add_conference_guardian_child_accommodation(p_device,p_operation_id,p_conference,p_args); end if; if p_operation='set_arrival' then
+ if p_operation='set_room_air_conditioning' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['roomId','expectedRevision','periods']);
+  select * into assignment from public.conference_room_assignments where conference_id=p_conference and public.conference_room_assignments.room_id=(p_args->>'roomId')::uuid;
+  if not found then raise exception 'ROOM_ASSIGNMENT_NOT_FOUND' using errcode='P0002';end if;
+  old_values:=jsonb_build_object('acPeriods',assignment.ac_periods,'revision',assignment.revision);
+  assignment:=platform_private.set_room_air_conditioning_periods(p_conference,(p_args->>'roomId')::uuid,p_args->'periods',(p_args->>'expectedRevision')::bigint,actor);
+  result:=jsonb_build_object('status','success','roomId',assignment.room_id,'roomAssignmentId',assignment.id,'revision',assignment.revision,'acPeriods',assignment.ac_periods);
+  insert into platform.audit_events(actor_user_id,actor_device_authorization_id,domain,module,action,entity_type,entity_id,scope_type,scope_id,old_values,new_values,metadata,operation_id,source) values(actor,authz,'platform','conference','conference.accommodation.air_conditioning_updated','conference_room_assignment',assignment.id,'conference',p_conference,old_values,result,jsonb_build_object('conferenceId',p_conference,'roomId',assignment.room_id,'permissionKey','conference.accommodation.manage','authoritySource',ctx->>'authoritySource','grantId',ctx->'grantId'),p_operation_id,'rpc');
+  return result;
+ end if; if p_operation='add_guardian_child' then return public.add_conference_guardian_child_accommodation(p_device,p_operation_id,p_conference,p_args); end if; if p_operation='set_arrival' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['occupancyId','expectedRevision','arrived']);
   if jsonb_typeof(p_args->'arrived') is distinct from 'boolean' then raise exception 'ARRIVAL_BOOLEAN_REQUIRED' using errcode='22023';end if;
   expected:=(p_args->>'expectedRevision')::bigint;
@@ -8955,7 +9024,7 @@ begin
   update public.conference_room_assignments set key_holder_occupancy_id=holder_id,key_delivered_at=case when holder_id is null then null else statement_timestamp() end,key_delivered_by=case when holder_id is null then null else actor end,revision=revision+1,updated_at=statement_timestamp(),updated_by=actor where id=assignment.id returning * into assignment;
   new_values:=to_jsonb(assignment);result:=jsonb_build_object('status','success','roomId',room_id,'roomAssignmentId',assignment.id,'revision',assignment.revision,'keyHolderOccupancyId',assignment.key_holder_occupancy_id,'keyDeliveredAt',assignment.key_delivered_at,'keyDeliveredBy',assignment.key_delivered_by);
  end if;
- insert into platform.audit_events(actor_user_id,actor_device_authorization_id,domain,module,action,entity_type,entity_id,scope_type,scope_id,old_values,new_values,metadata,operation_id,source) values(actor,authz,'platform','conference',case when p_operation='set_arrival' then 'conference.accommodation.arrival_updated' when p_operation='set_room_key' then 'conference.accommodation.room_key_updated' else 'conference.accommodation.guardian_child_added' end,case when p_operation='set_arrival' then 'accommodation_occupancy' else 'conference_room_assignment' end,case when p_operation='set_arrival' then occupancy.id else assignment.id end,'conference',p_conference,old_values,new_values,jsonb_build_object('conferenceId',p_conference,'roomId',room_id,'permissionKey','conference.accommodation.manage','authoritySource',ctx->>'authoritySource','grantId',ctx->'grantId'),p_operation_id,'rpc');
+ insert into platform.audit_events(actor_user_id,actor_device_authorization_id,domain,module,action,entity_type,entity_id,scope_type,scope_id,old_values,new_values,metadata,operation_id,source) values(actor,authz,'platform','conference',case when p_operation='set_arrival' then 'conference.accommodation.arrival_updated' when p_operation='set_room_key' then 'conference.accommodation.room_key_updated' when p_operation='set_room_air_conditioning' then 'conference.accommodation.air_conditioning_updated' else 'conference.accommodation.guardian_child_added' end,case when p_operation='set_arrival' then 'accommodation_occupancy' else 'conference_room_assignment' end,case when p_operation='set_arrival' then occupancy.id else assignment.id end,'conference',p_conference,old_values,new_values,jsonb_build_object('conferenceId',p_conference,'roomId',room_id,'permissionKey','conference.accommodation.manage','authoritySource',ctx->>'authoritySource','grantId',ctx->'grantId'),p_operation_id,'rpc');
  return result;
 end $$;
 
@@ -15262,36 +15331,6 @@ CREATE TABLE "public"."conference_restaurant_settings" (
 );
 
 ALTER TABLE ONLY "public"."conference_restaurant_settings" FORCE ROW LEVEL SECURITY;
-
-
---
--- Name: conference_room_assignments; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE "public"."conference_room_assignments" (
-    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
-    "conference_id" "uuid" NOT NULL,
-    "house_assignment_id" "uuid" NOT NULL,
-    "house_id" "uuid" NOT NULL,
-    "room_id" "uuid" NOT NULL,
-    "revision" bigint DEFAULT 1 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
-    "created_by" "uuid" NOT NULL,
-    "updated_by" "uuid" NOT NULL,
-    "key_holder_occupancy_id" "uuid",
-    "key_delivered_at" timestamp with time zone,
-    "key_delivered_by" "uuid",
-    "extra_bed_capacity" integer DEFAULT 0 NOT NULL,
-    "is_closed" boolean DEFAULT false NOT NULL,
-    "closed_day" integer,
-    CONSTRAINT "conference_room_assignments_closure_check" CHECK ((("is_closed" AND ("closed_day" IS NOT NULL) AND ("closed_day" >= 1)) OR ((NOT "is_closed") AND ("closed_day" IS NULL)))),
-    CONSTRAINT "conference_room_assignments_extra_bed_capacity_check" CHECK (("extra_bed_capacity" >= 0)),
-    CONSTRAINT "conference_room_assignments_revision_check" CHECK (("revision" >= 1)),
-    CONSTRAINT "conference_room_key_delivery_complete_check" CHECK (((("key_holder_occupancy_id" IS NULL) AND ("key_delivered_at" IS NULL) AND ("key_delivered_by" IS NULL)) OR (("key_holder_occupancy_id" IS NOT NULL) AND ("key_delivered_at" IS NOT NULL) AND ("key_delivered_by" IS NOT NULL))))
-);
-
-ALTER TABLE ONLY "public"."conference_room_assignments" FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -23980,6 +24019,13 @@ REVOKE ALL ON FUNCTION "platform_private"."set_conference_automatic_extra_bed_so
 
 
 --
+-- Name: FUNCTION "set_room_air_conditioning_periods"("p_conference" "uuid", "p_room" "uuid", "p_periods" "jsonb", "p_expected" bigint, "p_actor" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."set_room_air_conditioning_periods"("p_conference" "uuid", "p_room" "uuid", "p_periods" "jsonb", "p_expected" bigint, "p_actor" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "set_updated_at"(); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -25885,4 +25931,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict rROaXX7YgrFFgUC5Rkmq0Txo4Vz5zQCcwB06NhYoMMBfHcYeDnQrvSqO6tcRt0D
+\unrestrict IoOllcmQLHGUU68UvI1vn56AOCYmWYnPlw4Zzm0WfmTHiC4O8cOCmOFgDurMeBm
