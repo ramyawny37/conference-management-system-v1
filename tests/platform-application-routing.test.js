@@ -64,3 +64,21 @@ test('notification receipt removal preserves canonical request route identity',(
   assert.strictEqual(routing.getLogicalQueryParam('requestId'),'request-1');
   assert.strictEqual(routing.getLogicalQueryParam('notificationOpen'),null);
 });
+
+test('an installed app remembers the last route and returns to it when launched without one',()=>{
+  const origin='https://example.test',store={};
+  function launch(hash,standalone){
+    const listeners={},docListeners={};
+    const window={location:{origin,pathname:'/app/',hash},history:{replaceState(_s,_t,url){const marker=url.indexOf('#');window.location.hash=marker>=0?url.slice(marker):'';}},
+      matchMedia:()=>({matches:standalone}),localStorage:{getItem:k=>store[k]===undefined?null:store[k],setItem:(k,v)=>{store[k]=String(v);}},
+      addEventListener:(name,fn)=>{listeners[name]=fn;},document:{currentScript:{src:origin+'/app/js/application-routing.js'},visibilityState:'visible',addEventListener:(name,fn)=>{docListeners[name]=fn;}}};
+    vm.runInNewContext(source,{window,URL,Error,Object,String});
+    return {window,listeners,docListeners};
+  }
+  const first=launch('#/conference/app/accommodation',true);first.window.document.visibilityState='hidden';first.docListeners.visibilitychange();
+  assert.strictEqual(launch('',true).window.location.hash,'#/conference/app/accommodation');
+  assert.strictEqual(launch('',false).window.location.hash,'');
+  assert.strictEqual(launch('#/warehouse',true).window.location.hash,'#/warehouse');
+  const home=launch('',true);home.window.location.hash='';home.listeners.pagehide();
+  assert.strictEqual(launch('',true).window.location.hash,'');
+});

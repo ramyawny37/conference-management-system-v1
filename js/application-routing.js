@@ -72,6 +72,42 @@
     return view==='houses'||view==='people'?'/conference/app/settings/'+view:'/conference/app/settings';
   }
 
+  // An installed app is always launched on its start URL, so the page the person was on would be lost.
+  // The current route is remembered when the app is hidden and put back when it is launched without one.
+  var lastRouteKey='cms.application.lastRoute.v1';
+  function isInstalledApp(){
+    try{
+      return !!(global.matchMedia&&global.matchMedia('(display-mode: standalone)').matches)||!!(global.navigator&&global.navigator.standalone===true);
+    }catch(error){return false;}
+  }
+  function rememberCurrentRoute(){
+    if(!isInstalledApp())return false;
+    try{
+      var hash=String(location&&location.hash||''),route=hash.indexOf('#/')===0?hash.slice(1):'/';
+      if(route.length>300)return false;
+      normalizeLogicalRoute(route);
+      global.localStorage.setItem(lastRouteKey,route);
+      return true;
+    }catch(error){return false;}
+  }
+  function restoreRememberedRoute(){
+    if(!isInstalledApp()||!location||String(location.hash||'').indexOf('#/')===0)return false;
+    try{
+      var route=String(global.localStorage.getItem(lastRouteKey)||'');
+      if(!route||route==='/'||route.length>300)return false;
+      normalizeLogicalRoute(route);
+      if(!global.history||typeof global.history.replaceState!=='function')return false;
+      global.history.replaceState(null,'',basePathname()+'#'+route);
+      return true;
+    }catch(error){return false;}
+  }
+  restoreRememberedRoute();
+  if(global.addEventListener){
+    global.addEventListener('pagehide',rememberCurrentRoute);
+    global.addEventListener('hashchange',rememberCurrentRoute);
+  }
+  if(document&&document.addEventListener)document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')rememberCurrentRoute();});
+
   global.ApplicationRouting=Object.freeze({
     getBasePathname:basePathname,
     resolveLogicalRoute:resolveLogicalRoute,

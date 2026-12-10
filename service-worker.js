@@ -20,7 +20,7 @@ const CORE_ASSETS = [
   './style.css?rev=accommodation-approved-design-v51',
   './canonical-platform-shell.css?rev=platform-design-cutover-canonical-v5',
   './modules/reservations/reservations-module.css?rev=source-db1b08d8394f',
-  './js/application-routing.js?rev=conference-room-assignments-v1',
+  './js/application-routing.js?rev=application-route-memory-v1',
   './js/storage/environment-namespace.js',
   './js/storage/indexeddb.js?rev=single-local-persistence-v1',
   './js/storage/storage-repository.js?rev=house-template-local-authority-v1',
