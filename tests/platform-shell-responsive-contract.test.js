@@ -101,7 +101,7 @@ test('module workspaces do not reintroduce a second brand, topbar, or account sh
 test('Development installs the canonical foundation cache with the controlled Production revision',()=>{
   assert.ok(worker.includes(`? 'development-${reservationsRevision}-design-foundation-v1'`));
   assert.doesNotMatch(worker,/conference-owner-preflight-correction-v1/);
-  assert.match(worker,/: 'production-3-6-4-accommodation-houses-access-release-v1'/);
+  assert.match(worker,/: 'production-3-6-5-conference-house-cancel-release-v1'/);
 });
 
 test('active sidebar entries are reconciled from the canonical route and module, not stale click state',()=>{const integration=fs.readFileSync(path.join(root,'js/platform-integration.js'),'utf8');assert.match(integration,/function reflectActiveModule\(id\)/);assert.match(integration,/shell\.querySelectorAll\('\[data-platform-module\],\[data-platform-route\]'\)/);assert.match(integration,/item\.classList\.toggle\('active',selected\)/);assert.match(integration,/item\.removeAttribute\('aria-current'\)/);});

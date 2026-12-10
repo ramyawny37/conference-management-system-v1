@@ -26,7 +26,7 @@ test('Production public config is isolated from stale Development caches',()=>{
     revisions[1],developmentCacheRevision
   );
   assert.notStrictEqual(revisions[1],'conference-owner-preflight-correction-v1');
-  assert.strictEqual(revisions[2],'production-3-6-4-accommodation-houses-access-release-v1');
+  assert.strictEqual(revisions[2],'production-3-6-5-conference-house-cancel-release-v1');
   assert.match(developmentValidator,/device-authorization-administration-service\.js\?rev=canonical-owner-passkey-gate-v2/);
 
   assert.match(publicConfig,/mpezfbvcdfxpgflehuot/);

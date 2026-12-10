@@ -209,9 +209,9 @@ establishedProductionHistory.push({
   executable:false,
   sourcePolicy:'Production records this reconciliation as applied, but no canonical repository source exists at this checkpoint; it is verification-only and must never be replayed.'
 });
-const releaseVersion='3.6.4';
-const releaseSha='028a74eebc86d07157d8df1cb280a35389fdd3f3';
-const releaseTag='3-6-4-028a74ee';
+const releaseVersion='3.6.5';
+const releaseSha='493d150070d5f29ad2428d0b95904c254f321609';
+const releaseTag='3-6-5-493d1500';
 const incrementalMigrationNames=[
   '20261209125426_unified_customer_communication_center.sql',
   '20261209131210_customer_communication_fk_indexes.sql',
@@ -230,7 +230,8 @@ const incrementalMigrationNames=[
   '20261210180000_conference_manage_capabilities.sql',
   '20261210190000_warehouse_owner_only_stock_adjustments.sql',
   '20261210200000_room_air_conditioning_periods.sql',
-  '20261210210000_room_air_conditioning_and_bathroom_attributes.sql'
+  '20261210210000_room_air_conditioning_and_bathroom_attributes.sql',
+  '20261211000000_conference_house_unassign_releases_empty_rooms.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
@@ -424,6 +425,6 @@ if(require.main!==module){module.exports={apply,superseded,releaseRequirements,e
 const output=path.join(__dirname,'controlled-production-manifest.json');
 fs.writeFileSync(output,JSON.stringify(manifest,null,2)+'\n');
 const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion,releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
-fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.4.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
+fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.5.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
 console.log(output);
 }

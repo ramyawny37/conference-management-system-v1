@@ -5,6 +5,7 @@
 -- Customer conversation snapshot support changes function digest without changing function count.
 -- Room closure columns, module access levels and the house directory read rule (migrations 20261210120000-160000) moved columns to 1393 and functions to 373; room air conditioning periods (20261210200000) add one column (1394) and one function (374).
 -- Cards editing permission and conference section/manage capabilities (migrations 20261210170000-190000) change the function digest only.
+-- Cancelling a conference house releases its empty room assignments (20261211000000) changes the function digest only.
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -41,7 +42,7 @@ BEGIN
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
     ('columns',1396::bigint,'fc9b4dfe06464f4ee2ed4c96d89c8a3d'),
-    ('functions',374::bigint,'0a8f7311864d8a96a66282d5d1894c87'),
+    ('functions',374::bigint,'13a97d47d92c5a1113000349798ce38a'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
