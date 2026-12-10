@@ -1,5 +1,5 @@
 window.APP_RELEASE = Object.freeze({
-  version: '3.6.5',
+  version: '3.6.4',
   name: 'Conference Management System',
-  displayName: 'Conference Management System v3.6.5'
+  displayName: 'Conference Management System v3.6.4'
 });
