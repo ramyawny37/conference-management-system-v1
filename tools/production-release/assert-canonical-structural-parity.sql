@@ -40,7 +40,7 @@ BEGIN
   ), expected(kind,objects,digest) AS (
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
-    ('columns',1394::bigint,'bc48a93b59624ad40e9b3ed233c61d79'),
+    ('columns',1396::bigint,'fc9b4dfe06464f4ee2ed4c96d89c8a3d'),
     ('functions',374::bigint,'57f09bf0c74bfcca81d570a2f9a9e770'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
