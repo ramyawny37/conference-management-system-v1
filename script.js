@@ -6347,6 +6347,15 @@ function updateStartupDateTime(){
   if(timeText) timeText.textContent = now.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
 }
 
+function ensureStartupClock(){
+  updateStartupDateTime();
+  if(!startupClockTimer&&typeof setInterval==='function') startupClockTimer = setInterval(updateStartupDateTime, 30000);
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureStartupClock);
+  else ensureStartupClock();
+}
+
 function setApplicationMode(mode){
   var startup = mode === 'startup';
   if(startup&&window.ConferenceTemplateHousesEditor){
@@ -6378,13 +6387,8 @@ function setApplicationMode(mode){
       conferenceWorkspace.setAttribute('aria-hidden','true');
     }
   }
-  if(startup){
-    updateStartupDateTime();
-    if(!startupClockTimer) startupClockTimer = setInterval(updateStartupDateTime, 30000);
-  } else if(startupClockTimer){
-    clearInterval(startupClockTimer);
-    startupClockTimer = null;
-  }
+  // The date/time lives in the shared platform header, so it runs in every mode.
+  ensureStartupClock();
 }
 
 /*
