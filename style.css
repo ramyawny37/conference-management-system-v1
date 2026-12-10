@@ -1156,7 +1156,7 @@ tr:nth-child(even) td{background:#F7FBFF}
 #canonicalAccommodationMoveDayInput{box-sizing:border-box;width:100%;min-height:var(--platform-control-height);margin:0}
 #canonicalAccommodationMoveDayError{min-height:20px;color:var(--platform-danger);font-size:11px;font-weight:800}
 #canonicalAccommodationMoveDayModal .canonical-accommodation-move-actions{justify-content:flex-end;gap:var(--platform-space-2);padding-top:var(--platform-space-3);border-top:1px solid var(--platform-border)}
-@media(max-width:600px){.canonical-house-directory-dialog{align-items:flex-end;padding:0}.canonical-house-directory-panel{width:100%;max-height:96dvh;padding:var(--platform-space-4);border-radius:var(--platform-radius-card) var(--platform-radius-card) 0 0}.canonical-house-directory-actions .btn,#canonicalAccommodationMoveDayModal .row .btn{flex:1}}
+@media(max-width:600px){.canonical-house-directory-dialog{align-items:flex-start;padding:10px}.canonical-house-directory-panel{width:100%;max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;padding:var(--platform-space-4);border-radius:var(--platform-radius-card)}.canonical-house-directory-actions .btn,#canonicalAccommodationMoveDayModal .row .btn{flex:1}}
 
 /* Print-only projection of the same canonical card DOM; never print the platform shell. */
 #conferenceCardPrintRoot{display:none}
