@@ -243,7 +243,8 @@ test('canonical move picker excludes closed, current and zero-capacity rooms wit
   const start=ui.indexOf('function moveCanonicalAccommodation(');
   const end=ui.indexOf('\nfunction removeCanonicalAccommodation(',start);
   const body=ui.slice(start,end);
-  assert.match(body,/!r\.isClosed&&r\.roomId!==occupancy\.roomId/);
+  assert.match(body,/!r\.isClosed&&String\(r\.roomId\)!==sourceRoomId/);
+  assert.match(ui,/function canonicalAccommodationOccupancyRoomId\(/);
   assert.doesNotMatch(body,/getCanonicalAccommodationOccupanciesOnDay\(r,operationalDay\)\.length/);
   assert.match(body,/Number\(r\.baseCapacity\|\|0\)\+Number\(r\.extraBedCapacity\|\|0\)/);
   assert.match(body,/capacity>0/);

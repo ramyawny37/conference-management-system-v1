@@ -2794,7 +2794,7 @@ function editCanonicalAccommodation(occupancyId){
   if(!current||!integration||!occupancy||!modal)return false;
   var participationState=integration.getConferenceParticipationState(current.id),participations=(participationState&&participationState.items||[]).filter(function(item){return item.status==='active';});
   if(!participations.some(function(item){return String(item.participationId)===String(occupancy.participationId);})){showToast('لم تعد مشاركة النزيل نشطة.','#E74C3C');return false;}
-  canonicalAccommodationAssignmentDraft={mode:'edit',conferenceId:String(current.id),roomId:String(occupancy.roomId),occupancyId:String(occupancy.occupancyId),revision:Number(occupancy.revision),participationId:String(occupancy.participationId),participations:participations,available:[],selectedParticipationId:String(occupancy.participationId),originalArrivalDay:Number(occupancy.arrivalDay),originalLeaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay)};
+  canonicalAccommodationAssignmentDraft={mode:'edit',conferenceId:String(current.id),roomId:String(occupancy.roomId||canonicalAccommodationOccupancyRoomId(occupancy.occupancyId)),occupancyId:String(occupancy.occupancyId),revision:Number(occupancy.revision),participationId:String(occupancy.participationId),participations:participations,available:[],selectedParticipationId:String(occupancy.participationId),originalArrivalDay:Number(occupancy.arrivalDay),originalLeaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay)};
   ge('canonicalAccommodationAssignmentTitle').textContent='تعديل أو استبدال النزيل';
   ge('canonicalAccommodationArrivalDay').value=String(occupancy.arrivalDay);
   ge('canonicalAccommodationLeaveDay').value=occupancy.leaveDay==null?'':String(occupancy.leaveDay);
@@ -2839,11 +2839,18 @@ function getCanonicalAccommodationStayPhase(occupancy,day){
   return 'current';
 }
 
+function canonicalAccommodationOccupancyRoomId(occupancyId){
+  var found='';
+  (canonicalAccommodationState().houses||[]).some(function(house){return (house.floors||[]).some(function(floor){return (floor.rooms||[]).some(function(room){if((room.occupancies||[]).some(function(item){return String(item.occupancyId)===String(occupancyId);})){found=String(room.roomId);return true;}return false;});});});
+  return found;
+}
+
 function moveCanonicalAccommodation(occupancyId){
   if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
   var current=getCurrentConference(),integration=window.PlatformIntegration,occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId),rooms=[];
   if(!occupancy)return false;
-  (canonicalAccommodationState().houses||[]).forEach(function(h){(h.floors||[]).forEach(function(f){(f.rooms||[]).forEach(function(r){var capacity=Number(r.baseCapacity||0)+Number(r.extraBedCapacity||0);if(!r.isClosed&&r.roomId!==occupancy.roomId&&capacity>0)rooms.push({house:h,floor:f,room:r});});});});
+  var sourceRoomId=canonicalAccommodationOccupancyRoomId(occupancyId);
+  (canonicalAccommodationState().houses||[]).forEach(function(h){(h.floors||[]).forEach(function(f){(f.rooms||[]).forEach(function(r){var capacity=Number(r.baseCapacity||0)+Number(r.extraBedCapacity||0);if(!r.isClosed&&String(r.roomId)!==sourceRoomId&&capacity>0)rooms.push({house:h,floor:f,room:r});});});});
   if(!rooms.length){alert('لا توجد غرف أخرى مفتوحة وبها أماكن متاحة للنقل.');return false;}
   openSearchableSelectDialog('اختر الغرفة الهدف',rooms.map(function(entry){return {label:entry.house.name+' / '+entry.floor.name+' / غرفة '+entry.room.roomNumber,searchText:entry.house.name+' '+entry.floor.name+' '+entry.room.roomNumber,data:entry.room};}),function(room){
     if(!room)return;
@@ -3361,7 +3368,7 @@ function startCanonicalAccommodationRoomMove(roomId){
 
 function dropCanonicalAccommodationOccupancyOnRoom(occupancyId,targetRoomId){
   var current=getCurrentConference(),integration=window.PlatformIntegration,occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId),target=findCanonicalAccommodationEntity('room',targetRoomId);
-  if(!current||!integration||!occupancy||!target||String(occupancy.roomId)===String(targetRoomId))return false;
+  if(!current||!integration||!occupancy||!target||canonicalAccommodationOccupancyRoomId(occupancyId)===String(targetRoomId))return false;
   if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
   if(target.isClosed){showToast('الغرفة المستهدفة مغلقة.','#E74C3C');return false;}
   var day=getConferenceOperationalDay(current),capacity=Number(target.baseCapacity||0)+Number(target.extraBedCapacity||0),used=getCanonicalAccommodationOccupanciesOnDay(target,day).filter(function(item){return item.bedType!=='shared';}).length;
