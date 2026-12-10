@@ -209,10 +209,29 @@ establishedProductionHistory.push({
   executable:false,
   sourcePolicy:'Production records this reconciliation as applied, but no canonical repository source exists at this checkpoint; it is verification-only and must never be replayed.'
 });
-const releaseVersion='3.6.2';
-const releaseSha='0e070512da3cf6cedb19d5b2b750163c9d78cd83';
-const releaseTag='3-6-2-0e070512';
-const incrementalMigrationNames=[];
+const releaseVersion='3.6.4';
+const releaseSha='028a74eebc86d07157d8df1cb280a35389fdd3f3';
+const releaseTag='3-6-4-028a74ee';
+const incrementalMigrationNames=[
+  '20261209125426_unified_customer_communication_center.sql',
+  '20261209131210_customer_communication_fk_indexes.sql',
+  '20261209140000_customer_communication_scope_and_billing.sql',
+  '20261209145500_customer_conversation_intent_snapshot.sql',
+  '20261209151500_open_customer_conversation_participant_fallback.sql',
+  '20261209153000_fix_customer_conversation_phone_match_function.sql',
+  '20261209155000_customer_conversation_event_associations.sql',
+  '20261209160000_backfill_successful_whatsapp_conversation_history.sql',
+  '20261209161000_customer_conversation_unassigned_inbox.sql',
+  '20261210120000_accommodation_room_closure_writer.sql',
+  '20261210130000_conference_scoped_room_closure.sql',
+  '20261210150000_module_access_levels.sql',
+  '20261210160000_house_directory_read_for_accommodation_viewers.sql',
+  '20261210170000_conference_cards_manage_and_section_capabilities.sql',
+  '20261210180000_conference_manage_capabilities.sql',
+  '20261210190000_warehouse_owner_only_stock_adjustments.sql',
+  '20261210200000_room_air_conditioning_periods.sql',
+  '20261210210000_room_air_conditioning_and_bathroom_attributes.sql'
+];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
   const logicalSourceFile=migration(name);
@@ -246,8 +265,8 @@ for(const entry of incrementalEntries){
   }
 }
 const edgeRelease=[
-  ['platform-device-operation',31,78,true,false],
-  ['platform-notifications',19,54,false,false]
+  ['platform-device-operation',31,78,true,true],
+  ['platform-notifications',19,54,false,true]
 ].map(([slug,currentProductionVersion,approvedDevelopmentVersion,verifyJwt,promotionRequired])=>({
   slug,
   sourceFile:`supabase/functions/${slug}/index.ts`,
@@ -405,6 +424,6 @@ if(require.main!==module){module.exports={apply,superseded,releaseRequirements,e
 const output=path.join(__dirname,'controlled-production-manifest.json');
 fs.writeFileSync(output,JSON.stringify(manifest,null,2)+'\n');
 const incrementalPackage={schemaVersion:1,packageId:packageModel.futureIncrementalPromotion.packageId,releaseVersion,releaseSha:packageModel.futureIncrementalPromotion.releaseSha,productionProjectRef:manifest.productionProjectRef,forbiddenProjectRefs:manifest.forbiddenProjectRefs,establishedProductionHistoryVerification:establishedProductionHistory.map(entry=>({...entry,executable:false})),migrationClassification:incrementalMigrationClassification,executionEntries:incrementalEntries,edgeRelease};
-fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.2.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
+fs.writeFileSync(path.join(__dirname,'controlled-production-incremental-3.6.4.json'),JSON.stringify(incrementalPackage,null,2)+'\n');
 console.log(output);
 }

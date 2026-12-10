@@ -8,7 +8,7 @@ const test=require('node:test');
 const vm=require('node:vm');
 const readiness=require('../tools/release-preflight/verify-promotion-readiness.cjs');
 const manifest=require('../tools/production-release/controlled-production-manifest.json');
-const incrementalPackage=require('../tools/production-release/controlled-production-incremental-3.6.2.json');
+const incrementalPackage=require('../tools/production-release/controlled-production-incremental-3.6.4.json');
 const root=path.resolve(__dirname,'..');
 const git=(args,options={})=>childProcess.execFileSync('git',args,{cwd:root,encoding:'utf8',...options}).trim();
 function candidateCommit(base,replacements={}){
@@ -71,7 +71,7 @@ test('controlled Production requirements include approved Reservations and Platf
   assert.equal(manifest.releaseRequirements.requiredMigrationFiles.includes('supabase/migrations/20260913141000_platform_private_recovery_rls_hardening.sql'),false);
   assert.equal(readiness.verifyManifest(),undefined);
 });
-test('controlled package separates bootstrap replay, established Production history, and 3.6.2 promotion',()=>{
+test('controlled package separates bootstrap replay, established Production history, and 3.6.4 promotion',()=>{
   assert.deepEqual(manifest.packageModel.historicalBootstrapReplay,{entryCount:57,applyCount:43,supersededCount:14,terminalVersion:'20260907150000',executionSource:'entries'});
   assert.equal(manifest.packageModel.establishedProductionHistory.length,60);
   for(const [version,logicalSourceVersion,name] of [
@@ -104,8 +104,8 @@ test('controlled package separates bootstrap replay, established Production hist
     ['20261206072507','20261206065907','communication_booking_followup_request_link']
   ])assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version===version&&entry.logicalSourceVersion===logicalSourceVersion&&entry.name===name&&entry.executable===false),true);
 
-  assert.equal(incremental.releaseVersion,'3.6.2');
-  assert.equal(incremental.entries.length,0);
+  assert.equal(incremental.releaseVersion,'3.6.4');
+  assert.equal(incremental.entries.length,18);
   const establishedLogicalMigrationKeys=new Set(manifest.packageModel.establishedProductionHistory.flatMap(entry=>[
     entry.logicalSourceVersion||entry.version,
     entry.sourceFile||entry.logicalMigrationSource||''
@@ -116,11 +116,11 @@ test('controlled package separates bootstrap replay, established Production hist
   }
   const generatorSource=fs.readFileSync(path.join(root,'tools/production-release/generate-controlled-manifest.cjs'),'utf8');
   assert.match(generatorSource,/PRODUCTION_HISTORY_MIGRATION_REPLAY_FORBIDDEN/);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),[]);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,0);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,0);
-  for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-2-/);}
-  assert.deepEqual(incremental.entries.map(entry=>entry.name),[]);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),Array.from({length:18},(_,i)=>i+1));
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,18);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,18);
+  for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-4-/);}
+  assert.equal(incremental.entries.map(entry=>entry.name).includes('room_air_conditioning_and_bathroom_attributes'),true);
   assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.name==='whatsapp_130472_manual_retry_after_contact'&&entry.version==='20261206231013'&&entry.executable===false),true);
   assert.equal(incrementalPackage.productionProjectRef,'mpezfbvcdfxpgflehuot');
   assert.deepEqual(incrementalPackage.forbiddenProjectRefs,['gppwltrifgfxrkzvvxoe']);
@@ -129,8 +129,8 @@ test('controlled package separates bootstrap replay, established Production hist
   assert.equal(incrementalPackage.establishedProductionHistoryVerification.every(entry=>entry.executable===false),true);
   assert.equal(Array.isArray(incremental.edgeRelease),true);
   assert.deepEqual(incremental.edgeRelease.map(edge=>[edge.slug,edge.currentProductionVersion,edge.approvedDevelopmentVersion,edge.promotionRequired]),[
-    ['platform-device-operation',31,78,false],
-    ['platform-notifications',19,54,false]
+    ['platform-device-operation',31,78,true],
+    ['platform-notifications',19,54,true]
   ]);
   for(const entry of manifest.packageModel.establishedProductionHistory){assert.equal(entry.executable,false);assert.equal(manifest.entries.some(controlled=>controlled.version===entry.version),false);}
 });

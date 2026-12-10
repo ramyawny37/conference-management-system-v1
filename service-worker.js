@@ -1,4 +1,4 @@
-const APP_VERSION = '3.6.3';
+const APP_VERSION = '3.6.4';
 const DEVELOPMENT_PROJECT_REF = 'gppwltrifgfxrkzvvxoe';
 const DEVELOPMENT_PATH = '/conference-management-system-development-preview/';
 const IS_DEVELOPMENT = self.location.pathname.indexOf(DEVELOPMENT_PATH) === 0 ||
@@ -9,7 +9,7 @@ const CACHE_NAMESPACE = IS_DEVELOPMENT
 const CACHE_PREFIX = CACHE_NAMESPACE + 'conference-manager-core-';
 const CACHE_REVISION = IS_DEVELOPMENT
   ? 'development-source-db1b08d8394f-design-foundation-v1'
-  : 'production-3-6-3-reservations-search-family-correction-v1';
+  : 'production-3-6-4-accommodation-houses-access-release-v1';
 // Reinstall the Development worker for the canonical Reservations runtime and Communications center navigation.
 const CACHE_NAME = CACHE_PREFIX + 'v' + APP_VERSION + '-' + CACHE_REVISION;
 const CORE_ASSETS = [

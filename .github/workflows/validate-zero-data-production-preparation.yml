@@ -21,7 +21,7 @@ on:
       - 'tools/production-release/assert-canonical-full-foundation.sql'
       - 'tools/production-release/assert-canonical-structural-parity.sql'
       - 'tools/production-release/controlled-production-manifest.json'
-      - 'tools/production-release/controlled-production-incremental-3.6.2.json'
+      - 'tools/production-release/controlled-production-incremental-3.6.4.json'
       - 'tools/production-release/generate-controlled-manifest.cjs'
       - 'tools/release-preflight/verify-promotion-readiness.cjs'
       - 'tools/production-release/canonical-function-semantic-fingerprint.sql'
@@ -165,7 +165,7 @@ jobs:
           }
           EOF
           npm run generate:controlled-production-manifest
-          git add tools/production-release/canonical-clean-bootstrap.sql tools/production-release/canonical-clean-bootstrap-evidence.json tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.2.json
+          git add tools/production-release/canonical-clean-bootstrap.sql tools/production-release/canonical-clean-bootstrap-evidence.json tools/production-release/controlled-production-manifest.json tools/production-release/controlled-production-incremental-3.6.4.json
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

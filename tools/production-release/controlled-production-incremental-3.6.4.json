@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "packageId": "conference-controlled-production-3-6-2-0e070512-v1",
-  "releaseVersion": "3.6.2",
-  "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
+  "packageId": "conference-controlled-production-3-6-4-028a74ee-v1",
+  "releaseVersion": "3.6.4",
+  "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
   "productionProjectRef": "mpezfbvcdfxpgflehuot",
   "forbiddenProjectRefs": [
     "gppwltrifgfxrkzvvxoe"
@@ -604,27 +604,298 @@
     }
   ],
   "migrationClassification": [],
-  "executionEntries": [],
+  "executionEntries": [
+    {
+      "order": 1,
+      "version": "20261209125426",
+      "name": "unified_customer_communication_center",
+      "sourceFile": "supabase/migrations/20261209125426_unified_customer_communication_center.sql",
+      "sourceSha256": "851dd9080c85b8f07ee8375cf5ef53585fd7cd1e3cd4df926fedceb9d3672d4b",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209125426_unified_customer_communication_center",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 2,
+      "version": "20261209131210",
+      "name": "customer_communication_fk_indexes",
+      "sourceFile": "supabase/migrations/20261209131210_customer_communication_fk_indexes.sql",
+      "sourceSha256": "42291d8e4b01088fd6bcc30c6027abc2fca848609788074618820ba6d85bed66",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209131210_customer_communication_fk_indexes",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 3,
+      "version": "20261209140000",
+      "name": "customer_communication_scope_and_billing",
+      "sourceFile": "supabase/migrations/20261209140000_customer_communication_scope_and_billing.sql",
+      "sourceSha256": "bea43d454b556089b49b229e213e6e5a6767fd9da7f4a6eca390614fb3e82044",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209140000_customer_communication_scope_and_billing",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 4,
+      "version": "20261209145500",
+      "name": "customer_conversation_intent_snapshot",
+      "sourceFile": "supabase/migrations/20261209145500_customer_conversation_intent_snapshot.sql",
+      "sourceSha256": "be017007a6c37cee194b51503018856ee7169776b8fdddd7bef8e990e41731ab",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209145500_customer_conversation_intent_snapshot",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 5,
+      "version": "20261209151500",
+      "name": "open_customer_conversation_participant_fallback",
+      "sourceFile": "supabase/migrations/20261209151500_open_customer_conversation_participant_fallback.sql",
+      "sourceSha256": "300bdca5fdb7d174edf5de4e2b5690b4118ab36677e47f8758234e267edaf3e0",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209151500_open_customer_conversation_participant_fallback",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 6,
+      "version": "20261209153000",
+      "name": "fix_customer_conversation_phone_match_function",
+      "sourceFile": "supabase/migrations/20261209153000_fix_customer_conversation_phone_match_function.sql",
+      "sourceSha256": "91bd60c24cf2060c5ee1731046fea57ca6523bbfb2b9d53ad2eb766729441a08",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209153000_fix_customer_conversation_phone_match_function",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 7,
+      "version": "20261209155000",
+      "name": "customer_conversation_event_associations",
+      "sourceFile": "supabase/migrations/20261209155000_customer_conversation_event_associations.sql",
+      "sourceSha256": "277674042d95b0b9bbbfc05da5f3b13535757dfd1003380e71ff5a43d2a55f15",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209155000_customer_conversation_event_associations",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 8,
+      "version": "20261209160000",
+      "name": "backfill_successful_whatsapp_conversation_history",
+      "sourceFile": "supabase/migrations/20261209160000_backfill_successful_whatsapp_conversation_history.sql",
+      "sourceSha256": "a01d5bd71c42bb9c2792e6ed5c178d0415788ad0c06a84311033387d7cbb0abe",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209160000_backfill_successful_whatsapp_conversation_history",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 9,
+      "version": "20261209161000",
+      "name": "customer_conversation_unassigned_inbox",
+      "sourceFile": "supabase/migrations/20261209161000_customer_conversation_unassigned_inbox.sql",
+      "sourceSha256": "762e5bfd0fbf976abca43223d2116230dbdf3055885f1948f440a7bf4fd04621",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261209161000_customer_conversation_unassigned_inbox",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 10,
+      "version": "20261210120000",
+      "name": "accommodation_room_closure_writer",
+      "sourceFile": "supabase/migrations/20261210120000_accommodation_room_closure_writer.sql",
+      "sourceSha256": "a0ddc99f501ea32ced31953f7c7b05f446222db450f58d03b3bc5b2c0f090b60",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210120000_accommodation_room_closure_writer",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 11,
+      "version": "20261210130000",
+      "name": "conference_scoped_room_closure",
+      "sourceFile": "supabase/migrations/20261210130000_conference_scoped_room_closure.sql",
+      "sourceSha256": "c633ffe9b7fd4d8fa1d776586de621c2e9fce218c43a2d5441e91bb0d4d4a6e6",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210130000_conference_scoped_room_closure",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 12,
+      "version": "20261210150000",
+      "name": "module_access_levels",
+      "sourceFile": "supabase/migrations/20261210150000_module_access_levels.sql",
+      "sourceSha256": "f5d09afa14de21d8904a1c6eef9da2dd18300095a60bfd8b53457dac349aa281",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210150000_module_access_levels",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 13,
+      "version": "20261210160000",
+      "name": "house_directory_read_for_accommodation_viewers",
+      "sourceFile": "supabase/migrations/20261210160000_house_directory_read_for_accommodation_viewers.sql",
+      "sourceSha256": "8b8058a26dc2b028f7492b3d2eaa150d2c40054d7c0f99d1bdc74487bc273780",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210160000_house_directory_read_for_accommodation_viewers",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 14,
+      "version": "20261210170000",
+      "name": "conference_cards_manage_and_section_capabilities",
+      "sourceFile": "supabase/migrations/20261210170000_conference_cards_manage_and_section_capabilities.sql",
+      "sourceSha256": "5ae1b0c4e882f1f75bdb98d603a9767c11e63f2222b32bd25e4c28300c666308",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210170000_conference_cards_manage_and_section_capabilities",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 15,
+      "version": "20261210180000",
+      "name": "conference_manage_capabilities",
+      "sourceFile": "supabase/migrations/20261210180000_conference_manage_capabilities.sql",
+      "sourceSha256": "72ce9f57d6ef9e00e178a1fcee5ed9bdf18b564ae51db931aa559c6e91f96693",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210180000_conference_manage_capabilities",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 16,
+      "version": "20261210190000",
+      "name": "warehouse_owner_only_stock_adjustments",
+      "sourceFile": "supabase/migrations/20261210190000_warehouse_owner_only_stock_adjustments.sql",
+      "sourceSha256": "cfc310652b92927e486dee587d1992cbe78e7e6f6b13faff57875bce611ae80c",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210190000_warehouse_owner_only_stock_adjustments",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 17,
+      "version": "20261210200000",
+      "name": "room_air_conditioning_periods",
+      "sourceFile": "supabase/migrations/20261210200000_room_air_conditioning_periods.sql",
+      "sourceSha256": "ad089313bc00e4d38f3869214234168952171b5182b36a0828e8ab0638780f57",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210200000_room_air_conditioning_periods",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 18,
+      "version": "20261210210000",
+      "name": "room_air_conditioning_and_bathroom_attributes",
+      "sourceFile": "supabase/migrations/20261210210000_room_air_conditioning_and_bathroom_attributes.sql",
+      "sourceSha256": "8baac0f8384eaa9d87c8e0f3553a8668956a52c415ca3738e9f5277438078111",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261210210000_room_air_conditioning_and_bathroom_attributes",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": false
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    }
+  ],
   "edgeRelease": [
     {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
       "sourceSha256": "59fa0ddb487534bf79544cf0e635c1458af604202c2bcdbe31c6ffb846ac3d27",
-      "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
+      "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
       "currentProductionVersion": 31,
       "approvedDevelopmentVersion": 78,
       "verifyJwt": true,
-      "promotionRequired": false
+      "promotionRequired": true
     },
     {
       "slug": "platform-notifications",
       "sourceFile": "supabase/functions/platform-notifications/index.ts",
       "sourceSha256": "94ed0d9e5c7891ef07076c960214b01ebe8dfe154c694f395c43c01fa609e6df",
-      "releaseSha": "0e070512da3cf6cedb19d5b2b750163c9d78cd83",
+      "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
       "currentProductionVersion": 19,
       "approvedDevelopmentVersion": 54,
       "verifyJwt": false,
-      "promotionRequired": false
+      "promotionRequired": true
     }
   ]
 }
