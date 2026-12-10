@@ -31,6 +31,9 @@
   .canonical-platform-shell{--canonical-shell-gutter:12px}
   .canonical-platform-sidebar{z-index:90;transform:translateX(calc(100% + 24px));transition:transform .2s ease}
   .canonical-platform-shell.platform-navigation-open .canonical-platform-sidebar{transform:translateX(0)}
+  .canonical-platform-shell.platform-navigation-open::before{content:"";position:fixed;inset:0;z-index:89;background:rgba(14,35,57,.45);animation:platformNavBackdrop .2s ease both}
+  @keyframes platformNavBackdrop{from{opacity:0}to{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.canonical-platform-shell.platform-navigation-open::before{animation:none}}
   .canonical-platform-header{right:var(--canonical-shell-gutter)}
   .canonical-platform-header__toggle{display:grid}
   .canonical-platform-workspace-host,#applicationBody,#applicationTopbar{margin-inline:var(--canonical-shell-gutter)}

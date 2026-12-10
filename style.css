@@ -1697,3 +1697,16 @@ tr:nth-child(even) td{background:#F7FBFF}
  #tab0 .accommodation-room-card .room-action-danger .app-icon{background:#fff1ef;border-color:#f4b8b1;color:#b42318}
  #tab0 .accommodation-room-card .room-action-extra .app-icon{color:#6b21a8}
 }
+@media(max-width:760px){
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-command-summary{grid-column:1/-1;grid-row:auto;order:1}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-key-card{grid-column:1/-1;grid-row:auto;order:2}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-visible-note-section{grid-column:1/-1;grid-row:auto;order:3}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-guests-section{grid-column:1/-1;grid-row:auto;order:4}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-children-section{grid-column:1/-1;grid-row:auto;order:5}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-settings-panel{grid-column:1/-1;grid-row:auto;order:6}
+ #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-stay-history-section{grid-column:1/-1;grid-row:auto;order:7}
+}
+@media(max-width:600px){
+ #roomModal.canonical-room-readonly .room-modal-header{position:relative;touch-action:pan-x}
+ #roomModal.canonical-room-readonly .room-modal-header::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.6)}
+}
