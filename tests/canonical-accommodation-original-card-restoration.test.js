@@ -125,7 +125,7 @@ test('canonical room command center owns the approved blueprint without supersed
   assert.match(script,/class="canonical-room-person-name"/);
   assert.match(script,/class="canonical-room-replace-panel"/);
   assert.match(css,/#roomModal\.canonical-room-readonly \.room-settings-panel\[open\] \.room-information-grid\{display:grid;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
-  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:100dvh;max-height:100dvh;/);
+  assert.match(css,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:auto;max-height:92dvh;/);
 });
 
 test('canonical room viewport uses a stable viewport shell with one scroll body and a sibling footer',()=>{

@@ -1436,8 +1436,8 @@ tr:nth-child(even) td{background:#F7FBFF}
  #roomModal.canonical-room-readonly .room-settings-panel[open] .room-information-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){
- #roomModal.canonical-room-readonly{align-items:stretch;padding:0}
- #roomModal.canonical-room-readonly .room-command-center{width:100%;max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ #roomModal.canonical-room-readonly{align-items:flex-end;padding:0;background:rgba(14,35,57,.5)}
+ #roomModal.canonical-room-readonly .room-command-center{width:100%;max-width:none;height:auto;max-height:92dvh;border:0;border-radius:28px 28px 0 0}
  #roomModal.canonical-room-readonly .room-modal-header{min-height:62px;padding:9px 12px}#roomModal.canonical-room-readonly .room-modal-heading strong{font-size:20px}
  #roomModal.canonical-room-readonly .room-command-center>.mbody{gap:8px;padding:9px 9px 0}
  #roomModal.canonical-room-readonly .room-command-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -1674,3 +1674,15 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-room-card.is-drop-target{transition:outline-offset .12s ease}
 #roomModal .room-command-center{animation:accommodationPop .22s ease both}
 @media(prefers-reduced-motion:reduce){#roomModal .room-command-center{animation:none}#tab0 .accommodation-room-card:hover,#tab0 .room-action:hover{transform:none}}
+/* Mobile (<=600px): room card actions with visible labels, and the room dialog as a bottom sheet */
+@media(max-width:600px){
+ #tab0 .accommodation-room-card .accommodation-room-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 6px}
+ #tab0 .accommodation-room-card .accommodation-room-manage{order:1;flex:1 1 0;min-width:0;min-height:46px;font-size:15px;border-radius:99px}
+ #tab0 .accommodation-room-card .room-meter-count{order:2;min-width:34px;text-align:center}
+ #tab0 .accommodation-room-card .room-meter-bar{order:3;flex:0 0 100%;width:100%}
+ #tab0 .accommodation-room-card .room-action{order:4;flex:1 1 0;min-width:48px;display:inline-flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:auto;height:auto;padding:0;border:0;background:none;box-shadow:none;color:inherit}
+ #tab0 .accommodation-room-card .room-action .app-icon{width:44px;height:44px;padding:11px;box-sizing:border-box;border-radius:50%;background:#fff;border:1px solid #cbd5e1;color:#1e3a5f}
+ #tab0 .accommodation-room-card .room-action[data-label]::after{content:attr(data-label);font-size:11px;font-weight:700;color:#475569;line-height:1.2;white-space:nowrap}
+ #tab0 .accommodation-room-card .room-action-danger .app-icon{background:#fff1ef;border-color:#f4b8b1;color:#b42318}
+ #tab0 .accommodation-room-card .room-action-extra .app-icon{color:#6b21a8}
+}

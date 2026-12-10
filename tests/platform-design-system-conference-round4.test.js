@@ -15,7 +15,7 @@ const guide=read('docs/platform-design-system.md');
 test('design layers have one documented runtime owner and deterministic cache graph',()=>{
   const assets=[
     'shared-design-tokens.css?rev=platform-soft-controls-v5',
-    'style.css?rev=accommodation-approved-design-v24',
+    'style.css?rev=accommodation-approved-design-v25',
     'canonical-platform-shell.css?rev=platform-design-cutover-canonical-v4'
   ];
   for(const asset of assets){
@@ -92,9 +92,9 @@ test('canonical room command center fits the approved compact shared-pattern blu
   assert.match(icons[1],/width:var\(--platform-control-height\)/);
 });
 
-test('canonical room command center keeps one desktop owner and one mobile full-screen override',()=>{
+test('canonical room command center keeps one desktop owner and one mobile bottom-sheet override',()=>{
   assert.equal([...style.matchAll(/#roomModal\.canonical-room-readonly \.room-command-center\{/g)].length,3,'one base owner plus bounded tablet and mobile overrides only');
-  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:100dvh;max-height:100dvh;/);
+  assert.match(style,/@media\(max-width:600px\)\{[\s\S]*?#roomModal\.canonical-room-readonly \.room-command-center\{width:100%;max-width:none;height:auto;max-height:92dvh;/);
   const identityOwner=style.match(/#roomModal\.canonical-room-readonly \.canonical-room-person-head\{([^}]*)\}/);
   const stayOwner=style.match(/#roomModal\.canonical-room-readonly \.guest-person-row\.canonical-room-guest:not\(\.canonical-room-child\)>\.canonical-room-stay-fields\{([^}]*)\}/);
   assert.ok(identityOwner&&stayOwner,'identity and stay owners must remain canonical');
