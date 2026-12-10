@@ -1279,6 +1279,9 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .accommodation-floor-section{margin-top:10px;border:1px solid #e1e9f5;border-radius:22px;background:#ffffffb3;overflow:hidden}
 #tab0 .accommodation-floor-toggle{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;background:none;color:#13233b;font:inherit;text-align:start;cursor:pointer}
 #tab0 .accommodation-floor-toggle strong{display:inline-flex;flex:1;min-width:0;align-items:center;gap:6px;font-size:15px}
+#tab0 .accommodation-floor-beds{display:inline-flex;flex:none;align-items:center;gap:4px;white-space:nowrap}
+#tab0 .accommodation-floor-beds .app-icon{width:14px;height:14px}
+#tab0 .accommodation-floor-toggle{flex-wrap:wrap}
 #tab0 .accommodation-floor-chevron{display:inline-flex;flex:none;color:#1e3a5f}
 #tab0 .accommodation-floor-chevron .app-icon{width:20px;height:20px;transition:transform .15s}
 #tab0 .accommodation-floor-section.is-open .accommodation-floor-chevron .app-icon{transform:rotate(180deg)}
