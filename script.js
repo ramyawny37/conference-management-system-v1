@@ -2569,7 +2569,7 @@ function unassignCanonicalConferenceHouse(houseId,revision){
   var current=getCurrentConference();
   if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
   if(!current||!window.CanonicalConferenceHouses||!confirm('إلغاء إتاحة البيت لهذا المؤتمر؟'))return false;
-  return canonicalAccommodationMutation(window.CanonicalConferenceHouses.assign(current.id,houseId,false,revision),'✅ تم إلغاء إتاحة البيت',function(error){return String(error&&error.code||'')==='HOUSE_ASSIGNMENT_HAS_ROOMS'?'لا يمكن إلغاء البيت مع وجود غرف مخصصة.':'لا يمكن إلغاء البيت مع وجود إشغالات.';});
+  return canonicalAccommodationMutation(window.CanonicalConferenceHouses.assign(current.id,houseId,false,revision),'✅ تم إلغاء إتاحة البيت',function(error){return String(error&&error.code||'')==='HOUSE_ASSIGNMENT_HAS_OCCUPANCIES'?'لا يمكن إلغاء البيت مع وجود نزلاء في غرفه.':'تعذر إلغاء إتاحة البيت.';});
 }
 
 function assignCanonicalAccommodation(roomId){
