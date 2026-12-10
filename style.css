@@ -1711,3 +1711,15 @@ tr:nth-child(even) td{background:#F7FBFF}
  #roomModal.canonical-room-readonly .room-modal-header::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(255,255,255,.6)}
 }
 #roomModal.canonical-room-readonly .room-command-center>.mbody>*{flex-shrink:0}
+/* Room air conditioning */
+#tab0 .accommodation-room-card .room-action-ac.is-on .app-icon{background:#e0f2fe;border-color:#38bdf8;color:#0369a1}
+#roomModal .room-ac-section{padding:12px;border:1px solid #dbe5ed;border-radius:12px;background:#fff}
+#roomModal .room-ac-section:empty{display:none}
+#roomModal .room-ac-list{display:grid;gap:8px;margin-top:8px}
+#roomModal .room-ac-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#173b5b;font-size:13px}
+#roomModal .room-ac-row input{width:76px;min-height:36px;padding:4px 8px;border:1px solid #cbd9e5;border-radius:8px;font:inherit;text-align:center}
+#roomModal .room-ac-actions{display:flex;gap:8px;margin-top:10px}
+#roomAcModal .room-ac-popover{width:min(340px,calc(100vw - 32px));border-radius:18px;overflow:hidden}
+#roomAcModal .room-ac-popover .mbody{display:grid;gap:8px;padding:14px}
+#roomAcModal .room-ac-popover input{min-height:42px;padding:6px 10px;border:1px solid #cbd9e5;border-radius:10px;font:inherit;text-align:center}
+#roomAcModal .room-ac-popover .mfoot{display:flex;justify-content:flex-start;gap:8px;padding:10px 14px 14px}

@@ -3525,6 +3525,93 @@ function departCanonicalAccommodationFromRoomEditor(occupancyId){
   return true;
 }
 
+// ---- Room air conditioning: switched on and off by hand, per room, per conference ----
+function canonicalRoomAcPeriods(room){return Array.isArray(room&&room.acPeriods)?room.acPeriods:[];}
+function canonicalRoomAcOpenPeriod(room){return canonicalRoomAcPeriods(room).filter(function(period){return period.endDay==null;})[0]||null;}
+function canonicalRoomAcActiveOnDay(room,day){return canonicalRoomAcPeriods(room).some(function(period){return Number(period.startDay)<=day&&(period.endDay==null||Number(period.endDay)>=day);});}
+function canonicalRoomAcPeriodText(period){return 'من يوم '+period.startDay+(period.endDay==null?' · مفتوحة لحد نهاية المؤتمر':' إلى يوم '+period.endDay);}
+function canonicalRoomAcValidatePeriods(periods){
+  var days=getDays(),sorted=periods.slice().sort(function(a,b){return a.startDay-b.startDay;}),previousEnd=0,open=false;
+  for(var i=0;i<sorted.length;i++){
+    var period=sorted[i];
+    if(!Number.isInteger(period.startDay)||period.startDay<1||period.startDay>days)return 'يوم البداية لازم يكون بين 1 و'+days+'.';
+    if(period.endDay!=null&&(!Number.isInteger(period.endDay)||period.endDay<period.startDay||period.endDay>days))return 'يوم النهاية لازم يكون بين يوم البداية و'+days+'.';
+    if(open||period.startDay<=previousEnd)return 'الفترات لازم متتداخلش، وفترة واحدة بس تبقى مفتوحة وتكون آخر فترة.';
+    if(period.endDay==null)open=true;else previousEnd=period.endDay;
+  }
+  return '';
+}
+function saveCanonicalAccommodationRoomAcPeriods(roomId,periods,message){
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId),integration=window.PlatformIntegration;
+  if(!current||!room||!integration||typeof integration.setConferenceAccommodationRoomAirConditioning!=='function'){showToast('مسار حفظ التكييف غير متاح.','#E74C3C');return false;}
+  var problem=canonicalRoomAcValidatePeriods(periods);
+  if(problem){showToast(problem,'#E74C3C');return false;}
+  return canonicalAccommodationMutation(integration.setConferenceAccommodationRoomAirConditioning(current.id,room.roomId,room.roomAssignmentRevision,periods),message||'❄️ تم تحديث التكييف',formatCanonicalAccommodationAssignmentFailure);
+}
+function closeCanonicalAccommodationRoomAc(){var modal=ge('roomAcModal');if(modal)modal.style.display='none';}
+function openCanonicalAccommodationRoomAc(roomId){
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
+  if(!current||!room)return false;
+  var modal=ge('roomAcModal');
+  if(!modal){
+    modal=document.createElement('div');modal.id='roomAcModal';modal.className='overlay app-modal';modal.style.display='none';
+    modal.addEventListener('click',function(event){if(event.target===modal)closeCanonicalAccommodationRoomAc();});
+    document.body.appendChild(modal);
+  }
+  var day=getConferenceOperationalDay(current),days=getDays(),open=canonicalRoomAcOpenPeriod(room),html;
+  if(open){
+    var stopDay=Math.max(Number(open.startDay),Math.min(day,days));
+    html='<div class="modal room-ac-popover" role="dialog" aria-label="تكييف الغرفة"><div class="mhead"><strong>❄️ تكييف غرفة '+esc(room.roomNumber)+'</strong></div><div class="mbody"><p>التكييف شغال '+esc(canonicalRoomAcPeriodText(open))+'.</p><label class="lbl" for="roomAcStopDay">إيقافه من يوم</label><input id="roomAcStopDay" type="number" inputmode="numeric" min="'+open.startDay+'" max="'+days+'" value="'+stopDay+'"></div><div class="mfoot"><button type="button" class="btn btn-gray" onclick="closeCanonicalAccommodationRoomAc()">إلغاء</button><button type="button" class="btn btn-blue" onclick="confirmCanonicalAccommodationRoomAc(\''+esc(room.roomId)+'\',\'stop\')">إيقاف التكييف</button></div></div>';
+  }else{
+    html='<div class="modal room-ac-popover" role="dialog" aria-label="تكييف الغرفة"><div class="mhead"><strong>❄️ تشغيل تكييف غرفة '+esc(room.roomNumber)+'</strong></div><div class="mbody"><label class="lbl" for="roomAcStartDay">يبدأ من يوم</label><input id="roomAcStartDay" type="number" inputmode="numeric" min="1" max="'+days+'" value="'+Math.min(day,days)+'"><label class="lbl" for="roomAcEndDay">ينتهي في يوم (اختياري)</label><input id="roomAcEndDay" type="number" inputmode="numeric" min="1" max="'+days+'" placeholder="مفتوحة"><small class="person-meta">لو سبتها فاضية بيفضل شغال لحد نهاية المؤتمر، وتقدر تحدد النهاية في أي وقت.</small></div><div class="mfoot"><button type="button" class="btn btn-gray" onclick="closeCanonicalAccommodationRoomAc()">إلغاء</button><button type="button" class="btn btn-blue" onclick="confirmCanonicalAccommodationRoomAc(\''+esc(room.roomId)+'\',\'start\')">تشغيل التكييف</button></div></div>';
+  }
+  modal.innerHTML=html;modal.style.display='flex';
+  var field=ge(open?'roomAcStopDay':'roomAcStartDay');if(field&&field.focus)field.focus();
+  return true;
+}
+function confirmCanonicalAccommodationRoomAc(roomId,mode){
+  var room=findCanonicalAccommodationEntity('room',roomId);
+  if(!room)return false;
+  var periods=canonicalRoomAcPeriods(room).map(function(period){return {startDay:Number(period.startDay),endDay:period.endDay==null?null:Number(period.endDay)};});
+  if(mode==='stop'){
+    var stopDay=parseInt(ge('roomAcStopDay').value,10);
+    periods.forEach(function(period){if(period.endDay==null)period.endDay=stopDay;});
+  }else{
+    var startDay=parseInt(ge('roomAcStartDay').value,10),endRaw=String(ge('roomAcEndDay').value||'').trim();
+    periods.push({startDay:startDay,endDay:endRaw===''?null:parseInt(endRaw,10)});
+  }
+  var result=saveCanonicalAccommodationRoomAcPeriods(roomId,periods,mode==='stop'?'❄️ تم إيقاف التكييف':'❄️ تم تشغيل التكييف');
+  if(result)closeCanonicalAccommodationRoomAc();
+  return result;
+}
+function canonicalRoomAcRowHtml(period,canManage){
+  if(!canManage)return '<div class="room-ac-row">'+esc(canonicalRoomAcPeriodText(period))+'</div>';
+  return '<div class="room-ac-row" data-ac-row><span>من يوم</span><input type="number" inputmode="numeric" min="1" data-ac-start value="'+(period.startDay==null?'':period.startDay)+'"><span>إلى يوم</span><input type="number" inputmode="numeric" min="1" data-ac-end placeholder="مفتوحة" value="'+(period.endDay==null?'':period.endDay)+'"><button type="button" class="ui-icon-button" aria-label="حذف الفترة" onclick="this.closest(\'[data-ac-row]\').remove()">'+accommodationIcon('close')+'</button></div>';
+}
+function renderCanonicalAccommodationRoomAcSection(room,canManage){
+  var host=ge('roomModalAcSection');
+  if(!host)return false;
+  var rows=canonicalRoomAcPeriods(room).map(function(period){return canonicalRoomAcRowHtml(period,canManage);}).join('');
+  host.innerHTML='<div class="room-modal-section-title room-modal-section-heading"><strong>❄️ التكييف</strong><span>فترات تشغيل التكييف في الغرفة</span></div><div class="room-ac-list" id="roomAcList">'+(rows||'<span class="person-meta">التكييف مش مشغّل.</span>')+'</div>'+(canManage?'<div class="room-ac-actions"><button type="button" class="btn btn-gray btn-sm" onclick="addCanonicalAccommodationRoomAcRow()">+ فترة</button><button type="button" class="btn btn-blue btn-sm" onclick="saveCanonicalAccommodationRoomAcFromDialog(\''+esc(room.roomId)+'\')">حفظ التكييف</button></div>':'');
+  return true;
+}
+function addCanonicalAccommodationRoomAcRow(){
+  var list=ge('roomAcList');if(!list)return false;
+  var empty=list.querySelector('.person-meta');if(empty)empty.remove();
+  list.insertAdjacentHTML('beforeend',canonicalRoomAcRowHtml({startDay:null,endDay:null},true));
+  return true;
+}
+function saveCanonicalAccommodationRoomAcFromDialog(roomId){
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#roomAcList [data-ac-row]'));
+  var periods=rows.map(function(row){
+    var start=parseInt(row.querySelector('[data-ac-start]').value,10),endRaw=String(row.querySelector('[data-ac-end]').value||'').trim();
+    return {startDay:start,endDay:endRaw===''?null:parseInt(endRaw,10)};
+  });
+  return saveCanonicalAccommodationRoomAcPeriods(roomId,periods,'❄️ تم حفظ التكييف');
+}
+
 function setCanonicalAccommodationRoomClosed(roomId,closed){
   if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
@@ -3726,6 +3813,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   ge('m_closed_day').value=room.closedDay==null?'':String(room.closedDay);
   ge('m_notes').value=room.notes||'';
   ['m_num','m_beds','m_extra_beds','m_closed','m_closed_day','m_notes'].forEach(function(id){ge(id).disabled=!canManage;});
+  renderCanonicalAccommodationRoomAcSection(room,canManage);
   var bedOccupancies=occupancies.filter(function(item){return item.bedType!=='shared';}),baseOccupancies=bedOccupancies.filter(function(item){return item.bedType!=='extra';}),extraOccupancies=bedOccupancies.filter(function(item){return item.bedType==='extra';}),manualExtraOccupancies=extraOccupancies.filter(function(item){return item.extraBedSource!=='automatic';});var roomCapacity=Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0),roomOccupied=bedOccupancies.length,roomAvailable=Math.max(0,roomCapacity-roomOccupied);if(ge('rmCapacitySummary'))ge('rmCapacitySummary').textContent=String(roomCapacity);if(ge('rmOccupiedSummary'))ge('rmOccupiedSummary').textContent=String(roomOccupied);if(ge('rmAvailableSummary'))ge('rmAvailableSummary').textContent=String(roomAvailable);if(ge('rmKeySummary'))ge('rmKeySummary').textContent=keyHolder?'استلمه '+String(keyHolder.person&&keyHolder.person.fullName||'نزيل'):'لم يُسلّم';
   function registerStay(occupancy,slotNumber){canonicalAccommodationRoomEditorDraft.stays[String(occupancy.occupancyId)]={occupancyId:String(occupancy.occupancyId),participationId:String(occupancy.participationId||''),guardianParticipationId:canonicalAccommodationGuardianParticipationId(occupancy),expectedRevision:Number(occupancy.revision),arrivalDay:Number(occupancy.arrivalDay),leaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay),bedType:occupancy.bedType==='extra'?'extra':occupancy.bedType==='shared'?'shared':'base',slotNumber:Number(slotNumber||1),extraBedPersonType:occupancy.extraBedPersonType||null,extraBedSource:occupancy.extraBedSource||null,isChild:isCanonicalAccommodationChild(occupancy),personName:occupancy.person&&occupancy.person.fullName||'',replacementParticipationId:null,replacementLabel:''};}
   function renderExisting(occupancy,label,child,unlinked){var slotNumber=Number(String(label||'').match(/\d+$/)&&String(label||'').match(/\d+$/)[0]||1);registerStay(occupancy,slotNumber);var row=occupancyGroups.rows.find(function(item){return item.occupancy===occupancy;});var hasLinkedChildren=!!(row&&row.children&&row.children.length);canonicalAccommodationRoomEditorDraft.stays[String(occupancy.occupancyId)].hasLinkedChildren=hasLinkedChildren;return renderCanonicalAccommodationDetailOccupant(occupancy,keyHolder,canManage,child,unlinked,label,hasLinkedChildren);}
@@ -3954,7 +4042,7 @@ function renderCanonicalAccommodation(state){
     var keyButton=!room.isClosed?(canManage&&(roomOccupancies.length||room.keyHolderOccupancyId)?'<button type="button" class="room-icon-key'+(activeKeyHolder?' is-delivered':'')+'" data-tip="'+keyTip+'" aria-label="'+keyTip+'" onclick="setCanonicalAccommodationRoomKey(\''+room.roomId+'\')">'+accommodationIcon('key')+'</button>':'<span class="room-icon-key'+(activeKeyHolder?' is-delivered':'')+'" data-tip="'+keyTip+'">'+accommodationIcon('key')+'</span>'):'';
     var h='<article class="accommodation-room-card accommodation-room-ops-card '+roomStatusClass+'" data-room-id="'+esc(room.roomId)+'"><div class="accommodation-room-card-head"><button type="button" class="accommodation-room-card-open" aria-label="إدارة الغرفة '+esc(room.roomNumber)+'" onclick="'+openAction+'"><span class="accommodation-room-number"><b>'+esc(room.roomNumber)+'</b>'+(floor&&floor.name?'<small>'+esc(floor.name)+'</small>':'')+'</span></button><span class="room-icons">'+roomIcons+'</span><span class="room-head-end">'+keyButton+'<span class="accommodation-room-status-badge">'+roomStatus+'</span></span></div>';
     h+='<div class="accommodation-room-card-body"><div class="accommodation-compact-occupants">'+renderCanonicalAccommodationCompactOccupants(roomOccupancies,activeKeyHolder,canManage,Math.max(0,capacity-bedOccupancies.length),room.isClosed,openAction)+'</div>'+(filter==='departed'?renderCanonicalAccommodationDepartedRows(room,operationalDay):'')+'</div>';
-    h+='<div class="accommodation-room-actions"><span class="room-meter-count">'+bedOccupancies.length+'/'+capacity+'</span><progress class="room-meter-bar" max="'+Math.max(1,capacity)+'" value="'+Math.min(bedOccupancies.length,Math.max(1,capacity))+'" aria-label="الإشغال '+bedOccupancies.length+' من '+capacity+'"></progress><button type="button" class="btn btn-blue accommodation-room-manage" onclick="'+openAction+'">إدارة</button>'+(canManage?'<button type="button" class="room-action room-action-extra" data-tip="إضافة سرير إضافي" data-label="سرير" aria-label="إضافة سرير إضافي" onclick="accommodationRoomQuickAction(\'extra-bed\',\''+room.roomId+'\')">'+accommodationIcon('bed')+'</button>'+(Number(room.extraBedCapacity||0)>0?'<button type="button" class="room-action room-action-extra" data-tip="حذف سرير إضافي" data-label="− سرير" aria-label="حذف سرير إضافي" onclick="accommodationRoomQuickAction(\'remove-extra-bed\',\''+room.roomId+'\')">'+accommodationIcon('minus')+'</button>':'')+'<button type="button" class="room-action" data-tip="مسح نزلاء الغرفة" data-label="مسح" aria-label="مسح نزلاء الغرفة" onclick="accommodationRoomQuickAction(\'clear\',\''+room.roomId+'\')">'+accommodationIcon('userx')+'</button><button type="button" class="room-action" data-tip="'+(room.isClosed?'فتح الغرفة':'إغلاق الغرفة')+'" data-label="'+(room.isClosed?'فتح':'إغلاق')+'" aria-label="'+(room.isClosed?'فتح الغرفة':'إغلاق الغرفة')+'" onclick="setCanonicalAccommodationRoomClosed(\''+room.roomId+'\','+(!room.isClosed)+')">'+accommodationIcon('lock')+'</button><button type="button" class="room-action" data-tip="نقل نزلاء الغرفة" data-label="نقل" aria-label="نقل نزلاء الغرفة" onclick="accommodationRoomQuickAction(\'move\',\''+room.roomId+'\')">'+accommodationIcon('transfer')+'</button><button type="button" class="room-action room-action-danger" data-tip="حذف الغرفة من المؤتمر" data-label="حذف" aria-label="حذف الغرفة '+esc(room.roomNumber)+'" onclick="unassignCanonicalConferenceRoom(\''+room.roomId+'\','+Number(room.roomAssignmentRevision||1)+')">'+accommodationIcon('door')+'</button>':'')+'</div></article>';
+    h+='<div class="accommodation-room-actions"><span class="room-meter-count">'+bedOccupancies.length+'/'+capacity+'</span><progress class="room-meter-bar" max="'+Math.max(1,capacity)+'" value="'+Math.min(bedOccupancies.length,Math.max(1,capacity))+'" aria-label="الإشغال '+bedOccupancies.length+' من '+capacity+'"></progress><button type="button" class="btn btn-blue accommodation-room-manage" onclick="'+openAction+'">إدارة</button>'+(canManage?'<button type="button" class="room-action room-action-extra" data-tip="إضافة سرير إضافي" data-label="سرير" aria-label="إضافة سرير إضافي" onclick="accommodationRoomQuickAction(\'extra-bed\',\''+room.roomId+'\')">'+accommodationIcon('bed')+'</button>'+(Number(room.extraBedCapacity||0)>0?'<button type="button" class="room-action room-action-extra" data-tip="حذف سرير إضافي" data-label="− سرير" aria-label="حذف سرير إضافي" onclick="accommodationRoomQuickAction(\'remove-extra-bed\',\''+room.roomId+'\')">'+accommodationIcon('minus')+'</button>':'')+'<button type="button" class="room-action" data-tip="مسح نزلاء الغرفة" data-label="مسح" aria-label="مسح نزلاء الغرفة" onclick="accommodationRoomQuickAction(\'clear\',\''+room.roomId+'\')">'+accommodationIcon('userx')+'</button><button type="button" class="room-action" data-tip="'+(room.isClosed?'فتح الغرفة':'إغلاق الغرفة')+'" data-label="'+(room.isClosed?'فتح':'إغلاق')+'" aria-label="'+(room.isClosed?'فتح الغرفة':'إغلاق الغرفة')+'" onclick="setCanonicalAccommodationRoomClosed(\''+room.roomId+'\','+(!room.isClosed)+')">'+accommodationIcon('lock')+'</button><button type="button" class="room-action room-action-ac'+(canonicalRoomAcActiveOnDay(room,operationalDay)?' is-on':'')+'" data-tip="'+(canonicalRoomAcOpenPeriod(room)?'إيقاف التكييف':'تشغيل التكييف')+'" data-label="تكييف" aria-label="تكييف الغرفة" onclick="openCanonicalAccommodationRoomAc(\''+room.roomId+'\')">'+accommodationIcon('snowflake')+'</button><button type="button" class="room-action" data-tip="نقل نزلاء الغرفة" data-label="نقل" aria-label="نقل نزلاء الغرفة" onclick="accommodationRoomQuickAction(\'move\',\''+room.roomId+'\')">'+accommodationIcon('transfer')+'</button><button type="button" class="room-action room-action-danger" data-tip="حذف الغرفة من المؤتمر" data-label="حذف" aria-label="حذف الغرفة '+esc(room.roomNumber)+'" onclick="unassignCanonicalConferenceRoom(\''+room.roomId+'\','+Number(room.roomAssignmentRevision||1)+')">'+accommodationIcon('door')+'</button>':'')+'</div></article>';
     return h;
   };
   var roomMatches=function(room,filter,useQuery){
