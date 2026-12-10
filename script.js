@@ -1093,6 +1093,28 @@ function resetAdministrativeViewScroll(){
   try{window.scrollTo({top:0,left:0,behavior:'auto'});}catch(error){window.scrollTo(0,0);}
 }
 
+// Conference tabs the person has no read capability for are hidden, not entered.
+// Capabilities come from the server (list_accessible_conferences); without them (local
+// or not yet resolved conferences) nothing is hidden.
+var CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],2:['finance'],3:['accommodation','finance','transport','restaurant','people'],4:['branding'],5:['people'],6:['core']};
+function conferenceTabAllowed(tabId){
+  var current=getCurrentConference(),decision=currentConferenceRuntimeActivationDecision,caps=decision&&decision.capabilities;
+  if(!current||!caps||typeof caps!=='object'||String(decision.conferenceId||'')!==String(current.id||''))return true;
+  var needed=CONFERENCE_TAB_CAPABILITIES[tabId];
+  return !needed||needed.some(function(name){return caps[name]===true;});
+}
+function firstAllowedConferenceTab(){
+  var ids=getValidApplicationTabIds();
+  for(var i=0;i<ids.length;i++)if(conferenceTabAllowed(ids[i]))return ids[i];
+  return null;
+}
+function syncConferenceTabVisibility(){
+  document.querySelectorAll('[data-conference-tab]').forEach(function(button){
+    var allowed=conferenceTabAllowed(parseInt(button.getAttribute('data-conference-tab'),10));
+    button.hidden=!allowed;
+    button.style.display=allowed?'':'none';
+  });
+}
 function switchTab(n,options){
   if(window.StartupAccessGate&&!window.StartupAccessGate.isAllowed())return false;
   options=options||{};
@@ -1105,6 +1127,12 @@ function switchTab(n,options){
   if(!getCurrentConference()&&tabId!==settingsTabId){
     showToast('يرجى اختيار مؤتمر أو إنشاء مؤتمر جديد أولًا.','#E67E22');
     return false;
+  }
+  syncConferenceTabVisibility();
+  if(getCurrentConference()&&!conferenceTabAllowed(tabId)){
+    var fallbackTab=firstAllowedConferenceTab();
+    if(fallbackTab===null||fallbackTab===tabId)return false;
+    tabId=fallbackTab;
   }
   var previousTab=currentTab;
   currentTab=tabId;

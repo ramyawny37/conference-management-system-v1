@@ -27,7 +27,7 @@ function runtime(){
   const context={window:null,document,currentTab:6,settingsTab:'general',localStorage:{setItem(){}},LAST_APPLICATION_TAB_KEY:'last',CustomEvent:function(){},getValidApplicationTabIds:()=>[0,1,2,3,4,5,6],ge:id=>tabs[Number(id.slice(3))],getApplicationTabIdByName:name=>name==='settings'?6:null,getCurrentConference:()=>({id:'8dc1e911-eaa8-427b-9b20-6f67cce433b6'}),saveApplicationView(){},saveLastTab(){},renderTab:id=>calls.push(id),setConferenceApplicationPathname(){throw new Error('render must not publish routes');},showToast(){},console};
   context.window=context;
   context.scrollTo=(...args)=>scrollCalls.push(args);
-  vm.runInNewContext([extract('isValidApplicationTab'),extract('resetAdministrativeViewScroll'),extract('switchTab')].join('\n'),context);
+  vm.runInNewContext([extract('isValidApplicationTab'),extract('resetAdministrativeViewScroll'),'var CONFERENCE_TAB_CAPABILITIES={};var currentConferenceRuntimeActivationDecision=null;',extract('conferenceTabAllowed'),extract('firstAllowedConferenceTab'),extract('syncConferenceTabVisibility'),extract('switchTab')].join('\n'),context);
   return {context,tabs,calls,scrollCalls};
 }
 test('an inactive hidden tab remains a valid target and becomes the sole visible tab',()=>{
@@ -56,4 +56,16 @@ test('conference route publication has one owner',()=>{
   const integration=fs.readFileSync('js/platform-integration.js','utf8');
   assert.doesNotMatch(source,/function navigateConferenceRoute\s*\(/);
   assert.match(integration,/activeModuleId==='conference'\)\{platformServices\(\)\.navigate\(targetRoute\)/);
+});
+
+test('tabs without a server capability are hidden and never entered',()=>{
+  const env=runtime(),c=env.context;
+  c.getCurrentConference=()=>({id:'conf-1'});
+  c.currentConferenceRuntimeActivationDecision={conferenceId:'conf-1',capabilities:{core:true,people:true,accommodation:false}};
+  vm.runInContext("CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],5:['people'],6:['core']}",c);
+  assert.equal(c.conferenceTabAllowed(0),false);
+  assert.equal(c.conferenceTabAllowed(5),true);
+  assert.equal(c.firstAllowedConferenceTab(),2,'tabs without a rule stay available');
+  c.currentConferenceRuntimeActivationDecision=null;
+  assert.equal(c.conferenceTabAllowed(0),true,'no server capabilities means nothing is hidden');
 });
