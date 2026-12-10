@@ -4067,7 +4067,7 @@ function renderCanonicalAccommodation(state){
     var roomStatus=room.isClosed?'مغلقة':isOverCapacity?'تجاوز السعة':bedOccupancies.length>=capacity&&capacity>0?'مكتملة':roomOccupancies.length?'مشغولة جزئيًا':'فارغة';
     var roomStatusClass=room.isClosed?'room-status-closed':isOverCapacity?'room-status-over':bedOccupancies.length>=capacity&&capacity>0?'room-status-full':roomOccupancies.length?'room-status-partial':'room-status-empty';
     var openAction='openCanonicalAccommodationRoomDetails(\''+room.roomId+'\')';
-    var roomIcons=(extraBeds?'<span class="room-icon room-icon-extra" data-tip="أسرّة إضافية '+extraUsed+'/'+extraBeds+'">'+accommodationIcon('bed')+'<b>'+extraBeds+'</b></span>':'')+(room.notes?'<span class="room-icon room-icon-note" tabindex="0" data-tip="'+esc(room.notes)+'">'+accommodationIcon('note')+'</span>':'');
+    var roomIcons=(extraBeds?'<span class="room-icon room-icon-extra" data-tip="أسرّة إضافية '+extraUsed+'/'+extraBeds+'">'+accommodationIcon('bed')+'<b>'+extraBeds+'</b></span>':'')+(room.bathroomType?'<span class="room-icon room-icon-bath" tabindex="0" data-tip="'+(room.bathroomType==='internal'?'حمام داخلي':'حمام خارجي')+'">'+accommodationIcon('bath')+'<b>'+(room.bathroomType==='internal'?'داخلي':'خارجي')+'</b></span>':'')+(room.hasAirConditioning!==false&&canonicalRoomAcActiveOnDay(room,operationalDay)?'<span class="room-icon room-icon-ac" data-tip="التكييف شغال">'+accommodationIcon('snowflake')+'</span>':'')+(room.notes?'<span class="room-icon room-icon-note" tabindex="0" data-tip="'+esc(room.notes)+'">'+accommodationIcon('note')+'</span>':'');
     var keyTip=activeKeyHolder?'المفتاح مع '+esc(activeKeyHolder.person&&activeKeyHolder.person.fullName||'نزيل'):'المفتاح لم يُسلَّم بعد';
     var keyButton=!room.isClosed?(canManage&&(roomOccupancies.length||room.keyHolderOccupancyId)?'<button type="button" class="room-icon-key'+(activeKeyHolder?' is-delivered':'')+'" data-tip="'+keyTip+'" aria-label="'+keyTip+'" onclick="setCanonicalAccommodationRoomKey(\''+room.roomId+'\')">'+accommodationIcon('key')+'</button>':'<span class="room-icon-key'+(activeKeyHolder?' is-delivered':'')+'" data-tip="'+keyTip+'">'+accommodationIcon('key')+'</span>'):'';
     var h='<article class="accommodation-room-card accommodation-room-ops-card '+roomStatusClass+'" data-room-id="'+esc(room.roomId)+'"><div class="accommodation-room-card-head"><button type="button" class="accommodation-room-card-open" aria-label="إدارة الغرفة '+esc(room.roomNumber)+'" onclick="'+openAction+'"><span class="accommodation-room-number"><b>'+esc(room.roomNumber)+'</b>'+(floor&&floor.name?'<small>'+esc(floor.name)+'</small>':'')+'</span></button><span class="room-icons">'+roomIcons+'</span><span class="room-head-end">'+keyButton+'<span class="accommodation-room-status-badge">'+roomStatus+'</span></span></div>';
@@ -8332,7 +8332,7 @@ function canonicalHouseDirectoryDialog(kind,entity,parentId){
   var controls={};
   fields.forEach(function(field){
     var wrapper=document.createElement('label');
-    wrapper.className='lbl';
+    wrapper.className='lbl'+(field[0]==='baseCapacity'||field[0]==='extraBedCapacity'?' is-half':'');
     wrapper.textContent=field[1];
     var input=document.createElement('input');
     input.className='inp';

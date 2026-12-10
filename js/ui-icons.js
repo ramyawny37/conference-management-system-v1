@@ -20,6 +20,7 @@
     plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',
     door:'<path d="M5 21V3h12v18M5 21h14M13 12h.01"/>',
     note:'<path d="M5 3h14v18H5zM8 8h8M8 12h8M8 16h5"/>',
+    bath:'<path d="M3 12h18v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM5 12V6a2 2 0 0 1 4 0M7 19l-1 2m12-2 1 2"/>',
     layers:'<path d="M12 3 21 8l-9 5-9-5zM3 13l9 5 9-5"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',trash:'<path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',alert:'<path d="M12 3 22 21H2zM12 10v5m0 3v.5"/>',
     lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
     more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',

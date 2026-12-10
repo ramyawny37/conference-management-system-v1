@@ -1143,6 +1143,11 @@ tr:nth-child(even) td{background:#F7FBFF}
 .canonical-house-directory-panel h3{margin:0;padding-bottom:7px;border-bottom:1px solid var(--platform-border);color:var(--platform-primary-dark);font-size:15px}
 .canonical-house-directory-panel .lbl{display:grid;gap:6px;margin:0;color:var(--platform-text);font-size:11px;font-weight:800}
 .canonical-house-directory-panel .inp{box-sizing:border-box;width:100%;min-width:0;min-height:34px;margin:0}
+.canonical-house-directory-panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+.canonical-house-directory-panel>*{grid-column:1/-1}
+.canonical-house-directory-panel>.is-half{grid-column:auto}
+.canonical-house-directory-panel .canonical-house-directory-check{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--platform-border);border-radius:12px;background:var(--platform-surface-soft,#f6f9fc)}
+.canonical-house-directory-panel .canonical-house-directory-check input{width:20px;height:20px;min-width:20px;margin:0;accent-color:#1558c0}
 .canonical-house-directory-message{min-height:20px;color:var(--platform-danger);font-size:11px;font-weight:800}
 .canonical-house-directory-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;padding-top:7px;border-top:1px solid var(--platform-border)}
 .canonical-house-directory-actions .btn{min-width:110px}
@@ -1277,6 +1282,8 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab0 .room-icon{position:relative;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;background:#fff;color:#35506f;font-size:11.5px;font-weight:700}
 #tab0 .room-icon .app-icon{font-size:14px}
 #tab0 .room-icon-extra{background:#f1e4ff;color:#6b21a8}
+#tab0 .room-icon-bath{background:#e8f3ff;color:#1e5a8a}#tab0 .room-icon-bath b{font-size:11px}
+#tab0 .room-icon-ac{background:#e0f2fe;color:#0369a1}
 #tab0 .room-icon-key,#tab0 .room-head-end .room-icon-key{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;color:#9a4a05;cursor:pointer}
 #tab0 .room-icon-key.is-delivered{color:#0c6b3c}
 #tab0 .room-icon-key .app-icon{font-size:15px}
@@ -1463,7 +1470,8 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomModal.canonical-room-readonly .room-visible-note-section{grid-column:2;grid-row:3}
 #roomModal.canonical-room-readonly .room-children-section{grid-column:1/-1;grid-row:5}
 #roomModal.canonical-room-readonly .room-settings-panel{grid-column:1/-1;grid-row:6}
-#roomModal.canonical-room-readonly .room-key-card,#roomModal.canonical-room-readonly .room-visible-note-section{padding:14px;border:0;border-radius:22px;background:#fff;box-shadow:0 4px 14px #13233b14}
+#roomModal.canonical-room-readonly .room-key-card{padding:14px;border:0;border-radius:22px;background:#fff;box-shadow:0 4px 14px #13233b14}
+#roomModal.canonical-room-readonly .room-visible-note-section{padding:14px;border:1px solid #e3d4ad;border-radius:22px;background:#fffaf0;box-shadow:0 4px 14px #13233b14}
 #roomModal .room-key-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 #roomModal .room-key-icon{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:14px;background:#fff0d9;color:#9a4a05;font-size:20px}
 #roomModal .room-key-head strong{display:block;font-size:17px}
@@ -1697,10 +1705,11 @@ tr:nth-child(even) td{background:#F7FBFF}
 #roomAcModal .room-ac-popover .mfoot{display:flex;justify-content:flex-start;gap:8px;padding:10px 14px 14px}
 
 /* Room note card: extra beds and temporary closure live beside the room note */
-#roomModal .room-note-extras{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:2px}
+#roomModal .room-note-extras{grid-column:1/-1;align-self:stretch;box-sizing:border-box;width:100%;margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:2px}
 #roomModal .room-note-extras .room-modal-field{display:flex;flex-direction:column;gap:3px;margin:0}
 #roomModal .room-note-extras .room-modal-field input{box-sizing:border-box;width:76px;min-height:36px;padding:6px 8px;border:1px solid #dfcfaa;border-radius:8px;background:#fff;color:#173b5b;font:inherit}
-#roomModal .room-note-extras .room-closed-state{display:flex;min-height:36px;align-items:center;gap:7px;padding:5px 10px;border:1px solid #e3d4ad;border-radius:9px;background:#fff;color:#72531b;font-size:12px;font-weight:900}
+#roomModal .room-note-extras .lbl{margin:0;color:#72531b;font-size:11px;font-weight:900}
+#roomModal .room-note-extras .room-closed-state{box-sizing:border-box;width:auto;display:flex;min-height:36px;align-items:center;gap:7px;padding:5px 10px;border:1px solid #e3d4ad;border-radius:9px;background:#fff;color:#72531b;font-size:12px;font-weight:900}
 #roomModal .room-note-extras .room-closed-state>input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;padding:0;accent-color:#1769aa}
-@media(max-width:600px){#roomModal .room-note-extras{display:grid;grid-template-columns:1fr 1fr;align-items:end}#roomModal .room-note-extras .room-closed-state{grid-column:1/-1;order:-1}#roomModal .room-note-extras .room-modal-field input{width:100%;min-height:44px}}
+@media(max-width:600px){#roomModal .room-note-extras{display:grid;grid-template-columns:1fr 1fr;align-items:end}#roomModal .room-note-extras .room-closed-state{grid-column:1/-1;order:-1;width:100%}#roomModal .room-note-extras .room-modal-field input{width:100%;min-height:44px}}
 .room-ac-section[hidden]{display:none}
