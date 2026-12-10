@@ -100,3 +100,11 @@ test('warehouse stock adjustment and its approval stay owner-only: excluded from
   assert.match(migration,/not platform_private\.module_operate_excludes\(p\.code\)/,'owner-only actions are never offered by the catalog');
   assert.doesNotMatch(migration,/booking\.delete|payment\.void/,'booking deletion and payment voiding stay part of full operation');
 });
+
+test('deleting and voiding are a separate section in every module, driven by the action and never by hardcoded codes',()=>{
+  const ui=fs.readFileSync('js/sync/module-permission-administration-ui.js','utf8');
+  assert.match(ui,/DESTRUCTIVE_ACTIONS=\['delete','void'\]/);
+  assert.match(ui,/DESTRUCTIVE_ACTIONS\.indexOf\(action\)>=0\?destructive:/);
+  assert.match(ui,/DESTRUCTIVE_LEVEL_NAMES=\['بدون',null,'مسموح'\]/);
+  assert.doesNotMatch(ui,/booking\.delete|payment\.void/);
+});

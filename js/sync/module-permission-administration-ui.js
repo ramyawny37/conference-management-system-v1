@@ -16,6 +16,8 @@
   };
   var NOT_OFFERED={conference:{keys:['members','data'],codes:['conference.lifecycle.delete','conference.lifecycle.archive']}};
   var OTHER_GROUP_LABEL='أقسام أخرى';
+  // Irreversible removals are their own section in every module, so full operation of a section never carries them silently.
+  var DESTRUCTIVE_ACTIONS=['delete','void'],DESTRUCTIVE_GROUP_LABEL='حذف وإلغاء',DESTRUCTIVE_LEVEL_NAMES=['بدون',null,'مسموح'];
   var BASE_SECTION=0;
   var roleLabels={conference_manager:'مدير المؤتمر',people_manager:'مسؤول الأسماء',accommodation_manager:'مسؤول التسكين',restaurant_manager:'مسؤول المطعم',transport_manager:'مسؤول النقل',conference_viewer:'مشاهد',platform_owner:'صاحب الحساب'};
   var LOCK_NOTE='الصلاحيات دي للتشغيل بس. قبول الأجهزة وتفعيل الحسابات وإدارة الصلاحيات للمالك وحده.';
@@ -42,14 +44,15 @@
   function sections(){
     if(sectionsCache.catalog===state.catalog&&sectionsCache.moduleKey===state.moduleKey)return sectionsCache.list;
     var groups=(SECTION_GROUPS[state.moduleKey]||[]).map(function(group){return {label:group.label,keys:group.keys,view:[],operate:[]};});
+    var destructive={label:DESTRUCTIVE_GROUP_LABEL,keys:[],view:[],operate:[],names:DESTRUCTIVE_LEVEL_NAMES};
     var other={label:OTHER_GROUP_LABEL,keys:[],view:[],operate:[]},hidden=NOT_OFFERED[state.moduleKey]||{keys:[],codes:[]};
     state.catalog.filter(function(item){return item.allowedScopeMode!=='module'&&item.allowedResourceType===cfg().resourceType;}).forEach(function(item){
       var parts=item.permissionKey.split('.'),key=parts[1],action=parts.slice(2).join('.');
       if(hidden.keys.indexOf(key)>=0||hidden.codes.indexOf(item.permissionKey)>=0)return;
-      var target=groups.find(function(group){return group.keys.indexOf(key)>=0;})||other;
+      var target=DESTRUCTIVE_ACTIONS.indexOf(action)>=0?destructive:(groups.find(function(group){return group.keys.indexOf(key)>=0;})||other);
       (action==='view'?target.view:target.operate).push(item.permissionKey);
     });
-    groups.push(other);
+    groups.push(destructive,other);
     sectionsCache={catalog:state.catalog,moduleKey:state.moduleKey,list:groups.filter(function(group){return group.view.length||group.operate.length;})};
     return sectionsCache.list;
   }
@@ -89,13 +92,14 @@
     var note=state.ownerConfirmed?'':'<p class="mpx-note">منح مستوى على كل '+esc(cfg().noun)+' للمالك وحده.</p>';
     return '<section class="mpx-box"><h4>يعمل إيه في '+esc(cfg().nounAll)+'؟</h4><p class="mpx-hint">بينطبق على الموجود وعلى أي '+esc(cfg().noun)+' يتضاف بعد كده.</p>'+'<div class="mpx-levels">'+levelOption(0,'مفيش وصول','الموديول مش ظاهر له')+levelOption(1,'قراءة فقط',cfg().readHelp)+levelOption(2,'تشغيل كامل',cfg().operateHelp)+'</div>'+note+'</section>';
   }
+  function levelName(section,level){return section.names&&section.names[level]||LEVEL_NAMES[level];}
   function sectionRow(section,sectionIndex,resourceId){
     var info=sectionState(section,resourceId);
-    var options=sectionLevels(section).map(function(level){return '<button type="button" class="mpx-seg-option'+(info.level===level?' on':'')+'" data-section-level="'+level+'" data-section="'+sectionIndex+'" data-resource="'+esc(resourceId)+'">'+LEVEL_NAMES[level]+'</button>';}).join('');
+    var options=sectionLevels(section).map(function(level){return '<button type="button" class="mpx-seg-option'+(info.level===level?' on':'')+'" data-section-level="'+level+'" data-section="'+sectionIndex+'" data-resource="'+esc(resourceId)+'">'+levelName(section,level)+'</button>';}).join('');
     return '<div class="mpx-row"><span>'+esc(section.label)+(info.partial?' <em>مخصص</em>':'')+'</span><div class="mpx-seg">'+options+'</div></div>';
   }
   function itemSummary(resourceId){
-    var tags=sections().map(function(section){var info=sectionState(section,resourceId);return info.level>0?'<span class="mpx-tag">'+esc(section.label)+': '+LEVEL_NAMES[info.level]+'</span>':'';}).join('');
+    var tags=sections().map(function(section){var info=sectionState(section,resourceId);return info.level>0?'<span class="mpx-tag">'+esc(section.label)+': '+levelName(section,info.level)+'</span>':'';}).join('');
     return tags||'<span class="mpx-tag zero">مفيش صلاحيات</span>';
   }
   function itemCard(resourceId){
