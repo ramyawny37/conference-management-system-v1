@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict mN5Jq9eDm2IF5Y6Sz3TWgbhChnTHwepCrobpMLklXiHfyEbchFAlpHCWKnkiQcN
+\restrict aTpv5lnL15RwJOUg8FBQaWKGk2SZoykzubYVY9gXHus6GoiYINTlm6ZZgNVKuyy
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -6217,7 +6217,8 @@ begin
   select * into row from public.conference_house_assignments where conference_id=p_conference and house_id=p_house for update;
   if not found then return jsonb_build_object('status','duplicate','houseId',p_house);end if;
   if p_expected is distinct from row.revision then raise exception 'HOUSE_ASSIGNMENT_REVISION_CONFLICT' using errcode='40001';end if;
-  if exists(select 1 from public.conference_room_assignments where conference_id=p_conference and house_id=p_house) then raise exception 'HOUSE_ASSIGNMENT_HAS_ROOMS' using errcode='55000';end if;
+  if exists(select 1 from public.conference_accommodation_occupancies where conference_id=p_conference and room_id in(select room_id from public.conference_room_assignments where conference_id=p_conference and house_id=p_house)) then raise exception 'HOUSE_ASSIGNMENT_HAS_OCCUPANCIES' using errcode='55000';end if;
+  delete from public.conference_room_assignments where conference_id=p_conference and house_id=p_house;
   delete from public.conference_house_assignments where id=row.id;
  end if;
  result:=jsonb_build_object('status','success','assignmentId',row.id,'conferenceId',p_conference,'houseId',p_house,'revision',row.revision,'assigned',p_assign);
@@ -25935,4 +25936,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict mN5Jq9eDm2IF5Y6Sz3TWgbhChnTHwepCrobpMLklXiHfyEbchFAlpHCWKnkiQcN
+\unrestrict aTpv5lnL15RwJOUg8FBQaWKGk2SZoykzubYVY9gXHus6GoiYINTlm6ZZgNVKuyy
