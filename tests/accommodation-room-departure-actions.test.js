@@ -54,7 +54,8 @@ test('departed guests are counted from stay phase and the card quick actions are
   assert.match(script,/\['departed','غادروا'\]/);
   assert.match(script,/filter==='departed'&&!getCanonicalAccommodationDepartedOnDay/);
   assert.match(script,/function addCanonicalAccommodationRoomExtraBed\(/);
-  assert.match(script,/extraBedCapacity:Number\(room\.extraBedCapacity\|\|0\)\+1/);
+  assert.match(script,/extraBedCapacity:Number\(room\.extraBedCapacity\|\|0\)\+delta/);
+  assert.match(script,/remove-extra-bed/);
   assert.match(script,/function clearCanonicalAccommodationRoom\(/);
   assert.match(script,/function moveCanonicalAccommodationWholeRoom\(/);
   const save=script.slice(script.indexOf('function saveCanonicalAccommodationRoomData('),script.indexOf('\nfunction renderCanonicalAccommodation('));
