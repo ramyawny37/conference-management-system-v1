@@ -48,14 +48,14 @@ test('role grant and revoke reuse the protected permission operation and preserv
   assert.match(service,/roleMutation/);
   assert.match(service,/role_grant/);
   assert.match(service,/role_revoke/);
-  assert.match(ui,/data-role-grant/);
   assert.match(ui,/data-role-revoke/);
+  assert.doesNotMatch(ui,/data-role-grant/);
   assert.doesNotMatch(service+ui,/\.from\s*\(|\.rpc\s*\(/);
 });
 
 test('accounts load automatically, search is optional, and paging remains selectable',()=>{
   assert.match(ui,/loadCandidates\(''\)/);
-  assert.match(ui,/البحث فلتر اختياري/);
+  assert.match(ui,/فلترة بالاسم أو البريد الإلكتروني/);
   assert.match(userUi,/pageSize:25/);
   assert.match(userUi,/UserManagementUI\.page/);
   assert.match(userService,/p_limit:limit/);
@@ -94,12 +94,10 @@ test('sidebar visibility follows protected capability state and routes remain fa
   assert.match(platformAdministration,/group\.hidden=!Object\.keys\(sections\)\.some/);
 });
 
-test('permission module switches preserve the selected account and unify effective authority',()=>{
-  assert.match(ui,/var selected=state\.selected;[\s\S]*state=\{moduleKey:selectedModuleKey,selected:selected/);
-  assert.match(ui,/الأدوار والصلاحيات الفعلية/);
-  assert.match(ui,/من خلال دور/);
-  assert.match(ui,/تفويض مباشر/);
-  assert.match(ui,/<details class="module-permission-advanced"><summary>التفويضات المباشرة — إعدادات متقدمة/);
+test('permission module switches preserve the selected account and show one effective-authority model',()=>{
+  assert.match(ui,/var selected=state\.selected;[\s\S]*state=freshState\(moduleKey\);state\.selected=selected/);
+  assert.match(ui,/أدوار قديمة ممنوحة/);
+  assert.doesNotMatch(ui,/module-permission-advanced|التفويضات المباشرة/);
 });
 
 test('account, device and audit reads use granular Platform permissions',()=>{
@@ -110,11 +108,11 @@ test('account, device and audit reads use granular Platform permissions',()=>{
 });
 
 test('cache references are atomically consistent for every changed runtime asset',()=>{
-  const revision='platform-administration-canonical-sidebar-navigation-v2';
-  const styleRevision='accommodation-approved-design-v25';
+  const revision='platform-administration-canonical-sidebar-navigation-v3';
+  const styleRevision='accommodation-approved-design-v26';
   const deviceListRevision='platform-admin-security-retirement-v1';
   for(const asset of ['style.css','canonical-platform-shell.css','js/platform-integration.js','js/sync/user-management-ui.js','js/sync/module-permission-administration-ui.js','js/sync/platform-administration-ui.js','script.js']){
-    const assetRevision=asset==='style.css'?styleRevision:asset==='canonical-platform-shell.css'?'platform-design-cutover-canonical-v4':asset==='script.js'?'accommodation-approved-design-v25':asset==='js/platform-integration.js'?'platform-module-viewport-reset-v1':asset==='js/sync/discovered-conference-open-service.js'?'conference-navigation-consolidation-v1':(asset==='js/sync/user-management-ui.js'||asset==='js/sync/platform-administration-ui.js')?deviceListRevision:revision;
+    const assetRevision=asset==='style.css'?styleRevision:asset==='canonical-platform-shell.css'?'platform-design-cutover-canonical-v4':asset==='script.js'?'accommodation-approved-design-v26':asset==='js/platform-integration.js'?'platform-module-viewport-reset-v1':asset==='js/sync/discovered-conference-open-service.js'?'conference-navigation-consolidation-v1':(asset==='js/sync/user-management-ui.js'||asset==='js/sync/platform-administration-ui.js')?deviceListRevision:revision;
     assert.ok(index.includes(asset+'?rev='+assetRevision),asset+' missing from index');
     assert.ok(worker.includes('./'+asset+'?rev='+assetRevision),asset+' missing from worker');
   }

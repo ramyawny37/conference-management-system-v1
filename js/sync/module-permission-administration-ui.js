@@ -1,50 +1,294 @@
 (function(global){
   'use strict';
-  var modules={conference:{label:'المؤتمرات'},warehouse:{label:'المخازن'},reservations:{label:'الحجوزات'}};
-  var resourceTypes={conference:{scopeLabel:'مؤتمر محدد',selectLabel:'اختر مؤتمرًا',grantLabel:'منح للمؤتمر'},store:{scopeLabel:'مخزن محدد',selectLabel:'اختر مخزنًا',grantLabel:'منح للمخزن'},event:{scopeLabel:'فعالية حجز محددة',selectLabel:'اختر فعالية',grantLabel:'منح للفعالية'}};
+  var LEVEL_NAMES=['بدون','قراءة','تشغيل'];
+  var MODULES={
+    conference:{label:'المؤتمرات',nounAll:'كل المؤتمرات',nounSome:'مؤتمرات محددة',noun:'مؤتمر',addLabel:'إضافة مؤتمر',resourceType:'conference',
+      readHelp:'يفتح كل المؤتمرات ويشوف كل الأقسام من غير تعديل',operateHelp:'تسكين، أشخاص، مطعم، نقل، حسابات، وإنشاء مؤتمرات جديدة'},
+    warehouse:{label:'المخازن',nounAll:'كل المخازن',nounSome:'مخازن محددة',noun:'مخزن',addLabel:'إضافة مخزن',resourceType:'store',
+      readHelp:'يفتح كل المخازن ويشوف الأصناف والأرصدة من غير تعديل',operateHelp:'أصناف، أطراف، حركات مخزون، وإنشاء مخازن جديدة'},
+    reservations:{label:'الحجوزات',nounAll:'كل الفعاليات',nounSome:'فعاليات محددة',noun:'فعالية',addLabel:'إضافة فعالية',resourceType:'event',
+      readHelp:'يفتح كل الفعاليات ويشوف كل الأقسام من غير تعديل',operateHelp:'حجوزات، مدفوعات، حضور، تواصل، وإنشاء فعاليات جديدة'}
+  };
+  var SECTION_GROUPS={
+    conference:[{label:'المؤتمر والإعدادات',keys:['access','settings','lifecycle','sync']},{label:'الأشخاص',keys:['people']},{label:'التسكين والتكييف',keys:['accommodation','air_conditioning']},{label:'المطعم',keys:['restaurant']},{label:'النقل',keys:['transport']},{label:'الحسابات المالية',keys:['accounts']},{label:'الكروت والتقارير',keys:['cards','reports','search']}],
+    warehouse:[{label:'المخزن',keys:['store']},{label:'حركات المخزون',keys:['stock']},{label:'التقارير',keys:['reports']}],
+    reservations:[{label:'الفعالية',keys:['event']},{label:'الحجوزات',keys:['booking']},{label:'المدفوعات',keys:['payment','credit']},{label:'الحضور',keys:['attendance']},{label:'التواصل',keys:['communication']},{label:'التشغيلات',keys:['operations']}]
+  };
+  var NOT_OFFERED={conference:{keys:['members','data'],codes:['conference.lifecycle.delete','conference.lifecycle.archive']}};
+  var OTHER_GROUP_LABEL='أقسام أخرى';
+  var BASE_SECTION=0;
   var roleLabels={conference_manager:'مدير المؤتمر',people_manager:'مسؤول الأسماء',accommodation_manager:'مسؤول التسكين',restaurant_manager:'مسؤول المطعم',transport_manager:'مسؤول النقل',conference_viewer:'مشاهد',platform_owner:'صاحب الحساب'};
-  var state={moduleKey:'warehouse',selected:null,candidates:[],grants:[],roles:[],roleAssignments:[],catalog:[],resourcesByType:{},status:'idle',candidatesStatus:'idle',query:'',message:'',busy:false,ownerConfirmed:false};
+  var LOCK_NOTE='الصلاحيات دي للتشغيل بس. قبول الأجهزة وتفعيل الحسابات وإدارة الصلاحيات للمالك وحده.';
+  var state=freshState('warehouse');
   var loadPromise=null,loadVersion=0;
+
+  function freshState(moduleKey){return {moduleKey:moduleKey,selected:null,candidates:[],grants:[],roleAssignments:[],catalog:[],resources:[],status:'idle',candidatesStatus:'idle',query:'',message:'',busy:false,ownerConfirmed:false,scopeView:null,open:{}};}
   function service(){return global.ModulePermissionAdministrationService;}
+  function cfg(){return MODULES[state.moduleKey];}
   function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function root(){return global.document&&global.document.getElementById('module_permission_administration_screen');}
-  function moduleLabel(){return modules[state.moduleKey].label;}
+  function levelKey(name){return state.moduleKey+'.module.'+name;}
   function active(permission,resourceType,resourceId){return state.grants.find(function(item){return item.active&&item.permissionKey===permission&&item.resourceType===resourceType&&item.resourceId===resourceId;})||null;}
-  function resourceMetadata(resourceType){return resourceTypes[resourceType]||{scopeLabel:'مورد محدد',selectLabel:'اختر موردًا',grantLabel:'منح للمورد'};}
-  function permissionLabel(code,fallback){var labels={'conference.access.view':'مشاهدة المؤتمر','conference.people.view':'مشاهدة الأشخاص','conference.people.manage':'إدارة الأشخاص','conference.accommodation.view':'مشاهدة التسكين','conference.accommodation.manage':'إدارة التسكين','conference.restaurant.view':'مشاهدة المطعم','conference.restaurant.manage':'إدارة المطعم','conference.transport.view':'مشاهدة النقل','conference.transport.manage':'إدارة النقل','conference.members.view':'مشاهدة مسؤولي المؤتمر','conference.members.manage':'توزيع مسؤوليات المؤتمر','conference.accounts.view':'مشاهدة الحسابات المالية','conference.accounts.manage':'إدارة الحسابات المالية','conference.settings.view':'مشاهدة إعدادات المؤتمر','conference.reports.view':'مشاهدة التقارير','conference.reports.export':'تصدير التقارير','conference.cards.view':'مشاهدة الكروت','conference.cards.export':'تصدير الكروت','conference.search.view':'البحث داخل المؤتمر','conference.sync.write':'مزامنة التغييرات المصرح بها','conference.lifecycle.manage':'إدارة بيانات المؤتمر'};return labels[code]||fallback||code;}
-  function scopeLabel(item){return item.resourceType?resourceMetadata(item.resourceType).scopeLabel:'كل الموديول';}
-  function message(){return state.message?'<p class="module-permission-message" role="status">'+esc(state.message)+'</p>':'';}
-  function moduleSelector(){return '<div class="module-permission-actions" aria-label="اختيار الموديول"><button type="button" class="btn btn-sm '+(state.moduleKey==='conference'?'btn-blue':'btn-gray')+'" data-module-permission-module="conference">المؤتمرات</button><button type="button" class="btn btn-sm '+(state.moduleKey==='warehouse'?'btn-blue':'btn-gray')+'" data-module-permission-module="warehouse">المخازن</button><button type="button" class="btn btn-sm '+(state.moduleKey==='reservations'?'btn-blue':'btn-gray')+'" data-module-permission-module="reservations">الحجوزات</button></div>';}
-  function candidateList(){if(state.candidatesStatus==='loading')return '<div class="ui-state settings-empty-state">جارٍ تحميل الحسابات المتاحة…</div>';if(state.candidatesStatus==='denied')return '<div class="ui-state settings-empty-state">ليس لديك صلاحية عرض حسابات في هذا النطاق.</div>';if(state.candidatesStatus==='error')return '<div class="ui-state settings-empty-state">تعذر تحميل الحسابات.</div>';if(!state.candidates.length)return '<div class="ui-state settings-empty-state">لا توجد حسابات متاحة في نطاق تفويضك.</div>';return '<div class="module-permission-candidates">'+state.candidates.map(function(item){return '<button type="button" class="module-permission-candidate'+(state.selected&&state.selected.userId===item.userId?' module-permission-candidate-selected':'')+'" aria-pressed="'+(!!state.selected&&state.selected.userId===item.userId)+'" data-module-candidate="'+esc(item.userId)+'"><strong>'+esc(item.displayName||item.email)+'</strong><span dir="ltr">'+esc(item.email)+'</span><small>'+esc(item.accountStatus)+'</small></button>';}).join('')+'</div>';}
-  function foundationRow(permission,title,help,ownerOnly){var grant=active(permission,null,null),allowed=!ownerOnly||state.ownerConfirmed;return '<article class="module-permission-card"><div><strong>'+esc(title)+'</strong><p>'+esc(help)+'</p></div><div class="module-permission-actions">'+(grant?'<span class="module-permission-status active">نشطة</span>':'<span class="module-permission-status">غير ممنوحة</span>')+(allowed?(grant?'<button type="button" class="btn btn-red btn-sm" data-foundation-revoke="'+esc(grant.grantId)+'" data-permission="'+esc(permission)+'">إلغاء</button>':'<button type="button" class="btn btn-green btn-sm" data-foundation-grant data-permission="'+esc(permission)+'">منح</button>'):'<small>إدارة هذه الصلاحية متاحة لمالك النظام المؤكد فقط.</small>')+'</div></article>';}
-  function resources(resourceType){return state.resourcesByType[resourceType]||[];}
-  function resourceName(resourceType,resourceId){var item=resources(resourceType).find(function(candidate){return candidate.resourceId===resourceId;});return item&&(item.displayName||item.name)||'';}
-  function resourceOptions(resourceType){return resources(resourceType).map(function(item){var label=item.code?item.code+' — '+(item.displayName||item.name):item.displayName||item.name;return '<option value="'+esc(item.resourceId)+'">'+esc(label)+'</option>';}).join('');}
-  function businessRow(permission){var grants=state.grants.filter(function(item){return item.permissionKey===permission.permissionKey;}),moduleGrant=active(permission.permissionKey,null,null),supportsResource=permission.allowedResourceType&&permission.allowedScopeMode!=='module',metadata=resourceMetadata(permission.allowedResourceType);var history=grants.map(function(item){var name=item.resourceType&&resourceName(item.resourceType,item.resourceId);return '<li class="'+(item.active?'active':'revoked')+'"><span>'+esc(scopeLabel(item)+(name?' — '+name:''))+'</span><small>'+(item.source==='role'?'من خلال دور — ':'تفويض مباشر — ')+(item.active?'نشطة':'ملغاة')+'</small>'+(item.active?'<button type="button" class="btn btn-red btn-sm" data-business-revoke="'+esc(item.grantId)+'" data-permission="'+esc(permission.permissionKey)+'" data-resource-type="'+esc(item.resourceType||'')+'" data-resource-id="'+esc(item.resourceId||'')+'" data-sensitive="'+(permission.sensitiveMutation?'true':'false')+'">إلغاء</button>':'')+'</li>';}).join('');return '<article class="module-permission-card module-permission-business"><header><div><strong>'+esc(permissionLabel(permission.permissionKey,permission.displayName))+'</strong><code dir="ltr">'+esc(permission.permissionKey)+'</code><p>'+esc(permission.description)+'</p></div>'+(permission.sensitiveMutation?'<span class="module-permission-sensitive">تأكيد مطلوب</span>':'')+'</header><div class="module-permission-actions">'+(!moduleGrant&&permission.allowedScopeMode!=='resource'?'<button type="button" class="btn btn-green btn-sm" data-business-grant data-permission="'+esc(permission.permissionKey)+'" data-sensitive="'+(permission.sensitiveMutation?'true':'false')+'">منح لكل الموديول</button>':'')+(supportsResource?'<label>'+esc(metadata.scopeLabel)+'<select data-resource-for="'+esc(permission.permissionKey)+'" data-resource-type="'+esc(permission.allowedResourceType)+'"><option value="">'+esc(metadata.selectLabel)+'</option>'+resourceOptions(permission.allowedResourceType)+'</select></label><button type="button" class="btn btn-blue btn-sm" data-resource-grant data-permission="'+esc(permission.permissionKey)+'" data-resource-type="'+esc(permission.allowedResourceType)+'" data-sensitive="'+(permission.sensitiveMutation?'true':'false')+'">'+esc(metadata.grantLabel)+'</button>':'')+'</div>'+(history?'<ul class="module-permission-grants">'+history+'</ul>':'<div class="ui-state settings-empty-state">لا يوجد سجل منح لهذه الصلاحية.</div>')+'</article>';}
-  function roleRows(){if(state.moduleKey!=='conference')return '';var conferences=resources('conference');if(!state.roles.length)return '<div class="ui-state settings-empty-state">لا توجد أدوار متاحة في هذا النطاق.</div>';return '<div class="module-permission-business-list">'+state.roles.map(function(role){var assignments=state.roleAssignments.filter(function(item){return item.active&&item.roleCode===role.roleCode;}),history=assignments.map(function(item){return '<li class="active"><span>'+esc(resourceName('conference',item.scopeId)||item.scopeId)+'</span><small>من خلال دور</small><button type="button" class="btn btn-red btn-sm" data-role-revoke="'+esc(item.assignmentId)+'" data-role-code="'+esc(role.roleCode)+'" data-role-scope="'+esc(item.scopeId)+'">إلغاء الدور</button></li>';}).join(''),permissionSummary=role.permissions.map(function(code){return '<li>'+esc(permissionLabel(code,code))+'</li>';}).join('');return '<article class="module-permission-card module-permission-business"><header><div><strong>'+esc(roleLabels[role.roleCode]||role.displayName)+'</strong><code dir="ltr">'+esc(role.roleCode)+'</code><p>'+esc(role.description)+'</p><details><summary>الصلاحيات الفعلية داخل الدور</summary><ul>'+permissionSummary+'</ul></details></div><span class="module-permission-status">'+role.permissions.length+' صلاحية</span></header><div class="module-permission-actions"><label>نطاق المؤتمر<select data-role-resource="'+esc(role.roleCode)+'"><option value="">اختر مؤتمرًا</option>'+conferences.map(function(item){return '<option value="'+esc(item.resourceId)+'">'+esc(item.displayName||item.name)+'</option>';}).join('')+'</select></label><button type="button" class="btn btn-green btn-sm" data-role-grant="'+esc(role.roleCode)+'">منح الدور</button></div>'+(history?'<ul class="module-permission-grants">'+history+'</ul>':'<div class="ui-state settings-empty-state">الدور غير ممنوح حاليًا.</div>')+'</article>';}).join('')+'</div>';}
-  function effectiveSummary(){var rolePermissions={},activeRoles=state.roleAssignments.filter(function(item){return item.active;});activeRoles.forEach(function(assignment){var role=state.roles.find(function(item){return item.roleCode===assignment.roleCode;});(role&&role.permissions||[]).forEach(function(code){rolePermissions[code]=true;});});var direct=state.grants.filter(function(item){return item.active;});var permissions=Object.keys(rolePermissions).sort().map(function(code){return '<li><span>'+esc(permissionLabel(code,code))+'</span><small>من خلال دور</small></li>';}).concat(direct.map(function(item){return '<li><span>'+esc(permissionLabel(item.permissionKey,item.permissionKey))+'</span><small>تفويض مباشر — '+esc(scopeLabel(item))+'</small></li>';}));return '<section class="module-permission-effective"><h3>الأدوار والصلاحيات الفعلية</h3><div class="module-permission-effective-roles">'+(activeRoles.length?activeRoles.map(function(item){return '<span>'+esc(roleLabels[item.roleCode]||item.roleCode)+' — '+esc(resourceName('conference',item.scopeId)||item.scopeId||'كل الموديول')+'</span>';}).join(''):'<span>لا توجد أدوار فعالة في هذا الموديول.</span>')+'</div>'+(permissions.length?'<ul>'+permissions.join('')+'</ul>':'<div class="ui-state settings-empty-state">لا توجد صلاحيات فعالة معروضة لهذا الموديول.</div>')+'</section>';}
-  function moduleWideGrantablePermissions(){return state.catalog.filter(function(permission){return permission.allowedScopeMode==='module'||permission.allowedScopeMode==='both';});}
-  function hasFullModuleAccess(){var required=[state.moduleKey+'.module.access'].concat(moduleWideGrantablePermissions().map(function(permission){return permission.permissionKey;}));return required.every(function(permission){return !!active(permission,null,null);});}
-  function fullModuleAccessPanel(){var full=hasFullModuleAccess(),count=moduleWideGrantablePermissions().length+1,activeDirect=state.grants.filter(function(item){return item.active&&item.source!=='role';});return '<section class="module-permission-full-access"><div><h3>صلاحية كاملة على '+esc(moduleLabel())+'</h3><p>تمنح دخول الموديول وكل صلاحيات الأعمال المتاحة على مستوى الموديول ('+count+' صلاحية). الصلاحيات المقيدة بمورد محدد تظل منفصلة، وإدارة صلاحيات المستخدمين لا تُمنح تلقائيًا.</p></div><div class="module-permission-actions"><button type="button" class="btn '+(full?'btn-gray':'btn-green')+'" data-full-module-grant '+(full?'disabled':'')+'>'+(full?'الصلاحية الكاملة ممنوحة':'منح صلاحية كاملة للموديول')+'</button>'+(activeDirect.length?'<button type="button" class="btn btn-red" data-full-module-revoke>إلغاء جميع صلاحيات الموديول</button>':'')+'</div></section>';}
-  function details(){if(!state.selected)return '<div class="ui-state settings-empty-state">اختر حسابًا من القائمة لعرض الأدوار والصلاحيات.</div>';return '<section class="module-permission-details"><header class="module-permission-user"><div><h3>'+esc(state.selected.displayName||state.selected.email)+'</h3><span dir="ltr">'+esc(state.selected.email)+'</span></div><strong>'+esc(state.selected.accountStatus)+'</strong></header>'+fullModuleAccessPanel()+effectiveSummary()+(state.moduleKey==='conference'?'<h3>الأدوار الوظيفية</h3><p class="sync-settings-message">يمكن الجمع بين أكثر من دور وفي أكثر من مؤتمر. لا يستطيع مدير المؤتمر منح دور يتجاوز صلاحياته الفعلية.</p>'+roleRows():'')+'<h3>الصلاحيات الأساسية</h3>'+foundationRow(state.moduleKey+'.module.access','دخول موديول '+moduleLabel(),'إلغاء الدخول يعطل صلاحيات '+moduleLabel()+' الفعلية دون حذف منح الأعمال المحفوظة.',false)+foundationRow(state.moduleKey+'.module.manage','مدير موديول '+moduleLabel(),'لا تظهر أزرار الإدارة إلا عند تأكيد ملكية النظام من الخادم.',true)+'<details class="module-permission-advanced"><summary>التفويضات المباشرة — إعدادات متقدمة</summary>'+(state.moduleKey==='conference'?'<p class="sync-settings-message">الأدوار تستخدم كتالوج الصلاحيات المركزي نفسه. التفويضات أدناه مباشرة ومستقلة، ولا تُستنتج من conference.members.manage.</p>':'')+'<div class="module-permission-business-list">'+state.catalog.map(businessRow).join('')+'</div></details></section>';}
-  function html(){if(state.status==='loading')return '<section class="settings-section module-permission-screen"><div class="settings-section-title">الأدوار والصلاحيات</div>'+moduleSelector()+'<p>جارٍ التحقق من الإتاحة الآمنة…</p></section>';if(state.status==='denied')return '<section class="settings-section module-permission-screen"><div class="settings-section-title">الأدوار والصلاحيات</div>'+moduleSelector()+'<div class="ui-state settings-empty-state">هذه الشاشة غير متاحة للحساب الحالي.</div></section>';return '<section class="settings-section module-permission-screen"><div class="settings-section-title">الأدوار والصلاحيات</div>'+moduleSelector()+'<p class="sync-settings-message">تُحمّل الحسابات المتاحة تلقائيًا، والبحث فلتر اختياري داخل نطاق التفويض.</p>'+message()+'<div class="module-permission-layout"><aside><form id="module_permission_search"><label class="lbl" for="module_permission_query">فلترة بالاسم أو البريد الإلكتروني</label><div class="module-permission-search"><input id="module_permission_query" type="search" maxlength="160" value="'+esc(state.query)+'"><button class="btn btn-blue btn-sm" type="submit">تصفية</button></div></form>'+candidateList()+'</aside>'+details()+'</div></section>';}
-  function paint(){var node=root();if(node)node.innerHTML=html();bind();}
-  function bind(){var node=root();if(!node)return;node.querySelectorAll('[data-module-permission-module]').forEach(function(button){button.addEventListener('click',function(){selectModule(button.getAttribute('data-module-permission-module'));});});var form=node.querySelector('#module_permission_search');if(form)form.addEventListener('submit',function(event){event.preventDefault();search(node.querySelector('#module_permission_query').value);});node.querySelectorAll('[data-module-candidate]').forEach(function(button){button.addEventListener('click',function(){select(button.getAttribute('data-module-candidate'));});});node.querySelectorAll('[data-role-grant]').forEach(function(button){button.addEventListener('click',function(){var code=button.getAttribute('data-role-grant'),selectNode=node.querySelector('[data-role-resource="'+code+'"]');if(selectNode&&selectNode.value)mutateRole('role_grant',code,selectNode.value,null);});});node.querySelectorAll('[data-role-revoke]').forEach(function(button){button.addEventListener('click',function(){mutateRole('role_revoke',button.getAttribute('data-role-code'),button.getAttribute('data-role-scope'),button.getAttribute('data-role-revoke'));});});var fullGrant=node.querySelector('[data-full-module-grant]');if(fullGrant)fullGrant.addEventListener('click',grantFullModuleAccess);var fullRevoke=node.querySelector('[data-full-module-revoke]');if(fullRevoke)fullRevoke.addEventListener('click',revokeFullModuleAccess);node.querySelectorAll('[data-foundation-grant]').forEach(function(button){button.addEventListener('click',function(){mutateFoundation('grant',button.getAttribute('data-permission'),null);});});node.querySelectorAll('[data-foundation-revoke]').forEach(function(button){button.addEventListener('click',function(){mutateFoundation('revoke',button.getAttribute('data-permission'),button.getAttribute('data-foundation-revoke'));});});node.querySelectorAll('[data-business-grant]').forEach(function(button){button.addEventListener('click',function(){mutateBusiness('grant',button,null,null,null);});});node.querySelectorAll('[data-resource-grant]').forEach(function(button){button.addEventListener('click',function(){var type=button.getAttribute('data-resource-type'),selectNode=node.querySelector('[data-resource-for="'+button.getAttribute('data-permission')+'"]');if(selectNode&&selectNode.value)mutateBusiness('grant',button,type,selectNode.value,null);});});node.querySelectorAll('[data-business-revoke]').forEach(function(button){button.addEventListener('click',function(){mutateBusiness('revoke',button,button.getAttribute('data-resource-type')||null,button.getAttribute('data-resource-id')||null,button.getAttribute('data-business-revoke'));});});}
-  function loadModule(){if(loadPromise)return loadPromise;var moduleKey=state.moduleKey,version=++loadVersion,selected=state.selected;state.status='loading';paint();var pending=service().probeAvailability(moduleKey).then(function(response){if(!response.ok)throw response.error||{code:'MODULE_PERMISSION_ADMINISTRATION_DENIED'};var catalog=response.data.catalog,types=[],resourcesByType={};catalog.forEach(function(permission){if(permission.allowedResourceType&&permission.allowedScopeMode!=='module'&&types.indexOf(permission.allowedResourceType)<0)types.push(permission.allowedResourceType);});var resourcesPromise=Promise.all(types.map(function(type){return service().listResources(moduleKey,type).then(function(result){if(!result.ok)throw result.error||{code:'RESOURCE_LIST_FAILED'};resourcesByType[type]=result.data.resources;});})),grantsPromise=selected?service().listGrants(moduleKey,selected.userId):Promise.resolve({ok:true,data:{grants:[],roles:[],roleAssignments:[]}});return Promise.all([resourcesPromise,grantsPromise]).then(function(results){var grantsResponse=results[1];if(!grantsResponse.ok)throw grantsResponse.error||{code:'GRANT_LIST_FAILED'};if(version!==loadVersion||moduleKey!==state.moduleKey)return false;state.catalog=catalog;state.resourcesByType=resourcesByType;state.grants=grantsResponse.data.grants||[];state.roles=grantsResponse.data.roles||[];state.roleAssignments=grantsResponse.data.roleAssignments||[];state.ownerConfirmed=response.data.ownerConfirmed===true;state.status='ready';state.message='';paint();return loadCandidates('');});}).catch(function(){if(version!==loadVersion||moduleKey!==state.moduleKey)return false;state.catalog=[];state.resourcesByType={};state.grants=[];state.roles=[];state.roleAssignments=[];state.ownerConfirmed=false;state.status='denied';paint();return false;}),tracked=pending.then(function(result){if(loadPromise===tracked)loadPromise=null;return result;},function(error){if(loadPromise===tracked)loadPromise=null;throw error;});loadPromise=tracked;return tracked;}
+  function moduleGrant(name){return active(levelKey(name),null,null);}
+  function resourceName(resourceId){var item=state.resources.find(function(candidate){return candidate.resourceId===resourceId;});return item&&(item.displayName||item.name)||resourceId;}
+  function isLevelPermission(code){return /\.module\.(access|read|operate|manage)$/.test(code);}
+
+  function wideLevel(){return moduleGrant('operate')?2:moduleGrant('read')?1:0;}
+  function itemGrants(resourceId){return state.grants.filter(function(item){return item.active&&item.resourceType===cfg().resourceType&&(resourceId==null||item.resourceId===resourceId);});}
+  function itemIds(){var ids=[];itemGrants().forEach(function(item){if(ids.indexOf(item.resourceId)<0)ids.push(item.resourceId);});return ids.sort(function(a,b){return resourceName(a).localeCompare(resourceName(b),'ar');});}
+  function currentScope(){return state.scopeView||(wideLevel()>0?'all':itemIds().length?'some':'all');}
+
+  var sectionsCache={catalog:null,moduleKey:null,list:[]};
+  function sections(){
+    if(sectionsCache.catalog===state.catalog&&sectionsCache.moduleKey===state.moduleKey)return sectionsCache.list;
+    var groups=(SECTION_GROUPS[state.moduleKey]||[]).map(function(group){return {label:group.label,keys:group.keys,view:[],operate:[]};});
+    var other={label:OTHER_GROUP_LABEL,keys:[],view:[],operate:[]},hidden=NOT_OFFERED[state.moduleKey]||{keys:[],codes:[]};
+    state.catalog.filter(function(item){return item.allowedScopeMode!=='module'&&item.allowedResourceType===cfg().resourceType;}).forEach(function(item){
+      var parts=item.permissionKey.split('.'),key=parts[1],action=parts.slice(2).join('.');
+      if(hidden.keys.indexOf(key)>=0||hidden.codes.indexOf(item.permissionKey)>=0)return;
+      var target=groups.find(function(group){return group.keys.indexOf(key)>=0;})||other;
+      (action==='view'?target.view:target.operate).push(item.permissionKey);
+    });
+    groups.push(other);
+    sectionsCache={catalog:state.catalog,moduleKey:state.moduleKey,list:groups.filter(function(group){return group.view.length||group.operate.length;})};
+    return sectionsCache.list;
+  }
+  function available(code){return state.catalog.some(function(item){return item.permissionKey===code&&item.allowedScopeMode!=='module'&&item.allowedResourceType===cfg().resourceType;});}
+  function sectionCodes(section,level){var codes=[];if(level>=1)codes=codes.concat(section.view);if(level>=2)codes=codes.concat(section.operate);return codes.filter(available);}
+  function hasItemGrant(code,resourceId){return !!active(code,cfg().resourceType,resourceId);}
+  function sectionLevels(section){var levels=[0];if(section.view.filter(available).length)levels.push(1);if(section.operate.filter(available).length)levels.push(2);return levels;}
+  function sectionState(section,resourceId){
+    var view=section.view.filter(available),operate=section.operate.filter(available);
+    var allView=view.every(function(code){return hasItemGrant(code,resourceId);}),allOperate=operate.every(function(code){return hasItemGrant(code,resourceId);});
+    var anyOperate=operate.some(function(code){return hasItemGrant(code,resourceId);});
+    var level=0;
+    if(operate.length&&allOperate&&allView)level=2;else if(view.length&&allView&&!anyOperate)level=1;
+    var granted=view.concat(operate).filter(function(code){return hasItemGrant(code,resourceId);});
+    return {level:level,partial:granted.length!==sectionCodes(section,level).length};
+  }
+
+  function message(){return state.message?'<p class="mpx-message" role="status">'+esc(state.message)+'</p>':'';}
+  function scopeSwitch(){
+    var scope=currentScope();
+    return '<div class="mpx-scope" role="group" aria-label="نطاق الصلاحية"><button type="button" class="mpx-scope-option'+(scope==='all'?' on':'')+'" data-scope="all"><b>'+esc(cfg().nounAll)+'</b><span>القديم والجديد، من غير تحديد</span></button><button type="button" class="mpx-scope-option'+(scope==='some'?' on':'')+'" data-scope="some"><b>'+esc(cfg().nounSome)+'</b><span>كل '+esc(cfg().noun)+' بإعداده الخاص</span></button></div>';
+  }
+  function levelOption(level,title,help){
+    var on=wideLevel()===level;
+    return '<button type="button" class="mpx-option'+(on?' on':'')+'" data-wide-level="'+level+'"'+(state.ownerConfirmed?'':' disabled')+'><i class="mpx-dot" aria-hidden="true"></i><span><b>'+esc(title)+'</b><small>'+esc(help)+'</small></span></button>';
+  }
+  function wideBox(){
+    var note=state.ownerConfirmed?'':'<p class="mpx-note">منح مستوى على كل '+esc(cfg().noun)+' للمالك وحده.</p>';
+    return '<section class="mpx-box"><h4>يعمل إيه في '+esc(cfg().nounAll)+'؟</h4><p class="mpx-hint">بينطبق على الموجود وعلى أي '+esc(cfg().noun)+' يتضاف بعد كده.</p>'+levelOption(0,'مفيش وصول','الموديول مش ظاهر له')+levelOption(1,'قراءة فقط',cfg().readHelp)+levelOption(2,'تشغيل كامل',cfg().operateHelp)+note+'</section>';
+  }
+  function sectionRow(section,sectionIndex,resourceId){
+    var info=sectionState(section,resourceId);
+    var options=sectionLevels(section).map(function(level){return '<button type="button" class="mpx-seg-option'+(info.level===level?' on':'')+'" data-section-level="'+level+'" data-section="'+sectionIndex+'" data-resource="'+esc(resourceId)+'">'+LEVEL_NAMES[level]+'</button>';}).join('');
+    return '<div class="mpx-row"><span>'+esc(section.label)+(info.partial?' <em>مخصص</em>':'')+'</span><div class="mpx-seg">'+options+'</div></div>';
+  }
+  function itemSummary(resourceId){
+    var tags=sections().map(function(section){var info=sectionState(section,resourceId);return info.level>0?'<span class="mpx-tag">'+esc(section.label)+': '+LEVEL_NAMES[info.level]+'</span>':'';}).join('');
+    return tags||'<span class="mpx-tag zero">مفيش صلاحيات</span>';
+  }
+  function itemCard(resourceId){
+    var open=state.open[resourceId]===true;
+    var body=open?'<div class="mpx-item-body">'+sections().map(function(section,index){return sectionRow(section,index,resourceId);}).join('')+'</div>':'';
+    return '<article class="mpx-item"><div class="mpx-item-head" data-toggle-item="'+esc(resourceId)+'" role="button" tabindex="0" aria-expanded="'+open+'"><div><b>'+esc(resourceName(resourceId))+'</b>'+(open?'':'<div class="mpx-tags">'+itemSummary(resourceId)+'</div>')+'</div><button type="button" class="mpx-remove" data-remove-item="'+esc(resourceId)+'">إزالة</button></div>'+body+'</article>';
+  }
+  function someBox(){
+    var ids=itemIds(),wide=wideLevel();
+    var options=state.resources.filter(function(item){return ids.indexOf(item.resourceId)<0;}).map(function(item){return '<option value="'+esc(item.resourceId)+'">'+esc(item.displayName||item.name)+'</option>';}).join('');
+    var wideNote=wide>0?'<p class="mpx-note">الحساب عنده '+LEVEL_NAMES[wide]+' على '+esc(cfg().nounAll)+'. أي تخصيص هنا هيشيلها ويشتغل بالإعدادات المحددة.</p>':'';
+    return '<section class="mpx-box"><h4>'+esc(cfg().nounSome)+'</h4><p class="mpx-hint">كل '+esc(cfg().noun)+' ليه مستوياته. افتحه عشان تعدّل.</p>'+wideNote+(ids.length?ids.map(itemCard).join(''):'<p class="mpx-note">لسه مفيش '+esc(cfg().nounSome)+'. أضف '+esc(cfg().noun)+' من تحت.</p>')+'<div class="mpx-add"><select id="mpx_add_item" aria-label="'+esc(cfg().addLabel)+'"><option value="">'+esc(cfg().addLabel)+'…</option>'+options+'</select><button type="button" class="btn btn-blue btn-sm" data-add-item>إضافة</button></div></section>';
+  }
+  function legacyRoles(){
+    var assignments=state.roleAssignments.filter(function(item){return item.active;});
+    if(!assignments.length)return '';
+    return '<section class="mpx-box"><h4>أدوار قديمة ممنوحة</h4><p class="mpx-hint">أدوار اتمنحت قبل الشاشة دي. ممكن تزيلها.</p>'+assignments.map(function(item){return '<div class="mpx-row"><span>'+esc(roleLabels[item.roleCode]||item.roleCode)+' · '+esc(resourceName(item.scopeId))+'</span><button type="button" class="mpx-remove" data-role-revoke="'+esc(item.assignmentId)+'" data-role-code="'+esc(item.roleCode)+'" data-role-scope="'+esc(item.scopeId)+'">إزالة</button></div>';}).join('')+'</section>';
+  }
+  function candidateList(){
+    if(state.candidatesStatus==='loading')return '<div class="ui-state settings-empty-state">جارٍ تحميل الحسابات المتاحة…</div>';
+    if(state.candidatesStatus==='denied')return '<div class="ui-state settings-empty-state">ليس لديك صلاحية عرض حسابات في هذا النطاق.</div>';
+    if(state.candidatesStatus==='error')return '<div class="ui-state settings-empty-state">تعذر تحميل الحسابات.</div>';
+    if(!state.candidates.length)return '<div class="ui-state settings-empty-state">لا توجد حسابات متاحة في نطاق تفويضك.</div>';
+    return '<div class="module-permission-candidates">'+state.candidates.map(function(item){return '<button type="button" class="module-permission-candidate'+(state.selected&&state.selected.userId===item.userId?' module-permission-candidate-selected':'')+'" aria-pressed="'+(!!state.selected&&state.selected.userId===item.userId)+'" data-module-candidate="'+esc(item.userId)+'"><strong>'+esc(item.displayName||item.email)+'</strong><span dir="ltr">'+esc(item.email)+'</span><small>'+esc(item.accountStatus)+'</small></button>';}).join('')+'</div>';
+  }
+  function moduleSelector(){
+    return '<div class="module-permission-actions" aria-label="اختيار الموديول">'+Object.keys(MODULES).map(function(key){return '<button type="button" class="btn btn-sm '+(state.moduleKey===key?'btn-blue':'btn-gray')+'" data-module-permission-module="'+key+'">'+esc(MODULES[key].label)+'</button>';}).join('')+'</div>';
+  }
+  function details(){
+    if(!state.selected)return '<div class="ui-state settings-empty-state">اختر حسابًا من القائمة لعرض صلاحياته.</div>';
+    var scope=currentScope();
+    return '<section class="module-permission-details"><header class="module-permission-user"><div><h3>'+esc(state.selected.displayName||state.selected.email)+'</h3><span dir="ltr">'+esc(state.selected.email)+'</span></div><strong>'+esc(state.selected.accountStatus)+'</strong></header>'+
+      '<section class="mpx-box"><h4>يشتغل على إيه في '+esc(cfg().label)+'؟</h4>'+scopeSwitch()+'</section>'+
+      (scope==='all'?wideBox():someBox())+legacyRoles()+'<p class="mpx-lock">'+esc(LOCK_NOTE)+'</p></section>';
+  }
+  function html(){
+    var title='<div class="settings-section-title">الأدوار والصلاحيات</div>';
+    if(state.status==='loading')return '<section class="settings-section module-permission-screen">'+title+moduleSelector()+'<p>جارٍ التحقق من الإتاحة الآمنة…</p></section>';
+    if(state.status==='denied')return '<section class="settings-section module-permission-screen">'+title+moduleSelector()+'<div class="ui-state settings-empty-state">هذه الشاشة غير متاحة للحساب الحالي.</div></section>';
+    return '<section class="settings-section module-permission-screen">'+title+moduleSelector()+message()+'<div class="module-permission-layout"><aside><form id="module_permission_search"><label class="lbl" for="module_permission_query">فلترة بالاسم أو البريد الإلكتروني</label><div class="module-permission-search"><input id="module_permission_query" type="search" maxlength="160" value="'+esc(state.query)+'"><button class="btn btn-blue btn-sm" type="submit">تصفية</button></div></form>'+candidateList()+'</aside>'+details()+'</div></section>';
+  }
+  function paint(){var node=root();if(node){node.innerHTML=html();bind(node);}}
+
+  function bind(node){
+    if(node.__mpxBound)return;
+    node.__mpxBound=true;
+    node.addEventListener('submit',function(event){if(event.target&&event.target.id==='module_permission_search'){event.preventDefault();search(node.querySelector('#module_permission_query').value);}});
+    node.addEventListener('click',function(event){
+      var target=event.target&&event.target.closest?event.target.closest('[data-module-permission-module],[data-module-candidate],[data-scope],[data-wide-level],[data-toggle-item],[data-remove-item],[data-section-level],[data-add-item],[data-role-revoke]'):null;
+      if(!target||!node.contains(target))return;
+      if(target.hasAttribute('data-remove-item')){event.stopPropagation();removeItem(target.getAttribute('data-remove-item'));return;}
+      if(target.hasAttribute('data-module-permission-module'))selectModule(target.getAttribute('data-module-permission-module'));
+      else if(target.hasAttribute('data-module-candidate'))select(target.getAttribute('data-module-candidate'));
+      else if(target.hasAttribute('data-scope')){state.scopeView=target.getAttribute('data-scope');paint();}
+      else if(target.hasAttribute('data-wide-level'))setWideLevel(Number(target.getAttribute('data-wide-level')));
+      else if(target.hasAttribute('data-section-level'))setSectionLevel(target.getAttribute('data-resource'),Number(target.getAttribute('data-section')),Number(target.getAttribute('data-section-level')));
+      else if(target.hasAttribute('data-add-item')){var picker=node.querySelector('#mpx_add_item');if(picker&&picker.value)addItem(picker.value);}
+      else if(target.hasAttribute('data-role-revoke'))revokeRole(target);
+      else if(target.hasAttribute('data-toggle-item')){var id=target.getAttribute('data-toggle-item');state.open[id]=state.open[id]!==true;paint();}
+    });
+  }
+
+  function grantStep(code){return {action:'grant',permission:code,resourceType:isLevelPermission(code)?null:cfg().resourceType,resourceId:null};}
+  function revokeStep(grant){return {action:'revoke',permission:grant.permissionKey,resourceType:grant.resourceType,resourceId:grant.resourceId,grantId:grant.grantId};}
+  function runStep(step){
+    var input={action:step.action,targetUserId:state.selected.userId,permissionKey:step.permission,resourceType:step.resourceType,resourceId:step.resourceId,grantId:step.grantId||null};
+    return isLevelPermission(step.permission)?service().foundationMutation(state.moduleKey,input):service().catalogMutation(state.moduleKey,input);
+  }
+  function runSteps(steps,doneMessage){
+    if(state.busy||!state.selected)return Promise.resolve(false);
+    if(!steps.length)return Promise.resolve(true);
+    state.busy=true;state.message='جارٍ الحفظ…';paint();
+    return steps.reduce(function(promise,step){return promise.then(function(ok){return ok?runStep(step).then(function(response){return response.ok;}):false;});},Promise.resolve(true)).then(function(ok){
+      state.busy=false;state.message=ok?doneMessage:'تعذر إكمال الحفظ. راجع الصلاحيات الحالية وحاول تاني.';paint();return refreshGrants().then(function(){return ok;});
+    });
+  }
+  function itemSteps(resourceId,codes,present){
+    return codes.filter(function(code){return !!hasItemGrant(code,resourceId)===present;}).map(function(code){return present?revokeStep(active(code,cfg().resourceType,resourceId)):{action:'grant',permission:code,resourceType:cfg().resourceType,resourceId:resourceId};});
+  }
+  function entrySteps(){
+    var steps=[];
+    if(!moduleGrant('access'))steps.push(grantStep(levelKey('access')));
+    return steps;
+  }
+  function dropWideSteps(){
+    var steps=[];
+    ['read','operate'].forEach(function(name){var grant=moduleGrant(name);if(grant)steps.push(revokeStep(grant));});
+    return steps;
+  }
+  function confirmDropWide(){return wideLevel()===0||global.confirm('الحساب عنده '+LEVEL_NAMES[wideLevel()]+' على '+cfg().nounAll+'. التخصيص هيشيلها ويشتغل بالإعدادات المحددة بس. تكمل؟');}
+
+  function setWideLevel(level){
+    if(!state.selected||!state.ownerConfirmed||level===wideLevel()&&level!==0)return Promise.resolve(false);
+    var steps=[];
+    if(level===0){
+      var all=state.grants.filter(function(item){return item.active&&item.source!=='role';});
+      if(!all.length)return Promise.resolve(true);
+      if(!global.confirm('إلغاء كل صلاحيات هذا الحساب على '+cfg().label+'، بما فيها الإعدادات المحددة؟'))return Promise.resolve(false);
+      all.forEach(function(grant){steps.push(revokeStep(grant));});
+      return runSteps(steps,'اتحفظ: مفيش وصول للموديول.');
+    }
+    var items=itemGrants();
+    if(level===2&&!global.confirm('منح تشغيل كامل على '+cfg().nounAll+'؟ ده يشمل صلاحيات حساسة.'))return Promise.resolve(false);
+    if(items.length&&!global.confirm('الإعدادات المحددة لـ'+cfg().nounSome+' هتتشال لأن المستوى الجديد بيغطيها. تكمل؟'))return Promise.resolve(false);
+    steps=entrySteps();
+    var want=level===2?'operate':'read',drop=level===2?'read':'operate';
+    if(!moduleGrant(want))steps.push(grantStep(levelKey(want)));
+    if(moduleGrant(drop))steps.push(revokeStep(moduleGrant(drop)));
+    items.forEach(function(grant){steps.push(revokeStep(grant));});
+    state.scopeView='all';
+    return runSteps(steps,level===2?'اتحفظ: تشغيل كامل على '+cfg().nounAll+'.':'اتحفظ: قراءة فقط على '+cfg().nounAll+'.');
+  }
+  function specificPrelude(){
+    if(!confirmDropWide())return null;
+    return dropWideSteps().concat(entrySteps());
+  }
+  function addItem(resourceId){
+    var prelude=specificPrelude();
+    if(!prelude)return Promise.resolve(false);
+    var base=sections()[BASE_SECTION];
+    if(!base)return Promise.resolve(false);
+    state.open[resourceId]=true;
+    return runSteps(prelude.concat(itemSteps(resourceId,sectionCodes(base,1),false)),'اتضاف '+cfg().noun+'.');
+  }
+  function removeItem(resourceId){
+    var grants=itemGrants(resourceId);
+    if(!grants.length||!global.confirm('إزالة كل صلاحيات الحساب على '+resourceName(resourceId)+'؟'))return Promise.resolve(false);
+    return runSteps(grants.map(revokeStep),'اتشالت صلاحيات '+resourceName(resourceId)+'.');
+  }
+  function setSectionLevel(resourceId,sectionIndex,level){
+    var section=sections()[sectionIndex];
+    if(!section||sectionState(section,resourceId).level===level&&!sectionState(section,resourceId).partial)return Promise.resolve(false);
+    var prelude=specificPrelude();
+    if(!prelude)return Promise.resolve(false);
+    var desired=sectionCodes(section,level),all=section.view.concat(section.operate).filter(available);
+    var steps=prelude;
+    if(sectionIndex===BASE_SECTION&&level===0){
+      if(!global.confirm('إلغاء '+section.label+' هيشيل كل صلاحيات الحساب على '+resourceName(resourceId)+'. تكمل؟'))return Promise.resolve(false);
+      return runSteps(prelude.concat(itemGrants(resourceId).map(revokeStep)),'اتشالت صلاحيات '+resourceName(resourceId)+'.');
+    }
+    steps=steps.concat(itemSteps(resourceId,all.filter(function(code){return desired.indexOf(code)<0;}),true));
+    steps=steps.concat(itemSteps(resourceId,desired,false));
+    if(level>0&&sectionIndex!==BASE_SECTION)steps=steps.concat(itemSteps(resourceId,sectionCodes(sections()[BASE_SECTION],1),false));
+    return runSteps(steps,'اتحفظ: '+section.label+' — '+LEVEL_NAMES[level]+'.');
+  }
+  function revokeRole(button){
+    if(state.busy||!state.selected||!global.confirm('تأكيد إلغاء هذا الدور؟'))return Promise.resolve(false);
+    state.busy=true;
+    return service().roleMutation({action:'role_revoke',targetUserId:state.selected.userId,roleCode:button.getAttribute('data-role-code'),resourceId:button.getAttribute('data-role-scope'),assignmentId:button.getAttribute('data-role-revoke'),revocationReason:'إلغاء الدور من إدارة المنصة'}).then(function(response){
+      state.busy=false;state.message=response.ok?'اتحفظ التغيير.':'تعذر تنفيذ التغيير.';paint();return response.ok?refreshGrants():false;
+    });
+  }
+
+  function loadModule(){
+    if(loadPromise)return loadPromise;
+    var moduleKey=state.moduleKey,version=++loadVersion,selected=state.selected;
+    state.status='loading';paint();
+    var pending=service().probeAvailability(moduleKey).then(function(response){
+      if(!response.ok)throw response.error||{code:'MODULE_PERMISSION_ADMINISTRATION_DENIED'};
+      var catalog=response.data.catalog;
+      var resourcesPromise=service().listResources(moduleKey,MODULES[moduleKey].resourceType).then(function(result){if(!result.ok)throw result.error||{code:'RESOURCE_LIST_FAILED'};return result.data.resources;});
+      var grantsPromise=selected?service().listGrants(moduleKey,selected.userId):Promise.resolve({ok:true,data:{grants:[],roleAssignments:[]}});
+      return Promise.all([resourcesPromise,grantsPromise]).then(function(results){
+        if(!results[1].ok)throw results[1].error||{code:'GRANT_LIST_FAILED'};
+        if(version!==loadVersion||moduleKey!==state.moduleKey)return false;
+        state.catalog=catalog;state.resources=results[0];state.grants=results[1].data.grants||[];state.roleAssignments=results[1].data.roleAssignments||[];
+        state.ownerConfirmed=response.data.ownerConfirmed===true;state.status='ready';state.message='';paint();
+        return loadCandidates('');
+      });
+    }).catch(function(){
+      if(version!==loadVersion||moduleKey!==state.moduleKey)return false;
+      state.catalog=[];state.resources=[];state.grants=[];state.roleAssignments=[];state.ownerConfirmed=false;state.status='denied';paint();return false;
+    }).then(function(result){if(loadPromise===pending)loadPromise=null;return result;});
+    loadPromise=pending;
+    return pending;
+  }
   function activate(){paint();return state.status==='idle'?loadModule():Promise.resolve(true);}
   function initialize(){return loadModule();}
-  function selectModule(selectedModuleKey){if(!service().isSupportedModule(selectedModuleKey)||selectedModuleKey===state.moduleKey)return Promise.resolve(selectedModuleKey===state.moduleKey);var selected=state.selected;loadVersion+=1;loadPromise=null;state={moduleKey:selectedModuleKey,selected:selected,candidates:[],grants:[],roles:[],roleAssignments:[],catalog:[],resourcesByType:{},status:'idle',candidatesStatus:'idle',query:'',message:'',busy:false,ownerConfirmed:false};paint();return loadModule();}
-  function loadCandidates(query){state.query=String(query||'').slice(0,160);state.candidatesStatus='loading';paint();return service().searchCandidates(state.moduleKey,state.query).then(function(response){state.candidatesStatus=response.ok?'loaded':response.status==='denied'?'denied':'error';state.candidates=response.ok?response.data.candidates:[];if(!state.candidates.some(function(item){return state.selected&&item.userId===state.selected.userId;})){state.selected=null;state.grants=[];state.roles=[];state.roleAssignments=[];}paint();return response.ok;});}
-  function search(query){if(state.status!=='ready'||state.busy)return Promise.resolve(false);state.selected=null;state.grants=[];state.roles=[];state.roleAssignments=[];return loadCandidates(query);}
-  function select(userId){state.selected=state.candidates.find(function(item){return item.userId===userId;})||null;state.grants=[];state.message='جارٍ تحميل الصلاحيات…';paint();return refreshGrants();}
-  function refreshGrants(){if(!state.selected)return Promise.resolve(false);return service().listGrants(state.moduleKey,state.selected.userId).then(function(response){state.message=response.ok?'':'تعذر تحميل الصلاحيات.';state.grants=response.ok?response.data.grants||[]:[];state.roles=response.ok?response.data.roles||[]:[];state.roleAssignments=response.ok?response.data.roleAssignments||[]:[];paint();return response.ok;});}
-  function confirmSensitive(button,action){return button.getAttribute('data-sensitive')!=='true'||global.confirm((action==='grant'?'منح':'إلغاء')+' هذه الصلاحية الحساسة؟');}
-  function grantFullModuleAccess(){if(state.busy||!state.selected||hasFullModuleAccess())return Promise.resolve(false);var permissions=moduleWideGrantablePermissions().filter(function(permission){return !active(permission.permissionKey,null,null);});var needsAccess=!active(state.moduleKey+'.module.access',null,null);var sensitive=permissions.some(function(permission){return permission.sensitiveMutation;});var prompt='منح الحساب صلاحية كاملة على '+moduleLabel()+'؟ سيُمنح دخول الموديول وكل صلاحيات الأعمال المتاحة على مستوى الموديول.'+(sensitive?' يتضمن ذلك صلاحيات حساسة.':'');if(!global.confirm(prompt))return Promise.resolve(false);state.busy=true;state.message='جارٍ منح الصلاحيات الكاملة…';paint();var queue=[];if(needsAccess)queue.push(function(){return service().foundationMutation(state.moduleKey,{action:'grant',targetUserId:state.selected.userId,permissionKey:state.moduleKey+'.module.access',grantId:null});});permissions.forEach(function(permission){queue.push(function(){return service().catalogMutation(state.moduleKey,{action:'grant',targetUserId:state.selected.userId,permissionKey:permission.permissionKey,resourceType:null,resourceId:null,grantId:null});});});return queue.reduce(function(promise,operation){return promise.then(function(ok){if(!ok)return false;return operation().then(function(response){return response.ok;});});},Promise.resolve(true)).then(function(ok){state.busy=false;state.message=ok?'تم منح الصلاحية الكاملة للموديول، وجارٍ تحديث الصلاحيات.':'تعذر إكمال منح الصلاحيات الكاملة. لم يتم تجاوز أي صلاحية مرفوضة.';paint();return refreshGrants().then(function(){return ok;});});}
-  function revokeFullModuleAccess(){if(state.busy||!state.selected)return Promise.resolve(false);var grants=state.grants.filter(function(item){return item.active&&item.source!=='role';});if(!grants.length)return Promise.resolve(false);if(!global.confirm('إلغاء جميع الصلاحيات المباشرة لهذا الحساب على '+moduleLabel()+'؟ سيتم إلغاء دخول الموديول وكل التفويضات المباشرة داخله، ولن تتأثر صلاحيات الموديولات الأخرى.'))return Promise.resolve(false);state.busy=true;state.message='جارٍ إلغاء جميع صلاحيات الموديول…';paint();var access=state.moduleKey+'.module.access',manage=state.moduleKey+'.module.manage';grants.sort(function(a,b){if(a.permissionKey===access)return 1;if(b.permissionKey===access)return -1;if(a.permissionKey===manage)return 1;if(b.permissionKey===manage)return -1;return 0;});return grants.reduce(function(promise,grant){return promise.then(function(ok){if(!ok)return false;var foundation=grant.permissionKey===access||grant.permissionKey===manage;return (foundation?service().foundationMutation(state.moduleKey,{action:'revoke',targetUserId:state.selected.userId,permissionKey:grant.permissionKey,grantId:grant.grantId,revocationReason:'إلغاء جميع صلاحيات الموديول من إدارة المنصة'}):service().catalogMutation(state.moduleKey,{action:'revoke',targetUserId:state.selected.userId,permissionKey:grant.permissionKey,resourceType:grant.resourceType,resourceId:grant.resourceId,grantId:grant.grantId,revocationReason:'إلغاء جميع صلاحيات الموديول من إدارة المنصة'})).then(function(response){return response.ok;});});},Promise.resolve(true)).then(function(ok){state.busy=false;state.message=ok?'تم إلغاء جميع الصلاحيات المباشرة للموديول، وجارٍ التحقق من النتيجة.':'توقف الإلغاء لأن إحدى الصلاحيات رُفض إلغاؤها. لم يتم تجاوز الحماية.';paint();return refreshGrants().then(function(){return ok;});});}
-  function mutateFoundation(action,permission,grantId){if(state.busy||!state.selected||permission===state.moduleKey+'.module.manage'&&!state.ownerConfirmed)return Promise.resolve(false);if(!global.confirm(action==='grant'?'تأكيد منح الصلاحية؟':'تأكيد إلغاء الصلاحية؟'))return Promise.resolve(false);state.busy=true;return service().foundationMutation(state.moduleKey,{action:action,targetUserId:state.selected.userId,permissionKey:permission,grantId:grantId}).then(afterMutation);}
-  function mutateBusiness(action,button,resourceType,resourceId,grantId){if(state.busy||!state.selected||!confirmSensitive(button,action))return Promise.resolve(false);state.busy=true;return service().catalogMutation(state.moduleKey,{action:action,targetUserId:state.selected.userId,permissionKey:button.getAttribute('data-permission'),resourceType:resourceType,resourceId:resourceId,grantId:grantId}).then(afterMutation);}
-  function mutateRole(action,roleCode,resourceId,assignmentId){if(state.busy||!state.selected||!global.confirm(action==='role_grant'?'تأكيد منح هذا الدور داخل المؤتمر المحدد؟':'تأكيد إلغاء هذا الدور؟'))return Promise.resolve(false);state.busy=true;return service().roleMutation({action:action,targetUserId:state.selected.userId,roleCode:roleCode,resourceId:resourceId,assignmentId:assignmentId,revocationReason:'إلغاء الدور من إدارة المنصة'}).then(afterMutation);}
-  function afterMutation(response){state.busy=false;state.message=response.ok?'تم حفظ التغيير، وجارٍ تحديث الصلاحيات.':'تعذر تنفيذ التغيير.';paint();return response.ok?refreshGrants():false;}
+  function selectModule(moduleKey){
+    if(!service().isSupportedModule(moduleKey)||moduleKey===state.moduleKey)return Promise.resolve(moduleKey===state.moduleKey);
+    var selected=state.selected;
+    loadVersion+=1;loadPromise=null;state=freshState(moduleKey);state.selected=selected;paint();return loadModule();
+  }
+  function loadCandidates(query){
+    state.query=String(query||'').slice(0,160);state.candidatesStatus='loading';paint();
+    return service().searchCandidates(state.moduleKey,state.query).then(function(response){
+      state.candidatesStatus=response.ok?'loaded':response.status==='denied'?'denied':'error';
+      state.candidates=response.ok?response.data.candidates:[];
+      if(!state.candidates.some(function(item){return state.selected&&item.userId===state.selected.userId;})){state.selected=null;state.grants=[];state.roleAssignments=[];}
+      paint();return response.ok;
+    });
+  }
+  function search(query){if(state.status!=='ready'||state.busy)return Promise.resolve(false);state.selected=null;state.grants=[];state.roleAssignments=[];return loadCandidates(query);}
+  function select(userId){state.selected=state.candidates.find(function(item){return item.userId===userId;})||null;state.grants=[];state.roleAssignments=[];state.scopeView=null;state.open={};state.message='جارٍ تحميل الصلاحيات…';paint();return refreshGrants();}
+  function refreshGrants(){
+    if(!state.selected)return Promise.resolve(false);
+    return service().listGrants(state.moduleKey,state.selected.userId).then(function(response){
+      state.message=response.ok?state.message==='جارٍ تحميل الصلاحيات…'?'':state.message:'تعذر تحميل الصلاحيات.';
+      state.grants=response.ok?response.data.grants||[]:[];state.roleAssignments=response.ok?response.data.roleAssignments||[]:[];
+      paint();return response.ok;
+    });
+  }
   function getNavigationState(){return {status:state.status,available:state.status==='ready'};}
-  global.ModulePermissionAdministrationUI=Object.freeze({renderSection:function(){return '<div id="module_permission_administration_screen">'+html()+'</div>';},initialize:initialize,activate:activate,selectModule:selectModule,search:search,select:select,refreshGrants:refreshGrants,mutateFoundation:mutateFoundation,getNavigationState:getNavigationState});
+  global.ModulePermissionAdministrationUI=Object.freeze({renderSection:function(){return '<div id="module_permission_administration_screen">'+html()+'</div>';},initialize:initialize,activate:activate,selectModule:selectModule,search:search,select:select,refreshGrants:refreshGrants,setWideLevel:setWideLevel,setSectionLevel:setSectionLevel,addItem:addItem,removeItem:removeItem,getNavigationState:getNavigationState});
 })(window);

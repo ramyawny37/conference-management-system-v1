@@ -32,6 +32,8 @@ rollback;`;
   assert.equal(parsed.status,0,parsed.stderr);
 });
 
+const EVENT_CATALOG=(scopeMode)=>['view','manage'].map((kind)=>({permissionKey:'reservations.event.'+kind,displayName:kind,description:'',allowedScopeMode:scopeMode,allowedResourceType:'event',sensitiveMutation:false}));
+const STORE_CATALOG=(scopeMode)=>[{permissionKey:'warehouse.store.view',displayName:'view',description:'',allowedScopeMode:scopeMode,allowedResourceType:'store',sensitiveMutation:false}];
 function uiRuntime(scopeMode,grant){
   const dom=new JSDOM('<div id="module_permission_administration_screen"></div>');
   const calls=[];
@@ -39,12 +41,12 @@ function uiRuntime(scopeMode,grant){
   const event='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
   const api={
     isSupportedModule:(key)=>['warehouse','reservations'].includes(key),
-    probeAvailability:(moduleKey)=>Promise.resolve({ok:true,data:{ownerConfirmed:true,catalog:[{permissionKey:moduleKey+'.booking.view',displayName:'View',description:'',allowedScopeMode:scopeMode,allowedResourceType:moduleKey==='warehouse'?'store':'event',sensitiveMutation:false}]}}),
+    probeAvailability:(moduleKey)=>Promise.resolve({ok:true,data:{ownerConfirmed:true,catalog:moduleKey==='warehouse'?STORE_CATALOG(scopeMode):EVENT_CATALOG(scopeMode)}}),
     listResources:(moduleKey,type)=>Promise.resolve({ok:true,data:{resources:[{resourceId:event,resourceType:type,code:type==='store'?'S1':null,name:type==='store'?'المخزن الرئيسي':'فعالية سبتمبر',displayName:type==='store'?'المخزن الرئيسي':'فعالية سبتمبر'}]}}),
     searchCandidates:()=>Promise.resolve({ok:true,data:{candidates:[{userId:target,displayName:'User',email:'user@example.invalid',accountStatus:'approved'}]}}),
-    listGrants:()=>Promise.resolve({ok:true,data:{grants:grant?[grant]:[]}}),
-    foundationMutation:()=>Promise.resolve({ok:false}),
-    catalogMutation:(moduleKey,input)=>{calls.push({moduleKey,input});return Promise.resolve({ok:true});}
+    listGrants:()=>Promise.resolve({ok:true,data:{grants:grant?[grant]:[],roleAssignments:[]}}),
+    foundationMutation:(moduleKey,input)=>{calls.push({kind:'foundation',moduleKey,input});return Promise.resolve({ok:true});},
+    catalogMutation:(moduleKey,input)=>{calls.push({kind:'catalog',moduleKey,input});return Promise.resolve({ok:true});}
   };
   dom.window.ModulePermissionAdministrationService=api;
   dom.window.confirm=()=>true;
@@ -58,6 +60,7 @@ async function openReservations(runtime){
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
 }
+const settle=()=>new Promise((resolve)=>setImmediate(resolve));
 
 test('backend discovery is protected, catalog-authorized, normalized, and supports store plus event',()=>{
   assert.match(migration,/require_current_approved_device\(p_actor_device_id\)/);
@@ -130,43 +133,46 @@ test('service discovers normalized generic resources through protected session o
   assert.doesNotMatch(serviceSource,/WarehouseTransport|listStores|listEvents/);
 });
 
-test('both scope renders module and event grants, sends exact event scope, and resolves history name',async()=>{
-  const grant={grantId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',permissionKey:'reservations.booking.view',resourceType:'event',resourceId:'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',revokedAt:null,active:true};
-  const runtime=uiRuntime('both',grant);
+test('specific items: adding an event grants entry plus the exact resource scope and shows the event by name',async()=>{
+  const runtime=uiRuntime('both',null);
   await openReservations(runtime);
-  const html=runtime.ui.renderSection();
-  assert.match(html,/data-business-grant/);
-  assert.match(html,/فعالية حجز محددة/);
-  assert.match(html,/اختر فعالية/);
-  assert.match(html,/منح للفعالية/);
-  assert.match(html,/فعالية سبتمبر/);
-  assert.doesNotMatch(html,/>eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee</);
-  const select=runtime.document.querySelector('[data-resource-for="reservations.booking.view"]');
-  select.value=runtime.event;
-  runtime.document.querySelector('[data-resource-grant]').click();
-  await new Promise((resolve)=>setImmediate(resolve));
-  assert.equal(runtime.calls[0].input.resourceType,'event');
-  assert.equal(runtime.calls[0].input.resourceId,runtime.event);
+  runtime.document.querySelector('[data-scope="some"]').click();
+  const picker=runtime.document.querySelector('#mpx_add_item');
+  assert.match(picker.innerHTML,/فعالية سبتمبر/);
+  assert.doesNotMatch(runtime.ui.renderSection(),/>eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee</);
+  picker.value=runtime.event;
+  runtime.document.querySelector('[data-add-item]').click();
+  await settle();
+  assert.deepEqual(runtime.calls[0].input.permissionKey,'reservations.module.access');
+  assert.equal(runtime.calls[0].kind,'foundation');
+  const grant=runtime.calls.find((call)=>call.kind==='catalog');
+  assert.equal(grant.input.permissionKey,'reservations.event.view');
+  assert.equal(grant.input.resourceType,'event');
+  assert.equal(grant.input.resourceId,runtime.event);
 });
 
-test('resource-only scope suppresses module-wide grant while preserving event selector',async()=>{
-  const runtime=uiRuntime('resource',null);
-  await openReservations(runtime);
-  const html=runtime.ui.renderSection();
-  assert.doesNotMatch(html,/data-business-grant/);
-  assert.match(html,/data-resource-grant/);
-});
-
-test('module-only Reservations permission grants and revokes without resource',async()=>{
+test('module-only permissions never produce per-item controls',async()=>{
   const runtime=uiRuntime('module',null);
   await openReservations(runtime);
-  const button=runtime.document.querySelector('[data-business-grant]');
-  assert.ok(button);
-  assert.equal(runtime.document.querySelector('[data-resource-grant]'),null);
-  button.click();
-  await new Promise((resolve)=>setImmediate(resolve));
-  assert.equal(runtime.calls[0].input.resourceType,null);
-  assert.equal(runtime.calls[0].input.resourceId,null);
+  runtime.document.querySelector('[data-scope="some"]').click();
+  const html=runtime.ui.renderSection();
+  assert.doesNotMatch(html,/data-section-level="[12]"/);
+});
+
+test('module-wide levels grant entry plus the level permission without a resource and never grant module.manage',async()=>{
+  const runtime=uiRuntime('module',null);
+  await openReservations(runtime);
+  runtime.document.querySelector('[data-wide-level="1"]').click();
+  await settle();
+  const keys=runtime.calls.map((call)=>call.input.permissionKey);
+  assert.deepEqual(keys,['reservations.module.access','reservations.module.read']);
+  for(const call of runtime.calls){assert.equal(call.kind,'foundation');assert.equal(call.input.resourceType,null);assert.equal(call.input.resourceId,null);}
+  runtime.calls.length=0;
+  runtime.document.querySelector('[data-wide-level="2"]').click();
+  await settle();
+  assert.ok(runtime.calls.some((call)=>call.input.permissionKey==='reservations.module.operate'));
+  assert.ok(!runtime.calls.some((call)=>/module\.manage$/.test(call.input.permissionKey)));
+  assert.doesNotMatch(uiSource,/grantStep\([^)]*manage/);
 });
 
 test('Warehouse store-scoped controls remain metadata-driven',async()=>{
@@ -175,10 +181,11 @@ test('Warehouse store-scoped controls remain metadata-driven',async()=>{
   await runtime.ui.selectModule('warehouse');
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
+  runtime.document.querySelector('[data-scope="some"]').click();
   const html=runtime.ui.renderSection();
-  assert.match(html,/مخزن محدد/);
-  assert.match(html,/اختر مخزنًا/);
-  assert.match(html,/منح للمخزن/);
+  assert.match(html,/مخازن محددة/);
+  assert.match(html,/إضافة مخزن/);
+  assert.match(runtime.document.querySelector('#mpx_add_item').innerHTML,/المخزن الرئيسي/);
 });
 
 function lifecycleRuntime(options={}){
@@ -207,32 +214,24 @@ function lifecycleRuntime(options={}){
       return Promise.resolve({ok:true,data:{resources:[{resourceId,resourceType:type,code:sequence===1?'OLD':'NEW',name:sequence===1?'Old Event':'New Event'}]}});
     },
     searchCandidates:()=>Promise.resolve({ok:true,data:{candidates:[{userId:target,displayName:'User',email:'user@example.invalid',accountStatus:'approved'}]}}),
-    listGrants:(moduleKey,userId)=>{calls.grants.push({moduleKey,userId});return Promise.resolve({ok:true,data:{grants:[]}});},
+    listGrants:(moduleKey,userId)=>{calls.grants.push({moduleKey,userId});return Promise.resolve({ok:true,data:{grants:[],roleAssignments:[]}});},
     foundationMutation:()=>Promise.resolve({ok:false}),catalogMutation:()=>Promise.resolve({ok:false})
   };
   dom.window.ModulePermissionAdministrationService=api;
   dom.window.confirm=()=>true;
   vm.runInContext(uiSource,vm.createContext(dom.window));
-  return {ui:dom.window.ModulePermissionAdministrationUI,calls,target};
+  return {ui:dom.window.ModulePermissionAdministrationUI,document:dom.window.document,calls,target};
 }
 
-test('reopening refreshes module-only catalog into authoritative Event controls and selected grants',async()=>{
+test('reopening refreshes resources and selected grants from the authoritative backend',async()=>{
   const runtime=lifecycleRuntime();
   await runtime.ui.selectModule('reservations');
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
-  const initial=runtime.ui.renderSection();
-  assert.match(initial,/reservations\.event\.create/);
-  assert.doesNotMatch(initial,/data-resource-grant/);
   assert.equal(runtime.calls.grants.length,1);
   await runtime.ui.initialize();
-  const refreshed=runtime.ui.renderSection();
-  assert.match(refreshed,/data-business-grant[^>]*data-permission="reservations\.event\.manage"/);
-  assert.match(refreshed,/data-resource-for="reservations\.event\.manage"/);
-  assert.match(refreshed,/data-resource-grant[^>]*data-permission="reservations\.event\.manage"/);
-  assert.match(refreshed,/OLD — Old Event/);
-  assert.match(refreshed,/reservations\.event\.create/);
   assert.equal(runtime.calls.grants.length,2);
+  assert.equal(runtime.calls.resources.filter((item)=>item.type==='event').length,2);
 });
 
 test('each completed reopen replaces resource snapshots instead of accumulating them',async()=>{
@@ -241,11 +240,15 @@ test('each completed reopen replaces resource snapshots instead of accumulating 
   await runtime.ui.initialize();
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
-  assert.match(runtime.ui.renderSection(),/OLD — Old Event/);
+  const dom=runtime.document;
+  dom.querySelector('[data-scope="some"]').click();
+  const count=()=>(dom.querySelector('#mpx_add_item').innerHTML.match(/<option value="[0-9a-f-]{36}"/g)||[]).length;
+  assert.equal(count(),1);
   await runtime.ui.initialize();
-  const refreshed=runtime.ui.renderSection();
-  assert.match(refreshed,/NEW — New Event/);
-  assert.doesNotMatch(refreshed,/OLD — Old Event/);
+  dom.querySelector('[data-scope="some"]').click();
+  assert.equal(count(),1);
+  assert.match(dom.querySelector('#mpx_add_item').innerHTML,/New Event/);
+  assert.doesNotMatch(dom.querySelector('#mpx_add_item').innerHTML,/Old Event/);
 });
 
 test('repeated initialize calls share one in-flight authoritative load',async()=>{
@@ -266,11 +269,10 @@ test('module switching still reloads Warehouse resource metadata after Reservati
   await runtime.ui.selectModule('warehouse');
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
-  const rendered=runtime.ui.renderSection();
-  assert.match(rendered,/warehouse\.store\.view/);
-  assert.match(rendered,/data-resource-type="store"/);
-  assert.match(rendered,/منح للمخزن/);
+  runtime.document.querySelector('[data-scope="some"]').click();
+  assert.match(runtime.ui.renderSection(),/إضافة مخزن/);
   assert.equal(runtime.calls.probe.at(-1),'warehouse');
+  assert.ok(runtime.calls.resources.some((item)=>item.moduleKey==='warehouse'&&item.type==='store'));
 });
 
 test('failed protected reopen fails closed without presenting stale permissions as current',async()=>{
@@ -278,9 +280,9 @@ test('failed protected reopen fails closed without presenting stale permissions 
   await runtime.ui.selectModule('reservations');
   await runtime.ui.search('User');
   await runtime.ui.select(runtime.target);
-  assert.match(runtime.ui.renderSection(),/reservations\.event\.create/);
+  assert.match(runtime.ui.renderSection(),/data-wide-level/);
   assert.equal(await runtime.ui.initialize(),false);
   const failed=runtime.ui.renderSection();
   assert.match(failed,/هذه الشاشة غير متاحة/);
-  assert.doesNotMatch(failed,/reservations\.event\.create|reservations\.event\.manage|data-resource-grant/);
+  assert.doesNotMatch(failed,/data-wide-level|data-scope|mpx_add_item/);
 });

@@ -53,26 +53,26 @@ test('actor device overrides remain rejected at both client and Edge boundaries'
   assert.match(edge,/module==='warehouse'&&Object\.prototype\.hasOwnProperty\.call\(args,'p_device_id'\)/);
 });
 test('frontend entrypoint loads service before UI',()=>{
-  const serviceAsset='js/sync/module-permission-administration-service.js?rev=platform-administration-unification-v1';
-  const uiAsset='js/sync/module-permission-administration-ui.js?rev=platform-administration-canonical-sidebar-navigation-v2';
+  const serviceAsset='js/sync/module-permission-administration-service.js?rev=platform-administration-unification-v2';
+  const uiAsset='js/sync/module-permission-administration-ui.js?rev=platform-administration-canonical-sidebar-navigation-v3';
   assert.ok(index.includes(serviceAsset));assert.ok(index.includes(uiAsset));assert.ok(index.indexOf(serviceAsset)<index.indexOf(uiAsset));
 });
 test('business authority remains server-catalog driven',()=>{
   assert.match(service,/invoke\('list_module_permission_catalog_for_administration'/);
-  assert.match(ui,/state\.catalog\.map\(businessRow\)/);
+  assert.match(ui,/state\.catalog\.filter\(function\(item\)\{return item\.allowedScopeMode!=='module'/);
   assert.match(service,/ModulePermissionAdministrationService=Object\.freeze\([\s\S]*?listResources:listResources/);
-  assert.match(ui,/allowedResourceType[^;]*allowedScopeMode!==['"]module['"][\s\S]*service\(\)\.listResources\(moduleKey,type\)/);
+  assert.match(ui,/service\(\)\.listResources\(moduleKey,MODULES\[moduleKey\]\.resourceType\)/);
   assert.doesNotMatch(service+ui,/warehouse\.(?:store|item|stock|receipt|issue|transfer|adjustment|approval|reversal|reports)\./);
 });
 test('foundation and catalog paths remain separated from Organization and Inventory',()=>{
-  assert.match(ui,/foundationRow\(state\.moduleKey\+'\.module\.access'/);assert.match(ui,/foundationRow\(state\.moduleKey\+'\.module\.manage'/);
+  assert.match(ui,/levelKey\('access'\)/);assert.match(ui,/levelKey\(want\)/);
   assert.match(service,/invoke\('manage_catalog_module_grant',args\)/);
   assert.match(service,/!foundation&&permission\.indexOf\(selected\+'\.'\)!==0/);
   assert.doesNotMatch(service+ui,/organization|inventory\./i);
 });
 test('Module Administration frontend assets remain in the authoritative PWA shell',()=>{
-  const serviceAsset='module-permission-administration-service.js?rev=platform-administration-unification-v1';
-  const uiAsset='module-permission-administration-ui.js?rev=platform-administration-canonical-sidebar-navigation-v2';
+  const serviceAsset='module-permission-administration-service.js?rev=platform-administration-unification-v2';
+  const uiAsset='module-permission-administration-ui.js?rev=platform-administration-canonical-sidebar-navigation-v3';
   for(const asset of [serviceAsset,uiAsset]){assert.ok(index.includes(asset),'index missing '+asset);assert.ok(worker.includes(asset),'cache shell missing '+asset);}
   assert.equal(index.match(/js\/sync\/module-permission-administration-service\.js\?rev=[^"']+/)[0],worker.match(/js\/sync\/module-permission-administration-service\.js\?rev=[^"']+/)[0]);
   assert.equal(index.match(/js\/sync\/module-permission-administration-ui\.js\?rev=[^"']+/)[0],worker.match(/js\/sync\/module-permission-administration-ui\.js\?rev=[^"']+/)[0]);

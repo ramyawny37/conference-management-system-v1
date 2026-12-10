@@ -66,14 +66,11 @@ test('resource discovery is generic for Warehouse stores and Reservations events
 });
 
 test('UI is module-selectable, resets generic resource state, and avoids module branches',()=>{
-  assert.match(uiSource,/data-module-permission-module="conference"/);
-  assert.match(uiSource,/data-module-permission-module="warehouse"/);
-  assert.match(uiSource,/data-module-permission-module="reservations"/);
-  assert.match(uiSource,/data-module-permission-module="conference"/);
-  assert.match(uiSource,/مخازن|المخازن/);
-  assert.match(uiSource,/الحجوزات/);
+  assert.match(uiSource,/data-module-permission-module="'\+key\+'"/);
+  assert.match(uiSource,/Object\.keys\(MODULES\)/);
+  for(const label of ['المؤتمرات','المخازن','الحجوزات'])assert.match(uiSource,new RegExp(label));
   assert.match(uiSource,/function selectModule/);
-  assert.match(uiSource,/selected:null[\s\S]*candidates:\[\][\s\S]*grants:\[\][\s\S]*catalog:\[\][\s\S]*resourcesByType:\{\}/);
+  assert.match(uiSource,/function freshState[\s\S]*selected:null[\s\S]*candidates:\[\][\s\S]*grants:\[\][\s\S]*catalog:\[\][\s\S]*resources:\[\]/);
   assert.doesNotMatch(uiSource,/supportsStore|data-store-grant|state\.stores/);
   assert.match(uiSource,/allowedResourceType/);
 });
@@ -86,15 +83,13 @@ test('Device Session protection and actor-device override denial remain intact',
 });
 
 
-test('full module access is a canonical bulk grant over existing catalog permissions',()=>{
-  assert.match(uiSource,/data-full-module-grant/);
-  assert.match(uiSource,/function moduleWideGrantablePermissions\(\)/);
-  assert.match(uiSource,/allowedScopeMode==='module'\|\|permission\.allowedScopeMode==='both'/);
-  assert.match(uiSource,/function grantFullModuleAccess\(\)/);
+test('module access levels are canonical grants: entry, read, operate; module.manage is never granted from this screen',()=>{
+  assert.match(uiSource,/function setWideLevel\(/);
+  assert.match(uiSource,/grantStep\(levelKey\('access'\)\)/);
+  assert.match(uiSource,/var want=level===2\?'operate':'read'/);
   assert.match(uiSource,/service\(\)\.foundationMutation\(state\.moduleKey/);
   assert.match(uiSource,/service\(\)\.catalogMutation\(state\.moduleKey/);
-  assert.match(uiSource,/permissionKey:state\.moduleKey\+'\.module\.access'/);
-  assert.doesNotMatch(uiSource,/module\.full_access|full\.access/);
-  assert.match(uiSource,/الصلاحيات المقيدة بمورد محدد تظل منفصلة/);
-  assert.match(uiSource,/إدارة صلاحيات المستخدمين لا تُمنح تلقائيًا/);
+  assert.doesNotMatch(uiSource,/levelKey\('manage'\)|module\.manage/);
+  assert.match(uiSource,/الصلاحيات دي للتشغيل بس\. قبول الأجهزة وتفعيل الحسابات وإدارة الصلاحيات للمالك وحده/);
+  assert.match(serviceSource,/\['access','read','operate','manage'\]/);
 });
