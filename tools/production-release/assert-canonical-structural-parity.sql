@@ -75,3 +75,28 @@ BEGIN
   RAISE NOTICE 'FOUNDATION_STRUCTURAL_PARITY_PASS';
 END
 $parity$;
+
+-- Authorization drift guard. Module-level grants (module.operate / module.read) are honoured by one
+-- rule, platform_private.module_level_authorizes. A function that reads platform.permission_grants
+-- directly without that rule silently ignores them (the bug fixed by 20261212120000 and 20261212130000).
+-- New permission checks must go through public.require_effective_module_permission or
+-- platform_private.user_has_module_permission_for. The functions below are administrative on purpose:
+-- grant/role/device administration and platform ownership, which must stay explicit.
+DO $authorization_guard$
+DECLARE offenders text;
+BEGIN
+  SELECT string_agg(n.nspname||'.'||p.proname,', ' ORDER BY n.nspname,p.proname) INTO offenders
+  FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+  WHERE n.nspname IN ('public','platform','platform_private','reservations','reservations_private')
+    AND p.prokind='f' AND p.prosrc ~ 'permission_grants' AND p.prosrc !~ 'module_level_authorizes'
+    AND (n.nspname||'.'||p.proname) NOT IN (
+      'platform.execute_conference_device_operation_phase1c_core','platform.execute_device_operation',
+      'platform_private.create_permission_grant','platform_private.module_level_authorizes',
+      'platform_private.revoke_permission_grant','platform_private.route_permission_administration',
+      'public.create_canonical_conference','public.list_module_permission_grants','public.manage_catalog_module_grant');
+  IF offenders IS NOT NULL THEN
+    RAISE EXCEPTION 'MODULE_LEVEL_AUTHORIZATION_BYPASS: %',offenders;
+  END IF;
+  RAISE NOTICE 'MODULE_LEVEL_AUTHORIZATION_GUARD_PASS';
+END
+$authorization_guard$;

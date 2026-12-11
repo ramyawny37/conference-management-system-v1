@@ -191,6 +191,8 @@ test('zero-data structural parity pins reviewed WhatsApp, 130472, recovery and f
   assert.match(parity, /\('columns',1403::bigint,'15fe4722185530a4c6211b393a74df63'\)/);
   assert.match(parity, /\('functions',381::bigint,'faa60db3e1f7b1fb416f22c06d8f6342'\)/);
   assert.match(parity, /communication_delivery_retry_eligible/);
+  assert.match(parity, /MODULE_LEVEL_AUTHORIZATION_BYPASS/);
+  assert.match(parity, /module_level_authorizes/);
   assert.match(parity, /render_current_communication_draft/);
   assert.match(parity, /public_registration_gateway/);
   assert.match(parity, /public_registration_recover_family/);
