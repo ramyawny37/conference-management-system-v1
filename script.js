@@ -4076,7 +4076,7 @@ function saveCanonicalAccommodationRoomData(){
   if(!Number.isInteger(baseCapacity)||baseCapacity<1||!Number.isInteger(extraCapacity)||extraCapacity<0||closedDay&&!/^\d+$/.test(closedDay)){
     showToast('تحقق من سعة الغرفة ويوم الإغلاق.','#E74C3C');return false;
   }
-  var structure={roomNumber:String(ge('m_num').value||'').trim(),baseCapacity:baseCapacity,extraBedCapacity:extraCapacity,notes:String(ge('m_notes').value||'').trim(),isClosed:ge('m_closed').checked===true,closedDay:closedDay?Number(closedDay):null,position:draft.position};
+  var structure={roomNumber:String(ge('m_num').value||'').trim(),baseCapacity:baseCapacity,extraBedCapacity:extraCapacity,notes:String(ge('m_notes').value||'').trim(),isClosed:ge('m_closed').checked===true,closedDay:ge('m_closed').checked===true&&closedDay?Number(closedDay):null,position:draft.position};
   if(!structure.roomNumber){showToast('رقم الغرفة مطلوب.','#E74C3C');return false;}
   var structureChanged=Object.keys(draft.original).some(function(key){return draft.original[key]!==structure[key];});
   var assignments=[],invalid=false;
