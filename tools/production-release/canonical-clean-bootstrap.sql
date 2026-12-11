@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PLrc6r2Ey51QeaDDcZfn4ggOubCnHDxPJmgSacj3c1GbWrcdFT9R10ruscSDvtv
+\restrict hwARoedWO0fQZPP120ZsykjDUbhIF09c7l7O0FqKwZpdhRqgDSscWJCj8ospbe5
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -12772,6 +12772,9 @@ begin
   return jsonb_build_object('permissions',coalesce((select jsonb_agg(x.permission_key order by x.permission_key)
     from (select permission.code permission_key from platform.permissions permission
       where v_is_owner and permission.domain='reservations' and permission.status='active'
+      union select permission.code from platform.permissions permission
+      where permission.domain='reservations' and permission.status='active'
+        and platform_private.module_level_authorizes(v_actor,'reservations',permission.code) is not null
       union select permission.code from platform.permission_grants grant_row
       join platform.permissions permission on permission.id=grant_row.permission_id
       where grant_row.user_id=v_actor and permission.domain='reservations'
@@ -26755,4 +26758,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PLrc6r2Ey51QeaDDcZfn4ggOubCnHDxPJmgSacj3c1GbWrcdFT9R10ruscSDvtv
+\unrestrict hwARoedWO0fQZPP120ZsykjDUbhIF09c7l7O0FqKwZpdhRqgDSscWJCj8ospbe5
