@@ -931,6 +931,36 @@
             "commitsExplicitly": false
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 21,
+          "version": "20261211150000",
+          "name": "staff_family_registration",
+          "sourceFile": "supabase/migrations/20261211150000_staff_family_registration.sql",
+          "sourceSha256": "122f9633eeadfd8ef54ec7603c885d9f4cbb15c626f69ec12b0b050bfcf143b1",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211150000_staff_family_registration",
+          "transaction": {
+            "startsExplicitly": false,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 22,
+          "version": "20261211150100",
+          "name": "staff_family_registration_dispatch",
+          "sourceFile": "supabase/migrations/20261211150100_staff_family_registration_dispatch.sql",
+          "sourceSha256": "26e27bfc47fa1a6a9fc98143e8b80985157ee50ede553da94e06bc3dae24ec2a",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211150100_staff_family_registration_dispatch",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [],
@@ -938,7 +968,7 @@
         {
           "slug": "platform-device-operation",
           "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-          "sourceSha256": "59fa0ddb487534bf79544cf0e635c1458af604202c2bcdbe31c6ffb846ac3d27",
+          "sourceSha256": "b1e14911747f92c364f2fbae2b19773a42189cdd69c29f2ae05c22734d6a4f00",
           "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
           "currentProductionVersion": 31,
           "approvedDevelopmentVersion": 78,
@@ -2463,7 +2493,7 @@
     "edge": {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "59fa0ddb487534bf79544cf0e635c1458af604202c2bcdbe31c6ffb846ac3d27",
+      "sourceSha256": "b1e14911747f92c364f2fbae2b19773a42189cdd69c29f2ae05c22734d6a4f00",
       "verifyJwt": true
     }
   }
