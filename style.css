@@ -1320,6 +1320,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .room-icon .app-icon{font-size:14px}
 #tab0 .room-icon-extra{background:#f1e4ff;color:#6b21a8}
 #tab0 .room-icon-bath{background:#e8f3ff;color:#1e5a8a}#tab0 .room-icon-bath b{font-size:11px}
+#tab0 .room-icon-bunk{background:#eeedfe;color:#3c3489}#tab0 .room-icon-pull{background:#faece7;color:#712b13}#tab0 .room-icon-bunk b,#tab0 .room-icon-pull b{font-size:11px}
 #tab0 .room-icon-ac{background:#e0f2fe;color:#0369a1}
 #tab0 .room-icon-key,#tab0 .room-head-end .room-icon-key{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;color:#9a4a05;cursor:pointer}
 #tab0 .room-icon-key.is-delivered{color:#0c6b3c}

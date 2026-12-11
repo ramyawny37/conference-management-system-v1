@@ -231,7 +231,8 @@ const incrementalMigrationNames=[
   '20261210190000_warehouse_owner_only_stock_adjustments.sql',
   '20261210200000_room_air_conditioning_periods.sql',
   '20261210210000_room_air_conditioning_and_bathroom_attributes.sql',
-  '20261211000000_conference_house_unassign_releases_empty_rooms.sql'
+  '20261211000000_conference_house_unassign_releases_empty_rooms.sql',
+  '20261211130000_room_bed_kind_counts.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){

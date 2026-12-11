@@ -916,6 +916,21 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 20,
+          "version": "20261211130000",
+          "name": "room_bed_kind_counts",
+          "sourceFile": "supabase/migrations/20261211130000_room_bed_kind_counts.sql",
+          "sourceSha256": "46495b72df843759fd7133dfc1b4261b9cf7247e6580cf9e0001058303a27cff",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211130000_room_bed_kind_counts",
+          "transaction": {
+            "startsExplicitly": false,
+            "commitsExplicitly": false
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [],
