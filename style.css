@@ -373,6 +373,8 @@ tr:nth-child(even) td{background:#F7FBFF}
 .houses-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fff;font-size:11.5px;font-weight:700;white-space:nowrap}
 .houses-chip-blue{color:#1558c0}.houses-chip-green{color:#0c6b3c}.houses-chip-type{color:#6b21a8}
 .houses-kpi-type{--kpi-color:#6b21a8;--kpi-bg:#f1e8fd}
+button.houses-chip-type{border:2px solid transparent;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
+button.houses-chip-type.is-active{border-color:#6b21a8;background:#f1e8fd}
 button.houses-kpi-type{border:2px solid transparent;font:inherit;text-align:start;cursor:pointer}
 button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21a833}
 .houses-filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 14px;border-radius:16px;background:#f1e8fd;color:#6b21a8;font-weight:700}
