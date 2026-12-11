@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict Cke5SRRX5LZsGdU4iccSz5ZKhC1VqkY4BYLIx8ifkaWDAmTcNgU3Gd3eerXuarB
+\restrict PLrc6r2Ey51QeaDDcZfn4ggOubCnHDxPJmgSacj3c1GbWrcdFT9R10ruscSDvtv
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1030,10 +1030,10 @@ when 'upsert_notification_push_subscription' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_expected_version','p_enabled','p_message_policy']);
       return platform_private.configure_communication_event_policy(v_session.device_id,(p_args->>'p_event_id')::uuid,(p_args->>'p_expected_version')::integer,(p_args->>'p_enabled')::boolean,p_args->'p_message_policy');
     when 'create_staff_family_registration' then
-      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_members']);
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_members'],array['p_intake_class']);
       return reservations_private.create_staff_family_registration(v_session.device_id,p_args);
     when 'add_staff_family_member' then
-      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_member','p_resolution']);
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_member','p_resolution'],array['p_intake_class']);
       return reservations_private.add_staff_family_member(v_session.device_id,p_args);
     when 'update_staff_family_dependent' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_member_key','p_patch']);
@@ -1041,6 +1041,15 @@ when 'upsert_notification_push_subscription' then
     when 'remove_staff_family_dependent' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_member_key']);
       return reservations_private.remove_staff_family_dependent(v_session.device_id,p_args);
+    when 'set_event_intake_limit' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_intake_limit']);
+      return reservations_private.set_event_intake_limit(v_session.device_id,p_args);
+    when 'set_booking_intake_class' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_intake_class']);
+      return reservations_private.set_booking_intake_class(v_session.device_id,p_args);
+    when 'set_public_registration_intake_class' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_intake_class']);
+      return reservations_private.set_public_registration_intake_class(v_session.device_id,p_args);
     when 'decide_public_registration_added_member' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_request_id','p_member_key','p_decision'],array['p_person_id','p_reason']);
       return reservations_private.decide_public_registration_added_member(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_request_id')::uuid,(p_args->>'p_member_key')::uuid,p_args->>'p_decision',nullif(p_args->>'p_person_id','')::uuid,p_args->>'p_reason');
@@ -1115,7 +1124,7 @@ when 'upsert_notification_push_subscription' then
     when 'reorder_event_periods' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_period_ids']);
     when 'create_booking_type' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_name','p_code','p_price','p_active','p_display_order','p_eligible_attendance_segments']);
     when 'update_booking_type' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_expected_revision','p_name','p_code','p_price','p_active','p_display_order','p_eligible_attendance_segments']);
-    when 'create_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_person_id','p_person_update_revision','p_gender','p_date_of_birth','p_identity_resolution_token','p_identity_resolution_decision']);
+    when 'create_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_person_id','p_person_update_revision','p_gender','p_date_of_birth','p_identity_resolution_token','p_identity_resolution_decision','p_intake_class']);
     when 'update_participant_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_gender','p_date_of_birth','p_person_update_revision']);
     when 'correct_public_registration_member_role' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_member_id','p_role','p_guardian_member_key','p_booking_type_id']);
     when 'cancel_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_reason','p_non_refundable_amount','p_refunded_amount','p_credit_amount','p_pending_refund_amount']);
@@ -7444,7 +7453,7 @@ CREATE FUNCTION "public"."get_conference_accommodation"("p_device" "uuid", "p_co
 declare context jsonb;result jsonb;
 begin
  context:=platform_private.require_conference_accommodation_context(p_device,p_conference,'conference.accommodation.view',false);
- select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'hasAirConditioning',r.has_air_conditioning,'bathroomType',r.bathroom_type,'upperBedCount',r.upper_bed_count,'floorBedCount',r.floor_bed_count,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',ra.is_closed,'closedDay',ra.closed_day,'acPeriods',ra.ac_periods,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
+ select coalesce(jsonb_agg(jsonb_build_object('assignmentId',a.id,'assignmentRevision',a.revision,'houseId',h.id,'name',h.name,'description',h.description,'position',h.position,'revision',h.revision,'floors',(select coalesce(jsonb_agg(jsonb_build_object('floorId',f.id,'name',f.name,'position',f.position,'revision',f.revision,'rooms',(select coalesce(jsonb_agg(jsonb_build_object('roomAssignmentId',ra.id,'roomAssignmentRevision',ra.revision,'keyHolderOccupancyId',case when exists(select 1 from public.conference_accommodation_occupancies ko where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id and ko.conference_id=ra.conference_id and ko.arrival_day<=platform_private.conference_operational_day(ra.conference_id) and coalesce(ko.leave_day,platform_private.conference_accommodation_duration(ra.conference_id)+1)>platform_private.conference_operational_day(ra.conference_id)) then ra.key_holder_occupancy_id else null end,'keyHolderPersonId',(select p.person_id from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyHolderName',(select pe.full_name from public.conference_accommodation_occupancies ko join public.conference_participations p on p.id=ko.participation_id join platform.people pe on pe.id=p.person_id where ko.id=ra.key_holder_occupancy_id and ko.room_id=ra.room_id),'keyDeliveredAt',ra.key_delivered_at,'keyDeliveredBy',ra.key_delivered_by,'roomId',r.id,'roomNumber',r.room_number,'baseCapacity',r.base_capacity,'hasAirConditioning',r.has_air_conditioning,'bathroomType',r.bathroom_type,'upperBedCount',r.upper_bed_count,'floorBedCount',r.floor_bed_count,'extraBedCapacity',ra.extra_bed_capacity,'notes',r.notes,'isClosed',ra.is_closed,'closedDay',ra.closed_day,'acPeriods',ra.ac_periods,'position',r.position,'revision',r.revision,'occupancies',(select coalesce(jsonb_agg(jsonb_build_object('occupancyId',o.id,'revision',o.revision,'arrivedAt',o.arrived_at,'arrivedBy',o.arrived_by,'arrivalDay',o.arrival_day,'leaveDay',o.leave_day,'bedType',o.bed_type,'extraBedPersonType',o.extra_bed_person_type,'extraBedSource',o.extra_bed_source,'participationId',p.id,'intakeOverLimit',exists(select 1 from reservations.events intake_event join reservations.bookings intake_booking on intake_booking.event_id=intake_event.id and intake_booking.scope_partition_id=intake_event.scope_partition_id join reservations.participants intake_participant on intake_participant.id=intake_booking.participant_id and intake_participant.scope_partition_id=intake_booking.scope_partition_id where intake_event.conference_id=p_conference and intake_participant.person_id=p.person_id and intake_booking.lifecycle_status='active' and intake_booking.intake_class='over_limit'),'participationStatus',p.status,'guardianParticipationId',p.guardian_participation_id,'guardianPersonId',gp.person_id,'guardianFullName',gpe.full_name,'guardianParticipationStatus',gp.status,'person',jsonb_build_object('personId',pe.id,'fullName',pe.full_name,'phone',pe.phone,'gender',pe.gender,'dateOfBirth',pe.date_of_birth,'church',pe.church)) order by pe.full_name,o.id),'[]') from public.conference_accommodation_occupancies o join public.conference_participations p on p.id=o.participation_id join platform.people pe on pe.id=p.person_id left join public.conference_participations gp on gp.id=p.guardian_participation_id and gp.conference_id=p.conference_id left join platform.people gpe on gpe.id=gp.person_id where o.room_id=r.id and o.conference_id=p_conference)) order by r.position,r.id),'[]') from public.conference_room_assignments ra join public.conference_accommodation_rooms r on r.id=ra.room_id where ra.conference_id=p_conference and ra.house_id=h.id and r.floor_id=f.id)) order by f.position,f.id),'[]') from public.conference_accommodation_floors f where f.house_id=h.id and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id and ra.room_id in(select rr.id from public.conference_accommodation_rooms rr where rr.floor_id=f.id)))) order by h.position,h.id),'[]') into result from public.conference_house_assignments a join public.conference_accommodation_houses h on h.id=a.house_id where a.conference_id=p_conference and exists(select 1 from public.conference_room_assignments ra where ra.conference_id=p_conference and ra.house_id=h.id);
  return jsonb_build_object('conferenceId',p_conference,'houses',result,'pricing',platform_private.conference_accommodation_pricing_projection(p_conference));
 end $$;
 
@@ -8651,7 +8660,7 @@ begin
  left join platform.people guardian_person on guardian_person.id=guardian.person_id
  left join lateral(
   select jsonb_agg(jsonb_build_object('bookingId',booking.id,'bookingNumber',booking.booking_number,'bookingTypeId',booking.booking_type_id,
-   'bookingTypeNameSnapshot',booking.booking_type_name_snapshot,'priceSnapshot',booking.price_snapshot,'attendanceSegmentsSnapshot',booking.attendance_segments_snapshot,
+   'bookingTypeNameSnapshot',booking.booking_type_name_snapshot,'intakeClass',booking.intake_class,'priceSnapshot',booking.price_snapshot,'attendanceSegmentsSnapshot',booking.attendance_segments_snapshot,
    'attendancePeriods',(select coalesce(jsonb_agg(jsonb_build_object('kind',segment.kind,'label',coalesce(period.label,segment.kind)) order by segment.ordinality),'[]'::jsonb)
     from unnest(booking.attendance_segments_snapshot) with ordinality segment(kind,ordinality)
     left join reservations.event_periods period on period.event_id=booking.event_id and period.scope_partition_id=booking.scope_partition_id and period.kind=segment.kind),
@@ -11228,7 +11237,7 @@ declare
   v_existing reservations.public_registration_request_members%rowtype;
   v_result jsonb;
 begin
-  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_booking_id','p_member','p_resolution']);
+  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_booking_id','p_member','p_resolution'], array['p_intake_class']);
   v_operation_id := (p_args->>'p_operation_id')::uuid;
   v_booking_id := (p_args->>'p_booking_id')::uuid;
   v_member := p_args->'p_member';
@@ -11393,6 +11402,9 @@ begin
     case when v_role = 'adult' then v_sector else v_guardian.service_sector end,
     case when v_role = 'adult' then v_sector_other else v_guardian.service_sector_other end,
     nullif(v_member->>'notes', ''), v_operation_id, v_intent);
+  update reservations.public_registration_request_members
+  set intake_class = coalesce(nullif(p_args->>'p_intake_class', ''), 'primary')
+  where request_id = v_request.id and member_key = v_key;
   update reservations.public_registration_requests
   set revision = revision + 1, updated_at = statement_timestamp() where id = v_request.id;
 
@@ -11497,7 +11509,7 @@ begin
  select * into e from reservations.events where id=r.event_id and scope_partition_id=(ctx->>'scopePartitionId')::uuid for key share;if not found then raise exception 'PUBLIC_REGISTRATION_EVENT_SCOPE_CONFLICT' using errcode='40001';end if;
  if m.role<>'child_dependent' then
   if m.date_of_birth is null or m.date_of_birth>e.start_date then raise exception 'PUBLIC_REGISTRATION_DATE_OF_BIRTH_INVALID' using errcode='22023';end if;age:=extract(year from pg_catalog.age(e.start_date,m.date_of_birth))::int;
-  args:=reservations_private.public_registration_booking_args(p_operation_id,r.event_id,m.booking_type_id,m.full_name,v_booking_phone,age,m.church,m.governorate,m.city_or_village,m.service_sector,m.service_sector_other,m.notes,m.gender,m.date_of_birth,case when p_choice='existing' then pid else null end);
+  args:=reservations_private.public_registration_booking_args(p_operation_id,r.event_id,m.booking_type_id,m.full_name,v_booking_phone,age,m.church,m.governorate,m.city_or_village,m.service_sector,m.service_sector_other,m.notes,m.gender,m.date_of_birth,case when p_choice='existing' then pid else null end); if m.intake_class='over_limit' then args:=args||jsonb_build_object('p_intake_class','over_limit'); end if;
   br:=reservations.mutate(p_device_id,'create_booking',args);if p_choice='new' and coalesce((br->>'identityResolutionRequired')::boolean,false)then if nullif(br->>'identityResolutionToken','')is null then raise exception 'PUBLIC_REGISTRATION_IDENTITY_RESOLUTION_STALE' using errcode='40001';end if;br:=reservations.mutate(p_device_id,'create_booking',args||jsonb_build_object('p_identity_resolution_token',br->>'identityResolutionToken','p_identity_resolution_decision','different'));end if;
   bid:=nullif(br->>'bookingId','')::uuid;if bid is null then raise exception 'PUBLIC_REGISTRATION_IDENTITY_RESOLUTION_STALE' using errcode='40001';end if;select p.person_id into pid from reservations.bookings b join reservations.participants p on p.id=b.participant_id and p.scope_partition_id=b.scope_partition_id where b.id=bid and b.event_id=r.event_id;if pid is null then raise exception 'PUBLIC_REGISTRATION_BOOKING_LINK_INVALID' using errcode='40001';end if;
  else
@@ -12036,7 +12048,7 @@ declare
   v_decision jsonb;
   v_result jsonb;
 begin
-  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_event_id','p_members']);
+  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_event_id','p_members'], array['p_intake_class']);
   v_operation_id := (p_args->>'p_operation_id')::uuid;
   v_event_id := (p_args->>'p_event_id')::uuid;
   v_members := p_args->'p_members';
@@ -12170,6 +12182,9 @@ begin
     end if;
     v_ordinal := v_ordinal + 1;
   end loop;
+  update reservations.public_registration_request_members
+  set intake_class = coalesce(nullif(p_args->>'p_intake_class', ''), 'primary')
+  where request_id = v_request_id;
 
   if jsonb_array_length(v_unresolved) > 0 then
     return jsonb_build_object('identityResolutionRequired', true, 'members', v_unresolved);
@@ -12202,6 +12217,9 @@ begin
       nullif(btrim(coalesce(v_member->>'serviceSectorOther', '')), ''), nullif(v_member->>'notes', ''));
     v_ordinal := v_ordinal + 1;
   end loop;
+  update reservations.public_registration_request_members
+  set intake_class = coalesce(nullif(p_args->>'p_intake_class', ''), 'primary')
+  where request_id = v_request_id;
 
   v_decision := reservations_private.decide_public_registration_family_request(
     p_device_id, v_operation_id, v_request_id,
@@ -13299,7 +13317,7 @@ begin
   update reservations.booking_types set name=btrim(p_args->>'p_name'),code=btrim(p_args->>'p_code'),price=(p_args->>'p_price')::numeric,active=(p_args->>'p_active')::boolean,display_order=(p_args->>'p_display_order')::integer,eligible_attendance_segments=coalesce((select array_agg(value) from jsonb_array_elements_text(p_args->'p_eligible_attendance_segments') s(value)),'{}'::text[]),revision=revision+1,updated_at=statement_timestamp(),updated_by=(v_context->>'actorUserId')::uuid where id=v_type.id and event_id=v_type.event_id and scope_partition_id=v_type.scope_partition_id returning revision into v_revision; v_result:=jsonb_build_object('bookingTypeId',v_type.id,'revision',v_revision); perform reservations_private.audit(v_context,'booking_type.updated','booking_type',v_type.id,v_operation_id,to_jsonb(v_type),v_result); return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
  end if;
  if p_operation='create_booking' then
-  perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_person_id','p_person_update_revision','p_gender','p_date_of_birth','p_identity_resolution_token','p_identity_resolution_decision']); v_context:=reservations_private.resolve_event_scope(p_device_id,(p_args->>'p_event_id')::uuid,'reservations.booking.create'); v_actor:=(v_context->>'actorUserId')::uuid;
+  perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_booking_type_id','p_full_name','p_phone','p_age','p_church','p_governorate','p_city_or_village','p_service_sector','p_service_sector_other','p_notes'],array['p_person_id','p_person_update_revision','p_gender','p_date_of_birth','p_identity_resolution_token','p_identity_resolution_decision','p_intake_class']); v_context:=reservations_private.resolve_event_scope(p_device_id,(p_args->>'p_event_id')::uuid,'reservations.booking.create'); v_actor:=(v_context->>'actorUserId')::uuid;
   select * into v_event from reservations.events where id=(v_context->>'eventId')::uuid and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update; if not found or v_event.status in('closed','full') then raise exception 'RESERVATIONS_EVENT_NOT_ACCEPTING_BOOKINGS' using errcode='22023'; end if; select * into v_type from reservations.booking_types where id=(p_args->>'p_booking_type_id')::uuid and event_id=v_event.id and scope_partition_id=v_event.scope_partition_id for key share; if not found or not v_type.active then raise exception 'RESERVATIONS_BOOKING_TYPE_INACTIVE' using errcode='22023'; end if; select count(*) into v_count from reservations.bookings where event_id=v_event.id and scope_partition_id=v_event.scope_partition_id and lifecycle_status='active'; if v_event.capacity is not null and v_count>=v_event.capacity then raise exception 'RESERVATIONS_EVENT_CAPACITY_REACHED' using errcode='22023'; end if;
   if p_args ? 'p_person_update_revision' and nullif(p_args->>'p_person_id','') is null then raise exception 'PERSON_UPDATE_REQUIRES_EXPLICIT_ID' using errcode='22023'; end if; 
   -- Serialize identities sharing either normalized key. This closes the race
@@ -13387,7 +13405,7 @@ begin
     perform public.require_effective_module_permission(p_device_id,'reservations','reservations.people.manage',null,null);
     perform platform_private.update_canonical_person(p_device_id,v_actor,v_person_id,(p_args->>'p_person_update_revision')::bigint,jsonb_build_object('fullName',p_args->>'p_full_name','phone',p_args->>'p_phone','church',p_args->>'p_church','governorate',p_args->>'p_governorate','cityOrVillage',p_args->>'p_city_or_village','serviceSector',p_args->>'p_service_sector','serviceSectorOther',p_args->>'p_service_sector_other') || case when p_args ? 'p_gender' then jsonb_build_object('gender',p_args->>'p_gender') else '{}'::jsonb end || case when p_args ? 'p_date_of_birth' then jsonb_build_object('dateOfBirth',p_args->>'p_date_of_birth') else '{}'::jsonb end,v_operation_id,'reservations','reservations.people.manage',jsonb_build_object('eventId',v_event.id));
   end if;
-  end if;  insert into reservations.participants(scope_partition_id,person_id,full_name,phone,age,church,governorate,city_or_village,service_sector,service_sector_other,gender_snapshot,date_of_birth_snapshot,notes,created_by,updated_by) values(v_event.scope_partition_id,v_person_id,btrim(p_args->>'p_full_name'),btrim(p_args->>'p_phone'),(p_args->>'p_age')::integer,coalesce(p_args->>'p_church',''),btrim(p_args->>'p_governorate'),coalesce(p_args->>'p_city_or_village',''),p_args->>'p_service_sector',nullif(btrim(p_args->>'p_service_sector_other'),''),nullif(p_args->>'p_gender',''),nullif(p_args->>'p_date_of_birth','')::date,nullif(p_args->>'p_notes',''),v_actor,v_actor) returning id into v_id; insert into reservations.bookings(scope_partition_id,booking_number,participant_id,event_id,booking_type_id,booking_type_name_snapshot,price_snapshot,attendance_segments_snapshot,notes,created_by,updated_by) values(v_event.scope_partition_id,v_number,v_id,v_event.id,v_type.id,v_type.name,v_type.price,v_type.eligible_attendance_segments,nullif(p_args->>'p_notes',''),v_actor,v_actor) returning id,revision into v_booking.id,v_revision; insert into reservations.operational_reviews(scope_partition_id,booking_id,created_by,updated_by) values(v_event.scope_partition_id,v_booking.id,v_actor,v_actor); v_result:=jsonb_build_object('participantId',v_id,'bookingId',v_booking.id,'bookingNumber',v_number,'revision',v_revision); perform reservations_private.audit(v_context,'booking.created','booking',v_booking.id,v_operation_id,null,v_result); return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
+  end if;  insert into reservations.participants(scope_partition_id,person_id,full_name,phone,age,church,governorate,city_or_village,service_sector,service_sector_other,gender_snapshot,date_of_birth_snapshot,notes,created_by,updated_by) values(v_event.scope_partition_id,v_person_id,btrim(p_args->>'p_full_name'),btrim(p_args->>'p_phone'),(p_args->>'p_age')::integer,coalesce(p_args->>'p_church',''),btrim(p_args->>'p_governorate'),coalesce(p_args->>'p_city_or_village',''),p_args->>'p_service_sector',nullif(btrim(p_args->>'p_service_sector_other'),''),nullif(p_args->>'p_gender',''),nullif(p_args->>'p_date_of_birth','')::date,nullif(p_args->>'p_notes',''),v_actor,v_actor) returning id into v_id; insert into reservations.bookings(scope_partition_id,booking_number,participant_id,event_id,booking_type_id,booking_type_name_snapshot,price_snapshot,attendance_segments_snapshot,notes,intake_class,created_by,updated_by) values(v_event.scope_partition_id,v_number,v_id,v_event.id,v_type.id,v_type.name,v_type.price,v_type.eligible_attendance_segments,nullif(p_args->>'p_notes',''),coalesce(nullif(p_args->>'p_intake_class',''),'primary'),v_actor,v_actor) returning id,revision into v_booking.id,v_revision; insert into reservations.operational_reviews(scope_partition_id,booking_id,created_by,updated_by) values(v_event.scope_partition_id,v_booking.id,v_actor,v_actor); v_result:=jsonb_build_object('participantId',v_id,'bookingId',v_booking.id,'bookingNumber',v_number,'revision',v_revision); perform reservations_private.audit(v_context,'booking.created','booking',v_booking.id,v_operation_id,null,v_result); return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
  end if;
  if p_operation='cancel_booking' then return reservations_private.cancel_booking_scoped(p_device_id,p_args); end if;
  if p_operation='disburse_refund' then return reservations_private.disburse_refund_scoped(p_device_id,p_args); end if; if p_operation='redeem_person_credit' then return reservations_private.redeem_person_credit_scoped(p_device_id,p_args); end if; if p_operation='update_participant_booking' then
@@ -13989,6 +14007,132 @@ CREATE FUNCTION "reservations_private"."resolve_payment_scope"("p_device_id" "uu
     SET "search_path" TO ''
     AS $$
 declare v_booking_id uuid; begin select booking_id into v_booking_id from reservations.payments where id=p_payment_id; if not found then raise exception 'RESERVATIONS_PAYMENT_NOT_FOUND' using errcode='P0002'; end if; return reservations_private.resolve_booking_scope(p_device_id,v_booking_id,p_permission)||jsonb_build_object('paymentId',p_payment_id); end $$;
+
+
+--
+-- Name: set_booking_intake_class("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."set_booking_intake_class"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_operation_id uuid;
+  v_booking_id uuid;
+  v_class text;
+  v_context jsonb;
+  v_actor uuid;
+  v_booking reservations.bookings%rowtype;
+begin
+  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_booking_id','p_intake_class']);
+  v_operation_id := (p_args->>'p_operation_id')::uuid;
+  v_booking_id := (p_args->>'p_booking_id')::uuid;
+  v_class := p_args->>'p_intake_class';
+  if v_operation_id is null or v_booking_id is null or v_class not in ('primary', 'over_limit') then
+    raise exception 'RESERVATIONS_INTAKE_CLASS_INVALID' using errcode = '22023';
+  end if;
+  v_context := reservations_private.resolve_booking_scope(p_device_id, v_booking_id, 'reservations.booking.update');
+  v_actor := (v_context->>'actorUserId')::uuid;
+  select * into v_booking from reservations.bookings where id = v_booking_id for update;
+  if not found then raise exception 'RESERVATIONS_BOOKING_NOT_FOUND' using errcode = 'P0002'; end if;
+  if v_booking.lifecycle_status <> 'active' then
+    raise exception 'RESERVATIONS_BOOKING_NOT_ACTIVE' using errcode = '22023';
+  end if;
+  if v_booking.intake_class <> v_class then
+    update reservations.bookings
+    set intake_class = v_class, revision = revision + 1, updated_at = statement_timestamp(), updated_by = v_actor
+    where id = v_booking_id
+    returning * into v_booking;
+    perform reservations_private.audit(v_context, 'booking.intake_class_set', 'booking', v_booking_id, v_operation_id,
+      null, jsonb_build_object('intakeClass', v_class));
+  end if;
+  return jsonb_build_object('bookingId', v_booking.id, 'intakeClass', v_booking.intake_class, 'revision', v_booking.revision);
+end
+$$;
+
+
+--
+-- Name: set_event_intake_limit("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."set_event_intake_limit"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $_$
+declare
+  v_operation_id uuid;
+  v_event_id uuid;
+  v_limit integer;
+  v_context jsonb;
+  v_actor uuid;
+  v_event reservations.events%rowtype;
+begin
+  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_event_id','p_intake_limit']);
+  v_operation_id := (p_args->>'p_operation_id')::uuid;
+  v_event_id := (p_args->>'p_event_id')::uuid;
+  if v_operation_id is null or v_event_id is null then
+    raise exception 'RESERVATIONS_INTAKE_LIMIT_INVALID' using errcode = '22023';
+  end if;
+  if nullif(p_args->>'p_intake_limit', '') is not null then
+    if (p_args->>'p_intake_limit') !~ '^[0-9]{1,6}$' or (p_args->>'p_intake_limit')::integer < 1 then
+      raise exception 'RESERVATIONS_INTAKE_LIMIT_INVALID' using errcode = '22023';
+    end if;
+    v_limit := (p_args->>'p_intake_limit')::integer;
+  end if;
+  v_context := reservations_private.resolve_event_scope(p_device_id, v_event_id, 'reservations.event.manage');
+  v_actor := (v_context->>'actorUserId')::uuid;
+  select * into v_event from reservations.events where id = v_event_id for update;
+  if not found then raise exception 'RESERVATIONS_EVENT_NOT_FOUND' using errcode = 'P0002'; end if;
+  if v_event.intake_limit is distinct from v_limit then
+    update reservations.events
+    set intake_limit = v_limit, revision = revision + 1, updated_at = statement_timestamp(), updated_by = v_actor
+    where id = v_event_id
+    returning * into v_event;
+    perform reservations_private.audit(v_context, 'event.intake_limit_set', 'event', v_event_id, v_operation_id,
+      null, jsonb_build_object('intakeLimit', v_limit));
+  end if;
+  return jsonb_build_object('eventId', v_event.id, 'intakeLimit', v_event.intake_limit, 'revision', v_event.revision);
+end
+$_$;
+
+
+--
+-- Name: set_public_registration_intake_class("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."set_public_registration_intake_class"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  v_operation_id uuid;
+  v_request_id uuid;
+  v_class text;
+  v_request reservations.public_registration_requests%rowtype;
+  v_context jsonb;
+  v_count integer;
+begin
+  perform platform_private.require_exact_jsonb_keys(p_args, array['p_operation_id','p_request_id','p_intake_class']);
+  v_operation_id := (p_args->>'p_operation_id')::uuid;
+  v_request_id := (p_args->>'p_request_id')::uuid;
+  v_class := p_args->>'p_intake_class';
+  if v_operation_id is null or v_request_id is null or v_class not in ('primary', 'over_limit') then
+    raise exception 'RESERVATIONS_INTAKE_CLASS_INVALID' using errcode = '22023';
+  end if;
+  select * into v_request from reservations.public_registration_requests where id = v_request_id for update;
+  if not found then raise exception 'PUBLIC_REGISTRATION_REQUEST_NOT_FOUND' using errcode = 'P0002'; end if;
+  v_context := reservations_private.resolve_event_scope(p_device_id, v_request.event_id, 'reservations.booking.create');
+  if v_request.state not in ('submitted', 'under_review', 'waitlisted', 'approved') then
+    raise exception 'PUBLIC_REGISTRATION_REQUEST_STATE_CONFLICT' using errcode = '40001';
+  end if;
+  update reservations.public_registration_request_members
+  set intake_class = v_class
+  where request_id = v_request_id and review_state in ('pending', 'waitlisted') and intake_class <> v_class;
+  get diagnostics v_count = row_count;
+  return jsonb_build_object('requestId', v_request_id, 'intakeClass', v_class, 'updated', v_count);
+end
+$$;
 
 
 --
@@ -16565,7 +16709,9 @@ CREATE TABLE "reservations"."bookings" (
     "deleted_at" timestamp with time zone,
     "deleted_by" "uuid",
     "deleted_by_device_id" "uuid",
+    "intake_class" "text" DEFAULT 'primary'::"text" NOT NULL,
     CONSTRAINT "bookings_booking_number_check" CHECK (("booking_number" ~ '^RES-[0-9]{4}-[0-9]{4,}$'::"text")),
+    CONSTRAINT "bookings_intake_class_check" CHECK (("intake_class" = ANY (ARRAY['primary'::"text", 'over_limit'::"text"]))),
     CONSTRAINT "bookings_lifecycle_status_check" CHECK (("lifecycle_status" = ANY (ARRAY['active'::"text", 'apologized'::"text", 'deleted'::"text"]))),
     CONSTRAINT "bookings_notes_check" CHECK ((("notes" IS NULL) OR ("char_length"("notes") <= 4000))),
     CONSTRAINT "bookings_price_snapshot_check" CHECK (("price_snapshot" >= (0)::numeric)),
@@ -16603,7 +16749,8 @@ CREATE VIEW "reservations"."bookings_operational" WITH ("security_invoker"='true
     "booking"."apologized_by_device_id",
     "booking"."deleted_at",
     "booking"."deleted_by",
-    "booking"."deleted_by_device_id"
+    "booking"."deleted_by_device_id",
+    "booking"."intake_class"
    FROM ("reservations"."bookings" "booking"
      JOIN "reservations"."booking_types" "booking_type" ON ((("booking_type"."id" = "booking"."booking_type_id") AND ("booking_type"."event_id" = "booking"."event_id") AND ("booking_type"."scope_partition_id" = "booking"."scope_partition_id"))));
 
@@ -16680,9 +16827,11 @@ CREATE TABLE "reservations"."events" (
     "conference_id" "uuid",
     "scope_type" "text" NOT NULL,
     "scope_partition_id" "uuid" NOT NULL,
+    "intake_limit" integer,
     CONSTRAINT "events_capacity_check" CHECK ((("capacity" IS NULL) OR ("capacity" > 0))),
     CONSTRAINT "events_check" CHECK (("end_date" >= "start_date")),
     CONSTRAINT "events_check1" CHECK (("updated_at" >= "created_at")),
+    CONSTRAINT "events_intake_limit_positive" CHECK ((("intake_limit" IS NULL) OR ("intake_limit" >= 1))),
     CONSTRAINT "events_location_check" CHECK (("char_length"("location") <= 300)),
     CONSTRAINT "events_name_check" CHECK ((("name" = "btrim"("name")) AND (("char_length"("name") >= 1) AND ("char_length"("name") <= 200)))),
     CONSTRAINT "events_notes_check" CHECK (("char_length"("notes") <= 4000)),
@@ -16995,11 +17144,13 @@ CREATE TABLE "reservations"."public_registration_request_members" (
     "decision_intent_digest" "bytea",
     "submit_operation_id" "uuid",
     "submit_intent_digest" "bytea",
+    "intake_class" "text" DEFAULT 'primary'::"text" NOT NULL,
     CONSTRAINT "public_registration_request_members_booking_guardian_check" CHECK (((("role" = ANY (ARRAY['primary'::"text", 'adult'::"text"])) AND ("guardian_member_key" IS NULL) AND ("booking_type_id" IS NOT NULL)) OR (("role" = 'child_paid'::"text") AND ("guardian_member_key" IS NOT NULL) AND ("booking_type_id" IS NOT NULL)) OR (("role" = 'child_dependent'::"text") AND ("guardian_member_key" IS NOT NULL) AND ("booking_type_id" IS NULL)))),
     CONSTRAINT "public_registration_request_members_church_check" CHECK (("char_length"("church") <= 200)),
     CONSTRAINT "public_registration_request_members_city_or_village_check" CHECK (("char_length"("city_or_village") <= 160)),
     CONSTRAINT "public_registration_request_members_full_name_check" CHECK ((("full_name" = "btrim"("full_name")) AND (("char_length"("full_name") >= 1) AND ("char_length"("full_name") <= 200)))),
     CONSTRAINT "public_registration_request_members_governorate_check" CHECK (("char_length"("governorate") <= 120)),
+    CONSTRAINT "public_registration_request_members_intake_class_check" CHECK (("intake_class" = ANY (ARRAY['primary'::"text", 'over_limit'::"text"]))),
     CONSTRAINT "public_registration_request_members_notes_check" CHECK ((("notes" IS NULL) OR ("char_length"("notes") <= 4000))),
     CONSTRAINT "public_registration_request_members_ordinal_check" CHECK ((("ordinal" >= 0) AND ("ordinal" < 50))),
     CONSTRAINT "public_registration_request_members_phone_check" CHECK (("char_length"("phone") <= 20)),
@@ -26190,6 +26341,27 @@ REVOKE ALL ON FUNCTION "reservations_private"."resolve_payment_scope"("p_device_
 
 
 --
+-- Name: FUNCTION "set_booking_intake_class"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."set_booking_intake_class"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "set_event_intake_limit"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."set_event_intake_limit"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "set_public_registration_intake_class"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."set_public_registration_intake_class"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "standalone_create_business_args"("p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -26583,4 +26755,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict Cke5SRRX5LZsGdU4iccSz5ZKhC1VqkY4BYLIx8ifkaWDAmTcNgU3Gd3eerXuarB
+\unrestrict PLrc6r2Ey51QeaDDcZfn4ggOubCnHDxPJmgSacj3c1GbWrcdFT9R10ruscSDvtv
