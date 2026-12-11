@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict qm0KTA62nnvBz83UUMCUCoNZ1UKMryPcaqIk4XQY1bt06QwueXWwIgxS1md4ENP
+\restrict ozn7KCXuLaKEefw3vNvCAOJVbh6OIJKi3LdDqcOgwIZY4w0CFrshPbfPGAg3txd
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -11929,7 +11929,7 @@ begin
   update reservations.bookings set lifecycle_status='deleted',deleted_at=statement_timestamp(),deleted_by=v_actor,deleted_by_device_id=p_device_id,revision=revision+1,updated_at=statement_timestamp(),updated_by=v_actor where id=b.id;
   v_booking_id:=null;
  elsif m.booking_id is null then
-  created:=reservations.mutate(p_device_id,'create_booking',reservations_private.public_registration_booking_args(uuid_generate_v5(v_op,'role-transition-booking'),e.id,v_type,m.full_name,case when v_target='child_paid' then coalesce(nullif(btrim(m.phone),''),(select phone from reservations.public_registration_request_members where request_id=m.request_id and member_key=v_guardian)) else m.phone end,v_age,m.church,m.governorate,m.city_or_village,m.service_sector,m.service_sector_other,m.notes,m.gender,m.date_of_birth,m.resolved_person_id));
+  created:=reservations.mutate(p_device_id,'create_booking',reservations_private.public_registration_booking_args(extensions.uuid_generate_v5(v_op,'role-transition-booking'),e.id,v_type,m.full_name,case when v_target='child_paid' then coalesce(nullif(btrim(m.phone),''),(select phone from reservations.public_registration_request_members where request_id=m.request_id and member_key=v_guardian)) else m.phone end,v_age,m.church,m.governorate,m.city_or_village,m.service_sector,m.service_sector_other,m.notes,m.gender,m.date_of_birth,m.resolved_person_id));
   v_booking_id=(created->>'bookingId')::uuid;
   update reservations.public_registration_request_members set role=v_target,guardian_member_key=case when v_target='child_paid' then v_guardian end,booking_type_id=v_type,booking_id=v_booking_id where id=m.id;
  else
@@ -26583,4 +26583,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict qm0KTA62nnvBz83UUMCUCoNZ1UKMryPcaqIk4XQY1bt06QwueXWwIgxS1md4ENP
+\unrestrict ozn7KCXuLaKEefw3vNvCAOJVbh6OIJKi3LdDqcOgwIZY4w0CFrshPbfPGAg3txd
