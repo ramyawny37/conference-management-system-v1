@@ -1314,10 +1314,11 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-room-number{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
 #tab0 .accommodation-room-number b{color:var(--rc);font-size:28px;line-height:1}
 #tab0 .accommodation-room-number small{color:#5b6b80;font-size:11px}
-#tab0 .room-icons{display:flex;align-items:center;gap:5px;min-width:0}
+#tab0 .room-icons{display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0}
 #tab0 .room-head-end{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
 #tab0 .room-icon{position:relative;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;background:#fff;color:#35506f;font-size:11.5px;font-weight:700}
 #tab0 .room-icon .app-icon{font-size:14px}
+#tab0 .room-icon{flex:none;white-space:nowrap}
 #tab0 .room-icon-extra{background:#f1e4ff;color:#6b21a8}
 #tab0 .room-icon-bath{background:#e8f3ff;color:#1e5a8a}#tab0 .room-icon-bath b{font-size:11px}
 #tab0 .room-icon-bunk{background:#eeedfe;color:#3c3489}#tab0 .room-icon-pull{background:#faece7;color:#712b13}#tab0 .room-icon-bunk b,#tab0 .room-icon-pull b{font-size:11px}
