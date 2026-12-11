@@ -115,7 +115,7 @@ test('invalidation makes an in-flight response stale and only the replacement ma
 
 test('accommodation mutation waits for all downstream hydration before success',async()=>{
   let current={id:'conference-a'};const dependencies=[deferred(),deferred(),deferred(),deferred()],renders=[],toasts=[],states={};
-  const sandbox={window:null,Promise,Object,String,currentTab:4,conferenceTabHydrationGeneration:2,getCurrentConference:()=>current,
+  const sandbox={window:null,captureCanonicalConferenceTabViewState:()=>()=>{},Promise,Object,String,currentTab:4,conferenceTabHydrationGeneration:2,getCurrentConference:()=>current,
     hydrateCanonicalConferenceAccommodation:()=>dependencies[0].promise,hydrateCanonicalConferenceTransport:()=>dependencies[1].promise,hydrateCanonicalConferenceRestaurant:()=>dependencies[2].promise,hydrateCanonicalConferenceBranding:()=>dependencies[3].promise,
     getConferenceTabHydrators:()=>[sandbox.hydrateCanonicalConferenceBranding],runConferenceHydrators:(id,hydrators)=>Promise.all([...new Set(hydrators)].map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
     showToast:(message,color)=>toasts.push([message,color])};sandbox.window=sandbox;
@@ -130,11 +130,11 @@ test('accommodation mutation waits for all downstream hydration before success',
 
 test('accommodation mutation refreshes the latest invalidation instead of failing a successful save as stale',async()=>{
   let current={id:'conference-a'},invalidation=1,calls=0;const attempts=[deferred(),deferred()],renders=[],toasts=[],states={};
-  const sandbox={window:null,Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
-    hydrateCanonicalConferenceAccommodation:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
-    hydrateCanonicalConferenceTransport:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
-    hydrateCanonicalConferenceRestaurant:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
-    hydrateCanonicalConferenceParticipations:()=>{const index=Math.floor(calls++/4);return attempts[index].promise;},
+  const sandbox={window:null,captureCanonicalConferenceTabViewState:()=>()=>{},Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
+    hydrateCanonicalConferenceAccommodation:()=>{const index=Math.floor(calls++/2);return attempts[index].promise;},
+    hydrateCanonicalConferenceTransport:()=>{const index=Math.floor(calls++/2);return attempts[index].promise;},
+    hydrateCanonicalConferenceRestaurant:()=>{const index=Math.floor(calls++/2);return attempts[index].promise;},
+    hydrateCanonicalConferenceParticipations:()=>{const index=Math.floor(calls++/2);return attempts[index].promise;},
     getConferenceTabHydrators:()=>[sandbox.hydrateCanonicalConferenceParticipations],
     runConferenceHydrators:(id,hydrators)=>Promise.all([...new Set(hydrators)].map(fn=>fn(id))),
     invalidateConferenceTabHydration:()=>{invalidation++;},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,
@@ -149,7 +149,7 @@ test('accommodation mutation refreshes the latest invalidation instead of failin
   await Promise.resolve();await Promise.resolve();await Promise.resolve();
   attempts[1].resolve({status:'latest'});
   assert.deepEqual(await operation,{ok:true});
-  assert.equal(calls,8);
+  assert.equal(calls,4);
   assert.equal(states['conference-a:0'].status,'ready');
   assert.equal(states['conference-a:0'].invalidation,invalidation);
   assert.deepEqual(toasts,[['saved',undefined]]);
@@ -158,7 +158,7 @@ test('accommodation mutation refreshes the latest invalidation instead of failin
 
 test('accommodation mutation cannot announce success after scope changes',async()=>{
   let current={id:'conference-a'};const dependencies=[deferred(),deferred(),deferred()],renders=[],toasts=[],states={};
-  const sandbox={window:null,Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
+  const sandbox={window:null,captureCanonicalConferenceTabViewState:()=>()=>{},Promise,Object,String,currentTab:0,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
     hydrateCanonicalConferenceAccommodation:()=>dependencies[0].promise,hydrateCanonicalConferenceTransport:()=>dependencies[1].promise,hydrateCanonicalConferenceRestaurant:()=>dependencies[2].promise,
     getConferenceTabHydrators:()=>[],runConferenceHydrators:(id,hydrators)=>Promise.all(hydrators.map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
     showToast:(...args)=>toasts.push(args)};sandbox.window=sandbox;
@@ -171,7 +171,7 @@ test('accommodation mutation cannot announce success after scope changes',async(
 
 test('mutation completion waits for a tab activated while downstream refresh is running',async()=>{
   let current={id:'conference-a'},settled=false;const operational=[deferred(),deferred(),deferred()],activeTab=deferred(),states={};
-  const sandbox={window:null,Promise,Object,String,currentTab:4,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
+  const sandbox={window:null,captureCanonicalConferenceTabViewState:()=>()=>{},Promise,Object,String,currentTab:4,conferenceTabHydrationGeneration:0,getCurrentConference:()=>current,
     hydrateCanonicalConferenceAccommodation:()=>operational[0].promise,hydrateCanonicalConferenceTransport:()=>operational[1].promise,hydrateCanonicalConferenceRestaurant:()=>operational[2].promise,
     getConferenceTabHydrators:()=>[],runConferenceHydrators:(id,hydrators)=>Promise.all(hydrators.map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:()=>{},isConferenceHydrationDenied:()=>false,
     hydrateConferenceTabDataOnDemand:tab=>{assert.equal(tab,6);return activeTab.promise;},showToast:()=>{}};sandbox.window=sandbox;
@@ -200,14 +200,30 @@ test('every tab-level platform hydration rejects a response from the previous se
   }
 });
 
-test('external source change invalidates ready states and requests a full hydration cycle',()=>{
+test('external source change refreshes the open conference silently instead of showing a loading screen',()=>{
   const handler=script.slice(script.indexOf("window.addEventListener('platform-conference-source-change'"),script.indexOf('function hydrateCanonicalConferenceAccommodation'));
-  assert.match(handler,/renderTab\(currentTab\)/);
-  assert.match(handler,/invalidateConferenceTabHydration\(current\.id\)/);
-  assert.doesNotMatch(handler,/skipHydration:true/);
-  const calls=[],listeners={},sandbox={window:null,currentTab:3,getCurrentConference:()=>({id:'conference-a'}),invalidateConferenceTabHydration:id=>calls.push(['invalidate',id]),renderTab:tab=>calls.push(['render',tab])};
+  assert.match(handler,/refreshCurrentCanonicalConferenceSilently\(\)/);
+  assert.doesNotMatch(handler,/renderTab\(currentTab\)|invalidateConferenceTabHydration/);
+  const calls=[],listeners={},sandbox={window:null,currentTab:3,getCurrentConference:()=>({id:'conference-a'}),refreshCurrentCanonicalConferenceSilently:()=>calls.push('refresh')};
   sandbox.window=sandbox;sandbox.addEventListener=(name,fn)=>{listeners[name]=fn;};
   vm.runInNewContext('if(window.addEventListener)'+handler,sandbox);
   listeners['platform-conference-source-change']({detail:{localConferenceId:'conference-a'}});
-  assert.deepEqual(calls,[['invalidate','conference-a'],['render',3]]);
+  listeners['platform-conference-source-change']({detail:{localConferenceId:'conference-b'}});
+  assert.deepEqual(calls,['refresh']);
 });
+
+test('mutation refresh keeps the tab content on screen and reloads only what the tab needs',()=>{
+  const refresh=mutation.slice(mutation.indexOf('function refreshCanonicalConferenceOperationalDependencies'));
+  assert.doesNotMatch(refresh.slice(0,refresh.indexOf('function validateScope')),/renderConferenceTabHydrationState/);
+  assert.match(refresh,/runConferenceHydrators\(conferenceId,\[hydrateCanonicalConferenceAccommodation\]\.concat\(getConferenceTabHydrators\(tabId\)\)\)/);
+  assert.match(refresh,/restoreView\(\)/);
+});
+
+test('accommodation tab watches other users and the house directory while it is open',()=>{
+  assert.match(script,/function startCanonicalConferenceLiveSync\(/);
+  assert.match(script,/startCanonicalConferenceLiveSync\(localConferenceId\);/);
+  assert.match(script,/window\.addEventListener\('conference-house-directory-change'/);
+  assert.match(platformIntegration,/dispatchEvent\(new global\.CustomEvent\('conference-house-directory-change'/);
+  assert.match(script,/Promise\.all\(\[\s*integration\.hydrateConferenceAccommodation\([\s\S]*hydrateConferenceAirConditioning[\s\S]*CanonicalConferenceFinance\.hydrate/);
+});
+
