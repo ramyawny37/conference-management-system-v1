@@ -1,5 +1,22 @@
 # Work Log
 
+## 2026-12-11 — Staff family management in Reservations (Development only)
+
+### What was done
+- Registered families, added members to a guardian's booking, edited and removed dependent children, and fixed the role-conversion error, all from the Reservations interface. Owner tested each in the Preview and confirmed it works.
+- Details are in `PROJECT_CURRENT_STATE.md` ("Staff family management in Reservations").
+
+### Rules kept
+- `main` and Production untouched; version stays 3.6.4; Development database only.
+- Each batch: push, wait for both workflows on the exact SHA, then publish the Preview. A Preview dispatch is refused when the SHA is not the current `develop` head (a bot commit "record proven canonical clean bootstrap" can land after a push; dispatch again with the new head).
+- A change to any function body changes the functions fingerprint in `assert-canonical-structural-parity.sql`; read the real value from the failed zero-data CI log.
+
+### Open decisions and later work
+- Reverse guardian sync from Conference to Reservations: undecided, not built.
+- Waiting list / over-capacity per house: later track.
+- Person editing from the accommodation page via popup: postponed.
+- Moving these Development migrations and Edge Function to `main`/Production needs the owner's explicit word.
+
 ## 2026-12-10 — Permissions model, accommodation room closure, room air conditioning (handoff)
 
 ### Working rules (still in force)

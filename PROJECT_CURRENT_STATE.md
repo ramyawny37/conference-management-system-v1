@@ -17,6 +17,17 @@ Repository: `ramyawny37/conference-management-system-v1`
 - Postponed by the owner: link AC periods to accounts/report calculations; hide edit buttons in accounts/cards/restaurant/AC when read-only; review who holds `stock.adjust`/approve on Development; person editing from the accommodation page; performance (minify/lazy-load); migrating to .NET 10 + Angular.
 - Not verified by the assistant: visual result on a phone for the latest front-end changes; owner acceptance pending.
 
+### Staff family management in Reservations — Development only (2026-12-11, owner tested in Preview)
+- **Not on `main` and not on Production.** Development migrations: `20261211150000` (request `source` column, `public`/`staff`), `150100`, `160000`, `160100`, `170000`, `170100`, `170200`, `180000` (all listed in the controlled manifest, now 28 incremental entries; structural pins 1399 columns / 378 functions). Edge Function `platform-device-operation` on Development is v81 with the new operations in its `reservations` allowlist.
+- A family is still a registration request with members. Staff-created families use `source='staff'` and are hidden from the public inbox and notifications. Operations: `create_staff_family_registration` (new family from "حجز عائلي", two-phase central identity resolution, nothing written until resolved), `add_staff_family_member` (adds an adult, a paid child or a dependent child to a guardian's booking; a guardian with only an individual booking gets a staff family wrapper built around the existing booking, which is never changed), `update_staff_family_dependent` and `remove_staff_family_dependent` (dependent children have no booking of their own; removal is refused while the child is placed in accommodation). Members with a booking are edited and removed through their own booking.
+- Staff adding a member never assigns a room or house; the place is chosen afterwards in accommodation.
+- Approval of every staff family reuses `decide_public_registration_family_request` (central matching, booking creation, capacity, Conference projection).
+- Fixed on the way: `correct_approved_public_registration_member_role` called `uuid_generate_v5` unqualified under an empty `search_path` (error 42883 when converting a dependent to a booked member); dependents now expose phone and notes in `booking_family_context`; the details page reloads after family changes.
+- **Sync direction:** Reservations writes to Conference (participation, guardian and family root). Conference-side `set_conference_participation_guardian` does **not** write back to Reservations. Whether to build the reverse sync is an open decision and is not built.
+- Not exercised end to end by the assistant: the staff operations need a real device session, so CI only checks structure and applies the migrations on PostgreSQL 17; the owner tested creating a family, adding members, editing, converting and removing in the Preview.
+- Separate, later track (not started): over-capacity / waiting list per house ("قايمه فوق العدد") for Reservations → Accommodation. Current rules stay: capacity counts active bookings, dependent children are not counted, price follows the booking type.
+- Still postponed: person editing from the accommodation page as a popup (choose update central or conference).
+
 ## Canonical source-control state
 - Controlled Production promotion completed successfully for release **3.6.2**.
 - 3.6.2 Production release baseline: `d9cf1f61ee0b0c50b2903a07612e6f73b87ec642` (historical promotion SHA; not the current `develop` HEAD).
