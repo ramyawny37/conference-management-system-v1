@@ -234,7 +234,9 @@ const incrementalMigrationNames=[
   '20261211000000_conference_house_unassign_releases_empty_rooms.sql',
   '20261211130000_room_bed_kind_counts.sql',
   '20261211150000_staff_family_registration.sql',
-  '20261211150100_staff_family_registration_dispatch.sql'
+  '20261211150100_staff_family_registration_dispatch.sql',
+  '20261211160000_staff_family_add_member.sql',
+  '20261211160100_staff_family_add_member_dispatch.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){
