@@ -1066,6 +1066,36 @@
             "commitsExplicitly": false
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 30,
+          "version": "20261212100000",
+          "name": "booking_intake_class",
+          "sourceFile": "supabase/migrations/20261212100000_booking_intake_class.sql",
+          "sourceSha256": "999b8e27c4e9b8d2fc2b8032d2842b03679363122bdc25c7af112642abb2ef35",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261212100000_booking_intake_class",
+          "transaction": {
+            "startsExplicitly": false,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 31,
+          "version": "20261212100100",
+          "name": "booking_intake_class_dispatch",
+          "sourceFile": "supabase/migrations/20261212100100_booking_intake_class_dispatch.sql",
+          "sourceSha256": "fb704a7bd99bb273cf6a7506ef24e1997a2de8533ef6dc12419ae7e35f572963",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261212100100_booking_intake_class_dispatch",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [],
