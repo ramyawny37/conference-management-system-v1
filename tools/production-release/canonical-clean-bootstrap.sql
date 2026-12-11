@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict hwARoedWO0fQZPP120ZsykjDUbhIF09c7l7O0FqKwZpdhRqgDSscWJCj8ospbe5
+\restrict puPQgTG3AjQ96Hcny3NSW7qz0MJ5ZgaLQutMyhQ8nfWxU87szlrpMrapVt184Z5
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -12914,7 +12914,9 @@ CREATE FUNCTION "reservations_private"."has_event_permission"("p_actor" "uuid", 
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-  select platform_private.is_canonical_platform_owner(p_actor) or exists(
+  select platform_private.is_canonical_platform_owner(p_actor)
+    or platform_private.module_level_authorizes(p_actor,'reservations',p_permission) is not null
+    or exists(
     select 1
     from platform.permission_grants grant_row
     join platform.permissions permission on permission.id=grant_row.permission_id
@@ -26758,4 +26760,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hwARoedWO0fQZPP120ZsykjDUbhIF09c7l7O0FqKwZpdhRqgDSscWJCj8ospbe5
+\unrestrict puPQgTG3AjQ96Hcny3NSW7qz0MJ5ZgaLQutMyhQ8nfWxU87szlrpMrapVt184Z5
