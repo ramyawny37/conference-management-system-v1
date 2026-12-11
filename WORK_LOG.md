@@ -236,3 +236,9 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Front end: mobile ring/hero restored to the blue card; AC dialog uses day lists and opens above the keyboard; house/room picker has foldable floors, whole-floor selection and internal scrolling; PWA remembers and restores the last route; accommodation floors fold with rooms inside, floor header shows occupied/total beds. A room-card fold was tried and reverted at the owner's request.
 - Validation each time: node --check, full test suite compared to the 159-failure baseline (no new failures), non-promotion readiness check, Preview deployed from the exact `develop` SHA. Final `main` = `develop` = `ecd67a42`, version 3.6.4.
 
+## 2026-12-11 — bed-kind counts, accommodation speed and filters, transfer to main
+- Added informational upper-bunk and pull-out floor bed counts per room (migration `20261211130000_room_bed_kind_counts.sql`, applied to Development, then to Production on the owner's instruction with before/after counts identical). Marks show on the room card as icon plus number only when a count is set.
+- Houses page: dashboard per selected house, room-type filters, floor folding. Room card: closure "from day" now belongs to the closed-room switch and is saved only when closed.
+- Speed: in-place refresh after mutations, parallel accommodation/AC/finance loading, live watch of other users and the house directory, background lease release, no duplicate snapshot reload. Child companion: guardian chosen before save counts. Person filter grouped into foldable sections.
+- Validation: node --check, full suite equal to the 159-failure baseline, non-promotion readiness check, CI green, Preview deployed from the exact SHA. `main` = `develop` = `f5130043`, version 3.6.4.
+
