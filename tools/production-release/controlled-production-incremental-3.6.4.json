@@ -1069,6 +1069,21 @@
         "commitsExplicitly": true
       },
       "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 32,
+      "version": "20261212110000",
+      "name": "intake_class_conference_projection",
+      "sourceFile": "supabase/migrations/20261212110000_intake_class_conference_projection.sql",
+      "sourceSha256": "fc7410811666df7fcb64d719a2c0ec114c386fcbb2a5d47316aa989197f0ff40",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261212110000_intake_class_conference_projection",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
     }
   ],
   "edgeRelease": [

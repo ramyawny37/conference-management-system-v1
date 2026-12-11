@@ -243,7 +243,8 @@ const incrementalMigrationNames=[
   '20261211180000_role_correction_qualify_uuid_generator.sql',
   '20261211190000_unify_family_member_sync_function.sql',
   '20261212100000_booking_intake_class.sql',
-  '20261212100100_booking_intake_class_dispatch.sql'
+  '20261212100100_booking_intake_class_dispatch.sql',
+  '20261212110000_intake_class_conference_projection.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){

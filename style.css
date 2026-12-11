@@ -1773,3 +1773,4 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info>summary::-webkit-details-marker{display:none}
 #roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-modal-field:has(#m_closed_day){opacity:.55}
 .room-ac-section[hidden]{display:none}
+.accommodation-intake-mark{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--bg-warning,#fdf3d6);color:var(--text-warning,#7a5600);font-size:11px;font-weight:700;white-space:nowrap}
