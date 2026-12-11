@@ -63,7 +63,7 @@ test('family integration locks source and target rooms in stable order and sends
     releaseResourceLease:(domain,type,roomId)=>{released.push(roomId);return Promise.resolve({status:'released'});},
     platformServices:()=>({invokeProtected:(domain,operation,args)=>{calls.push(['invoke',operation,args]);return Promise.resolve({status:'success'});}}),
     hydrateConferenceAccommodation:()=>Promise.resolve(),hydrateConferenceParticipations:()=>Promise.resolve(),
-    operationId:()=>{throw new Error('operationId must be supplied');},Promise,Array,Set,String,JSON
+    operationId:()=>{throw new Error('operationId must be supplied');},awaitLeaseRelease:()=>Promise.resolve(),deferLeaseReleases:(ids,run)=>{context.pendingRelease=Promise.resolve().then(run);return context.pendingRelease;},Promise,Array,Set,String,JSON
   };
   vm.runInNewContext(functionSource(integrationSource,'saveConferenceFamilyAccommodationDraft','conferenceAccommodationState')+';this.save=saveConferenceFamilyAccommodationDraft;',context);
   await context.save('local',{operationId:'op-1',roomDraft:null,stays:[{operation:'move',sourceRoomId:'room-b',targetRoomId:'room-a',occupancyId:'stay-1',expectedRevision:7}]});
@@ -72,6 +72,7 @@ test('family integration locks source and target rooms in stable order and sends
   assert.equal(invoke[1],'save_conference_family_accommodation_draft');
   assert.equal(invoke[2].p_operation_id,'op-1');
   assert.deepEqual(Array.from(invoke[2].p_payload.roomLeaseTokens,token=>token.roomId),['room-a','room-b']);
+  await context.pendingRelease;
   assert.deepEqual(released,['room-a','room-b']);
 });
 

@@ -328,7 +328,7 @@ test('central accommodation mutation stays unconfirmed when hydration fails',()=
   const end=ui.indexOf('\nfunction refreshCanonicalConferenceOperationalDependencies(',start);
   const body=ui.slice(start,end);
   assert.ok(start>=0&&end>start);
-  assert.match(body,/refreshCanonicalConferenceOperationalDependencies\(conferenceId,generation\)\.then/);
+  assert.match(body,/refreshCanonicalConferenceOperationalDependencies\(conferenceId,generation,\{accommodationFresh:true\}\)\.then/);
   assert.match(body,/تم تنفيذ العملية، لكن تعذر تحديث البيانات المعروضة/);
   assert.match(body,/throw error\|\|\{code:'CANONICAL_CONFERENCE_REFRESH_FAILED'\}/);
   assert.match(body,/\.catch\(function\(error\)/);

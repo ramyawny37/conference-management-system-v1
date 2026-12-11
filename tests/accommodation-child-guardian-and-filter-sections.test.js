@@ -23,3 +23,13 @@ test('person filter groups every list under a foldable section and searches long
   assert.match(style,/\.canonical-room-filter-section>summary/);
   assert.match(style,/\.canonical-room-filter-option\[hidden\]/);
 });
+
+test('room leases are released after the result is returned and the next operation waits for that release',()=>{
+  const integration=fs.readFileSync('js/platform-integration.js','utf8');
+  assert.match(integration,/function deferLeaseReleases\(/);
+  assert.match(integration,/function awaitLeaseRelease\(/);
+  assert.match(integration,/Promise\.all\(affectedRooms\.map\(awaitLeaseRelease\)\)/);
+  assert.match(integration,/markTiming\('leaseReleaseDeferred'\)/);
+  assert.match(integration,/return awaitLeaseRelease\(roomId\)\.then\(function\(\)\{return getResourceLease\(/);
+  assert.doesNotMatch(integration,/markTiming\('leaseReleaseStarted'\);return newlyAcquired\.reduce/);
+});

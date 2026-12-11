@@ -388,13 +388,14 @@ test('family room draft delegates multi-room lease ownership to the canonical in
   assert.match(family,/PLATFORM_RESOURCE_LEASE_LOCKED/);
   assert.match(family,/save_conference_family_accommodation_draft/);
   assert.match(family,/roomLeaseTokens:leases\.map/);
-  assert.match(family,/\.finally\(function\(\)\{return leases\.filter/);
+  assert.match(family,/\.finally\(function\(\)\{var owned=leases\.filter/);
+  assert.match(family,/deferLeaseReleases\(/);
 });
 
-test('accommodation mutation reports snapshot application separately from room lease release',()=>{
+test('accommodation mutation reports snapshot application separately from the deferred room lease release',()=>{
   const mutation=integrationSource.slice(integrationSource.indexOf('function mutateAccommodation('),integrationSource.indexOf('function mutateConferenceAccommodationStructure('));
-  assert.match(mutation,/markTiming\('snapshotApplied'\);markTiming\('leaseReleaseStarted'\)/);
-  assert.match(mutation,/markTiming\('leaseReleased'\);[\s\S]*reportTiming\('success'\)/);
+  assert.match(mutation,/markTiming\('snapshotApplied'\);markTiming\('leaseReleaseDeferred'\)/);
+  assert.match(mutation,/deferLeaseReleases\([\s\S]*reportTiming\('success'\)/);
 });
 
 test('room lease release diagnostics distinguish committed mutations from cleanup failure',()=>{
@@ -419,7 +420,7 @@ test('accommodation mutation holds per-room flight until snapshot and cleanup se
  const mutation=integrationSource.slice(integrationSource.indexOf('function mutateAccommodation('),integrationSource.indexOf('function mutateConferenceAccommodationStructure('));
  assert.match(mutation,/markTiming\('mutationCommitted'\)[\s\S]*invokeProtected\('conference','get_conference_accommodation'/);
  assert.match(mutation,/acceptConferenceAccommodation\(localId,record\.remoteConferenceId,response,sequence\)/);
- assert.match(mutation,/markTiming\('snapshotApplied'\);markTiming\('leaseReleaseStarted'\)/);
+ assert.match(mutation,/markTiming\('snapshotApplied'\);markTiming\('leaseReleaseDeferred'\)/);
  assert.match(mutation,/newlyAcquired\.reduce\(function\(chain,item\)\{return chain\.then\(function\(\)\{return releaseTrackedLease\(item\)\}\)\}/);
  assert.match(mutation,/affectedRooms\.forEach\(function\(id\)\{conferenceAccommodationMutationFlights\[localId\+':active:'\+id\]=flight\}\)/);
  assert.match(mutation,/delete conferenceAccommodationMutationFlights\[localId\+':active:'\+id\]/);

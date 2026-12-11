@@ -264,6 +264,13 @@ function hydrateCanonicalConferenceAccommodation(localConferenceId,options){
     throw error;
   });
 }
+// Air conditioning and finance follow the accommodation state; used when the accommodation snapshot itself is already fresh.
+function hydrateCanonicalConferenceAccommodationDependents(localConferenceId){
+  var link=getCanonicalConferenceCoreLink(localConferenceId),integration=window.PlatformIntegration;
+  if(!link||!link.remoteConferenceId)return Promise.resolve({status:'local_only'});
+  if(!integration||typeof integration.hydrateConferenceAirConditioning!=='function'||!window.CanonicalConferenceFinance||typeof window.CanonicalConferenceFinance.hydrate!=='function')return Promise.reject({code:'CANONICAL_CONFERENCE_FINANCE_UNAVAILABLE'});
+  return Promise.all([integration.hydrateConferenceAirConditioning(String(localConferenceId),String(link.remoteConferenceId)),window.CanonicalConferenceFinance.hydrate(String(localConferenceId),String(link.remoteConferenceId))]);
+}
 function hydrateCanonicalConferenceTransport(localConferenceId,options){
   options=options||{};
   if(!window.CanonicalConferenceTransport||!window.CanonicalConferenceTransport.isLinked(localConferenceId))return Promise.resolve({status:'local_only'});
@@ -2429,7 +2436,7 @@ function renderAccommodationSearchControls(matchCount,isFiltering){
 function canonicalAccommodationMutation(promise,successMessage,failureMessage){
   var conference=getCurrentConference(),conferenceId=conference&&String(conference.id||''),generation=conferenceTabHydrationGeneration;
   return promise.then(function(result){
-    return refreshCanonicalConferenceOperationalDependencies(conferenceId,generation).then(function(){
+    return refreshCanonicalConferenceOperationalDependencies(conferenceId,generation,{accommodationFresh:true}).then(function(){
       if(successMessage)showToast(successMessage);
       return result;
     },function(error){
@@ -2445,7 +2452,9 @@ function canonicalAccommodationMutation(promise,successMessage,failureMessage){
   });
 }
 
-function refreshCanonicalConferenceOperationalDependencies(conferenceId,generation){
+// options.accommodationFresh: the caller just applied a fresh accommodation snapshot, so only what depends on it is read again.
+function refreshCanonicalConferenceOperationalDependencies(conferenceId,generation,options){
+  var accommodationFresh=!!(options&&options.accommodationFresh===true);
   var tabId=currentTab,key,holder={promise:null};
   invalidateConferenceTabHydration(conferenceId);
   key=conferenceTabHydrationKey(conferenceId,tabId);
@@ -2466,7 +2475,12 @@ function refreshCanonicalConferenceOperationalDependencies(conferenceId,generati
   }
   function hydrateLatest(){
     var attemptInvalidation=getConferenceTabHydrationInvalidation(conferenceId,tabId);
-    return runConferenceHydrators(conferenceId,[hydrateCanonicalConferenceAccommodation].concat(getConferenceTabHydrators(tabId))).then(function(results){
+    var hydrators=[hydrateCanonicalConferenceAccommodation].concat(getConferenceTabHydrators(tabId));
+    if(accommodationFresh){
+      hydrators=getConferenceTabHydrators(tabId).filter(function(hydrator){return hydrator!==hydrateCanonicalConferenceCore&&hydrator!==hydrateCanonicalConferenceParticipations&&hydrator!==hydrateCanonicalConferenceAccommodation;});
+      if(tabId===2||tabId===3||tabId===6)hydrators.push(hydrateCanonicalConferenceAccommodationDependents);
+    }
+    return runConferenceHydrators(conferenceId,hydrators).then(function(results){
       validateScope();
       if(attemptInvalidation!==getConferenceTabHydrationInvalidation(conferenceId,tabId))return hydrateLatest();
       invalidation=attemptInvalidation;
