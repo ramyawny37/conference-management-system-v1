@@ -3,7 +3,8 @@
 ## 2026-12-11 — Intake limit and over-limit booking class (Development only)
 - Added `events.intake_limit`, `bookings.intake_class`, `public_registration_request_members.intake_class`, three operations and their routes, and the Reservations UI (limit card, approval choice, entry-form choice, badge, filter, move button). Existing bookings stay `primary`; nothing blocks a booking.
 - Found while reviewing: event `capacity` is enforced by `create_booking`, and event status `full` blocks bookings, so neither is used for this feature.
-- Development database and Preview only; Production and `main` untouched. Accommodation page and reports marker is phase 2.
+- Phase 2: the marker reaches the accommodation page (room occupants and pickers) through two read-only JSON additions, and reports (filter, column, print line).
+- Development database and Preview only; Production and `main` untouched.
 
 ## 2026-12-11 — Staff family management in Reservations (transferred to main and Production)
 
