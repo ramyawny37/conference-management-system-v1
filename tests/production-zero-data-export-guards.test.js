@@ -188,8 +188,8 @@ test('disposable rehearsal covers old platform state and operational business da
 test('zero-data structural parity pins reviewed WhatsApp, 130472, recovery and follow-up function semantics', () => {
   const parity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-structural-parity.sql'), 'utf8');
   const familyReadModel = fs.readFileSync(path.resolve(__dirname, '../supabase/migrations/20261128134453_canonical_family_booking_read_model.sql'), 'utf8');
-  assert.match(parity, /\('columns',1396::bigint,'fc9b4dfe06464f4ee2ed4c96d89c8a3d'\)/);
-  assert.match(parity, /\('functions',374::bigint,'13a97d47d92c5a1113000349798ce38a'\)/);
+  assert.match(parity, /\('columns',1398::bigint,'9009f72dac21f8554e43f009a1295b12'\)/);
+  assert.match(parity, /\('functions',374::bigint,'1209b0cd1ee19db08af960c866d8afc4'\)/);
   assert.match(parity, /communication_delivery_retry_eligible/);
   assert.match(parity, /render_current_communication_draft/);
   assert.match(parity, /public_registration_gateway/);
