@@ -991,6 +991,51 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 25,
+          "version": "20261211170000",
+          "name": "staff_family_dependent_edit_remove",
+          "sourceFile": "supabase/migrations/20261211170000_staff_family_dependent_edit_remove.sql",
+          "sourceSha256": "144a18713f66800c083d94c263c1646a2c59fda10689ccb466e9d8950d63889f",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211170000_staff_family_dependent_edit_remove",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 26,
+          "version": "20261211170100",
+          "name": "staff_family_dependent_dispatch",
+          "sourceFile": "supabase/migrations/20261211170100_staff_family_dependent_dispatch.sql",
+          "sourceSha256": "a0bd1bdc042b183fbc5fe2022e36bc124fed1e93c5bd79ea360b796853dde5b5",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211170100_staff_family_dependent_dispatch",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 27,
+          "version": "20261211170200",
+          "name": "family_context_dependent_details",
+          "sourceFile": "supabase/migrations/20261211170200_family_context_dependent_details.sql",
+          "sourceSha256": "34cbd14e8d4c8529acc559141296a6f7913be298da9160d874a15c466e908e04",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211170200_family_context_dependent_details",
+          "transaction": {
+            "startsExplicitly": true,
+            "commitsExplicitly": true
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [],
@@ -998,7 +1043,7 @@
         {
           "slug": "platform-device-operation",
           "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-          "sourceSha256": "8a1f7ab7ba23e63cd5088865d9c645b07b50b39731c24f93c6cc50bbdaa9a0e1",
+          "sourceSha256": "f4658c275b3f096b2bd64f8ce415469c319326f2b044b2c409b42a438bc9062f",
           "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
           "currentProductionVersion": 31,
           "approvedDevelopmentVersion": 78,
@@ -2523,7 +2568,7 @@
     "edge": {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "8a1f7ab7ba23e63cd5088865d9c645b07b50b39731c24f93c6cc50bbdaa9a0e1",
+      "sourceSha256": "f4658c275b3f096b2bd64f8ce415469c319326f2b044b2c409b42a438bc9062f",
       "verifyJwt": true
     }
   }
