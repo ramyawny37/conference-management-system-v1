@@ -1051,6 +1051,21 @@
             "commitsExplicitly": true
           },
           "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+        },
+        {
+          "order": 29,
+          "version": "20261211190000",
+          "name": "unify_family_member_sync_function",
+          "sourceFile": "supabase/migrations/20261211190000_unify_family_member_sync_function.sql",
+          "sourceSha256": "9f9068c9d7389bf9958adb2696169b4ea40926b850cec6b7fe0ff3c816755b2e",
+          "action": "APPLY_ONCE",
+          "executable": true,
+          "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211190000_unify_family_member_sync_function",
+          "transaction": {
+            "startsExplicitly": false,
+            "commitsExplicitly": false
+          },
+          "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
         }
       ],
       "migrationClassification": [],

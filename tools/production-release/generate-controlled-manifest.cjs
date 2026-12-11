@@ -240,7 +240,8 @@ const incrementalMigrationNames=[
   '20261211170000_staff_family_dependent_edit_remove.sql',
   '20261211170100_staff_family_dependent_dispatch.sql',
   '20261211170200_family_context_dependent_details.sql',
-  '20261211180000_role_correction_qualify_uuid_generator.sql'
+  '20261211180000_role_correction_qualify_uuid_generator.sql',
+  '20261211190000_unify_family_member_sync_function.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){

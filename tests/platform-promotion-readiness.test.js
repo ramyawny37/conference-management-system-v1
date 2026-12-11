@@ -105,7 +105,7 @@ test('controlled package separates bootstrap replay, established Production hist
   ])assert.equal(manifest.packageModel.establishedProductionHistory.some(entry=>entry.version===version&&entry.logicalSourceVersion===logicalSourceVersion&&entry.name===name&&entry.executable===false),true);
 
   assert.equal(incremental.releaseVersion,'3.6.4');
-  assert.equal(incremental.entries.length,28);
+  assert.equal(incremental.entries.length,29);
   const establishedLogicalMigrationKeys=new Set(manifest.packageModel.establishedProductionHistory.flatMap(entry=>[
     entry.logicalSourceVersion||entry.version,
     entry.sourceFile||entry.logicalMigrationSource||''
@@ -116,9 +116,9 @@ test('controlled package separates bootstrap replay, established Production hist
   }
   const generatorSource=fs.readFileSync(path.join(root,'tools/production-release/generate-controlled-manifest.cjs'),'utf8');
   assert.match(generatorSource,/PRODUCTION_HISTORY_MIGRATION_REPLAY_FORBIDDEN/);
-  assert.deepEqual(incremental.entries.map(entry=>entry.order),Array.from({length:28},(_,i)=>i+1));
-  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,28);
-  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,28);
+  assert.deepEqual(incremental.entries.map(entry=>entry.order),Array.from({length:29},(_,i)=>i+1));
+  assert.equal(new Set(incremental.entries.map(entry=>entry.sourceFile)).size,29);
+  assert.equal(new Set(incremental.entries.map(entry=>entry.idempotencyKey)).size,29);
   for(const entry of incremental.entries){assert.equal(entry.executable,true);assert.equal(entry.action,'APPLY_ONCE');assert.match(entry.idempotencyKey,/cms-production-3-6-4-/);}
   assert.equal(incremental.entries.map(entry=>entry.name).includes('room_air_conditioning_and_bathroom_attributes'),true);
   assert.equal(incremental.entries.map(entry=>entry.name).includes('conference_house_unassign_releases_empty_rooms'),true);

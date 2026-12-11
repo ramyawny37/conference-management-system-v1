@@ -15,7 +15,7 @@
 - Reverse guardian sync from Conference to Reservations: undecided, not built.
 - Waiting list / over-capacity per house: later track.
 - Person editing from the accommodation page via popup: postponed.
-- Transferred on the owner's word: 8 migrations on Production, Edge Function v33, `main` = `develop` = `aacc6876`. Real data verified before and after; only new staff accommodation rows differed.
+- Transferred on the owner's word: 8 migrations on Production, Edge Function v33, `main` = `develop` = `aacc6876`. Real data verified before and after. Follow-up migration `20261211190000` unified the one drifted function on both databases (digest now equal everywhere).
 
 ## 2026-12-10 — Permissions model, accommodation room closure, room air conditioning (handoff)
 
