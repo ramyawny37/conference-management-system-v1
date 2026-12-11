@@ -1009,6 +1009,21 @@
         "commitsExplicitly": true
       },
       "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 28,
+      "version": "20261211180000",
+      "name": "role_correction_qualify_uuid_generator",
+      "sourceFile": "supabase/migrations/20261211180000_role_correction_qualify_uuid_generator.sql",
+      "sourceSha256": "001d0d2167496bbb260717ce578f1c55cd05f2fb738e476be5df9c67c05f243a",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211180000_role_correction_qualify_uuid_generator",
+      "transaction": {
+        "startsExplicitly": true,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
     }
   ],
   "edgeRelease": [
