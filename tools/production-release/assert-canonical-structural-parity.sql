@@ -7,7 +7,7 @@
 -- Cards editing permission and conference section/manage capabilities (migrations 20261210170000-190000) change the function digest only.
 -- Cancelling a conference house releases its empty room assignments (20261211000000) changes the function digest only.
 -- Room bed kind counts (20261211130000) add two columns (1396 -> 1398) and change the function digest.
--- Staff family registration (20261211150000-150100) adds the request source column (1398 -> 1399) and one function (374 -> 375).
+-- Staff family registration (20261211150000-150100) adds the request source column (1398 -> 1399) and two functions (374 -> 376).
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -44,7 +44,7 @@ BEGIN
     VALUES
     ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
     ('columns',1399::bigint,'d46c51d174c1517a3ddff839415866d4'),
-    ('functions',376::bigint,'PENDING_HASH'),
+    ('functions',376::bigint,'1085541e53e8675fb57ed2fd2dc5c27e'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
