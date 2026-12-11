@@ -8276,15 +8276,19 @@ function renderHouseTemplatesSettings() {
   var templates=state.houses||[];
   var selected=templates.filter(function(item){return String(item.houseId)===String(selectedHouseTemplateId);})[0]||templates[0]||null;
   selectedHouseTemplateId=selected?selected.houseId:null;
-  var allRooms=[],floorCount=0;
-  templates.forEach(function(house){floorCount+=(house.floors||[]).length;allRooms=allRooms.concat(getHouseTemplateRooms(house));});
+  var allRooms=selected?getHouseTemplateRooms(selected):[],floorCount=selected?(selected.floors||[]).length:0;
   var baseBeds=allRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0);},0);
   var extraBeds=allRooms.reduce(function(total,room){return total+Number(room.extraBedCapacity||0);},0);
   var roomTypeLabels={1:'فردية',2:'مزدوجة',3:'ثلاثية',4:'رباعية',5:'خماسية',6:'سداسية'};
+  function roomTypeSummary(rooms){
+    var counts={};
+    rooms.forEach(function(room){var size=Number(room.baseCapacity||0);counts[size]=(counts[size]||0)+1;});
+    return Object.keys(counts).map(Number).sort(function(a,b){return a-b;}).map(function(size){return {label:roomTypeLabels[size]||(size+' أسرة'),count:counts[size]};});
+  }
   function statCard(kind,icon,value,label){return '<div class="houses-kpi houses-kpi-'+kind+'"><span class="houses-kpi-icon">'+accommodationIcon(icon)+'</span><div><b>'+value+'</b><span>'+label+'</span></div></div>';}
   var h='<div class="houses-page">';
   h+='<header class="houses-page-head"><div><small>المؤتمرات ‹ بيوت المؤتمرات</small><h1>بيوت المؤتمرات</h1></div><button type="button" class="houses-primary-button" onclick="createHouseTemplate()">'+accommodationIcon('plus')+' إنشاء بيت جديد</button></header>';
-  h+='<div class="houses-kpis" dir="rtl" role="group" aria-label="ملخص البيوت">'+statCard('houses','building',templates.length,'البيوت')+statCard('floors','layers',floorCount,'الأدوار')+statCard('rooms','door',allRooms.length,'الغرف')+statCard('base','bed',baseBeds,'الأسرّة الأساسية')+statCard('extra','bed',extraBeds,'الأسرّة الإضافية')+'</div>';
+  h+='<div class="houses-kpis" dir="rtl" role="group" aria-label="ملخص البيت المحدد">'+statCard('floors','layers',floorCount,'الأدوار')+statCard('rooms','door',allRooms.length,'الغرف')+statCard('base','bed',baseBeds,'الأسرّة الأساسية')+statCard('extra','bed',extraBeds,'الأسرّة الإضافية')+roomTypeSummary(allRooms).map(function(type){return statCard('type','bed',type.count,'غرف '+type.label);}).join('')+'</div>';
   h+='<div class="house-templates-layout">';
   h+='<aside class="house-templates-sidebar">';
   h+='<label class="houses-search">'+accommodationIcon('search')+'<input type="search" id="houseDirectorySearch" placeholder="بحث في البيوت" aria-label="بحث في البيوت" oninput="filterCanonicalHouseDirectoryList(this.value)"></label>';
@@ -8318,8 +8322,8 @@ function renderHouseTemplatesSettings() {
         var features=(room.hasAirConditioning!==false?'تكييف':'بدون تكييف')+' · '+(room.bathroomType==='internal'?'حمام داخلي':room.bathroomType==='external'?'حمام خارجي':'الحمام غير محدد');
         return '<article class="house-room-card"><b class="house-room-number">'+esc(room.roomNumber)+'</b><span class="houses-chip houses-chip-blue">'+(roomTypeLabels[baseCount]||(baseCount+' أسرة'))+'</span><div class="house-room-info"><div class="house-room-features">'+features+'</div>'+(room.notes?'<div class="house-room-notes">'+esc(room.notes)+'</div>':'')+'</div><span class="house-room-beds house-room-beds-base">'+accommodationIcon('bed')+'أساسي <b>'+baseCount+'</b></span><span class="house-room-beds house-room-beds-extra">'+accommodationIcon('bed')+'إضافي <b>'+extraCount+'</b></span><div class="house-room-actions"><button type="button" class="houses-icon-button" onclick="editCanonicalHouseRoom(\''+room.roomId+'\')" aria-label="تعديل الغرفة" title="تعديل الغرفة">'+accommodationIcon('edit')+'</button><button type="button" class="houses-icon-button houses-icon-danger" onclick="deleteCanonicalHouseRoom(\''+room.roomId+'\')" aria-label="حذف الغرفة" title="حذف الغرفة">'+accommodationIcon('trash')+'</button></div></article>';
       }
-      var visibleRooms=floorRooms.slice(0,4),hiddenRooms=floorRooms.slice(4);
-      h+='<section class="house-floor-accordion"><div class="house-floor-header"><span class="house-floor-icon">'+accommodationIcon('layers')+'</span><strong class="house-floor-toggle">'+esc(floor.name)+'</strong><span class="houses-chip houses-chip-blue">'+floorRooms.length+' غرف</span><span class="houses-chip houses-chip-green house-floor-bed-total">'+floorBedTotal+' سرير</span>';
+      var visibleRooms=floorRooms.slice(0,4),hiddenRooms=floorRooms.slice(4),collapsed=houseFloorCollapsed[String(floor.floorId)]===true;
+      h+='<section class="house-floor-accordion'+(collapsed?' is-collapsed':'')+'"><div class="house-floor-header"><span class="house-floor-icon">'+accommodationIcon('layers')+'</span><button type="button" class="house-floor-toggle" aria-expanded="'+(!collapsed)+'" onclick="toggleCanonicalHouseFloor(\''+floor.floorId+'\',this)"><span class="house-floor-chevron">'+accommodationIcon('chevronDown')+'</span>'+esc(floor.name)+'</button><span class="houses-chip houses-chip-blue">'+floorRooms.length+' غرف</span><span class="houses-chip houses-chip-green house-floor-bed-total">'+floorBedTotal+' سرير</span>'+roomTypeSummary(floorRooms).map(function(type){return '<span class="houses-chip houses-chip-type">'+type.count+' '+type.label+'</span>';}).join('');
       h+='<div class="house-floor-actions"><button type="button" class="houses-outline-button" onclick="addCanonicalHouseRoom(\''+floor.floorId+'\')">'+accommodationIcon('plus')+' إضافة غرفة</button><button type="button" class="houses-icon-button" onclick="editCanonicalHouseFloor(\''+floor.floorId+'\')" aria-label="تعديل الدور" title="تعديل الدور">'+accommodationIcon('edit')+'</button><button type="button" class="houses-icon-button houses-icon-danger" onclick="deleteCanonicalHouseFloor(\''+floor.floorId+'\')" aria-label="حذف الدور" title="حذف الدور">'+accommodationIcon('trash')+'</button></div></div>';
       h+='<div class="house-floor-content"><div class="house-rooms-grid">';
       if(!floorRooms.length)h+='<div class="ui-state ui-state--empty">لا توجد غرف في هذا الدور. استخدم «إضافة غرفة».</div>';
@@ -8334,6 +8338,15 @@ function renderHouseTemplatesSettings() {
   h+='</main></div></div>';
   return h;
 }
+function toggleCanonicalHouseFloor(floorId,button){
+  var key=String(floorId),collapsed=houseFloorCollapsed[key]!==true,section=button&&button.closest?button.closest('.house-floor-accordion'):null;
+  if(collapsed)houseFloorCollapsed[key]=true;else delete houseFloorCollapsed[key];
+  if(!section)return collapsed;
+  section.classList.toggle('is-collapsed',collapsed);
+  button.setAttribute('aria-expanded',String(!collapsed));
+  return collapsed;
+}
+
 function filterCanonicalHouseDirectoryList(value){
   var query=String(value||'').trim().toLowerCase();
   var cards=document.querySelectorAll('#houseDirectoryList .house-template-list-card');

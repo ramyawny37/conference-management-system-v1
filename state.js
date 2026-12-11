@@ -18,6 +18,7 @@ var accommodationSearchQuery='';
 var accommodationQuickFilter='all';
 var accommodationViewDay=null,accommodationViewDayConferenceId=null;
 var accommodationOpenFloors={};
+var houseFloorCollapsed={};
 var conferenceHouseSelectorState={status:'idle',conferenceId:null,generation:null,directory:null,selectedHouseId:null,selectedRooms:{}};
 var settingsTab='general';
 var selectedHouseTemplateId=null;
