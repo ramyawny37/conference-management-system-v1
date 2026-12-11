@@ -414,7 +414,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .house-floor-accordion{position:relative;overflow:visible;border-radius:20px;background:#eef5ff}
 .house-floor-header{display:flex;align-items:center;gap:10px;padding:10px 14px}
 .house-floor-icon{display:inline-flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:14px;background:#e0ecff;color:#1558c0;font-size:18px}
-.house-floor-toggle{flex:1;min-width:0;font-size:16px}
+.house-floor-toggle{flex:1 1 130px;min-width:130px;font-size:16px}
 .house-floor-actions{display:flex;align-items:center;gap:6px}
 .house-floor-content{padding:0 10px 10px}
 .house-rooms-grid{display:flex;flex-direction:column;gap:8px}
