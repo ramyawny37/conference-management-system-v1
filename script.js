@@ -8283,12 +8283,15 @@ function renderHouseTemplatesSettings() {
   function roomTypeSummary(rooms){
     var counts={};
     rooms.forEach(function(room){var size=Number(room.baseCapacity||0);counts[size]=(counts[size]||0)+1;});
-    return Object.keys(counts).map(Number).sort(function(a,b){return a-b;}).map(function(size){return {label:roomTypeLabels[size]||(size+' أسرة'),count:counts[size]};});
+    return Object.keys(counts).map(Number).sort(function(a,b){return a-b;}).map(function(size){return {size:size,label:roomTypeLabels[size]||(size+' أسرة'),count:counts[size]};});
   }
   function statCard(kind,icon,value,label){return '<div class="houses-kpi houses-kpi-'+kind+'"><span class="houses-kpi-icon">'+accommodationIcon(icon)+'</span><div><b>'+value+'</b><span>'+label+'</span></div></div>';}
+  var typeFilter=houseRoomTypeFilter!==null&&roomTypeSummary(allRooms).some(function(type){return type.size===houseRoomTypeFilter;})?houseRoomTypeFilter:null;
+  function typeCard(type){var active=typeFilter===type.size;return '<button type="button" class="houses-kpi houses-kpi-type'+(active?' is-active':'')+'" aria-pressed="'+active+'" title="عرض الغرف '+esc(type.label)+' فقط" onclick="setCanonicalHouseRoomTypeFilter('+type.size+')"><span class="houses-kpi-icon">'+accommodationIcon('bed')+'</span><div><b>'+type.count+'</b><span>غرف '+type.label+'</span></div></button>';}
   var h='<div class="houses-page">';
   h+='<header class="houses-page-head"><div><small>المؤتمرات ‹ بيوت المؤتمرات</small><h1>بيوت المؤتمرات</h1></div><button type="button" class="houses-primary-button" onclick="createHouseTemplate()">'+accommodationIcon('plus')+' إنشاء بيت جديد</button></header>';
-  h+='<div class="houses-kpis" dir="rtl" role="group" aria-label="ملخص البيت المحدد">'+statCard('floors','layers',floorCount,'الأدوار')+statCard('rooms','door',allRooms.length,'الغرف')+statCard('base','bed',baseBeds,'الأسرّة الأساسية')+statCard('extra','bed',extraBeds,'الأسرّة الإضافية')+roomTypeSummary(allRooms).map(function(type){return statCard('type','bed',type.count,'غرف '+type.label);}).join('')+'</div>';
+  h+='<div class="houses-kpis" dir="rtl" role="group" aria-label="ملخص البيت المحدد">'+statCard('floors','layers',floorCount,'الأدوار')+statCard('rooms','door',allRooms.length,'الغرف')+statCard('base','bed',baseBeds,'الأسرّة الأساسية')+statCard('extra','bed',extraBeds,'الأسرّة الإضافية')+roomTypeSummary(allRooms).map(typeCard).join('')+'</div>';
+  if(typeFilter!==null)h+='<div class="houses-filter-note" role="status">يعرض غرف '+esc(roomTypeLabels[typeFilter]||(typeFilter+' أسرة'))+' فقط <button type="button" class="houses-outline-button" onclick="setCanonicalHouseRoomTypeFilter('+typeFilter+')">عرض كل الغرف</button></div>';
   h+='<div class="house-templates-layout">';
   h+='<aside class="house-templates-sidebar">';
   h+='<label class="houses-search">'+accommodationIcon('search')+'<input type="search" id="houseDirectorySearch" placeholder="بحث في البيوت" aria-label="بحث في البيوت" oninput="filterCanonicalHouseDirectoryList(this.value)"></label>';
@@ -8314,9 +8317,10 @@ function renderHouseTemplatesSettings() {
     if(!(selected.floors||[]).length)h+='<div class="ui-state ui-state--empty">لا توجد أدوار بعد. استخدم «إضافة دور» للبدء.</div>';
     var selectedHouseBedTotal=0;
     (selected.floors||[]).forEach(function(floor){
-      var floorRooms=floor.rooms||[];
+      var floorRooms=(floor.rooms||[]).filter(function(room){return typeFilter===null||Number(room.baseCapacity||0)===typeFilter;});
       var floorBedTotal=floorRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
-      selectedHouseBedTotal+=floorBedTotal;
+      selectedHouseBedTotal+=(floor.rooms||[]).reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0);
+      if(typeFilter!==null&&!floorRooms.length)return;
       function roomRow(room){
         var baseCount=Number(room.baseCapacity||0),extraCount=Number(room.extraBedCapacity||0);
         var features=(room.hasAirConditioning!==false?'تكييف':'بدون تكييف')+' · '+(room.bathroomType==='internal'?'حمام داخلي':room.bathroomType==='external'?'حمام خارجي':'الحمام غير محدد');
@@ -8355,7 +8359,8 @@ function filterCanonicalHouseDirectoryList(value){
 
 function refreshCanonicalHouseDirectory(message){if(currentTab===6&&settingsTab==='houses')renderSettings();if(message)showToast(message);return Promise.resolve(true);}
 if(window.addEventListener)window.addEventListener('conference-house-directory-change',function(){if(currentTab===6&&settingsTab==='houses')renderSettings();});
-function selectCanonicalHouse(id){selectedHouseTemplateId=id;renderSettings();}
+function selectCanonicalHouse(id){selectedHouseTemplateId=id;houseRoomTypeFilter=null;renderSettings();}
+function setCanonicalHouseRoomTypeFilter(size){houseRoomTypeFilter=houseRoomTypeFilter===Number(size)?null:Number(size);renderSettings();}
 
 function canonicalHouseDirectoryDialog(kind,entity,parentId){
   var labels={house:'بيت',floor:'دور',room:'غرفة'},label=labels[kind];
