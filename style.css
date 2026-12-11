@@ -1759,4 +1759,16 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal .room-note-extras .room-closed-state{box-sizing:border-box;width:auto;display:flex;min-height:36px;align-items:center;gap:7px;padding:5px 10px;border:1px solid #e3d4ad;border-radius:9px;background:#fff;color:#72531b;font-size:12px;font-weight:900}
 #roomModal .room-note-extras .room-closed-state>input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;padding:0;accent-color:#1769aa}
 @media(max-width:600px){#roomModal .room-note-extras{display:grid;grid-template-columns:1fr 1fr;align-items:end}#roomModal .room-note-extras .room-closed-state{grid-column:1/-1;order:-1;width:100%}#roomModal .room-note-extras .room-modal-field input{width:100%;min-height:44px}}
+/* One layout at every width: extra beds and the closure day side by side, the closure switch on its own row */
+#roomModal.canonical-room-readonly .room-note-extras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"beds day" "closed closed";align-items:start;gap:8px 10px}
+#roomModal.canonical-room-readonly .room-note-extras .room-modal-field{min-width:0;gap:4px}
+#roomModal.canonical-room-readonly .room-note-extras .room-modal-field:has(#m_extra_beds){grid-area:beds}
+#roomModal.canonical-room-readonly .room-note-extras .room-modal-field:has(#m_closed_day){grid-area:day}
+#roomModal.canonical-room-readonly .room-note-extras .room-closed-state{grid-area:closed;width:100%;justify-content:flex-start}
+#roomModal.canonical-room-readonly .room-note-extras .room-modal-field input{width:100%;min-height:42px;text-align:center}
+#roomModal.canonical-room-readonly .room-note-extras .room-modal-field small,#roomModal.canonical-room-readonly .room-note-extras .room-modal-field .room-extra-total{color:#7a6a45;font-size:10px;font-weight:700}
+#roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info{margin:0;color:#7a6a45;font-size:10px;font-weight:700}
+#roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info>summary{cursor:pointer;list-style:none}
+#roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info>summary::-webkit-details-marker{display:none}
+#roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-modal-field:has(#m_closed_day){opacity:.55}
 .room-ac-section[hidden]{display:none}
