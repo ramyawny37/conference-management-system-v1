@@ -1,4 +1,5 @@
 begin;
+-- Routes added: 'update_staff_family_dependent', 'remove_staff_family_dependent'.
 do $route$
 declare
   o oid := 'platform.execute_device_operation(uuid,uuid,bytea,text,text,jsonb)'::regprocedure;

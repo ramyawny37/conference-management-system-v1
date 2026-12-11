@@ -985,7 +985,7 @@
       "version": "20261211170100",
       "name": "staff_family_dependent_dispatch",
       "sourceFile": "supabase/migrations/20261211170100_staff_family_dependent_dispatch.sql",
-      "sourceSha256": "a0bd1bdc042b183fbc5fe2022e36bc124fed1e93c5bd79ea360b796853dde5b5",
+      "sourceSha256": "b23638614a2a0c5390ae4509545bf0cd9f44680b2c37b5d586f84e21004d4103",
       "action": "APPLY_ONCE",
       "executable": true,
       "idempotencyKey": "cms-production-3-6-4-028a74ee:20261211170100_staff_family_dependent_dispatch",
