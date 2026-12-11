@@ -245,7 +245,8 @@ const incrementalMigrationNames=[
   '20261212100000_booking_intake_class.sql',
   '20261212100100_booking_intake_class_dispatch.sql',
   '20261212110000_intake_class_conference_projection.sql',
-  '20261212120000_reservations_capabilities_module_level.sql'
+  '20261212120000_reservations_capabilities_module_level.sql',
+  '20261212130000_reservations_event_permission_module_level.sql'
 ];
 const incrementalMigrationClassification=[];
 function incrementalEntry(name,index){

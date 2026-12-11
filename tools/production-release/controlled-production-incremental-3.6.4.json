@@ -1099,6 +1099,21 @@
         "commitsExplicitly": true
       },
       "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
+    },
+    {
+      "order": 34,
+      "version": "20261212130000",
+      "name": "reservations_event_permission_module_level",
+      "sourceFile": "supabase/migrations/20261212130000_reservations_event_permission_module_level.sql",
+      "sourceSha256": "ed84cce7fdec392ce054955df99794f6542ee40d99ff9dffae3e4fd059857aad",
+      "action": "APPLY_ONCE",
+      "executable": true,
+      "idempotencyKey": "cms-production-3-6-4-028a74ee:20261212130000_reservations_event_permission_module_level",
+      "transaction": {
+        "startsExplicitly": false,
+        "commitsExplicitly": true
+      },
+      "executionPolicy": "Exact canonical bytes; one ordered execution; refuse an existing logical migration name or idempotency key."
     }
   ],
   "edgeRelease": [
