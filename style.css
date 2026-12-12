@@ -10,7 +10,8 @@
    RTL is the default. Prefer logical properties; LTR is limited to layout shells whose
    columns require it, with Arabic content restored to RTL. Avoid unintended overflow. */
 .app-icon{display:inline-block;width:1em;height:1em;flex:0 0 auto;vertical-align:-.14em}
-*{margin:0;padding:0}
+/* The reset lives in a cascade layer so component utilities (Tailwind padding/margin in embedded modules) can override it. */
+@layer platform-reset{*{margin:0;padding:0}}
 .logo{color:#fff;font-size:15px;font-weight:800;padding:10px 4px;white-space:nowrap}
 .application-page-heading{display:none}
 .global-conference-header{direction:rtl;background:linear-gradient(135deg,#fff,#f3fbf6);border:1px solid #dce9e1;border-right:5px solid #27ae60;border-radius:15px;padding:13px 16px;margin-bottom:12px;box-shadow:0 3px 13px rgba(31,78,121,.07)}
