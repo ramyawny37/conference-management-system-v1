@@ -14,7 +14,7 @@ function fn(name){
 
 test('accommodation shows the age from the stored birth date because the projection has no age field',()=>{
   const sandbox={};
-  vm.runInNewContext(fn('canonicalPersonAgeFromBirthDate')+fn('canonicalAccommodationPersonAgeText')+';this.f=canonicalAccommodationPersonAgeText;',sandbox);
+  vm.runInNewContext(fn('canonicalAccommodationPersonAgeText')+';this.f=canonicalAccommodationPersonAgeText;',sandbox);
   const f=sandbox.f;
   const year=new Date().getFullYear()-30;
   assert.equal(f({age:41}),'41 سنة');

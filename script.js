@@ -3319,7 +3319,17 @@ function canonicalAccommodationGuardianParticipationId(occupancy){
   return String(participation&&participation.guardianParticipationId||'').trim();
 }
 
-function canonicalAccommodationPersonAgeText(person){var source=person||{},value=source.age!==undefined&&source.age!==null&&source.age!==''?source.age:canonicalPersonAgeFromBirthDate(source.dateOfBirth);return value===''||value===undefined||value===null?'':value+' سنة';}
+function canonicalAccommodationPersonAgeText(person){
+  var source=person||{};
+  if(source.age!==undefined&&source.age!==null&&source.age!=='')return source.age+' سنة';
+  var date=String(source.dateOfBirth||'').slice(0,10),match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  if(!match)return '';
+  var year=Number(match[1]),month=Number(match[2]),day=Number(match[3]),today=new Date(),birth=new Date(year,month-1,day);
+  if(birth.getFullYear()!==year||birth.getMonth()!==month-1||birth.getDate()!==day||birth>today)return '';
+  var years=today.getFullYear()-year;
+  if(today.getMonth()+1<month||(today.getMonth()+1===month&&today.getDate()<day))years--;
+  return years>=0?years+' سنة':'';
+}
 function canonicalAccommodationFamilyContext(occupancy){
   var current=typeof getCurrentConference==='function'&&getCurrentConference(),integration=typeof window!=='undefined'&&window.PlatformIntegration,participationId=String(occupancy&&occupancy.participationId||'').trim();
   if(!current||!integration||typeof integration.getConferenceParticipationState!=='function'||!participationId)return{isRoot:false,rootParticipationId:'',rootFullName:''};
