@@ -9,7 +9,7 @@ const CACHE_NAMESPACE = IS_DEVELOPMENT
 const CACHE_PREFIX = CACHE_NAMESPACE + 'conference-manager-core-';
 const CACHE_REVISION = IS_DEVELOPMENT
   ? 'development-source-57020f5d3965-design-foundation-v1'
-  : 'production-3-6-4-accommodation-houses-access-release-v1';
+  : 'production-3-6-4-notification-mobile-v2';
 // Reinstall the Development worker for the canonical Reservations runtime and Communications center navigation.
 const CACHE_NAME = CACHE_PREFIX + 'v' + APP_VERSION + '-' + CACHE_REVISION;
 const CORE_ASSETS = [
@@ -18,7 +18,7 @@ const CORE_ASSETS = [
   './design-system-reference.html',
   './shared-design-tokens.css?rev=platform-soft-controls-v5',
   './style.css?rev=accommodation-approved-design-v65',
-  './canonical-platform-shell.css?rev=platform-design-cutover-canonical-v5',
+  './canonical-platform-shell.css?rev=platform-notification-mobile-v6',
   './modules/reservations/reservations-module.css?rev=source-57020f5d3965',
   './js/application-routing.js?rev=application-route-memory-v1',
   './js/storage/environment-namespace.js',
