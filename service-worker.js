@@ -79,6 +79,7 @@ const CORE_ASSETS = [
   './js/conference-template-houses-editor.js?rev=conference-settings-canonical-retirement-v1',
   './cards.js?rev=canonical-cards-no-legacy-people-v1',
   './libs/xlsx.full.min.js',
+  './libs/supabase.js?rev=supabase-js-2-112-4-local-v1',
   './js/ui-icons.js?rev=warehouse-original-shell-round1-v6',
   './js/warehouse/current-store-context.js?rev=warehouse-current-store-context-v1',
   './js/warehouse/historical-operations.js?rev=reversal-ui-v1',
