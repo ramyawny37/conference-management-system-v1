@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oFSX1qQ6NbZYFKs291vW9bfUIFmcbmcegjOnCPPVcIm3nap9Kh0qPbV8wamzfgZ
+\restrict lyvK2Qv5T3vxCfL9Goi1BcsaTVmQBjDCi4C7LlQ9hJfX3iIXoNWmatd4uc3G6ym
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -8582,7 +8582,7 @@ begin
   ) order by e.occurred_at desc,e.id desc),'[]'::jsonb) into result
   from (
     select event.* from platform.audit_events event
-    where event.action in('conference.core.updated','conference.lifecycle.completed','conference.branding.changed','conference.participation.created','conference.participation.status_changed','conference.participation.guardian_changed','conference.participation.deleted','conference.accommodation.assigned','conference.accommodation.moved','conference.accommodation.removed','conference.accommodation.pricing_updated','conference.accommodation.pricing_room_excluded','conference.accommodation.pricing_room_included','conference.transport.assignment_set','conference.transport.assignment_removed','conference.restaurant.participation_override_removed','conference.air_conditioning.configuration_changed','conference.finance.changed','conference.output.card_shared','conference.output.card_printed','conference.output.cards_printed','platform.person.updated')
+    where event.action in('conference.core.updated','conference.lifecycle.completed','conference.branding.changed','conference.participation.created','conference.participation.status_changed','conference.participation.guardian_changed','conference.participation.deleted','conference.accommodation.assigned','conference.accommodation.moved','conference.accommodation.arrival_updated','conference.accommodation.room_key_updated','conference.accommodation.removed','conference.accommodation.pricing_updated','conference.accommodation.pricing_room_excluded','conference.accommodation.pricing_room_included','conference.transport.assignment_set','conference.transport.assignment_removed','conference.restaurant.participation_override_removed','conference.air_conditioning.configuration_changed','conference.finance.changed','conference.output.card_shared','conference.output.card_printed','conference.output.cards_printed','platform.person.updated')
       and (
         event.module='conference' and event.metadata->>'conferenceId'=p_conference_id::text
         or event.action='platform.person.updated' and event.module='reservations'
@@ -13761,7 +13761,22 @@ begin
     'keyHolderOccupancyId',ra.key_holder_occupancy_id,'keyHolderParticipationId',khcp.id,'keyHolderPersonId',khcp.person_id,'keyDelivered',ra.key_holder_occupancy_id is not null,'keyDeliveredAt',ra.key_delivered_at,
     'keyHolderName',khp.full_name,
     'guardianParticipationId',cp.guardian_participation_id,
-    'keyHolderEligible',cp.id is not null and cp.guardian_participation_id is null
+    'keyHolderEligible',cp.id is not null and cp.guardian_participation_id is null,
+    'roommates',(
+     select coalesce(jsonb_agg(jsonb_build_object(
+      'occupancyId',x.id,'fullName',pp.full_name,'phone',pp.phone,
+      'arrived',x.arrived_at is not null,
+      'isKeyHolder',x.id=ra.key_holder_occupancy_id,
+      'isSelf',x.id=o.id,
+      'keyHolderEligible',cp2.guardian_participation_id is null
+     ) order by pp.full_name,x.id),'[]'::jsonb)
+     from public.conference_accommodation_occupancies x
+     join public.conference_participations cp2 on cp2.id=x.participation_id
+     join platform.people pp on pp.id=cp2.person_id
+     where r.id is not null and x.room_id=r.id and x.conference_id=e.conference_id
+       and x.arrival_day<=platform_private.conference_operational_day(e.conference_id)
+       and coalesce(x.leave_day,platform_private.conference_accommodation_duration(e.conference_id)+1)>platform_private.conference_operational_day(e.conference_id)
+    )
    ))
    from reservations.bookings b
    join reservations.events e on e.id=b.event_id and e.scope_partition_id=b.scope_partition_id
@@ -26760,4 +26775,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oFSX1qQ6NbZYFKs291vW9bfUIFmcbmcegjOnCPPVcIm3nap9Kh0qPbV8wamzfgZ
+\unrestrict lyvK2Qv5T3vxCfL9Goi1BcsaTVmQBjDCi4C7LlQ9hJfX3iIXoNWmatd4uc3G6ym
