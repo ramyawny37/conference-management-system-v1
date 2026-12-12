@@ -1,10 +1,17 @@
 # Work Log
 
-## 2026-12-11 — Intake limit and over-limit booking class (Development only)
+## 2026-12-12 — Intake limit and over-limit class transferred to main and Production
+- Owner tested the Preview (limit, class on manual booking and request approval, move between classes, filters, reports, accommodation pickers) and said to transfer everything and match the branches.
+- Also fixed on the way, from the root: module-level grants (`module.operate`, `module.read`) were honoured by the server checks but ignored by two helpers (`effective_capabilities` for the screens, `has_event_permission` for the new-booking event list). A CI guard (`MODULE_LEVEL_AUTHORIZATION_BYPASS`) now fails any new function that reads `platform.permission_grants` without `module_level_authorizes`, except the listed administrative functions.
+- UI: intake class mark and filter in all four accommodation person pickers; the participants KPI cards and the main dashboard follow the class filter.
+- Production: 5 migrations in order, Edge Function v34, data fingerprints identical before and after, structural digests equal Development, `main` = `develop`. Version stays 3.6.4.
+- Later track (not started): per-house capacity and over-limit placement, person editing from the accommodation page, reverse guardian sync, Reservations review items, .NET 10 + Angular.
+
+## 2026-12-11 — Intake limit and over-limit booking class (built on Development)
 - Added `events.intake_limit`, `bookings.intake_class`, `public_registration_request_members.intake_class`, three operations and their routes, and the Reservations UI (limit card, approval choice, entry-form choice, badge, filter, move button). Existing bookings stay `primary`; nothing blocks a booking.
 - Found while reviewing: event `capacity` is enforced by `create_booking`, and event status `full` blocks bookings, so neither is used for this feature.
 - Phase 2: the marker reaches the accommodation page (room occupants and pickers) through two read-only JSON additions, and reports (filter, column, print line).
-- Development database and Preview only; Production and `main` untouched.
+- Built on the Development database and Preview first; transferred on 2026-12-12 (see above).
 
 ## 2026-12-11 — Staff family management in Reservations (transferred to main and Production)
 
