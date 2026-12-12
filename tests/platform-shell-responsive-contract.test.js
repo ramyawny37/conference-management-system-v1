@@ -106,3 +106,8 @@ test('Development installs the canonical foundation cache with the controlled Pr
 
 test('active sidebar entries are reconciled from the canonical route and module, not stale click state',()=>{const integration=fs.readFileSync(path.join(root,'js/platform-integration.js'),'utf8');assert.match(integration,/function reflectActiveModule\(id\)/);assert.match(integration,/shell\.querySelectorAll\('\[data-platform-module\],\[data-platform-route\]'\)/);assert.match(integration,/item\.classList\.toggle\('active',selected\)/);assert.match(integration,/item\.removeAttribute\('aria-current'\)/);});
 test('query-bearing routes use only their pathname for sidebar selection',()=>{const integration=fs.readFileSync(path.join(root,'js/platform-integration.js'),'utf8');assert.match(integration,/function routePathname\(route\)/);assert.match(integration,/current=routePathname\(route\)/);assert.match(integration,/pathname=routePathname\(route\)/);assert.doesNotMatch(integration,/route===target\|\|route\.indexOf\(target\+'\/'\)===0/);});
+
+test('the notification panel stays inside the mobile viewport',()=>{
+  assert.match(css,/@media\(max-width:600px\)\{\.platform-notification-panel\{position:fixed;inset-block-start:76px;inset-inline:12px;width:auto;max-height:calc\(100dvh - 88px\)\}\}/);
+  assert.match(css,/\.platform-notification-panel\{position:absolute;[^}]*inset-inline-end:0;[^}]*width:min\(360px,calc\(100vw - 24px\)\)/);
+});
