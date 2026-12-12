@@ -11,7 +11,7 @@ begin
  from (select request.* from reservations.public_registration_requests request
    where request.event_id=p_event_id and request.source='public'
     and (v_search is null or position(lower(v_search) in lower(coalesce(request.submitted_full_name,'')))>0 or position(lower(v_search) in lower(coalesce(request.request_reference,'')))>0 or (v_phone_search<>'' and position(v_phone_search in platform_private.person_phone_key(request.submitted_phone))>0))
-    and (p_state is null or (p_state<>'unread' and request.state=p_state) or (p_state='unread' and exists(select 1 from platform.notification_events e join platform.notification_recipients nr on nr.notification_event_id=e.id where nr.user_id=v_actor and nr.read_at is null and e.event_type='reservations.public_registration.submitted' and e.module_key='reservations' and e.resource_type='public_registration_request' and e.resource_id=request.id::text and platform_private.notification_user_is_authorized(v_actor,e.module_key,e.scope_type,e.scope_id)))
+    and (p_state is null or (p_state<>'unread' and request.state=p_state) or (p_state='unread' and exists(select 1 from platform.notification_events e join platform.notification_recipients nr on nr.notification_event_id=e.id where nr.user_id=v_actor and nr.read_at is null and e.event_type='reservations.public_registration.submitted' and e.module_key='reservations' and e.resource_type='public_registration_request' and e.resource_id=request.id::text and platform_private.notification_user_is_authorized(v_actor,e.module_key,e.scope_type,e.scope_id))))
    order by request.submitted_at,request.id limit v_limit) r
  join reservations.booking_types bt on bt.id=r.booking_type_id and bt.event_id=r.event_id);
 end $$;
