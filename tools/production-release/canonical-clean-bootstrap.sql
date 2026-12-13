@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict sbHOUhb8ANFU8Fzp4ejH5awrOcglFItmx5lKBFXcSjHXVbxxs5TShJYRWzyZPXv
+\restrict 6rIQgadTbkppoaNbhIKt9dRUbrJ70JcUtdkHPsl2biIDwoJkWjbW6MdFmeUoZew
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -13751,7 +13751,7 @@ begin
      from public.conference_accommodation_occupancies x
      join public.conference_participations cp2 on cp2.id=x.participation_id
      join platform.people pp on pp.id=cp2.person_id
-     where r.id is not null and x.room_id=r.id and x.conference_id=e.conference_id
+     where r.id is not null and x.room_id=r.id and x.conference_id=e.conference_id and cp2.status='active'
        and x.arrival_day<=platform_private.conference_operational_day(e.conference_id)
        and coalesce(x.leave_day,platform_private.conference_accommodation_duration(e.conference_id)+1)>platform_private.conference_operational_day(e.conference_id)
     )
@@ -26753,4 +26753,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict sbHOUhb8ANFU8Fzp4ejH5awrOcglFItmx5lKBFXcSjHXVbxxs5TShJYRWzyZPXv
+\unrestrict 6rIQgadTbkppoaNbhIKt9dRUbrJ70JcUtdkHPsl2biIDwoJkWjbW6MdFmeUoZew
