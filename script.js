@@ -3381,6 +3381,17 @@ function setCanonicalAccommodationArrivalFromRoomEditor(occupancyId,arrived){
   return result.then(function(saved){if(saved&&canonicalAccommodationRoomEditorDraft===draft)openCanonicalAccommodationRoomDetails(draft.roomId);return saved;});
 }
 
+function canonicalAccommodationRoomFamilyAdultId(childOccupancy,guardianId,adultsByParticipation){
+  var current=typeof getCurrentConference==='function'&&getCurrentConference(),integration=typeof window!=='undefined'&&window.PlatformIntegration;
+  if(!current||!integration||typeof integration.getConferenceParticipationState!=='function')return '';
+  var state=integration.getConferenceParticipationState(current.id),items=state&&state.items||[];
+  function rootOf(id){var found=items.find(function(item){return String(item&&item.participationId||'')===String(id);});return String(found&&found.familyRootParticipationId||'').trim();}
+  var root=rootOf(childOccupancy.participationId)||rootOf(guardianId)||String(guardianId||'');
+  if(!root)return '';
+  var ids=Object.keys(adultsByParticipation).filter(function(id){return id===root||rootOf(id)===root;});
+  return ids.indexOf(root)>=0?root:(ids[0]||'');
+}
+
 function groupCanonicalAccommodationOccupancies(occupancies){
   var rows=[],byParticipation={},linkedChildren={},unlinkedChildren=[];
   (occupancies||[]).forEach(function(occupancy){
@@ -3389,6 +3400,8 @@ function groupCanonicalAccommodationOccupancies(occupancies){
   (occupancies||[]).forEach(function(occupancy){
     if(!isCanonicalAccommodationChild(occupancy)){rows.push({occupancy:occupancy,children:[]});return;}
     var guardianId=canonicalAccommodationGuardianParticipationId(occupancy);
+    // A child without a bed whose guardian is elsewhere is shown under another adult of the same family in this room.
+    if((!guardianId||!byParticipation[guardianId])&&occupancy.bedType==='shared')guardianId=canonicalAccommodationRoomFamilyAdultId(occupancy,guardianId,byParticipation)||guardianId;
     if(guardianId&&byParticipation[guardianId]){
       if(!linkedChildren[guardianId])linkedChildren[guardianId]=[];
       linkedChildren[guardianId].push(occupancy);

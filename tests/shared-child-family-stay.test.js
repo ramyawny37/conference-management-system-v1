@@ -18,3 +18,7 @@ test('a child with a bed can be placed away from the guardian: picker lists ever
  assert.doesNotMatch(script,/roomGuardianIds/);
  assert.match(script,/return form\.elements\.bed\.value==='shared'\?sameFamilyAdult\(key,child\):String\(child\.guardianParticipationId\)===key/);
 });
+test('a child without a bed is grouped under another family adult in the room when the guardian is elsewhere',()=>{
+ assert.match(script,/function canonicalAccommodationRoomFamilyAdultId\(childOccupancy,guardianId,adultsByParticipation\)/);
+ assert.match(script,/occupancy\.bedType==='shared'\)guardianId=canonicalAccommodationRoomFamilyAdultId\(occupancy,guardianId,byParticipation\)\|\|guardianId/);
+});
