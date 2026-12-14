@@ -88,7 +88,7 @@ const CORE_ASSETS = [
   './js/warehouse/workspace.js?rev=item-unit-add-ui-v1',
   './script.js?rev=accommodation-approved-design-v67',
   './version.js',
-  './pwa.js?rev=notification-inbox-route-closure-v1',
+  './pwa.js?rev=notification-conversation-mute-v1',
   './libs/html2canvas.min.js',
   './assets/logo.jpg',
   './assets/make-a-difference-logo-v2.png',

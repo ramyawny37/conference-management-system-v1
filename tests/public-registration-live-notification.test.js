@@ -16,7 +16,7 @@ test('notification delivery edge uses canonical secret-api-key auth without lega
 
 test('failed server push activation rolls back a newly-created browser subscription',()=>{assert.match(pwa,/existing=await registration\.pushManager\.getSubscription\(\)/);assert.match(pwa,/if\(!existing\)try\{await subscription\.unsubscribe\(\)/);assert.match(pwa,/upsert_notification_push_subscription/);});
 
-test('notification lifecycle PWA asset revision is coherent',()=>{const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('service-worker.js','utf8'),asset='pwa.js?rev=notification-inbox-route-closure-v1';assert.ok(html.includes(asset));assert.ok(worker.includes(asset));});
+test('notification lifecycle PWA asset revision is coherent',()=>{const html=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('service-worker.js','utf8'),asset='pwa.js?rev=notification-conversation-mute-v1';assert.ok(html.includes(asset));assert.ok(worker.includes(asset));});
 
 test('notification lifecycle reconciles permission and remote device revocation without polling',()=>{
   const pwa=fs.readFileSync('pwa.js','utf8');
@@ -40,3 +40,11 @@ test('notification click durably marks read, refreshes unread count, then naviga
 });
 
 test('platform device edge admits the complete canonical notification lifecycle',()=>{const source=fs.readFileSync('supabase/functions/platform-device-operation/index.ts','utf8');for(const operation of ['list_my_notifications','mark_my_notification_read','get_notification_push_subscription_state','upsert_notification_push_subscription','disable_notification_push_subscription'])assert.ok(source.includes("platform.add('"+operation+"')"),operation+' missing from platform device edge allowlist');});
+
+test('conversation notification mute is per account, limited to communication events and routed through the edge allowlist',()=>{
+  const sql=fs.readFileSync('supabase/migrations/20261214150000_notification_conversation_mute_preference.sql','utf8'),edge=fs.readFileSync('supabase/functions/platform-device-operation/index.ts','utf8'),pwa=fs.readFileSync('pwa.js','utf8');
+  assert.match(sql,/like ''communication\.%''/);
+  assert.doesNotMatch(sql,/public_registration/);
+  assert.ok(edge.includes("platform.add('get_my_notification_preferences')")&&edge.includes("platform.add('set_my_notification_preferences')"));
+  assert.ok(pwa.includes('set_my_notification_preferences')&&pwa.includes('platform-notifications-mute-conversations'));
+});
