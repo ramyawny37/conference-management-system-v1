@@ -1155,7 +1155,8 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .canonical-room-child-form>p,.canonical-room-child-form>.canonical-child-family-list{grid-column:1/-1;margin:0;font-size:12px}
 .canonical-child-family-list{display:grid;gap:6px}
 .canonical-child-family-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid #c4b5fd;border-radius:14px;background:#fff;cursor:pointer}
-.canonical-child-family-row input{flex:none;width:18px;height:18px}
+.canonical-room-child-form .canonical-child-family-row input[type="checkbox"]{flex:none;box-sizing:border-box;width:20px;height:20px;min-width:20px;min-height:0;padding:0;margin:0}
+.canonical-room-child-form .canonical-child-family-row span{flex:1 1 auto;min-width:0}
 .canonical-child-family-row span{display:flex;flex-direction:column;gap:2px}
 .canonical-child-family-row small{color:#5b6b80;font-size:11px}
 .canonical-room-child-form>label{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--platform-text);font-size:11px;font-weight:700}

@@ -15,3 +15,8 @@ test('family chooser lists the family adults, keeps the guardian required, and c
   assert.match(body,/addCanonicalAccommodationChildFromRoom\(String\(draft\.roomId\),guardianId,null,String\(childParticipationId\)\)/);
   assert.match(script,/function addCanonicalAccommodationChildFromRoom\(roomId,guardianParticipationId,guardianDraftId,wantedChildId\)/);
 });
+
+test('family chooser checkboxes are not stretched by the generic dialog input rule',()=>{
+  const css=fs.readFileSync('style.css','utf8');
+  assert.match(css,/\.canonical-room-child-form \.canonical-child-family-row input\[type="checkbox"\]\{[^}]*width:20px;[^}]*min-height:0/);
+});
