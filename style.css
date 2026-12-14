@@ -1303,7 +1303,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-floor-section.is-closed-section .accommodation-floor-toggle strong{color:#475569}
 #tab0 .accommodation-house-release{min-height:38px;padding:0 16px;border:1px solid #f3c4bf;border-radius:99px;background:#fff;color:#b42318;font-weight:700}
 #tab0 .accommodation-house-description{margin:0;color:#5b6b80;font-size:12px}
-#tab0 .accommodation-floor-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+#tab0 .accommodation-floor-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:14px;align-items:start}
 #tab0 .accommodation-room-card{--rc:#1558c0;--rbg:#d6e6ff;--rsoft:#eef5ff}
 #tab0 .accommodation-room-card.room-status-full{--rc:#0c6b3c;--rbg:#d8f5e5;--rsoft:#effbf4}
 #tab0 .accommodation-room-card.room-status-partial{--rc:#9a4a05;--rbg:#ffe6c2;--rsoft:#fff6e6}
@@ -1330,7 +1330,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 [data-tip]:hover::after,#tab0 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:30;bottom:calc(100% + 6px);inset-inline-start:0;max-width:220px;width:max-content;padding:6px 10px;border-radius:10px;background:#13233b;color:#fff;font-size:11.5px;font-weight:600;line-height:1.5;white-space:normal;pointer-events:none;box-shadow:0 8px 20px #0004}
 #tab0 .accommodation-room-status-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;background:#fff;color:var(--rc);font-size:11.5px;font-weight:700;white-space:nowrap}
 #tab0 .accommodation-room-card-body{display:block}
-#tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:6px;align-items:start}
+#tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;align-items:start}
 #tab0 .accommodation-compact-person{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border:0;border-radius:14px;background:#fff;box-shadow:0 1px 3px #13233b14;color:inherit;text-align:start;font:inherit}
 #tab0 .accommodation-compact-person.is-child{grid-column:1/-1;border:1.5px solid #c4b5fd}
 #tab0 .accommodation-compact-person.is-available{justify-content:center;min-height:42px;border:1.5px dashed color-mix(in srgb,var(--rc) 47%,transparent);background:transparent;box-shadow:none;color:var(--rc);font-size:12px;font-weight:700;cursor:pointer}
