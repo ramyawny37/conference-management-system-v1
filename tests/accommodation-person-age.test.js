@@ -33,3 +33,10 @@ test('every accommodation person surface uses the shared age helper',()=>{
   }
   assert.doesNotMatch(script,/person\.age!==undefined&&person\.age!==null&&person\.age!==''/);
 });
+
+test('child rows in the room details show the age under the name',()=>{
+  const css=fs.readFileSync('style.css','utf8');
+  assert.doesNotMatch(css,/canonical-room-child \.person-meta\{display:none\}/);
+  const start=script.indexOf('function renderCanonicalAccommodationDetailOccupant('),body=script.slice(start,script.indexOf('\nfunction ',start+10));
+  assert.match(body,/person-meta">'\+age\+\(unlinked/);
+});
