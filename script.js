@@ -2389,6 +2389,71 @@ function toggleAccommodationFloor(key,button){
   return open;
 }
 
+// Reorders a house's floors by dragging the grip. The order is the floor "position" of the shared house directory.
+function reorderAccommodationFloors(houseId,orderedIds){
+  var state=canonicalAccommodationState(),house=(state&&state.houses||[]).filter(function(item){return String(item.houseId)===String(houseId);})[0];
+  if(!house||!window.CanonicalConferenceHouses||!currentConferenceSectionCapability('accommodationManage'))return Promise.resolve(false);
+  var floors=(house.floors||[]).slice(),ids=orderedIds.map(String),byId={},slots=[],next=floors.slice(),updates=[];
+  floors.forEach(function(floor,index){byId[String(floor.floorId)]=floor;if(ids.indexOf(String(floor.floorId))>=0)slots.push(index);});
+  if(slots.length!==ids.length||ids.some(function(id){return !byId[id];}))return Promise.resolve(false);
+  slots.forEach(function(slot,index){next[slot]=byId[ids[index]];});
+  next.forEach(function(floor,index){var position=(index+1)*10;if(Number(floor.position)!==position)updates.push({floor:floor,position:position});});
+  if(!updates.length)return Promise.resolve(false);
+  var chain=updates.reduce(function(previous,update){
+    return previous.then(function(){return window.CanonicalConferenceHouses.mutate('update_floor',{floorId:update.floor.floorId,expectedRevision:update.floor.revision,name:update.floor.name,position:update.position});});
+  },Promise.resolve());
+  return canonicalAccommodationMutation(chain,'✅ تم حفظ ترتيب الأدوار','تعذر حفظ ترتيب الأدوار. تأكد من صلاحية بيوت المؤتمرات ثم حاول مرة أخرى.').then(function(saved){
+    if(saved===false&&currentTab===0&&typeof renderAccommodation==='function')renderAccommodation();
+    return saved!==false;
+  });
+}
+
+var accommodationFloorDrag=null;
+function accommodationFloorSiblings(section){
+  return Array.prototype.filter.call(section.parentNode.children,function(node){return node.classList&&node.classList.contains('accommodation-floor-section')&&node.hasAttribute('data-floor-id');});
+}
+function finishAccommodationFloorDrag(commit){
+  var drag=accommodationFloorDrag;if(!drag)return;
+  accommodationFloorDrag=null;
+  document.removeEventListener('pointermove',drag.move);document.removeEventListener('pointerup',drag.up);document.removeEventListener('pointercancel',drag.cancel);document.removeEventListener('keydown',drag.key);
+  drag.section.classList.remove('is-dragging');
+  var host=document.getElementById('tab0');if(host)host.classList.remove('is-floor-dragging');
+  var order=accommodationFloorSiblings(drag.section).map(function(node){return node.getAttribute('data-floor-id');});
+  var changed=order.join('|')!==drag.original.join('|');
+  if(!commit||!changed){
+    if(changed)drag.original.forEach(function(id){var node=drag.section.parentNode.querySelector('[data-floor-id="'+id+'"]');if(node)drag.section.parentNode.insertBefore(node,drag.anchor);});
+    return;
+  }
+  reorderAccommodationFloors(drag.houseId,order);
+}
+document.addEventListener('pointerdown',function(event){
+  var grip=event.target&&event.target.closest?event.target.closest('.accommodation-floor-grip'):null;
+  if(!grip||accommodationFloorDrag||(event.pointerType==='mouse'&&event.button!==0))return;
+  var section=grip.closest('.accommodation-floor-section');if(!section||!section.parentNode)return;
+  event.preventDefault();
+  var siblings=accommodationFloorSiblings(section),last=siblings[siblings.length-1];
+  var drag={section:section,houseId:section.getAttribute('data-house-id'),original:siblings.map(function(node){return node.getAttribute('data-floor-id');}),anchor:last?last.nextSibling:null};
+  drag.move=function(moveEvent){
+    var y=moveEvent.clientY,target=null;
+    accommodationFloorSiblings(section).some(function(node){
+      if(node===section)return false;
+      var rect=node.getBoundingClientRect();
+      if(y<rect.top+rect.height/2){target=node;return true;}
+      return false;
+    });
+    if(target){if(section.nextSibling!==target)target.parentNode.insertBefore(section,target);}
+    else{var all=accommodationFloorSiblings(section),end=all[all.length-1];if(end&&end!==section)end.parentNode.insertBefore(section,end.nextSibling);}
+    if(y<70)window.scrollBy(0,-18);else if(y>window.innerHeight-70)window.scrollBy(0,18);
+  };
+  drag.up=function(){finishAccommodationFloorDrag(true);};
+  drag.cancel=function(){finishAccommodationFloorDrag(false);};
+  drag.key=function(keyEvent){if(keyEvent.key==='Escape')finishAccommodationFloorDrag(false);};
+  accommodationFloorDrag=drag;
+  section.classList.add('is-dragging');
+  var host=document.getElementById('tab0');if(host)host.classList.add('is-floor-dragging');
+  document.addEventListener('pointermove',drag.move);document.addEventListener('pointerup',drag.up);document.addEventListener('pointercancel',drag.cancel);document.addEventListener('keydown',drag.key);
+});
+
 
 
 function renderAccommodationQuickFilters(extraClass,counts){
@@ -4165,6 +4230,7 @@ function renderCanonicalAccommodation(state){
   var viewOnly=isAccommodationViewOnly(getCurrentConference());
   var canManage=currentConferenceSectionCapability('accommodationManage')&&!viewOnly;
   var operationalDay=getAccommodationViewDay(getCurrentConference());
+  var canReorderFloors=false;
   var houses=state.houses||[],rooms=[],roomSearchLocations={};houses.forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){rooms.push(room);roomSearchLocations[String(room.roomId)]={house:house.name||'',floor:floor.name||''};});});});
   var occupied=rooms.reduce(function(n,room){return n+getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length;},0);
   var occupiedRooms=rooms.filter(function(room){return getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length>0;}).length;
@@ -4244,6 +4310,7 @@ function renderCanonicalAccommodation(state){
   h+='</section>';
   if((query||filter!=='all')&&!matchingRooms.length&&rooms.length)h+='<div class="ui-state" role="status">لا توجد غرف مطابقة للبحث أو الفلتر.</div>';
   if(!houses.length)h+='<div class="ui-state" role="status">لا توجد بيوت متاحة لهذا المؤتمر. استخدم زر إضافة بيت وغرف للمؤتمر.</div>';
+  canReorderFloors=canManage&&!query&&filter==='all';
   h+='<div class="accommodation-workspace'+(query?' is-searching':'')+'"><div class="accommodation-primary-column">';
   state.houses.forEach(function(house){
     var visibleFloors=(house.floors||[]).filter(function(floor){return (floor.rooms||[]).some(function(room){return room.isClosed!==true&&matchingRooms.indexOf(room)>=0;});});
@@ -4256,7 +4323,8 @@ function renderCanonicalAccommodation(state){
     var floorOpenKey=function(floor){return String(house.houseId)+'|'+floorId(floor);};
     var floorSection=function(key,title,floorRooms,floorRef){
       var open=!!query||accommodationOpenFloors[key]===true,occupied=floorRooms.filter(function(room){return getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length>0;}).length,beds=floorRooms.reduce(function(total,room){return total+Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0);},0),bedsUsed=floorRooms.reduce(function(total,room){return total+getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).filter(function(item){return item.bedType!=='shared';}).length;},0);
-      var section='<section class="accommodation-floor-section'+(open?' is-open':'')+'"><button type="button" class="accommodation-floor-toggle" aria-expanded="'+open+'" onclick="toggleAccommodationFloor(\''+esc(key)+'\',this)"><span class="accommodation-floor-chevron">'+accommodationIcon('chevronDown')+'</span><strong>'+esc(title)+'</strong><span class="ui-pill">'+floorRooms.length+' غرفة · '+occupied+' مشغولة</span><span class="ui-pill accommodation-floor-beds" title="الأسرّة المشغولة من إجمالي الأسرّة">'+accommodationIcon('bed')+bedsUsed+'/'+beds+' سرير</span></button><div class="floor-container accommodation-floor-body"><div class="accommodation-floor-rooms rooms-grid">';
+      var sortable=canReorderFloors&&floorRef&&floorRef.floorId;
+      var section='<section class="accommodation-floor-section'+(open?' is-open':'')+(sortable?' is-sortable':'')+'"'+(sortable?' data-floor-id="'+esc(String(floorRef.floorId))+'" data-house-id="'+esc(String(house.houseId))+'"':'')+'>'+(sortable?'<button type="button" class="accommodation-floor-grip" title="اسحب لترتيب الأدوار" aria-label="اسحب لترتيب الأدوار">'+accommodationIcon('grip')+'</button>':'')+'<button type="button" class="accommodation-floor-toggle" aria-expanded="'+open+'" onclick="toggleAccommodationFloor(\''+esc(key)+'\',this)"><span class="accommodation-floor-chevron">'+accommodationIcon('chevronDown')+'</span><strong>'+esc(title)+'</strong><span class="ui-pill">'+floorRooms.length+' غرفة · '+occupied+' مشغولة</span><span class="ui-pill accommodation-floor-beds" title="الأسرّة المشغولة من إجمالي الأسرّة">'+accommodationIcon('bed')+bedsUsed+'/'+beds+' سرير</span></button><div class="floor-container accommodation-floor-body"><div class="accommodation-floor-rooms rooms-grid">';
       floorRooms.forEach(function(room){section+=renderRoomCard(room,floorRef);});
       return section+'</div></div></section>';
     };

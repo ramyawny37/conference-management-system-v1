@@ -1775,3 +1775,13 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-modal-field:has(#m_closed_day){opacity:.55}
 .room-ac-section[hidden]{display:none}
 .accommodation-intake-mark{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:var(--bg-warning,#fdf3d6);color:var(--text-warning,#7a5600);font-size:11px;font-weight:700;white-space:nowrap}
+
+/* Drag-to-reorder floors in the accommodation view */
+#tab0 .accommodation-floor-section{position:relative}
+#tab0 .accommodation-floor-section.is-sortable .accommodation-floor-toggle{padding-inline-end:52px}
+#tab0 .accommodation-floor-grip{position:absolute;inset-inline-end:10px;top:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border:1px solid #d6e2f5;border-radius:12px;background:#f4f8ff;color:#456;cursor:grab;touch-action:none}
+#tab0 .accommodation-floor-grip svg{width:18px;height:18px}
+#tab0 .accommodation-floor-grip:hover{background:#e6f0ff;color:#1d4ed8}
+#tab0.is-floor-dragging,#tab0.is-floor-dragging *{cursor:grabbing!important;user-select:none}
+#tab0.is-floor-dragging .accommodation-floor-section>:not(.accommodation-floor-toggle):not(.accommodation-floor-grip){display:none}
+#tab0 .accommodation-floor-section.is-dragging{border-color:#2563eb;box-shadow:0 12px 28px rgba(37,99,235,.28);background:#eef5ff;transform:scale(1.01)}
