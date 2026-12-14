@@ -1152,6 +1152,12 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .canonical-room-child-dialog-header h3{margin:0;color:var(--platform-primary-dark);font-size:14px}
 .canonical-room-child-dialog-close{display:grid;width:34px;height:34px;place-items:center;padding:0;border:1px solid var(--platform-border);border-radius:50%;background:var(--platform-surface);color:var(--platform-text);font:inherit;font-size:20px;cursor:pointer}
 .canonical-room-child-form{display:grid;min-height:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:11px 12px;overflow-y:auto}
+.canonical-room-child-form>p,.canonical-room-child-form>.canonical-child-family-list{grid-column:1/-1;margin:0;font-size:12px}
+.canonical-child-family-list{display:grid;gap:6px}
+.canonical-child-family-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid #c4b5fd;border-radius:14px;background:#fff;cursor:pointer}
+.canonical-child-family-row input{flex:none;width:18px;height:18px}
+.canonical-child-family-row span{display:flex;flex-direction:column;gap:2px}
+.canonical-child-family-row small{color:#5b6b80;font-size:11px}
 .canonical-room-child-form>label{display:flex;min-width:0;flex-direction:column;gap:5px;color:var(--platform-text);font-size:11px;font-weight:700}
 .canonical-room-child-form input:not([type="radio"]),.canonical-room-child-form select{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:5px 8px}
 .canonical-room-child-source{display:flex;grid-column:1/-1;flex-wrap:wrap;gap:8px 18px;margin:0;padding:11px 13px;border:1px solid var(--platform-border);border-radius:9px;background:var(--platform-surface-soft)}
