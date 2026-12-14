@@ -3588,6 +3588,45 @@ function resumeCanonicalAccommodationRoomSlotForPerson(personId,slotKey){
   }).catch(function(){showToast('تم حفظ الشخص لكن تعذر تحديث قائمة المشاركين. أعد فتح الغرفة.','#E74C3C');return false;});
 }
 var canonicalRoomChildAdditionPending=false;
+function exportCanonicalAccommodationReview(){
+  var current=getCurrentConference(),integration=window.PlatformIntegration,state=canonicalAccommodationState();
+  if(!current||!state||!(state.houses||[]).length){showToast('لا يوجد تسكين لتصديره.','#E74C3C');return false;}
+  var day=getConferenceOperationalDay(current),partState=integration&&typeof integration.getConferenceParticipationState==='function'?integration.getConferenceParticipationState(current.id):null,byParticipation={};
+  ((partState&&partState.items)||[]).forEach(function(item){byParticipation[String(item.participationId)]=item;});
+  var ageText=function(person){var value=canonicalAccommodationPersonAgeText(person);return value?esc(value):'';};
+  var bedLabel=function(type){return type==='shared'?'بدون سرير':type==='extra'?'سرير إضافي':'سرير أساسي';};
+  var personLine=function(occupancy,isChild){
+    var person=occupancy.person||{},part=byParticipation[String(occupancy.participationId)]||{},subscribed=(part.bookings||[]).length>0;
+    var badge=isChild?'<span class="tag '+(subscribed?'sub':'nosub')+'">'+(subscribed?'باشتراك':'بدون اشتراك')+'</span>':'';
+    var meta=[ageText(person),isChild?bedLabel(occupancy.bedType):(occupancy.bedType==='extra'?'سرير إضافي':'')].filter(Boolean).join(' · ');
+    return '<div class="p'+(isChild?' child':'')+'"><span class="n">'+esc(person.fullName||'نزيل بدون اسم')+'</span>'+(meta?'<span class="m">'+meta+'</span>':'')+badge+'</div>';
+  };
+  var body='',pages=0;
+  state.houses.forEach(function(house){(house.floors||[]).forEach(function(floor){
+    var rooms=(floor.rooms||[]).filter(function(room){return room.isClosed!==true;});
+    if(!rooms.length)return;
+    var cards='',empties=[];
+    rooms.forEach(function(room){
+      var occupancies=getCanonicalAccommodationOccupanciesOnDay(room,day),capacity=Number(room.baseCapacity||0)+Number(room.extraBedCapacity||0),beds=occupancies.filter(function(item){return item.bedType!=='shared';}).length;
+      if(!occupancies.length){empties.push(esc(room.roomNumber)+' ('+capacity+' سرير)');return;}
+      var status=beds>capacity?'over':beds>=capacity&&capacity>0?'full':'partial',label=status==='over'?'تجاوز السعة':status==='full'?'مكتملة':'مشغولة جزئيًا',groups=groupCanonicalAccommodationOccupancies(occupancies);
+      var list=groups.rows.map(function(row){return '<div class="fam">'+personLine(row.occupancy,false)+row.children.map(function(child){return personLine(child,true);}).join('')+'</div>';}).join('')+groups.unlinkedChildren.map(function(child){return '<div class="fam">'+personLine(child,true)+'</div>';}).join('');
+      cards+='<section class="room '+status+'"><header><b>غرفة '+esc(room.roomNumber)+'</b><span>'+label+' · '+beds+' من '+capacity+'</span></header>'+list+'</section>';
+    });
+    body+='<div class="floor"><h2>'+esc(house.name||'')+' · '+esc(floor.name||'')+'</h2><div class="grid">'+cards+'</div>'+(empties.length?'<p class="empty">غرف فارغة: '+empties.join('، ')+'</p>':'')+'</div>';
+    pages++;
+  });});
+  if(!pages){showToast('لا يوجد تسكين لتصديره.','#E74C3C');return false;}
+  var css='@page{size:A4 landscape;margin:8mm}*{box-sizing:border-box}body{margin:0;font:12px/1.4 Tahoma,Arial,sans-serif;color:#13233b}h1{margin:0 0 5px;font-size:18px}h1 small{font-size:11px;font-weight:400;color:#5b6b80;margin-inline-start:10px}h2{margin:8px 0 5px;font-size:15px;break-after:avoid}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}.room{break-inside:avoid;border:1px solid #94a3b3;border-radius:6px;overflow:hidden}.room header{display:flex;justify-content:space-between;align-items:baseline;padding:3px 7px;font-size:11.5px}.room header b{font-size:16px}.room.full header{background:#d8f5e5}.room.partial header{background:#ffe6c2}.room.over header{background:#fbd5d5}.fam{padding:2px 7px;border-top:1px solid #e3e8ef}.p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}.p .n{font-weight:700}.p .m{color:#5b6b80;font-size:11px}.p.child{margin:2px 14px 0 0;padding-right:6px;border-right:2px solid #7c3aed}.p.child .n{font-weight:400}.tag{margin-inline-start:auto;padding:0 6px;border-radius:8px;font-size:10.5px}.tag.sub{background:#d8f5e5;color:#0c6b3c}.tag.nosub{background:#ffe6c2;color:#9a4a05}.empty{margin:5px 0 0;color:#5b6b80;font-size:11.5px}.floor{margin-bottom:4px}';
+  var title='مراجعة الغرف والتسكين';
+  var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>'+css+'</style></head><body><h1>'+esc(title)+'<small>'+esc(current.name||'')+' · اليوم '+esc(day)+'</small></h1>'+body+'</body></html>';
+  var win=window.open('','_blank');
+  if(!win){showToast('المتصفح منع فتح نافذة التصدير. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.','#E74C3C');return false;}
+  win.document.open();win.document.write(html);win.document.close();
+  win.focus();setTimeout(function(){win.print();},300);
+  return true;
+}
+
 function addCanonicalAccommodationChildFromRoom(roomId,guardianParticipationId,guardianDraftId,wantedChildId){
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room||room.isClosed||canonicalRoomChildAdditionPending||!currentConferenceSectionCapability('accommodationManage')||!currentConferenceSectionCapability('peopleManage'))return false;
@@ -4371,7 +4410,7 @@ function renderCanonicalAccommodation(state){
   h+='<div class="accommodation-summary-beds kpi-beds"><span class="kpi-label">'+accommodationIcon('bed')+'الأسرّة</span><strong>'+totalBeds+'</strong><small>'+totalBaseBeds+' أساسية + '+totalExtraBeds+' إضافية</small></div></div>';
   h+='<section class="accommodation-toolbar" aria-label="أدوات البحث وفلترة التسكين">';
   h+='<div class="accommodation-toolbar-row"><div class="accommodation-toolbar-search">'+renderAccommodationSearchControls(matchingRooms.length,!!query)+'</div>';
-  if(canManage)h+='<div class="accommodation-edit-toolbar"><button class="btn btn-blue" onclick="chooseCanonicalConferenceHouse()">'+accommodationIcon('plus')+' إضافة بيت وغرف للمؤتمر</button></div>';
+  h+='<div class="accommodation-edit-toolbar">'+(canManage?'<button class="btn btn-blue" onclick="chooseCanonicalConferenceHouse()">'+accommodationIcon('plus')+' إضافة بيت وغرف للمؤتمر</button>':'')+'<button class="btn btn-gray" onclick="exportCanonicalAccommodationReview()">'+accommodationIcon('report')+' تصدير PDF</button></div>';
   h+='</div>';
   h+=renderAccommodationQuickFilters('canonical-accommodation-filter-strip',filterCounts);
   h+='</section>';
