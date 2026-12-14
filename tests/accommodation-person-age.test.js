@@ -25,7 +25,8 @@ test('accommodation shows the age from the stored birth date because the project
 });
 
 test('every accommodation person surface uses the shared age helper',()=>{
-  for(const name of ['renderCanonicalAccommodationDetailOccupant','renderCanonicalAccommodationCompactOccupants','renderCanonicalAccommodationRoomAddPanel','renderCanonicalAccommodationAssignmentCandidateList','renderCanonicalAccommodationReplacementCandidates','renderCanonicalAccommodationRoomSlotCandidates']){
+  assert.doesNotMatch(script.slice(script.indexOf('function renderCanonicalAccommodationCompactOccupants('),script.indexOf('function accommodationRoomQuickAction(')),/AgeText|guest-age/,'room card shows names only; age lives in the room details');
+  for(const name of ['renderCanonicalAccommodationDetailOccupant','renderCanonicalAccommodationRoomAddPanel','renderCanonicalAccommodationAssignmentCandidateList','renderCanonicalAccommodationReplacementCandidates','renderCanonicalAccommodationRoomSlotCandidates']){
     const start=script.indexOf('function '+name+'(');
     const next=script.indexOf('\nfunction ',start+10);
     assert.match(script.slice(start,next<0?undefined:next),/canonicalAccommodationPersonAgeText/,name);
