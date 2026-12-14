@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict t9xK1ebpPKHg6ttwA8XgMbxzasLBjcqbaeranBC72dzUo1UXhb7vT3HQ3qan9c8
+\restrict PhrSHkFRBjEQIdPslVKy93kggrvMWgXTSZnGDbHYqUaaHhbRDaIoh2uZVaQoDaR
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -8696,7 +8696,7 @@ begin
    'familyRootParticipationId',family_root.id,'familyRootPersonId',family_root_person.id,'familyRootFullName',family_root_person.full_name,'familyRootParticipationStatus',family_root.status,
    'guardianParticipationId',guardian.id,'guardianPersonId',guardian_person.id,'guardianFullName',guardian_person.full_name,'guardianParticipationStatus',guardian.status,
    'createdAt',participation.created_at,'updatedAt',participation.updated_at,'createdBy',participation.created_by,'updatedBy',participation.updated_by,
-   'person',jsonb_build_object('personId',person.id,'fullName',person.full_name,'phone',person.phone,'gender',person.gender,'dateOfBirth',person.date_of_birth,'church',person.church),
+   'person',jsonb_build_object('personId',person.id,'fullName',person.full_name,'phone',person.phone,'gender',person.gender,'dateOfBirth',person.date_of_birth,'church',person.church,'governorate',person.governorate,'cityOrVillage',person.city_or_village,'serviceSector',person.service_sector,'serviceSectorOther',person.service_sector_other),
    'bookings',coalesce(booking_links.items,'[]'::jsonb)) order by participation.created_at,participation.id),'[]'::jsonb)
  into v_total,v_active,v_apologized,v_items
  from public.conference_participations participation
@@ -26882,4 +26882,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict t9xK1ebpPKHg6ttwA8XgMbxzasLBjcqbaeranBC72dzUo1UXhb7vT3HQ3qan9c8
+\unrestrict PhrSHkFRBjEQIdPslVKy93kggrvMWgXTSZnGDbHYqUaaHhbRDaIoh2uZVaQoDaR
