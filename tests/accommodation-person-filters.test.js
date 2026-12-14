@@ -13,5 +13,5 @@ test('participation read exposes the person profile fields the filters need',()=
  assert.match(fs.readFileSync('js/platform-integration.js','utf8'),/serviceSector:person\.serviceSector==null/);
 });
 test('room child picker offers only unaccommodated children of the guardians in the room',()=>{
- assert.match(script,/roomGuardianIds\[String\(item\.guardianParticipationId\)\]&&!accommodatedIds\[String\(item\.participationId\)\]/);
+ assert.match(script,/Object\.keys\(roomGuardianIds\)\.some\(function\(adultId\)\{return sameFamilyAdult\(adultId,item\);\}\)&&!accommodatedIds\[String\(item\.participationId\)\]/);
 });

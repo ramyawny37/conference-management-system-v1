@@ -10,6 +10,7 @@
 -- Staff family registration (20261211150000-150100) adds the request source column (1398 -> 1399) and four functions (374 -> 378).
 -- Booking intake class (20261212100000-100100) adds intake_limit and two intake_class columns plus the view column (1399 -> 1403) and three functions (378 -> 381).
 -- Notification preferences (20261214150000) add one table, three columns and two functions (relations 110, columns 1406, functions 383).
+-- Shared child family stay (20261215010000) adds three private helper functions (functions 386).
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -46,7 +47,7 @@ BEGIN
     VALUES
     ('relations',110::bigint,'24e5112245268e3b73342183e064d126'),
     ('columns',1406::bigint,'647461e7d176b4d80e1ef9c526b0a077'),
-    ('functions',383::bigint,'dda71ce5bdf7136a4ec2021d614204a9'),
+    ('functions',386::bigint,'83eb426f8421265dfec0b5273482bd2f'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
