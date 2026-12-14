@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6rIQgadTbkppoaNbhIKt9dRUbrJ70JcUtdkHPsl2biIDwoJkWjbW6MdFmeUoZew
+\restrict imgADbdrq0pLm3qe6XW1hoynFNevUrLhwFPfXXKC9Ljs2aUBzWk6gYvvrRbe5To
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -12460,6 +12460,10 @@ begin
     r.submitted_service_sector_other,r.submitted_notes,r.submitted_gender,r.submitted_date_of_birth,
     case when p_decision='approve_existing' then p_person_id else null end
   );
+  -- PRIMARY_INTAKE_CLASS
+  if exists(select 1 from reservations.public_registration_request_members pm where pm.request_id=r.id and pm.ordinal=0 and pm.intake_class='over_limit') then
+    v_booking_args:=v_booking_args||jsonb_build_object('p_intake_class','over_limit');
+  end if;
   v_booking_result:=reservations.mutate(p_device_id,'create_booking',v_booking_args);
   if p_decision='approve_new' and coalesce((v_booking_result->>'identityResolutionRequired')::boolean,false) then
     if nullif(v_booking_result->>'identityResolutionToken','') is null then
@@ -26753,4 +26757,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6rIQgadTbkppoaNbhIKt9dRUbrJ70JcUtdkHPsl2biIDwoJkWjbW6MdFmeUoZew
+\unrestrict imgADbdrq0pLm3qe6XW1hoynFNevUrLhwFPfXXKC9Ljs2aUBzWk6gYvvrRbe5To
