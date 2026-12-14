@@ -43,7 +43,7 @@ BEGIN
     UNION ALL SELECT 'policies',count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) FROM policies
   ), expected(kind,objects,digest) AS (
     VALUES
-    ('relations',109::bigint,'f17554fb9da2555d8bc6bd22f9789539'),
+    ('relations',110::bigint,'24e5112245268e3b73342183e064d126'),
     ('columns',1403::bigint,'15fe4722185530a4c6211b393a74df63'),
     ('functions',381::bigint,'e224c7372b08cf6cd7adcb5f0dfe1c5e'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
