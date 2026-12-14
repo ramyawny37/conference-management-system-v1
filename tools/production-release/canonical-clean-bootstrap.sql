@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict imgADbdrq0pLm3qe6XW1hoynFNevUrLhwFPfXXKC9Ljs2aUBzWk6gYvvrRbe5To
+\restrict YrKqhxjB4T3Bfc3W0j2VO5zTsfAn4nHuBnwk11CEGgCaLf4aOqtjnMwXCc7aCMz
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1134,6 +1134,7 @@ when 'upsert_notification_push_subscription' then
     when 'delete_booking' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision']);
     when 'record_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes']);
     when 'void_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_void_reason']);
+    when 'update_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes','p_change_reason']);
     when 'update_attendance' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_segment','p_attended','p_attendance_date','p_notes']);
     when 'update_operational_review' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_review_status']);
     when 'link_standalone_event_to_conference' then
@@ -13409,6 +13410,21 @@ begin
   perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes']); v_context:=reservations_private.resolve_booking_scope(p_device_id,(p_args->>'p_booking_id')::uuid,'reservations.payment.record'); v_actor:=(v_context->>'actorUserId')::uuid;
   v_replay:=reservations_private.begin_operation(v_operation_id,v_context,p_operation,p_args); if v_replay is not null then return v_replay; end if; select * into v_booking from reservations.bookings where id=(v_context->>'bookingId')::uuid and event_id=(v_context->>'eventId')::uuid and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update; if not found then raise exception 'RESERVATIONS_BOOKING_NOT_FOUND' using errcode='P0002'; end if; if v_booking.lifecycle_status<>'active' then raise exception 'RESERVATIONS_BOOKING_APOLOGIZED_IMMUTABLE' using errcode='55000'; end if;
   insert into reservations.payments(scope_partition_id,booking_id,amount,payment_date,payment_method,payment_method_other,reference,notes,created_by,created_by_device_id) values(v_booking.scope_partition_id,v_booking.id,(p_args->>'p_amount')::numeric,(p_args->>'p_payment_date')::date,p_args->>'p_payment_method',nullif(btrim(p_args->>'p_payment_method_other'),''),nullif(p_args->>'p_reference',''),nullif(p_args->>'p_notes',''),v_actor,p_device_id) returning id into v_id; v_result:=jsonb_build_object('paymentId',v_id,'status','active'); perform reservations_private.audit(v_context,'payment.recorded','payment',v_id,v_operation_id,null,v_result); return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
+ end if;
+
+ if p_operation='update_payment' then
+  perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes','p_change_reason']);
+  v_context:=reservations_private.resolve_payment_scope(p_device_id,(p_args->>'p_payment_id')::uuid,'reservations.payment.void'); v_actor:=(v_context->>'actorUserId')::uuid;
+  v_replay:=reservations_private.begin_operation(v_operation_id,v_context,p_operation,p_args); if v_replay is not null then return v_replay; end if;
+  select * into v_booking from reservations.bookings where id=(v_context->>'bookingId')::uuid and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update; if not found then raise exception 'RESERVATIONS_BOOKING_NOT_FOUND' using errcode='P0002'; end if;
+  if v_booking.lifecycle_status<>'active' then raise exception 'RESERVATIONS_BOOKING_APOLOGIZED_IMMUTABLE' using errcode='55000'; end if;
+  select * into v_payment from reservations.payments where id=(v_context->>'paymentId')::uuid and booking_id=(v_context->>'bookingId')::uuid and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update; if not found then raise exception 'RESERVATIONS_PAYMENT_NOT_FOUND' using errcode='P0002'; end if;
+  if v_payment.status<>'active' then raise exception 'RESERVATIONS_PAYMENT_UPDATE_INVALID' using errcode='22023'; end if;
+  if (p_args->>'p_amount')::numeric is distinct from v_payment.amount and nullif(btrim(p_args->>'p_change_reason'),'') is null then raise exception 'RESERVATIONS_PAYMENT_CHANGE_REASON_REQUIRED' using errcode='22023'; end if;
+  update reservations.payments set amount=(p_args->>'p_amount')::numeric,payment_date=(p_args->>'p_payment_date')::date,payment_method=p_args->>'p_payment_method',payment_method_other=nullif(btrim(p_args->>'p_payment_method_other'),''),reference=nullif(p_args->>'p_reference',''),notes=nullif(p_args->>'p_notes','') where id=v_payment.id and booking_id=v_payment.booking_id and scope_partition_id=v_payment.scope_partition_id;
+  v_result:=jsonb_build_object('paymentId',v_payment.id,'status','active');
+  perform reservations_private.audit(v_context,'payment.updated','payment',v_payment.id,v_operation_id,to_jsonb(v_payment),v_result||jsonb_build_object('new',jsonb_build_object('amount',(p_args->>'p_amount')::numeric,'paymentDate',p_args->>'p_payment_date','paymentMethod',p_args->>'p_payment_method','paymentMethodOther',nullif(btrim(p_args->>'p_payment_method_other'),''),'reference',nullif(p_args->>'p_reference',''),'notes',nullif(p_args->>'p_notes',''),'reason',nullif(btrim(p_args->>'p_change_reason'),''))));
+  return reservations_private.complete_operation(v_operation_id,v_context,p_operation,p_args,v_result);
  end if;
  if p_operation='void_payment' then
   perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_void_reason']); v_context:=reservations_private.resolve_payment_scope(p_device_id,(p_args->>'p_payment_id')::uuid,'reservations.payment.void'); v_actor:=(v_context->>'actorUserId')::uuid;
@@ -26757,4 +26773,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict imgADbdrq0pLm3qe6XW1hoynFNevUrLhwFPfXXKC9Ljs2aUBzWk6gYvvrRbe5To
+\unrestrict YrKqhxjB4T3Bfc3W0j2VO5zTsfAn4nHuBnwk11CEGgCaLf4aOqtjnMwXCc7aCMz
