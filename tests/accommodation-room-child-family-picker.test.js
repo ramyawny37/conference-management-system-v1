@@ -7,12 +7,12 @@ test('room picker has an under-5 children filter',()=>{
 test('adding a child from the room picker opens the family chooser instead of a bare slot',()=>{
   assert.match(script,/isChild\?'openCanonicalAccommodationRoomChildFamilyDialog':'addCanonicalAccommodationGuestToRoom'/);
 });
-test('family chooser lists the family adults, keeps the guardian required, and continues to the shared-bed child dialog',()=>{
+test('family chooser lists the family adults, accepts any family adult in the room, and continues to the shared-bed child dialog',()=>{
   const start=script.indexOf('function openCanonicalAccommodationRoomChildFamilyDialog('),body=script.slice(start,script.indexOf('\nfunction stageCanonicalAccommodationRoomGuardian(',start));
   assert.match(body,/familyRootParticipationId/);
   assert.match(body,/isGuardian&&free\?' checked disabled'/);
   assert.match(body,/addCanonicalAccommodationGuestToRoom\(toStage\[index\]\)/);
-  assert.match(body,/addCanonicalAccommodationChildFromRoom\(String\(draft\.roomId\),guardianId,null,String\(childParticipationId\)\)/);
+  assert.match(body,/companions\.indexOf\(guardianId\)>=0\?guardianId:companions\[0\]/);
   assert.match(script,/function addCanonicalAccommodationChildFromRoom\(roomId,guardianParticipationId,guardianDraftId,wantedChildId\)/);
 });
 

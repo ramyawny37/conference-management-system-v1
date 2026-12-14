@@ -3546,19 +3546,21 @@ function openCanonicalAccommodationRoomChildFamilyDialog(childParticipationId){
     var note=here?'في هذه الغرفة':(free?'غير مسكّن':'مسكّن في غرفة أخرى');
     return '<label class="canonical-child-family-row"><input type="checkbox" name="adult" value="'+esc(id)+'"'+(isGuardian&&free?' checked disabled':'')+(free?'':' disabled')+'><span><strong>'+esc(item.person&&item.person.fullName||'بالغ')+'</strong><small>'+esc([isGuardian?'ولي أمر الطفل':'من الأسرة',canonicalAccommodationPersonAgeText(item.person),note].filter(Boolean).join(' · '))+'</small></span></label>';
   }).join('');
-  var guardianFree=!!(guardian&&(pool.unhoused[guardianId]||inRoom[guardianId]));
-  dialog.innerHTML='<div class="canonical-room-child-dialog-header"><h3>إضافة '+esc(child.person&&child.person.fullName||'الطفل')+'</h3><button type="button" class="canonical-room-child-dialog-close" aria-label="إغلاق">×</button></div><form method="dialog" class="canonical-room-child-form"><p>اختر من أسرة الطفل من سيسكن معه في هذه الغرفة. الطفل يُضاف بدون سرير مع ولي أمره.</p><div class="canonical-child-family-list">'+(rows||'<p>لا يوجد أفراد بالغون مسجلون في أسرة هذا الطفل.</p>')+'</div><p role="alert" class="child-error">'+(guardianFree?'':'ولي أمر الطفل مسكّن في غرفة أخرى. استخدم «إضافة طفل» لتحديد سرير للطفل.')+'</p><div class="canonical-room-child-dialog-actions"><button type="button" class="btn btn-gray child-cancel">إلغاء</button><button type="submit" class="btn btn-green child-save"'+(guardianFree?'':' disabled')+'>إضافة للغرفة</button></div></form>';
+  var guardianFree=!!(guardian&&(pool.unhoused[guardianId]||inRoom[guardianId])),familyIds=adults.map(function(item){return String(item.participationId);});
+  dialog.innerHTML='<div class="canonical-room-child-dialog-header"><h3>إضافة '+esc(child.person&&child.person.fullName||'الطفل')+'</h3><button type="button" class="canonical-room-child-dialog-close" aria-label="إغلاق">×</button></div><form method="dialog" class="canonical-room-child-form"><p>اختر من أسرة الطفل من سيسكن معه في هذه الغرفة. الطفل يُضاف بدون سرير مع ولي أمره.</p><div class="canonical-child-family-list">'+(rows||'<p>لا يوجد أفراد بالغون مسجلون في أسرة هذا الطفل.</p>')+'</div><p role="alert" class="child-error">'+(guardianFree?'':'ولي أمر الطفل مسكّن في غرفة أخرى. استخدم «إضافة طفل» لتحديد سرير للطفل.')+'</p><div class="canonical-room-child-dialog-actions"><button type="button" class="btn btn-gray child-cancel">إلغاء</button><button type="submit" class="btn btn-green child-save">إضافة للغرفة</button></div></form>';
   var form=dialog.querySelector('form');
   dialog.querySelector('.child-cancel').onclick=dialog.querySelector('.canonical-room-child-dialog-close').onclick=function(){dialog.close();};
   dialog.addEventListener('close',function(){dialog.remove();});
   form.onsubmit=function(event){
     event.preventDefault();
-    var chosen=[guardianId].concat(Array.prototype.map.call(form.querySelectorAll('input[name="adult"]:checked:not(:disabled)'),function(input){return input.value;}));
+    var chosen=(guardianFree?[guardianId]:[]).concat(Array.prototype.map.call(form.querySelectorAll('input[name="adult"]:checked:not(:disabled)'),function(input){return input.value;}));
+    var companions=familyIds.filter(function(id){return inRoom[id]||chosen.indexOf(id)>=0;});
+    if(!companions.length){dialog.querySelector('.child-error').textContent='اختر فردًا من الأسرة ليسكن معه الطفل في هذه الغرفة.';return;}
     var toStage=chosen.filter(function(id,index){return chosen.indexOf(id)===index&&!inRoom[id];});
     if(toStage.length>canonicalAccommodationRoomFreeSlotKeys().length){dialog.querySelector('.child-error').textContent='لا توجد أماكن كافية في الغرفة لإضافة هؤلاء الأفراد.';return;}
     for(var index=0;index<toStage.length;index++){if(!addCanonicalAccommodationGuestToRoom(toStage[index])){dialog.querySelector('.child-error').textContent='تعذر إضافة أحد أفراد الأسرة إلى الغرفة.';return;}}
     dialog.close();
-    addCanonicalAccommodationChildFromRoom(String(draft.roomId),guardianId,null,String(childParticipationId));
+    addCanonicalAccommodationChildFromRoom(String(draft.roomId),companions.indexOf(guardianId)>=0?guardianId:companions[0],null,String(childParticipationId));
   };
   document.body.appendChild(dialog);dialog.showModal();return true;
 }
@@ -3659,14 +3661,13 @@ function addCanonicalAccommodationChildFromRoom(roomId,guardianParticipationId,g
   var dialog=document.createElement('dialog');dialog.id='canonicalRoomChildDialog';dialog.dir='rtl';
   dialog.className='canonical-room-child-dialog';
   var roomOptions=[];(canonicalAccommodationState().houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(item){if(!item.isClosed)roomOptions.push('<option value="'+esc(item.roomId)+'"'+(String(item.roomId)===String(roomId)?' selected':'')+'>غرفة '+esc(item.roomNumber)+'</option>');});});});
-  // Offer only children of the guardians in this room who are not accommodated (or already staged) yet.
-  var roomGuardianIds={},accommodatedIds={};
-  guardians.forEach(function(item){if(item.participationId&&String(item.roomId||'')===String(roomId))roomGuardianIds[String(item.participationId)]=true;});
+  // Existing children: every active child who is not accommodated (or staged) yet. Without a bed the companion must be a family adult in this room; with a bed the registered guardian may stay in any room.
+  var accommodatedIds={};
   (canonicalAccommodationState().houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(candidateRoom){(candidateRoom.occupancies||[]).forEach(function(item){if(item.participationStatus==='active')accommodatedIds[String(item.participationId)]=true;});});});});
   (editor.children||[]).forEach(function(child){if(child.participationId)accommodatedIds[String(child.participationId)]=true;});
   function familyRootOf(participationId){var found=(editor.participations||[]).find(function(item){return String(item.participationId)===String(participationId);});return String(found&&found.familyRootParticipationId||participationId||'');}
   function sameFamilyAdult(adultId,child){var id=String(adultId||'');if(!id)return false;if(String(child.guardianParticipationId||'')===id)return true;var root=String(child.familyRootParticipationId||familyRootOf(child.guardianParticipationId)||'');return !!root&&familyRootOf(id)===root;}
-  var existingChildren=(editor.participations||[]).filter(function(item){return item.status==='active'&&item.guardianParticipationId&&Object.keys(roomGuardianIds).some(function(adultId){return sameFamilyAdult(adultId,item);})&&!accommodatedIds[String(item.participationId)];});
+  var existingChildren=(editor.participations||[]).filter(function(item){return item.status==='active'&&item.guardianParticipationId&&!accommodatedIds[String(item.participationId)];});
   dialog.innerHTML='<div class="canonical-room-child-dialog-header"><h3>إضافة طفل لمسودة الأسرة</h3><button type="button" class="canonical-room-child-dialog-close" aria-label="إغلاق">×</button></div><form method="dialog" class="canonical-room-child-form"><fieldset class="canonical-room-child-source"><legend>مصدر بيانات الطفل</legend><label><input type="radio" name="source" value="existing"'+(existingChildren.length?' checked':' disabled')+'> طفل موجود</label><label><input type="radio" name="source" value="new"'+(existingChildren.length?'':' checked')+'> طفل جديد</label></fieldset><label>ولي الأمر<select name="guardian"></select><small class="guardian-help"></small></label><label class="child-existing-field">الطفل الموجود<select name="existingChild">'+existingChildren.map(function(item){return '<option value="'+esc(item.participationId)+'">'+esc(item.person&&item.person.fullName||'طفل')+'</option>';}).join('')+'</select></label><label class="child-new-field">اسم الطفل الجديد<input name="child" autocomplete="off"></label><label>نوع السرير<select name="bed"><option value="shared">بدون سرير</option><option value="base">سرير أساسي</option><option value="extra">سرير إضافي</option></select></label><label>الغرفة<select name="targetRoom">'+roomOptions.join('')+'</select></label><label>وصول<input name="arrival" type="number" min="1" required></label><label>مغادرة<input name="leave" type="number" min="2"></label><p role="alert" class="child-error"></p><div class="canonical-room-child-dialog-actions"><button type="button" class="btn btn-gray child-cancel">إلغاء</button><button type="submit" class="btn btn-green child-save">إضافة للمسودة</button></div></form>';
   var form=dialog.querySelector('form'),select=form.elements.guardian;
   function sourceMode(){return form.elements.source.value;}

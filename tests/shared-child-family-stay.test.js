@@ -13,3 +13,8 @@ test('room child dialog accepts any family adult for a child without a bed',()=>
  assert.match(script,/function sameFamilyAdult\(adultId,child\)/);
  assert.match(script,/bedType==='shared'&&sameFamilyAdult\(guardian\.participationId,existingChild\)/);
 });
+test('a child with a bed can be placed away from the guardian: picker lists every unaccommodated child',()=>{
+ assert.match(script,/item\.guardianParticipationId&&!accommodatedIds\[String\(item\.participationId\)\]/);
+ assert.doesNotMatch(script,/roomGuardianIds/);
+ assert.match(script,/return form\.elements\.bed\.value==='shared'\?sameFamilyAdult\(key,child\):String\(child\.guardianParticipationId\)===key/);
+});
