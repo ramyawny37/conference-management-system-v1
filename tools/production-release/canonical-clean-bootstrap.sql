@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict YrKqhxjB4T3Bfc3W0j2VO5zTsfAn4nHuBnwk11CEGgCaLf4aOqtjnMwXCc7aCMz
+\restrict PtAHZeY2gcOdF4uKMb8coygOIVBKQv4ZjpahTI8dt58dhrrGeeiifHB98p08db9
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -961,7 +961,11 @@ begin
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_module_key','p_resource_type']);
     when 'manage_catalog_module_grant' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_action','p_target_user_id','p_module_key','p_permission_key','p_resource_type','p_resource_id','p_grant_id','p_revocation_reason']);
-    when 'list_my_notifications' then -- list_my_notifications
+    when 'get_my_notification_preferences' then -- get_my_notification_preferences
+perform platform_private.require_exact_jsonb_keys(p_args,array[]::text[]);return platform_private.get_my_notification_preferences(v_session.device_id);
+when 'set_my_notification_preferences' then -- set_my_notification_preferences
+perform platform_private.require_exact_jsonb_keys(p_args,array['p_mute_conversations']);return platform_private.set_my_notification_preferences(v_session.device_id,(p_args->>'p_mute_conversations')::boolean);
+when 'list_my_notifications' then -- list_my_notifications
 perform platform_private.require_exact_jsonb_keys(p_args,array['p_limit']);return platform_private.list_my_notifications(v_session.device_id,(p_args->>'p_limit')::integer);
 when 'mark_my_notification_resource_read' then -- mark_my_notification_resource_read
 perform platform_private.require_exact_jsonb_keys(p_args,array['p_module_key','p_resource_type','p_resource_id']);
@@ -2984,7 +2988,7 @@ begin
 
   insert into platform.notification_recipients(notification_event_id,user_id)
   select event_id,pr.user_id from platform.profiles pr
-  where platform_private.notification_user_is_authorized(pr.user_id,p_module_key,p_scope_type,p_scope_id)
+  where platform_private.notification_user_is_authorized(pr.user_id,p_module_key,p_scope_type,p_scope_id) and not (p_event_type like 'communication.%' and coalesce((select np.mute_conversations from platform.notification_preferences np where np.user_id=pr.user_id),false))
   on conflict do nothing;
   get diagnostics recipient_count=row_count;
 
@@ -3046,6 +3050,26 @@ begin
  if p_mark_read then insert into platform.customer_conversation_reads(conversation_id,user_id,last_read_at)values(c.id,uid,statement_timestamp())on conflict(conversation_id,user_id)do update set last_read_at=excluded.last_read_at;end if;
  select coalesce(jsonb_agg(jsonb_build_object('messageId',m.id,'direction',m.direction,'provider',m.provider,'messageType',m.message_type,'body',m.body,'deliveryStatus',m.delivery_status,'providerTimestamp',m.provider_timestamp,'createdAt',m.created_at)order by m.created_at,m.id),'[]')into messages from platform.customer_conversation_messages m where m.conversation_id=c.id;
  return jsonb_build_object('conversationId',c.id,'destination',c.normalized_destination,'linkState',c.link_state,'personId',case when unassigned then c.linked_person_id else coalesce(l.linked_person_id,c.linked_person_id) end,'customerName',(select full_name from platform.people where id=case when unassigned then c.linked_person_id else coalesce(l.linked_person_id,c.linked_person_id) end),'eventId',case when unassigned then null else l.event_id end,'bookingId',case when unassigned then null else l.booking_id end,'unassigned',unassigned,'lastCustomerMessageAt',c.last_customer_message_at,'serviceWindowExpiresAt',c.service_window_expires_at,'serviceWindowOpen',c.service_window_expires_at>statement_timestamp(),'messages',messages);
+end $$;
+
+
+--
+-- Name: get_my_notification_preferences("uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."get_my_notification_preferences"("p_actor_device_id" "uuid") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb; actor uuid; muted boolean;
+begin
+  ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;
+  if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then
+    raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';
+  end if;
+  actor:=(ctx->>'user_id')::uuid;
+  select coalesce((select mute_conversations from platform.notification_preferences where user_id=actor),false) into muted;
+  return jsonb_build_object('muteConversations',muted);
 end $$;
 
 
@@ -3403,7 +3427,7 @@ begin
     join platform.notification_events e on e.id=r.notification_event_id
     where r.user_id=actor
       and r.read_at is null
-      and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id)
+      and platform_private.notification_user_is_authorized(actor,e.module_key,e.scope_type,e.scope_id) and not (e.event_type like 'communication.%' and coalesce((select np.mute_conversations from platform.notification_preferences np where np.user_id=actor),false))
     order by r.created_at desc
     limit p_limit
   ) x;
@@ -5239,6 +5263,28 @@ begin
       and new.extra_bed_person_type='child' then 'automatic'
     else 'manual' end;
   return new;
+end $$;
+
+
+--
+-- Name: set_my_notification_preferences("uuid", boolean); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."set_my_notification_preferences"("p_actor_device_id" "uuid", "p_mute_conversations" boolean) RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare ctx jsonb; actor uuid;
+begin
+  ctx:=nullif(pg_catalog.current_setting('platform.phase1c_context',true),'')::jsonb;
+  if ctx is null or ctx->>'purpose'<>'PLATFORM_DEVICE_SESSION_DISPATCH' or (ctx->>'device_id')::uuid is distinct from p_actor_device_id then
+    raise exception 'APPROVED_DEVICE_SESSION_REQUIRED' using errcode='42501';
+  end if;
+  if p_mute_conversations is null then raise exception 'PLATFORM_NOTIFICATION_PREFERENCE_INVALID' using errcode='22023'; end if;
+  actor:=(ctx->>'user_id')::uuid;
+  insert into platform.notification_preferences(user_id,mute_conversations) values(actor,p_mute_conversations)
+  on conflict(user_id) do update set mute_conversations=excluded.mute_conversations,updated_at=statement_timestamp();
+  return jsonb_build_object('muteConversations',p_mute_conversations);
 end $$;
 
 
@@ -14951,6 +14997,19 @@ ALTER TABLE ONLY "platform"."notification_outbox" FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: notification_preferences; Type: TABLE; Schema: platform; Owner: -
+--
+
+CREATE TABLE "platform"."notification_preferences" (
+    "user_id" "uuid" NOT NULL,
+    "mute_conversations" boolean DEFAULT false NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL
+);
+
+ALTER TABLE ONLY "platform"."notification_preferences" FORCE ROW LEVEL SECURITY;
+
+
+--
 -- Name: notification_push_subscriptions; Type: TABLE; Schema: platform; Owner: -
 --
 
@@ -17560,6 +17619,14 @@ ALTER TABLE ONLY "platform"."notification_outbox"
 
 ALTER TABLE ONLY "platform"."notification_outbox"
     ADD CONSTRAINT "notification_outbox_pkey" PRIMARY KEY ("id");
+
+
+--
+-- Name: notification_preferences notification_preferences_pkey; Type: CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."notification_preferences"
+    ADD CONSTRAINT "notification_preferences_pkey" PRIMARY KEY ("user_id");
 
 
 --
@@ -20555,6 +20622,14 @@ ALTER TABLE ONLY "platform"."notification_destinations"
 
 
 --
+-- Name: notification_preferences notification_preferences_user_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
+--
+
+ALTER TABLE ONLY "platform"."notification_preferences"
+    ADD CONSTRAINT "notification_preferences_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "platform"."profiles"("user_id") ON DELETE CASCADE;
+
+
+--
 -- Name: notification_push_subscriptions notification_push_subscriptions_device_id_fkey; Type: FK CONSTRAINT; Schema: platform; Owner: -
 --
 
@@ -23079,6 +23154,12 @@ ALTER TABLE "platform"."notification_events" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "platform"."notification_outbox" ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: notification_preferences; Type: ROW SECURITY; Schema: platform; Owner: -
+--
+
+ALTER TABLE "platform"."notification_preferences" ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: notification_push_subscriptions; Type: ROW SECURITY; Schema: platform; Owner: -
 --
 
@@ -24290,6 +24371,13 @@ REVOKE ALL ON FUNCTION "platform_private"."get_customer_conversation"("p_device"
 
 
 --
+-- Name: FUNCTION "get_my_notification_preferences"("p_actor_device_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."get_my_notification_preferences"("p_actor_device_id" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "get_notification_push_subscription_state"("p_actor_device_id" "uuid", "p_endpoint" "text"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -24809,6 +24897,13 @@ REVOKE ALL ON FUNCTION "platform_private"."set_accommodation_room_closure"("p_co
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."set_conference_automatic_extra_bed_source"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "set_my_notification_preferences"("p_actor_device_id" "uuid", "p_mute_conversations" boolean); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."set_my_notification_preferences"("p_actor_device_id" "uuid", "p_mute_conversations" boolean) FROM PUBLIC;
 
 
 --
@@ -26773,4 +26868,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict YrKqhxjB4T3Bfc3W0j2VO5zTsfAn4nHuBnwk11CEGgCaLf4aOqtjnMwXCc7aCMz
+\unrestrict PtAHZeY2gcOdF4uKMb8coygOIVBKQv4ZjpahTI8dt58dhrrGeeiifHB98p08db9
