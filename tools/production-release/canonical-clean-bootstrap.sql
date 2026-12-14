@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PhrSHkFRBjEQIdPslVKy93kggrvMWgXTSZnGDbHYqUaaHhbRDaIoh2uZVaQoDaR
+\restrict MpXaJOK1zB8uKubYcotdXRgHTdkZGv4GwWJPtPBs0wfK69ULQUJ3245h8XIbD0y
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -2110,6 +2110,35 @@ end; $$;
 
 
 --
+-- Name: child_family_adult_ids("uuid", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."child_family_adult_ids"("p_conference" "uuid", "p_child" "uuid") RETURNS TABLE("participation_id" "uuid")
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  with child as (
+    select c.id,c.guardian_participation_id,c.family_root_participation_id
+      from public.conference_participations c
+     where c.id=p_child and c.conference_id=p_conference
+  ),
+  guardian as (
+    select g.id,g.family_root_participation_id
+      from public.conference_participations g join child on g.id=child.guardian_participation_id
+     where g.conference_id=p_conference
+  ),
+  family as (
+    select coalesce((select child.family_root_participation_id from child),(select guardian.family_root_participation_id from guardian),(select guardian.id from guardian)) as root
+  )
+  select a.id
+    from public.conference_participations a, family
+   where a.conference_id=p_conference and a.status='active' and a.guardian_participation_id is null
+     and (a.id=family.root or a.family_root_participation_id=family.root
+          or a.id=(select guardian.id from guardian))
+$$;
+
+
+--
 -- Name: cleanup_conference_accommodation_for_participation("uuid", "uuid", "uuid", "jsonb", "text", "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -2868,12 +2897,9 @@ begin
   if not found then raise exception 'ACCOMMODATION_ACTIVE_GUARDIAN_REQUIRED' using errcode='23514'; end if;
   conference_days:=platform_private.conference_accommodation_duration(new.conference_id);
   if new.bed_type='shared' then
-    select * into guardian_stay from public.conference_accommodation_occupancies stay
-    where stay.conference_id=new.conference_id and stay.participation_id=guardian.id
-      and stay.room_id=new.room_id and stay.arrival_day=new.arrival_day
-      and stay.leave_day is not distinct from new.leave_day
-    order by stay.id limit 1 for key share;
+    select * into guardian_stay from platform_private.shared_child_reference_stay(new.conference_id,child.id,new.room_id,new.arrival_day,new.leave_day,null);
     if not found then raise exception 'ACCOMMODATION_SHARED_CHILD_GUARDIAN_STAY_REQUIRED' using errcode='23514'; end if;
+    perform 1 from public.conference_accommodation_occupancies where id=guardian_stay.id for key share;
   else
     select * into guardian_stay from public.conference_accommodation_occupancies stay
     where stay.conference_id=new.conference_id and stay.participation_id=guardian.id
@@ -2894,7 +2920,8 @@ begin
       raise exception 'ACCOMMODATION_CHILD_ARRIVAL_INHERITED' using errcode='23514'; end if;
   end if;
   return new;
-end $$;
+end
+$$;
 
 
 --
@@ -5361,6 +5388,78 @@ begin new.updated_at:=pg_catalog.now(); return new; end; $$;
 
 
 --
+-- Name: conference_accommodation_occupancies; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE "public"."conference_accommodation_occupancies" (
+    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
+    "conference_id" "uuid" NOT NULL,
+    "room_id" "uuid" NOT NULL,
+    "participation_id" "uuid" NOT NULL,
+    "arrival_day" integer DEFAULT 1 NOT NULL,
+    "leave_day" integer,
+    "bed_type" "text" DEFAULT 'base'::"text" NOT NULL,
+    "extra_bed_person_type" "text",
+    "revision" bigint DEFAULT 1 NOT NULL,
+    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
+    "created_by" "uuid" NOT NULL,
+    "updated_by" "uuid" NOT NULL,
+    "arrived_at" timestamp with time zone,
+    "arrived_by" "uuid",
+    "extra_bed_source" "text",
+    CONSTRAINT "conference_accommodation_arrival_complete_check" CHECK ((("arrived_at" IS NULL) = ("arrived_by" IS NULL))),
+    CONSTRAINT "conference_accommodation_occupancie_extra_bed_person_type_check" CHECK (("extra_bed_person_type" = ANY (ARRAY['adult'::"text", 'child'::"text"]))),
+    CONSTRAINT "conference_accommodation_occupancies_arrival_day_check" CHECK (("arrival_day" >= 1)),
+    CONSTRAINT "conference_accommodation_occupancies_bed_ck" CHECK (((("bed_type" = 'base'::"text") AND ("extra_bed_person_type" IS NULL)) OR (("bed_type" = 'extra'::"text") AND ("extra_bed_person_type" IS NOT NULL)) OR (("bed_type" = 'shared'::"text") AND ("extra_bed_person_type" IS NULL)))),
+    CONSTRAINT "conference_accommodation_occupancies_bed_type_check" CHECK (("bed_type" = ANY (ARRAY['base'::"text", 'extra'::"text", 'shared'::"text"]))),
+    CONSTRAINT "conference_accommodation_occupancies_extra_bed_source_check" CHECK (((("bed_type" = 'extra'::"text") AND ("extra_bed_source" = ANY (ARRAY['manual'::"text", 'automatic'::"text"]))) OR (("bed_type" <> 'extra'::"text") AND ("extra_bed_source" IS NULL)))),
+    CONSTRAINT "conference_accommodation_occupancies_revision_check" CHECK (("revision" >= 1)),
+    CONSTRAINT "conference_accommodation_occupancies_stay_ck" CHECK ((("leave_day" IS NULL) OR ("leave_day" > "arrival_day")))
+);
+
+ALTER TABLE ONLY "public"."conference_accommodation_occupancies" FORCE ROW LEVEL SECURITY;
+
+
+--
+-- Name: shared_child_reference_stay("uuid", "uuid", "uuid", integer, integer, "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."shared_child_reference_stay"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid") RETURNS SETOF "public"."conference_accommodation_occupancies"
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select o.*
+    from public.conference_accommodation_occupancies o
+    join public.conference_participations c on c.id=p_child and c.conference_id=p_conference
+   where o.conference_id=p_conference and o.room_id=p_room
+     and o.arrival_day=p_arrival and o.leave_day is not distinct from p_leave
+     and o.participation_id is distinct from p_exclude
+     and o.participation_id in (select a.participation_id from platform_private.child_family_adult_ids(p_conference,p_child) a)
+   order by (o.participation_id=c.guardian_participation_id) desc,o.id
+   limit 1
+$$;
+
+
+--
+-- Name: shared_child_stays_with_other_family("uuid", "uuid", "uuid", integer, integer, "uuid"); Type: FUNCTION; Schema: platform_private; Owner: -
+--
+
+CREATE FUNCTION "platform_private"."shared_child_stays_with_other_family"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid") RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select exists(
+    select 1 from public.conference_accommodation_occupancies cs
+     where cs.conference_id=p_conference and cs.participation_id=p_child and cs.bed_type='shared'
+       and cs.room_id=p_room and cs.arrival_day=p_arrival and cs.leave_day is not distinct from p_leave
+  ) and exists(
+    select 1 from platform_private.shared_child_reference_stay(p_conference,p_child,p_room,p_arrival,p_leave,p_exclude)
+  )
+$$;
+
+
+--
 -- Name: stage_public_registration_decision_notification("uuid", "uuid", "text"); Type: FUNCTION; Schema: platform_private; Owner: -
 --
 
@@ -5644,17 +5743,36 @@ CREATE FUNCTION "platform_private"."sync_guardian_linked_child_stays"() RETURNS 
 declare
   linked public.conference_accommodation_occupancies%rowtype;
   guardian_before public.conference_accommodation_occupancies%rowtype;
+  reference public.conference_accommodation_occupancies%rowtype;
+  placement_changed boolean;
 begin
   if tg_op='DELETE' then
-    delete from public.conference_accommodation_occupancies child_stay
-    using public.conference_participations child
-    where child.id=child_stay.participation_id
-      and child.conference_id=old.conference_id
-      and child.guardian_participation_id=old.participation_id
-      and child_stay.conference_id=old.conference_id
-      and child_stay.room_id=old.room_id
-      and child_stay.arrival_day=old.arrival_day
-      and child_stay.leave_day is not distinct from old.leave_day;
+    for linked in
+      select child_stay.*
+        from public.conference_accommodation_occupancies child_stay
+        join public.conference_participations child on child.id=child_stay.participation_id
+       where child.conference_id=old.conference_id and child.guardian_participation_id is not null
+         and child_stay.conference_id=old.conference_id and child_stay.room_id=old.room_id
+         and child_stay.arrival_day=old.arrival_day and child_stay.leave_day is not distinct from old.leave_day
+         and (child.guardian_participation_id=old.participation_id
+              or (child_stay.bed_type='shared'
+                  and old.participation_id in (select a.participation_id from platform_private.child_family_adult_ids(old.conference_id,child.id) a)))
+       order by child_stay.id for update of child_stay
+    loop
+      if linked.bed_type='shared' then
+        select * into reference from platform_private.shared_child_reference_stay(old.conference_id,linked.participation_id,old.room_id,old.arrival_day,old.leave_day,old.participation_id);
+        if found then
+          if linked.arrived_at is distinct from reference.arrived_at or linked.arrived_by is distinct from reference.arrived_by then
+            update public.conference_accommodation_occupancies
+               set arrived_at=reference.arrived_at,arrived_by=reference.arrived_by,revision=revision+1,
+                   updated_at=statement_timestamp(),updated_by=old.updated_by
+             where id=linked.id;
+          end if;
+          continue;
+        end if;
+      end if;
+      delete from public.conference_accommodation_occupancies where id=linked.id;
+    end loop;
     return old;
   end if;
 
@@ -5700,30 +5818,64 @@ begin
      or new.leave_day is distinct from old.leave_day
      or new.arrived_at is distinct from old.arrived_at
      or new.arrived_by is distinct from old.arrived_by then
+    placement_changed:=new.room_id is distinct from old.room_id
+      or new.arrival_day is distinct from old.arrival_day
+      or new.leave_day is distinct from old.leave_day;
     for linked in
       select child_stay.*
         from public.conference_accommodation_occupancies child_stay
         join public.conference_participations child on child.id=child_stay.participation_id
-       where child.conference_id=new.conference_id
-         and child.guardian_participation_id=new.participation_id
+       where child.conference_id=new.conference_id and child.guardian_participation_id is not null
          and child_stay.conference_id=old.conference_id
          and child_stay.room_id=old.room_id
          and child_stay.arrival_day=old.arrival_day
          and child_stay.leave_day is not distinct from old.leave_day
+         and (child.guardian_participation_id=new.participation_id
+              or (child_stay.bed_type='shared'
+                  and new.participation_id in (select a.participation_id from platform_private.child_family_adult_ids(new.conference_id,child.id) a)))
        order by child_stay.id for update of child_stay
     loop
-      if linked.extra_bed_source is distinct from 'automatic' and not platform_private.conference_room_has_capacity(new.conference_id,new.room_id,linked.bed_type,new.arrival_day,new.leave_day,linked.id) then
-        raise exception 'ACCOMMODATION_ROOM_CAPACITY_EXCEEDED' using errcode='55000';
+      if linked.bed_type='shared' then
+        if placement_changed then
+          select * into reference from platform_private.shared_child_reference_stay(old.conference_id,linked.participation_id,old.room_id,old.arrival_day,old.leave_day,new.participation_id);
+          if found then
+            if linked.arrived_at is distinct from reference.arrived_at or linked.arrived_by is distinct from reference.arrived_by then
+              update public.conference_accommodation_occupancies
+                 set arrived_at=reference.arrived_at,arrived_by=reference.arrived_by,revision=revision+1,
+                     updated_at=statement_timestamp(),updated_by=new.updated_by
+               where id=linked.id;
+            end if;
+            continue;
+          end if;
+          update public.conference_accommodation_occupancies
+             set room_id=new.room_id,arrival_day=new.arrival_day,leave_day=new.leave_day,
+                 arrived_at=new.arrived_at,arrived_by=new.arrived_by,revision=revision+1,
+                 updated_at=statement_timestamp(),updated_by=new.updated_by
+           where id=linked.id;
+        else
+          select * into reference from platform_private.shared_child_reference_stay(new.conference_id,linked.participation_id,new.room_id,new.arrival_day,new.leave_day,null);
+          if found and (linked.arrived_at is distinct from reference.arrived_at or linked.arrived_by is distinct from reference.arrived_by) then
+            update public.conference_accommodation_occupancies
+               set arrived_at=reference.arrived_at,arrived_by=reference.arrived_by,revision=revision+1,
+                   updated_at=statement_timestamp(),updated_by=new.updated_by
+             where id=linked.id;
+          end if;
+        end if;
+      else
+        if linked.extra_bed_source is distinct from 'automatic' and not platform_private.conference_room_has_capacity(new.conference_id,new.room_id,linked.bed_type,new.arrival_day,new.leave_day,linked.id) then
+          raise exception 'ACCOMMODATION_ROOM_CAPACITY_EXCEEDED' using errcode='55000';
+        end if;
+        update public.conference_accommodation_occupancies
+           set room_id=new.room_id,arrival_day=new.arrival_day,leave_day=new.leave_day,
+               arrived_at=new.arrived_at,arrived_by=new.arrived_by,revision=revision+1,
+               updated_at=statement_timestamp(),updated_by=new.updated_by
+         where id=linked.id;
       end if;
-      update public.conference_accommodation_occupancies
-         set room_id=new.room_id,arrival_day=new.arrival_day,leave_day=new.leave_day,
-             arrived_at=new.arrived_at,arrived_by=new.arrived_by,revision=revision+1,
-             updated_at=statement_timestamp(),updated_by=new.updated_by
-       where id=linked.id;
     end loop;
   end if;
   return new;
-end $$;
+end
+$$;
 
 
 --
@@ -6138,7 +6290,7 @@ begin
    insert into public.conference_participations(conference_id,person_id,guardian_participation_id,status,created_by,updated_by) values(p_conference,v_person_id,guardian.id,'active',actor,actor) returning * into child;
  elsif child.guardian_participation_id is null then
    update public.conference_participations set guardian_participation_id=guardian.id,revision=revision+1,updated_at=statement_timestamp(),updated_by=actor where id=child.id returning * into child;
- elsif child.guardian_participation_id is distinct from guardian.id then
+ elsif child.guardian_participation_id is distinct from guardian.id and not (bed='shared' and guardian.id in (select a.participation_id from platform_private.child_family_adult_ids(p_conference,child.id) a)) then
    raise exception 'CONFERENCE_CHILD_GUARDIAN_MISMATCH' using errcode='23514';
  end if;
  select * into child_stay from public.conference_accommodation_occupancies where conference_id=p_conference and participation_id=child.id and arrival_day<=platform_private.conference_operational_day(p_conference) and coalesce(leave_day,platform_private.conference_accommodation_duration(p_conference)+1)>platform_private.conference_operational_day(p_conference) for update;
@@ -8975,7 +9127,7 @@ begin
  select * into participation from public.conference_participations where id=current.participation_id and conference_id=p_conference for update;
  if not found or participation.status<>'active' then raise exception 'ACTIVE_CONFERENCE_PARTICIPATION_REQUIRED' using errcode='42501';end if;
  if participation.guardian_participation_id is not null and current.bed_type='shared' then
-   select * into guardian_stay from public.conference_accommodation_occupancies guardian where guardian.conference_id=p_conference and guardian.participation_id=participation.guardian_participation_id and guardian.room_id=current.room_id and guardian.arrival_day=current.arrival_day and guardian.leave_day is not distinct from current.leave_day order by guardian.id limit 1 for key share;
+   select * into guardian_stay from platform_private.shared_child_reference_stay(p_conference,participation.id,current.room_id,current.arrival_day,current.leave_day,null);
    if not found then raise exception 'ACCOMMODATION_CHILD_GUARDIAN_STAY_REQUIRED' using errcode='23514';end if;
    if p_room is distinct from guardian_stay.room_id or p_arrival is distinct from guardian_stay.arrival_day or p_leave is distinct from guardian_stay.leave_day then raise exception 'ACCOMMODATION_CHILD_STAY_INHERITED' using errcode='23514';end if;
    if p_bed='extra' and p_extra_type is distinct from 'child' or p_bed<>'extra' and p_extra_type is not null then raise exception 'ACCOMMODATION_CHILD_BED_TYPE_INVALID' using errcode='23514';end if;
@@ -8999,7 +9151,7 @@ begin
    for child_stay in
      select o.* from public.conference_accommodation_occupancies o
      join public.conference_participations cp on cp.id=o.participation_id
-     where o.conference_id=p_conference and o.room_id=current.room_id and o.arrival_day=current.arrival_day and o.leave_day is not distinct from current.leave_day and cp.guardian_participation_id=participation.id
+     where o.conference_id=p_conference and o.room_id=current.room_id and o.arrival_day=current.arrival_day and o.leave_day is not distinct from current.leave_day and cp.guardian_participation_id=participation.id and not platform_private.shared_child_stays_with_other_family(p_conference,cp.id,current.room_id,current.arrival_day,current.leave_day,participation.id)
      order by o.id for update
    loop
      if not platform_private.conference_room_has_capacity(p_conference,p_room,child_stay.bed_type,p_arrival,p_leave,case when historical then null else child_stay.id end) then raise exception 'ACCOMMODATION_ROOM_CAPACITY_EXCEEDED' using errcode='55000';end if;
@@ -9019,7 +9171,7 @@ begin
    for child_stay in
      select o.* from public.conference_accommodation_occupancies o
      join public.conference_participations cp on cp.id=o.participation_id
-     where o.conference_id=p_conference and cp.guardian_participation_id=participation.id
+     where o.conference_id=p_conference and cp.guardian_participation_id=participation.id and not platform_private.shared_child_stays_with_other_family(p_conference,cp.id,current.room_id,current.arrival_day,current.leave_day,participation.id)
        and ((historical and o.room_id=current.room_id and o.arrival_day=current.arrival_day and o.leave_day is not distinct from current.leave_day)
          or (not historical and o.id<>current.id and o.room_id=current.room_id and o.arrival_day=current.arrival_day and o.leave_day is not distinct from current.leave_day))
      order by o.id for update
@@ -9769,7 +9921,7 @@ begin
   if exists(select 1 from public.conference_participations where id=current.participation_id and guardian_participation_id is null) then
     select array_agg(id order by id) into family_ids from public.conference_participations
     where conference_id=p_conference
-      and (id=current.participation_id or guardian_participation_id=current.participation_id);
+      and (id=current.participation_id or (guardian_participation_id=current.participation_id and not platform_private.shared_child_stays_with_other_family(p_conference,id,current.room_id,current.arrival_day,current.leave_day,current.participation_id)));
   else
     family_ids:=array[current.participation_id];
   end if;
@@ -10378,7 +10530,7 @@ begin
    end if;
    if child_participation.id is null then raise exception 'FAMILY_CHILD_PARTICIPATION_INVALID' using errcode='23514';end if;
    if child_participation.guardian_participation_id is null then update public.conference_participations set guardian_participation_id=guardian_participation.id,revision=revision+1,updated_at=statement_timestamp(),updated_by=actor where id=child_participation.id returning * into child_participation;
-   elsif child_participation.guardian_participation_id is distinct from guardian_participation.id then raise exception 'FAMILY_CHILD_GUARDIAN_MISMATCH' using errcode='23514';end if;
+   elsif child_participation.guardian_participation_id is distinct from guardian_participation.id and not (child_draft->>'bedType'='shared' and guardian_participation.id in (select a.participation_id from platform_private.child_family_adult_ids(p_conference,child_participation.id) a)) then raise exception 'FAMILY_CHILD_GUARDIAN_MISMATCH' using errcode='23514';end if;
    resolved_children:=resolved_children||jsonb_build_array(child_draft||jsonb_build_object('resolvedParticipationId',child_participation.id,'resolvedGuardianParticipationId',guardian_participation.id));
  end loop;
 	 room_draft:=p_payload->'roomDraft';
@@ -10431,7 +10583,7 @@ begin
  end if;
  for child_draft in select value from jsonb_array_elements(resolved_children) loop
    if child_draft->>'bedType'='shared' then
-     select * into guardian_stay from public.conference_accommodation_occupancies where conference_id=p_conference and participation_id=(child_draft->>'resolvedGuardianParticipationId')::uuid and room_id=(child_draft->>'targetRoomId')::uuid and arrival_day=(child_draft->>'arrivalDay')::integer and leave_day is not distinct from nullif(child_draft->>'leaveDay','')::integer for key share;
+     select * into guardian_stay from platform_private.shared_child_reference_stay(p_conference,(child_draft->>'resolvedParticipationId')::uuid,(child_draft->>'targetRoomId')::uuid,(child_draft->>'arrivalDay')::integer,nullif(child_draft->>'leaveDay','')::integer,null);
      if not found then raise exception 'ACCOMMODATION_SHARED_CHILD_GUARDIAN_STAY_REQUIRED' using errcode='23514';end if;
    end if;
    mutation:=public.assign_conference_accommodation(p_device,p_conference,(child_draft->>'targetRoomId')::uuid,(child_draft->>'resolvedParticipationId')::uuid,(child_draft->>'arrivalDay')::integer,nullif(child_draft->>'leaveDay','')::integer,child_draft->>'bedType',case when child_draft->>'bedType'='extra' then 'child' else null end);
@@ -15619,40 +15771,6 @@ CREATE TABLE "public"."conference_accommodation_houses" (
 );
 
 ALTER TABLE ONLY "public"."conference_accommodation_houses" FORCE ROW LEVEL SECURITY;
-
-
---
--- Name: conference_accommodation_occupancies; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE "public"."conference_accommodation_occupancies" (
-    "id" "uuid" DEFAULT "extensions"."gen_random_uuid"() NOT NULL,
-    "conference_id" "uuid" NOT NULL,
-    "room_id" "uuid" NOT NULL,
-    "participation_id" "uuid" NOT NULL,
-    "arrival_day" integer DEFAULT 1 NOT NULL,
-    "leave_day" integer,
-    "bed_type" "text" DEFAULT 'base'::"text" NOT NULL,
-    "extra_bed_person_type" "text",
-    "revision" bigint DEFAULT 1 NOT NULL,
-    "created_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
-    "updated_at" timestamp with time zone DEFAULT "statement_timestamp"() NOT NULL,
-    "created_by" "uuid" NOT NULL,
-    "updated_by" "uuid" NOT NULL,
-    "arrived_at" timestamp with time zone,
-    "arrived_by" "uuid",
-    "extra_bed_source" "text",
-    CONSTRAINT "conference_accommodation_arrival_complete_check" CHECK ((("arrived_at" IS NULL) = ("arrived_by" IS NULL))),
-    CONSTRAINT "conference_accommodation_occupancie_extra_bed_person_type_check" CHECK (("extra_bed_person_type" = ANY (ARRAY['adult'::"text", 'child'::"text"]))),
-    CONSTRAINT "conference_accommodation_occupancies_arrival_day_check" CHECK (("arrival_day" >= 1)),
-    CONSTRAINT "conference_accommodation_occupancies_bed_ck" CHECK (((("bed_type" = 'base'::"text") AND ("extra_bed_person_type" IS NULL)) OR (("bed_type" = 'extra'::"text") AND ("extra_bed_person_type" IS NOT NULL)) OR (("bed_type" = 'shared'::"text") AND ("extra_bed_person_type" IS NULL)))),
-    CONSTRAINT "conference_accommodation_occupancies_bed_type_check" CHECK (("bed_type" = ANY (ARRAY['base'::"text", 'extra'::"text", 'shared'::"text"]))),
-    CONSTRAINT "conference_accommodation_occupancies_extra_bed_source_check" CHECK (((("bed_type" = 'extra'::"text") AND ("extra_bed_source" = ANY (ARRAY['manual'::"text", 'automatic'::"text"]))) OR (("bed_type" <> 'extra'::"text") AND ("extra_bed_source" IS NULL)))),
-    CONSTRAINT "conference_accommodation_occupancies_revision_check" CHECK (("revision" >= 1)),
-    CONSTRAINT "conference_accommodation_occupancies_stay_ck" CHECK ((("leave_day" IS NULL) OR ("leave_day" > "arrival_day")))
-);
-
-ALTER TABLE ONLY "public"."conference_accommodation_occupancies" FORCE ROW LEVEL SECURITY;
 
 
 --
@@ -24124,6 +24242,13 @@ REVOKE ALL ON FUNCTION "platform_private"."change_role_permission"("p_role_domai
 
 
 --
+-- Name: FUNCTION "child_family_adult_ids"("p_conference" "uuid", "p_child" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."child_family_adult_ids"("p_conference" "uuid", "p_child" "uuid") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "cleanup_conference_accommodation_for_participation"("p_participation_id" "uuid", "p_actor_user_id" "uuid", "p_device_authorization_id" "uuid", "p_authority_context" "jsonb", "p_cause" "text", "p_operation_id" "uuid"); Type: ACL; Schema: platform_private; Owner: -
 --
 
@@ -24932,6 +25057,20 @@ REVOKE ALL ON FUNCTION "platform_private"."set_room_air_conditioning_periods"("p
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."set_updated_at"() FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "shared_child_reference_stay"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."shared_child_reference_stay"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "shared_child_stays_with_other_family"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid"); Type: ACL; Schema: platform_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "platform_private"."shared_child_stays_with_other_family"("p_conference" "uuid", "p_child" "uuid", "p_room" "uuid", "p_arrival" integer, "p_leave" integer, "p_exclude" "uuid") FROM PUBLIC;
 
 
 --
@@ -26882,4 +27021,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PhrSHkFRBjEQIdPslVKy93kggrvMWgXTSZnGDbHYqUaaHhbRDaIoh2uZVaQoDaR
+\unrestrict MpXaJOK1zB8uKubYcotdXRgHTdkZGv4GwWJPtPBs0wfK69ULQUJ3245h8XIbD0y
