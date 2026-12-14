@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict PtAHZeY2gcOdF4uKMb8coygOIVBKQv4ZjpahTI8dt58dhrrGeeiifHB98p08db9
+\restrict gCO9Jkpdi3qlueZYUI6LqX5UWrMYdRec0TpJwMuHFNDsnkD80aQWa2cL3B76sFN
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -13467,6 +13467,7 @@ begin
   select * into v_payment from reservations.payments where id=(v_context->>'paymentId')::uuid and booking_id=(v_context->>'bookingId')::uuid and scope_partition_id=(v_context->>'scopePartitionId')::uuid for update; if not found then raise exception 'RESERVATIONS_PAYMENT_NOT_FOUND' using errcode='P0002'; end if;
   if v_payment.status<>'active' then raise exception 'RESERVATIONS_PAYMENT_UPDATE_INVALID' using errcode='22023'; end if;
   if (p_args->>'p_amount')::numeric is distinct from v_payment.amount and nullif(btrim(p_args->>'p_change_reason'),'') is null then raise exception 'RESERVATIONS_PAYMENT_CHANGE_REASON_REQUIRED' using errcode='22023'; end if;
+  perform set_config('reservations.payment_edit_guard',v_payment.id::text,true);
   update reservations.payments set amount=(p_args->>'p_amount')::numeric,payment_date=(p_args->>'p_payment_date')::date,payment_method=p_args->>'p_payment_method',payment_method_other=nullif(btrim(p_args->>'p_payment_method_other'),''),reference=nullif(p_args->>'p_reference',''),notes=nullif(p_args->>'p_notes','') where id=v_payment.id and booking_id=v_payment.booking_id and scope_partition_id=v_payment.scope_partition_id;
   v_result:=jsonb_build_object('paymentId',v_payment.id,'status','active');
   perform reservations_private.audit(v_context,'payment.updated','payment',v_payment.id,v_operation_id,to_jsonb(v_payment),v_result||jsonb_build_object('new',jsonb_build_object('amount',(p_args->>'p_amount')::numeric,'paymentDate',p_args->>'p_payment_date','paymentMethod',p_args->>'p_payment_method','paymentMethodOther',nullif(btrim(p_args->>'p_payment_method_other'),''),'reference',nullif(p_args->>'p_reference',''),'notes',nullif(p_args->>'p_notes',''),'reason',nullif(btrim(p_args->>'p_change_reason'),''))));
@@ -13608,6 +13609,14 @@ begin
        and v_guard=(v_booking_event_id::text||':'||old.scope_partition_id::text||':'||new.scope_partition_id::text) then
       return new;
     end if;
+  end if;
+  if current_setting('reservations.payment_edit_guard',true)=new.id::text
+     and old.status='active' and new.status='active'
+     and old.booking_id=new.booking_id
+     and old.created_at=new.created_at and old.created_by=new.created_by
+     and old.created_by_device_id=new.created_by_device_id
+     and old.scope_partition_id=new.scope_partition_id then
+    return new;
   end if;
   if old.booking_id<>new.booking_id
      or old.amount<>new.amount
@@ -26868,4 +26877,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict PtAHZeY2gcOdF4uKMb8coygOIVBKQv4ZjpahTI8dt58dhrrGeeiifHB98p08db9
+\unrestrict gCO9Jkpdi3qlueZYUI6LqX5UWrMYdRec0TpJwMuHFNDsnkD80aQWa2cL3B76sFN
