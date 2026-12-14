@@ -9,6 +9,7 @@
 -- Room bed kind counts (20261211130000) add two columns (1396 -> 1398) and change the function digest.
 -- Staff family registration (20261211150000-150100) adds the request source column (1398 -> 1399) and four functions (374 -> 378).
 -- Booking intake class (20261212100000-100100) adds intake_limit and two intake_class columns plus the view column (1399 -> 1403) and three functions (378 -> 381).
+-- Notification preferences (20261214150000) add one table, three columns and two functions (relations 110, columns 1406, functions 383).
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -44,8 +45,8 @@ BEGIN
   ), expected(kind,objects,digest) AS (
     VALUES
     ('relations',110::bigint,'24e5112245268e3b73342183e064d126'),
-    ('columns',1403::bigint,'15fe4722185530a4c6211b393a74df63'),
-    ('functions',381::bigint,'e224c7372b08cf6cd7adcb5f0dfe1c5e'),
+    ('columns',1406::bigint,'647461e7d176b4d80e1ef9c526b0a077'),
+    ('functions',383::bigint,'49e531159540afc753793cd09dbb777c'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
