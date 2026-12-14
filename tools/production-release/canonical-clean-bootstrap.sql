@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict gCO9Jkpdi3qlueZYUI6LqX5UWrMYdRec0TpJwMuHFNDsnkD80aQWa2cL3B76sFN
+\restrict t9xK1ebpPKHg6ttwA8XgMbxzasLBjcqbaeranBC72dzUo1UXhb7vT3HQ3qan9c8
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -12397,6 +12397,11 @@ begin
 
  for m in select * from reservations.public_registration_request_members where request_id=r.id and ordinal>0 and review_state in('pending','waitlisted') order by case role when 'adult' then 0 when 'child_paid' then 1 when 'child_dependent' then 2 else 3 end,ordinal for update loop
   res:=p_resolutions->m.member_key::text; choice:=res->>'decision'; pid:=nullif(res->>'personId','')::uuid;
+  if choice in('reject','waitlist') then
+   update reservations.public_registration_request_members set review_state=case when choice='reject' then 'rejected' else 'waitlisted' end,decided_at=statement_timestamp(),decision_reason=nullif(btrim(coalesce(p_reason,'')),'') where id=m.id;
+   continue;
+  end if;
+  if m.guardian_member_key is not null and not exists(select 1 from reservations.public_registration_request_members g where g.request_id=r.id and g.member_key=m.guardian_member_key and g.review_state='approved') then raise exception 'PUBLIC_REGISTRATION_GUARDIAN_NOT_APPROVED' using errcode='22023'; end if;
   if choice is null or choice not in('existing','new')or(choice='existing'and pid is null)or(choice='new'and pid is not null)then raise exception 'PUBLIC_REGISTRATION_MEMBER_RESOLUTION_REQUIRED' using errcode='22023';end if;
   child_operation:=extensions.uuid_generate_v5(p_operation_id,m.member_key::text);
   if choice='existing' then
@@ -26877,4 +26882,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict gCO9Jkpdi3qlueZYUI6LqX5UWrMYdRec0TpJwMuHFNDsnkD80aQWa2cL3B76sFN
+\unrestrict t9xK1ebpPKHg6ttwA8XgMbxzasLBjcqbaeranBC72dzUo1UXhb7vT3HQ3qan9c8
