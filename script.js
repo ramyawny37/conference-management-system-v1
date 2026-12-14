@@ -2397,11 +2397,19 @@ function reorderAccommodationFloors(houseId,orderedIds){
   floors.forEach(function(floor,index){byId[String(floor.floorId)]=floor;if(ids.indexOf(String(floor.floorId))>=0)slots.push(index);});
   if(slots.length!==ids.length||ids.some(function(id){return !byId[id];}))return Promise.resolve(false);
   slots.forEach(function(slot,index){next[slot]=byId[ids[index]];});
-  next.forEach(function(floor,index){var position=(index+1)*10;if(Number(floor.position)!==position)updates.push({floor:floor,position:position});});
+  // Prefer changing one floor (a position between its new neighbours); renumber the house only when there is no gap.
+  var positions=next.map(function(floor){return Number(floor.position);});
+  function ascending(list){for(var i=1;i<list.length;i++)if(!(list[i]>list[i-1]))return false;return true;}
+  for(var k=0;k<next.length&&!updates.length;k++){
+    if(!ascending(positions.filter(function(value,index){return index!==k;})))continue;
+    var lo=k>0?positions[k-1]:null,hi=k<next.length-1?positions[k+1]:null,target=lo===null?hi-10:hi===null?lo+10:(hi-lo>=2?Math.floor((lo+hi)/2):null);
+    if(target!==null&&isFinite(target)&&target!==positions[k])updates.push({floor:next[k],position:target});
+  }
+  if(!updates.length)next.forEach(function(floor,index){var position=(index+1)*10;if(Number(floor.position)!==position)updates.push({floor:floor,position:position});});
   if(!updates.length)return Promise.resolve(false);
-  var chain=updates.reduce(function(previous,update){
-    return previous.then(function(){return window.CanonicalConferenceHouses.mutate('update_floor',{floorId:update.floor.floorId,expectedRevision:update.floor.revision,name:update.floor.name,position:update.position});});
-  },Promise.resolve());
+  var chain=Promise.all(updates.map(function(update){
+    return window.CanonicalConferenceHouses.mutate('update_floor',{floorId:update.floor.floorId,expectedRevision:update.floor.revision,name:update.floor.name,position:update.position},{skipRefresh:true});
+  })).then(function(){return window.CanonicalConferenceHouses.refresh();});
   return canonicalAccommodationMutation(chain,'✅ تم حفظ ترتيب الأدوار','تعذر حفظ ترتيب الأدوار. تأكد من صلاحية بيوت المؤتمرات ثم حاول مرة أخرى.').then(function(saved){
     if(saved===false&&currentTab===0&&typeof renderAccommodation==='function')renderAccommodation();
     return saved!==false;
