@@ -18,3 +18,8 @@ test('suggestion scoring ranks family above place and church above age',()=>{
  assert.equal(ctx({participationId:'x',person:{cityOrVillage:'p',church:'c'}},context).score,70);
  assert.equal(ctx({participationId:'y',person:{}},context).score,10);
 });
+test('an empty room still gets help: whole families first, then people grouped by village',()=>{
+ assert.match(script,/\['families','أسر كاملة'\]/);
+ assert.match(script,/filter==='families'\)return !item\.guardianParticipationId/);
+ assert.match(script,/grouped\.sort\(function\(a,b\)\{return \(b\.mates-a\.mates\)\|\|a\.place\.localeCompare/);
+});

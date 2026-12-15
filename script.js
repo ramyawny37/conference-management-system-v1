@@ -4078,6 +4078,7 @@ function canonicalAccommodationRoomAddMatches(item,filter,pool){
   if(filter==='children')return !!item.guardianParticipationId;
   if(filter==='under5'){var years=canonicalAccommodationPersonAgeYears(person);return !!item.guardianParticipationId&&years!==null&&years<5;}
   if(filter==='church')return !!pool.church[String(person.church||'').trim()];
+  if(filter==='families')return !item.guardianParticipationId&&!!pool.unhoused[String(item.participationId)]&&canonicalAccommodationUnhousedFamilyAdults(item,pool).length>0;
   if(filter==='suggested')return canonicalAccommodationRoomSuggestion(item,pool.context).score>=30;
   if(filter==='place')return !!person.cityOrVillage&&!!pool.context.places[canonicalAccommodationPlaceKey(person.cityOrVillage)];
   if(filter==='over_limit')return canonicalAccommodationParticipationOverLimit(item);
@@ -4090,6 +4091,7 @@ function renderCanonicalAccommodationRoomAddPanel(){
   var state=canonicalAccommodationRoomAddState,pool=canonicalAccommodationRoomAddPool(),free=canonicalAccommodationRoomFreeSlotKeys().length;
   var filters=[['unhoused','غير مسكّنين'],['all','الكل'],['male','ذكور'],['female','إناث'],['children','أطفال'],['under5','أقل من 5 سنين'],['church','نفس الكنيسة']];
   if(pool.context.count)filters.splice(1,0,['suggested','مقترح'],['place','نفس القرية']);
+  else filters.splice(1,0,['families','أسر كاملة']);
   if(pool.all.some(function(item){return canonicalAccommodationParticipationOverLimit(item);}))filters.splice(6,0,['over_limit','بعد الحد']);
   var query=normalizePersonKey(state.query||'');
   var advanced=canonicalAccommodationRoomCandidateFilterState('');
@@ -4108,6 +4110,14 @@ function renderCanonicalAccommodationRoomAddPanel(){
     var scored=list.map(function(item,index){return {item:item,index:index,score:canonicalAccommodationRoomSuggestion(item,pool.context).score};});
     scored.sort(function(a,b){return b.score-a.score||a.index-b.index;});
     list=scored.map(function(entry){return entry.item;});
+  }else{
+    // Empty room: whole unhoused families first, then people grouped by village so neighbours are housed together.
+    var grouped=list.map(function(item,index){
+      var person=item.person||{};
+      return {item:item,index:index,mates:(!item.guardianParticipationId&&pool.unhoused[String(item.participationId)])?canonicalAccommodationUnhousedFamilyAdults(item,pool).length>0:false,place:canonicalAccommodationPlaceKey(person.cityOrVillage),family:String(canonicalAccommodationFamilyGroupKey(item))};
+    });
+    grouped.sort(function(a,b){return (b.mates-a.mates)||a.place.localeCompare(b.place,'ar')||a.family.localeCompare(b.family)||a.index-b.index;});
+    list=grouped.map(function(entry){return entry.item;});
   }
   var shown=state.expanded?list:list.slice(0,3);
   var h='<div class="room-add-head"><strong>إضافة نزيل</strong><span class="ui-pill">متاح '+free+'</span><span id="roomAddFilterSlot" class="room-add-filter-slot"></span></div>';
