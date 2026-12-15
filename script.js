@@ -3850,18 +3850,12 @@ function moveCanonicalAccommodationWholeRoom(roomId){
   openSearchableSelectDialog('نقل نزلاء الغرفة '+(room.roomNumber||'')+' إلى',targets.map(function(entry){return {label:entry.house.name+' / '+entry.floor.name+' / غرفة '+entry.room.roomNumber+' (متاح '+entry.free+')',searchText:entry.house.name+' '+entry.floor.name+' '+entry.room.roomNumber,data:entry.room};}),function(target){
     if(!target)return;
     if(!confirm('نقل '+stays.length+' من نزلاء الغرفة '+(room.roomNumber||'')+' إلى الغرفة '+(target.roomNumber||'')+' ابتداءً من اليوم '+day+'؟'))return;
-    var ids=stays.map(function(item){return String(item.occupancyId);});
-    var chain=Promise.resolve(true);
-    ids.forEach(function(id){
-      chain=chain.then(function(ok){
-        if(!ok)return false;
-        var occupancy=findCanonicalAccommodationEntity('occupancy',id);
-        if(!occupancy)return true;
-        var arrival=Math.max(Number(day),Number(occupancy.arrivalDay));
-        return canonicalAccommodationMutation(integration.moveConferenceAccommodation(current.id,{occupancyId:id,expectedRevision:Number(occupancy.revision),roomId:String(target.roomId),arrivalDay:arrival,leaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay),bedType:occupancy.bedType,extraBedPersonType:occupancy.extraBedPersonType||null}),null,formatCanonicalAccommodationAssignmentFailure).then(function(result){return !!result;});
-      });
+    // One atomic request: every stay moves to the target room, or none does.
+    var moves=stays.map(function(occupancy){
+      var arrival=Math.max(Number(day),Number(occupancy.arrivalDay));
+      return {operation:'move',sourceRoomId:String(room.roomId),targetRoomId:String(target.roomId),roomId:String(target.roomId),occupancyId:String(occupancy.occupancyId),expectedRevision:Number(occupancy.revision),arrivalDay:arrival,leaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay),bedType:occupancy.bedType,extraBedPersonType:occupancy.extraBedPersonType||null};
     });
-    return chain.then(function(ok){if(ok)showToast('↔️ تم نقل نزلاء الغرفة');return ok;});
+    return canonicalAccommodationMutation(integration.saveConferenceFamilyAccommodationDraft(current.id,{operationId:crypto.randomUUID(),roomDraft:null,guardian:null,children:[],stays:moves}),'↔️ تم نقل نزلاء الغرفة',formatCanonicalAccommodationAssignmentFailure);
   });
   return true;
 }
