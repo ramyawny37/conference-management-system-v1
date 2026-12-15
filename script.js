@@ -3618,6 +3618,9 @@ function openCanonicalAccommodationRoomChildFamilyDialog(childParticipationId){
 function stageCanonicalAccommodationRoomGuardian(slotKey,person){
   var draft=canonicalAccommodationRoomEditorDraft,slot=getCanonicalAccommodationRoomSlotDraft(slotKey),search=ge('canonicalRoomSlotSearch_'+slotKey);
   if(!draft||!slot||!search||!person||!String(person.fullName||'').trim())return false;
+  // One save carries one new guardian. A second one would replace the first while its slot still points at it, and the whole save would be rejected.
+  var heldElsewhere=draft.guardian&&Object.keys(draft.slots).some(function(key){return key!==slotKey&&draft.slots[key].guardianDraftId===draft.guardian.draftId;});
+  if(heldElsewhere){showToast('يمكن إضافة اسم جديد واحد فقط في كل حفظ. احفظ الغرفة أولاً ثم أضف الاسم التالي.','#E67E22');return false;}
   var draftId='guardian-'+crypto.randomUUID();
   draft.guardian={draftId:draftId,participationId:null,personId:person.personId||null,fullName:String(person.fullName).trim(),phone:String(person.phone||'').trim(),church:String(person.church||'').trim(),gender:person.gender||null,dateOfBirth:person.dateOfBirth||null};
   slot.guardianDraftId=draftId;slot.selectedParticipationId=null;slot.selectedLabel=draft.guardian.fullName;
