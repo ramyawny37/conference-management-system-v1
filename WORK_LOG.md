@@ -272,3 +272,12 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Speed: in-place refresh after mutations, parallel accommodation/AC/finance loading, live watch of other users and the house directory, background lease release, no duplicate snapshot reload. Child companion: guardian chosen before save counts. Person filter grouped into foldable sections.
 - Validation: node --check, full suite equal to the 159-failure baseline, non-promotion readiness check, CI green, Preview deployed from the exact SHA. `main` = `develop` = `f5130043`, version 3.6.4.
 
+
+## 2026-12-14 / 2026-12-15 — accommodation family rules, Reservations filters and phone views (all on `main`)
+- One family rule and one over-limit rule for accommodation (child without a bed needs any active adult of the same family in the room; child with a bed may be anywhere if the guardian stays). Migrations `20261215010000` and `20261215020000` applied to Development then Production on the owner's instruction; function pin 386 / digest `d9c719fa7bdd0b608a5dbd8b7c322ea2`, Production counts unchanged before/after.
+- Accommodation UI: whole-room move is one atomic save, room suggestions and empty-room family helper, occupied-rooms-only report with real PDF save/share (isolated hidden page, one section and page at a time), guests card shows adults / children with and without a bed.
+- Reservations: participants filters (multi-select, gender, church, merged place spellings, housing), dedicated housing column, phone cards showing every field, inquiry screen with the same people order (shared `orderParticipantRows`) and over-limit badge, scroll position restored after closing a guest file.
+- Filter dropdown root cause: multi-select panels sat inside a `<label>`; fixed by moving them out and reusing the hidden-input checkbox pattern. Lesson: find the structural cause before adding styles.
+- Production incident analysis (2026-12-15 21:30): two new names in one room save failed with `FAMILY_GUARDIAN_DRAFT_ASSIGNMENT_INVALID` (single guardian draft per save) followed by `RESOURCE_LEASE_NOT_OWNED` on the retry; the client now refuses the second new name clearly. The notification realtime channel looped on `CLOSED` (stack overflow); it now ignores repeated close events of a handled channel.
+- Open: village/church spelling clean-up in central people data (needs owner decision and a backup first); several new names in one save (see Known limitation).
+
