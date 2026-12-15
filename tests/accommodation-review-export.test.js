@@ -14,6 +14,10 @@ test('children sit under their guardian and are marked with or without a subscri
   assert.match(body,/row\.children\.map/);
   assert.match(body,/'باشتراك':'بدون اشتراك'/);
 });
-test('empty rooms are a single compact line rather than a card',()=>{
-  assert.match(body,/غرف فارغة: /);
+test('only occupied rooms are exported, in the page so a phone can print, save or share it',()=>{
+  assert.doesNotMatch(body,/غرف فارغة/);
+  assert.match(body,/if\(!occupancies\.length\)return;/);
+  assert.doesNotMatch(body,/window\.open\(/);
+  assert.match(body,/accommodationReportOverlay/);
+  assert.match(body,/window\.print\(\)/);
 });
