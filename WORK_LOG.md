@@ -287,3 +287,8 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Blocker found: `reservations.participants` requires phone (7-20 chars), age 1-120, governorate, and a service sector from a fixed list; the accommodation new-name dialog does not collect them.
 - Status: nothing changed in code or database. Waiting for the owner's go-ahead. See PROJECT_CURRENT_STATE.md (Planned, NOT started).
 
+## 2026-12-16 — live sync root cause (conference screens)
+- Reservations participants list now refreshes itself in the background (30 s, on return to the tab, on platform notifications); no loading state, failures ignored, unchanged data not re-rendered. Opt-in per screen (`useReservationsData(source, eventId, true)`).
+- Report print opens inside the app (a new window restarted the installed app); report column picker uses the hidden-input checkbox rows; popover menus stay inside the screen and the clipping container.
+- Root cause of "accommodation changed on another device only shows after refresh": the conference change watch (`pollConferenceChanges`) stopped itself at its first poll whenever the Reservations module had not selected a conference (`selectedConferenceId` empty). It now stops only when a different conference is explicitly selected. Regression test in `tests/platform-conference-change-watch.test.js` fails on the old code.
+

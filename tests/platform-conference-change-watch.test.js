@@ -23,6 +23,19 @@ test('protected activity watcher refreshes central people once and is removed on
   for(const fn of listeners['platform-session-reset']||[])fn({type:'platform-session-reset'});
   const pending=timers.splice(0);for(const timer of pending)timer();await drain();assert.equal(activityReads,2);
 });
+test('conference screen watch keeps polling when the Reservations module never selected a conference',async()=>{
+  const listeners={},timers=[],events=[];let activityReads=0,peopleReads=0;
+  const sandbox={window:null,console,Promise,JSON,Object,String,Array,Date,RegExp,Error,Uint8Array,Math,navigator:{onLine:true},crypto:{randomUUID:()=> '40000000-0000-4000-8000-000000000001'},document:{addEventListener(){},getElementById(){return null},querySelector(){return null}},setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){},addEventListener(name,fn){(listeners[name]??=[]).push(fn)},dispatchEvent(event){events.push(event)},CustomEvent:function(type,options){this.type=type;this.detail=options&&options.detail},PlatformDeviceSession:{invokeModuleProtected(module,operation){assert.equal(module,'conference');if(operation==='list_conference_participations'){peopleReads++;const item=participant(peopleReads===1?'Before':'After',peopleReads);return Promise.resolve({conferenceId:remote,items:[item],totalCount:1,activeCount:1,apologizedCount:0})}if(operation==='list_conference_activity'){activityReads++;return Promise.resolve({conferenceId:remote,items:[activityReads===1?{eventId:'event-before',action:'conference.participation.created'}:{eventId:'event-after',action:'platform.person.updated',entityId:personId},{eventId:'event-before',action:'conference.participation.created'}].flat()})}throw new Error(operation)}}};
+  sandbox.window=sandbox;vm.runInNewContext(source,sandbox);
+  await sandbox.PlatformIntegration.hydrateConferenceParticipations('local',remote);
+  await sandbox.PlatformIntegration.hydrateConferenceActivity('local',remote);
+  assert.equal(sandbox.PlatformIntegration.startConferenceChangeWatch('local',remote),true);
+  assert.equal(timers.length,1);
+  timers.shift()();await drain();
+  assert.equal(peopleReads,2);assert.equal(sandbox.PlatformIntegration.getConferenceParticipationState('local').items[0].person.fullName,'After');
+  assert.equal(events.filter(event=>event.type==='platform-conference-source-change').length,1);
+  assert.ok(timers.length>0,'the watch is still scheduled after its first poll');
+});
 test('activity projection exposes cross-module person changes only through protected conference scope',()=>{
   assert.match(migration,/create or replace function public\.list_conference_activity/);
   assert.match(migration,/require_effective_module_permission\(p_actor_device_id,'conference','conference\.settings\.view','conference',p_conference_id::text\)/);
