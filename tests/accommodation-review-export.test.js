@@ -25,6 +25,8 @@ test('the report builds a real PDF file (save and share) because print dialogs d
   assert.match(body,/class="ar-pdf"/);
   assert.match(body,/class="ar-share" hidden/);
   assert.match(body,/buildCanonicalAccommodationReportPdf\(/);
+  assert.match(script,/frame\.srcdoc=/);
+  assert.doesNotMatch(script.slice(script.indexOf('function buildCanonicalAccommodationReportPdf('),script.indexOf('function exportCanonicalAccommodationReview(')),/document\.body\.appendChild\(stage\)/);
   assert.match(body,/navigator\.share\(\{files:/);
   assert.match(script,/function buildCanonicalAccommodationReportPdf\(/);
   assert.match(script,/buildSimplePdfFromJpegPages\(pageImages\)/);
