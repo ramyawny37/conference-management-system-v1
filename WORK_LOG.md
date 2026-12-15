@@ -281,3 +281,9 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Production incident analysis (2026-12-15 21:30): two new names in one room save failed with `FAMILY_GUARDIAN_DRAFT_ASSIGNMENT_INVALID` (single guardian draft per save) followed by `RESOURCE_LEASE_NOT_OWNED` on the retry; the client now refuses the second new name clearly. The notification realtime channel looped on `CLOSED` (stack overflow); it now ignores repeated close events of a handled channel.
 - Open: village/church spelling clean-up in central people data (needs owner decision and a backup first); several new names in one save (see Known limitation).
 
+## 2026-12-15 (late) — plan saved, implementation waiting
+- Finding: names added from accommodation create a conference participation without a Reservations booking, so they do not appear in the participants list (4 of today's placements; 54 of 208 placed people on Production have no booking). Not data loss.
+- Owner decisions: automatic booking for new names (single type automatic, else chosen before save), primary/over-limit chosen as in the manual form, temporary clear values for missing mandatory fields, several new names per save.
+- Blocker found: `reservations.participants` requires phone (7-20 chars), age 1-120, governorate, and a service sector from a fixed list; the accommodation new-name dialog does not collect them.
+- Status: nothing changed in code or database. Waiting for the owner's go-ahead. See PROJECT_CURRENT_STATE.md (Planned, NOT started).
+
