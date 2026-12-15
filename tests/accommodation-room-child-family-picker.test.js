@@ -9,7 +9,7 @@ test('adding a child from the room picker opens the family chooser instead of a 
 });
 test('family chooser lists the family adults, accepts any family adult in the room, and continues to the shared-bed child dialog',()=>{
   const start=script.indexOf('function openCanonicalAccommodationRoomChildFamilyDialog('),body=script.slice(start,script.indexOf('\nfunction stageCanonicalAccommodationRoomGuardian(',start));
-  assert.match(body,/familyRootParticipationId/);
+  assert.match(body,/canonicalAccommodationChildFamilyAdults\(child,items\)/);
   assert.match(body,/isGuardian&&free\?' checked disabled'/);
   assert.match(body,/addCanonicalAccommodationGuestToRoom\(toStage\[index\]\)/);
   assert.match(body,/companions\.indexOf\(guardianId\)>=0\?guardianId:companions\[0\]/);

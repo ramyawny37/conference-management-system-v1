@@ -10,13 +10,15 @@ test('shared child may stay with any adult of the family, not only the guardian'
  assert.match(sql,/SHARED_CHILD_FAMILY_STAY_PATCH_NOT_APPLIED/);
 });
 test('room child dialog accepts any family adult for a child without a bed',()=>{
- assert.match(script,/function sameFamilyAdult\(adultId,child\)/);
- assert.match(script,/bedType==='shared'&&sameFamilyAdult\(guardian\.participationId,existingChild\)/);
+ assert.match(script,/function canonicalAccommodationIsChildFamilyAdult\(adultId,child,participations\)/);
+ assert.equal((script.match(/familyRootParticipationId/g)||[]).length>0,true);
+ assert.doesNotMatch(script,/sameFamilyAdult/);
+ assert.match(script,/bedType==='shared'&&canonicalAccommodationIsChildFamilyAdult\(guardian\.participationId,existingChild,editor\.participations\)/);
 });
 test('a child with a bed can be placed away from the guardian: picker lists every unaccommodated child',()=>{
  assert.match(script,/item\.guardianParticipationId&&!accommodatedIds\[String\(item\.participationId\)\]/);
  assert.doesNotMatch(script,/roomGuardianIds/);
- assert.match(script,/return form\.elements\.bed\.value==='shared'\?sameFamilyAdult\(key,child\):String\(child\.guardianParticipationId\)===key/);
+ assert.match(script,/return form\.elements\.bed\.value==='shared'\?canonicalAccommodationIsChildFamilyAdult\(key,child,editor\.participations\):String\(child\.guardianParticipationId\)===key/);
 });
 test('a child without a bed is grouped under another family adult in the room when the guardian is elsewhere',()=>{
  assert.match(script,/function canonicalAccommodationRoomFamilyAdultId\(childOccupancy,guardianId,adultsByParticipation\)/);

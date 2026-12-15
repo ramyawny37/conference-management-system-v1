@@ -15,8 +15,14 @@ test('every accommodation person picker shows the over-limit mark and can filter
     const next=script.indexOf('\nfunction ',start+10);
     const body=script.slice(start,next<0?undefined:next);
     assert.match(body,/accommodation-intake-mark/,name+' renders the mark');
-    assert.match(body,/intakeClass==='over_limit'/,name+' reads the booking intake class');
+    assert.match(body,/canonicalAccommodationParticipationOverLimit\(/,name+' uses the shared over-limit rule');
   }
+});
+
+test('one over-limit rule: own booking, guardian or family head',()=>{
+  assert.equal((script.match(/intakeClass==='over_limit'/g)||[]).length,1);
+  assert.match(script,/function canonicalAccommodationParticipationOverLimit\(item,participations\)/);
+  assert.match(script,/\[item\.guardianParticipationId,item\.familyRootParticipationId\]/);
 });
 
 test('intake class filter is wired in the shared predicate, the room filter panel and the assignment modal',()=>{
