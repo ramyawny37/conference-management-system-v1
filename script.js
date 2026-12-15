@@ -3650,6 +3650,24 @@ function resumeCanonicalAccommodationRoomSlotForPerson(personId,slotKey){
 }
 var canonicalRoomChildAdditionPending=false;
 var ACCOMMODATION_REPORT_CSS='*{box-sizing:border-box}body{margin:0;font:12px/1.4 Tahoma,Arial,sans-serif;color:#13233b}h1{margin:0 0 5px;font-size:18px}h1 small{font-size:11px;font-weight:400;color:#5b6b80;margin-inline-start:10px}h2{margin:8px 0 5px;font-size:15px;break-after:avoid}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}.room{break-inside:avoid;border:1px solid #94a3b3;border-radius:6px;overflow:hidden}.room header{display:flex;justify-content:space-between;align-items:baseline;padding:3px 7px;font-size:11.5px}.room header b{font-size:16px}.room.full header{background:#d8f5e5}.room.partial header{background:#ffe6c2}.room.over header{background:#fbd5d5}.fam{padding:2px 7px;border-top:1px solid #e3e8ef}.p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}.p .n{font-weight:700}.p .m{color:#5b6b80;font-size:11px}.p.child{margin:2px 14px 0 0;padding-right:6px;border-right:2px solid #7c3aed}.p.child .n{font-weight:400}.tag{margin-inline-start:auto;padding:0 6px;border-radius:8px;font-size:10.5px}.tag.sub{background:#d8f5e5;color:#0c6b3c}.tag.nosub{background:#ffe6c2;color:#9a4a05}.floor{margin-bottom:4px}';
+// Builds a real PDF file from the on-screen accommodation report (print dialogs do nothing in many phone browsers / installed apps).
+function buildCanonicalAccommodationReportPdf(reportElement){
+  if(typeof html2canvas!=='function')return Promise.reject(new Error('html2canvas unavailable'));
+  var stage=document.createElement('div');
+  stage.setAttribute('aria-hidden','true');
+  stage.style.cssText='position:fixed;left:-10000px;top:0;width:1122px;max-width:none;padding:0;margin:0;background:#ffffff;z-index:-1;overflow:visible;';
+  var clone=reportElement.cloneNode(true);
+  clone.style.cssText='width:1122px;max-width:none;padding:20px;background:#ffffff;direction:rtl;';
+  stage.appendChild(clone);document.body.appendChild(stage);
+  var sections=Array.prototype.slice.call(clone.querySelectorAll('h1,.floor'));
+  return sections.reduce(function(chain,section){
+    return chain.then(function(results){return captureElementAsCanvas(section,{trim:true}).then(function(canvas){results.push(canvas);return results;});});
+  },Promise.resolve([])).then(function(canvases){
+    var pageImages=buildV3ReportsPdfPageCanvases(canvases).map(function(canvas){return {width:canvas.width,height:canvas.height,bytes:canvasToJpegBytes(canvas,0.92)};});
+    return new Blob([buildSimplePdfFromJpegPages(pageImages)],{type:'application/pdf'});
+  }).then(function(blob){stage.remove();return blob;},function(error){stage.remove();throw error;});
+}
+
 function exportCanonicalAccommodationReview(){
   var current=getCurrentConference(),integration=window.PlatformIntegration,state=canonicalAccommodationState();
   if(!current||!state||!(state.houses||[]).length){showToast('لا يوجد تسكين لتصديره.','#E74C3C');return false;}
@@ -3686,12 +3704,29 @@ function exportCanonicalAccommodationReview(){
   var oldOverlay=ge('accommodationReportOverlay');if(oldOverlay)oldOverlay.remove();
   var oldStyle=ge('accommodationReportStyle');if(oldStyle)oldStyle.remove();
   var style=document.createElement('style');style.id='accommodationReportStyle';
-  style.textContent='@page{size:A4 landscape;margin:8mm}#accommodationReportOverlay{position:fixed;inset:0;z-index:100000;background:#fff;overflow:auto;direction:rtl}#accommodationReportOverlay .ar-toolbar{position:sticky;top:0;z-index:1;display:flex;gap:8px;padding:8px 10px;background:#13233b}#accommodationReportOverlay .ar-toolbar button{min-height:40px;padding:0 16px;border:0;border-radius:8px;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer}#accommodationReportOverlay .ar-print{background:#16a34a;color:#fff}#accommodationReportOverlay .ar-close{background:#e2e8f0;color:#13233b}#accommodationReport{padding:10px}'+reportCss+'@media screen and (max-width:900px){#accommodationReport .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{body>*:not(#accommodationReportOverlay){display:none!important}#accommodationReportOverlay{position:static;overflow:visible}#accommodationReportOverlay .ar-toolbar{display:none}#accommodationReport{padding:0}#accommodationReport .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}';
+  style.textContent='@page{size:A4 landscape;margin:8mm}#accommodationReportOverlay{position:fixed;inset:0;z-index:100000;background:#fff;overflow:auto;direction:rtl}#accommodationReportOverlay .ar-toolbar{position:sticky;top:0;z-index:1;display:flex;gap:8px;padding:8px 10px;background:#13233b}#accommodationReportOverlay .ar-toolbar button{min-height:40px;padding:0 16px;border:0;border-radius:8px;font:700 14px Tahoma,Arial,sans-serif;cursor:pointer}#accommodationReportOverlay .ar-pdf,#accommodationReportOverlay .ar-share{background:#16a34a;color:#fff}#accommodationReportOverlay .ar-print{background:#2563eb;color:#fff}#accommodationReportOverlay .ar-toolbar button[hidden]{display:none}#accommodationReportOverlay .ar-close{background:#e2e8f0;color:#13233b}#accommodationReport{padding:10px}'+reportCss+'@media screen and (max-width:900px){#accommodationReport .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media print{body>*:not(#accommodationReportOverlay){display:none!important}#accommodationReportOverlay{position:static;overflow:visible}#accommodationReportOverlay .ar-toolbar{display:none}#accommodationReport{padding:0}#accommodationReport .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}';
   var overlay=document.createElement('div');overlay.id='accommodationReportOverlay';
-  overlay.innerHTML='<div class="ar-toolbar"><button type="button" class="ar-print">طباعة / حفظ PDF</button><button type="button" class="ar-close">إغلاق</button></div><div id="accommodationReport"><h1>'+esc(title)+'<small>'+esc(current.name||'')+' · اليوم '+esc(day)+'</small></h1>'+body+'</div>';
+  overlay.innerHTML='<div class="ar-toolbar"><button type="button" class="ar-pdf">حفظ PDF</button><button type="button" class="ar-share" hidden>مشاركة</button><button type="button" class="ar-print">طباعة</button><button type="button" class="ar-close">إغلاق</button></div><div id="accommodationReport"><h1>'+esc(title)+'<small>'+esc(current.name||'')+' · اليوم '+esc(day)+'</small></h1>'+body+'</div>';
   function closeReport(){overlay.remove();style.remove();}
   overlay.querySelector('.ar-close').onclick=closeReport;
   overlay.querySelector('.ar-print').onclick=function(){window.print();};
+  var pdfFileName='مراجعة-التسكين-'+safeCardPngFilePart(current.name||'المؤتمر','المؤتمر')+'-يوم-'+safeCardPngFilePart(String(day),'1')+'.pdf';
+  var pdfPromise=null;
+  function ensureReportPdf(){
+    if(!pdfPromise){showToast('جارٍ إنشاء ملف PDF...','#1F4E79');pdfPromise=buildCanonicalAccommodationReportPdf(overlay.querySelector('#accommodationReport')).catch(function(error){pdfPromise=null;throw error;});}
+    return pdfPromise;
+  }
+  overlay.querySelector('.ar-pdf').onclick=function(){
+    ensureReportPdf().then(function(blob){downloadV3ReportsPdfBlob(blob,pdfFileName);showToast('تم إنشاء ملف PDF.');}).catch(function(){showToast('تعذر إنشاء ملف PDF.','#E74C3C');});
+  };
+  var shareButton=overlay.querySelector('.ar-share');
+  if(navigator.share&&navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['%PDF'],'t.pdf',{type:'application/pdf'})]}))shareButton.hidden=false;
+  shareButton.onclick=function(){
+    ensureReportPdf().then(function(blob){return navigator.share({files:[new File([blob],pdfFileName,{type:'application/pdf'})],title:title});}).catch(function(error){
+      if(error&&error.name==='AbortError')return;
+      showToast(pdfPromise?'اضغط مشاركة مرة أخرى.':'تعذر إنشاء ملف PDF.','#E67E22');
+    });
+  };
   document.head.appendChild(style);document.body.appendChild(overlay);
   return true;
 }
