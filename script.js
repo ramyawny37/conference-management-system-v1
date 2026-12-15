@@ -4473,6 +4473,7 @@ function renderCanonicalAccommodation(state){
   var canReorderFloors=false;
   var houses=state.houses||[],rooms=[],roomSearchLocations={};houses.forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){rooms.push(room);roomSearchLocations[String(room.roomId)]={house:house.name||'',floor:floor.name||''};});});});
   var occupied=rooms.reduce(function(n,room){return n+getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length;},0);
+  var guestBreakdown=rooms.reduce(function(total,room){getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).forEach(function(item){if(item.bedType==='shared')total.childNoBed+=1;else if(item.extraBedPersonType==='child')total.childWithBed+=1;else total.adults+=1;});return total;},{adults:0,childWithBed:0,childNoBed:0});
   var occupiedRooms=rooms.filter(function(room){return getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length>0;}).length;
   var closedRooms=rooms.filter(function(room){return room.isClosed===true;}).length;
   var emptyOpenRooms=rooms.filter(function(room){return !room.isClosed&&!getCanonicalAccommodationOccupanciesOnDay(room,operationalDay).length;}).length;
@@ -4538,7 +4539,7 @@ function renderCanonicalAccommodation(state){
   if(viewOnly)h+='<div class="accommodation-view-only-note" role="status"><span>تعرض سجل يوم '+Number(operationalDay)+' للعرض فقط — لا يمكن التعديل.</span><button type="button" class="btn btn-blue btn-sm" onclick="resetAccommodationViewDay()">العودة لليوم الحالي</button></div>';
   h+='<div class="accommodation-canonical-summary" role="group" aria-label="ملخص التسكين">';
   h+='<div class="accommodation-summary-rooms kpi-rooms"><span class="kpi-label">'+accommodationIcon('building')+'إجمالي الغرف</span><strong>'+rooms.length+'</strong><small>'+occupiedRooms+' مشغولة · '+emptyOpenRooms+' فارغة</small></div>';
-  h+='<div class="accommodation-summary-guests kpi-guests"><span class="kpi-label">'+accommodationIcon('users')+'إجمالي النزلاء</span><strong>'+occupied+'</strong><small>نزيل في الغرف</small></div>';
+  h+='<div class="accommodation-summary-guests kpi-guests"><span class="kpi-label">'+accommodationIcon('users')+'إجمالي النزلاء</span><strong>'+occupied+'</strong><small>'+guestBreakdown.adults+' بالغ'+(guestBreakdown.childWithBed?' · '+guestBreakdown.childWithBed+' طفل بسرير':'')+' · '+guestBreakdown.childNoBed+' طفل بدون سرير</small></div>';
   h+='<div class="accommodation-summary-arrived kpi-arrived"><span class="kpi-label">'+accommodationIcon('checkCircle')+'وصلوا</span><strong>'+arrivedCount+'</strong><small>لم يصل: '+Math.max(0,occupied-arrivedCount)+'</small></div>';
   h+='<div class="accommodation-summary-keys kpi-keys"><span class="kpi-label">'+accommodationIcon('key')+'المفاتيح المُسلَّمة</span><strong>'+deliveredKeys+'</strong><small>غير مُسلَّمة: '+Math.max(0,occupiedRooms-deliveredKeys)+'</small></div>';
   h+='<div class="accommodation-summary-beds kpi-beds"><span class="kpi-label">'+accommodationIcon('bed')+'الأسرّة</span><strong>'+totalBeds+'</strong><small>'+totalBaseBeds+' أساسية + '+totalExtraBeds+' إضافية</small></div></div>';
