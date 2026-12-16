@@ -292,3 +292,8 @@ Append one dated section per completed work round. Record baseline SHA, final SH
 - Report print opens inside the app (a new window restarted the installed app); report column picker uses the hidden-input checkbox rows; popover menus stay inside the screen and the clipping container.
 - Root cause of "accommodation changed on another device only shows after refresh": the conference change watch (`pollConferenceChanges`) stopped itself at its first poll whenever the Reservations module had not selected a conference (`selectedConferenceId` empty). It now stops only when a different conference is explicitly selected. Regression test in `tests/platform-conference-change-watch.test.js` fails on the old code.
 
+
+## 2026-12-16 - Registration notifications clear for every employee
+- Cause: the existing trigger marked a decided request as read only for the person who decided it, so other employees' bells (for example 90 on one employee account) kept decided requests as unread forever.
+- Fix (DB function only, migration 20261216010000): when a request becomes approved, rejected or waitlisted, its submitted and member-added notifications are marked read for all recipients. Verified on Dev in a rolled-back test (2 unread for 2 users became 0).
+- One-time cleanup of existing unread notifications of already-decided requests: needs a backup table first; Production only after the owner's go-ahead.
