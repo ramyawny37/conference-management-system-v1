@@ -238,6 +238,16 @@ function startCanonicalConferenceLiveSync(localConferenceId){
   if(houses&&typeof houses.hydrate==='function'&&canonicalHouseDirectorySignature===null)Promise.resolve().then(function(){return houses.hydrate();}).then(function(directory){if(canonicalHouseDirectorySignature===null)canonicalHouseDirectorySignature=JSON.stringify(directory&&directory.houses||[]);},function(){});
   return true;
 }
+var canonicalResumeRefreshAt=0;
+function refreshCanonicalConferenceOnResume(){
+  var now=Date.now();
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  if(now-canonicalResumeRefreshAt<20000)return;
+  canonicalResumeRefreshAt=now;
+  refreshCurrentCanonicalConferenceSilently();
+}
+if(window.addEventListener){window.addEventListener('pageshow',refreshCanonicalConferenceOnResume);window.addEventListener('online',refreshCanonicalConferenceOnResume);}
+if(document.addEventListener)document.addEventListener('visibilitychange',refreshCanonicalConferenceOnResume);
 if(window.addEventListener)window.addEventListener('platform-conference-source-change',function(event){var detail=event&&event.detail||{},current=getCurrentConference();if(!current||String(current.id)!==String(detail.localConferenceId||''))return;refreshCurrentCanonicalConferenceSilently();});
 function hydrateCanonicalConferenceAccommodation(localConferenceId,options){
   options=options||{};
