@@ -103,7 +103,7 @@ test('Development reference uses real components without app routing, data, or s
 
 test('runtime CSS load order and cache revisions remain atomic',()=>{
   const shared='shared-design-tokens.css?rev=platform-soft-controls-v5';
-  const pages='style.css?rev=conference-resume-refresh-v95';
+  const pages='style.css?rev=slow-network-and-error-toast-v96';
   const canonical='canonical-platform-shell.css?rev=platform-notification-mobile-v6';
   assert.ok(index.indexOf(shared)<index.indexOf(pages));
   assert.ok(index.indexOf(pages)<index.indexOf(canonical));

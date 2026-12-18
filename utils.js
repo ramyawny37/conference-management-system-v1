@@ -15,7 +15,15 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 
 function ge(id) { return document.getElementById(id); }
 
-function showToast(msg, c) { var t = ge('toast'); t.textContent = msg; t.style.background = c || '#27AE60'; t.style.display = 'block'; setTimeout(function() { t.style.display = 'none'; }, 2500); }
+var toastHideTimer=null;
+function showToast(msg, c) {
+  var t = ge('toast'), failed = /^#?e74c3c$/i.test(String(c || '').replace('#', '')) || /^#?c0392b$/i.test(String(c || '').replace('#', ''));
+  if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
+  t.textContent = msg; t.style.background = c || '#27AE60'; t.style.display = 'block';
+  t.setAttribute('role', failed ? 'alert' : 'status');
+  t.onclick = function() { t.style.display = 'none'; if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; } };
+  toastHideTimer = setTimeout(function() { t.style.display = 'none'; toastHideTimer = null; }, failed ? 9000 : 2500);
+}
 
 function gn(g) {
   if (typeof g === 'string') return g;
