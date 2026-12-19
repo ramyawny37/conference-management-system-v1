@@ -2516,6 +2516,21 @@ function renderAccommodationSearchControls(matchCount,isFiltering){
   return h;
 }
 
+// One plain-language explanation for any accommodation failure. Screens keep their own specific messages;
+// this is what they fall back to, so no failure ends as a bare "failed" without a reason or a next step.
+function describeCanonicalAccommodationFailure(error){
+  var diagnostic=error&&error.diagnostic||{},code=String(diagnostic.applicationCode||error&&error.code||''),sqlstate=String(diagnostic.sqlstate||''),status=Number(error&&error.status);
+  if(sqlstate==='57014'||/TIMEOUT|TIMED_OUT|TEMPORARILY_UNAVAILABLE/.test(code))return 'الخدمة بطيئة وانتهت المهلة. لم نتأكد هل تم الحفظ. افتح الشاشة وراجع النتيجة قبل إعادة المحاولة.';
+  if(code==='ACCOMMODATION_CHILD_ARRIVAL_INHERITED')return 'وصول الطفل تابع لوالده ولا يُسجل منفردًا.';
+  if(/REVISION|STALE/.test(code))return 'تغيّرت البيانات من جهاز آخر. حدّث الشاشة ثم أعد المحاولة.';
+  if(code==='MODULE_PERMISSION_REQUIRED'||code==='INSUFFICIENT_PRIVILEGE'||status===403)return 'لا توجد لديك صلاحية لهذا الإجراء.';
+  if(/DEVICE_SESSION|AUTH_REQUIRED/.test(code))return 'انتهت جلسة الجهاز. أعد فتح التطبيق وسجل الدخول.';
+  if(/ROOM_CAPACITY_EXCEEDED|CAPACITY/.test(code))return 'اكتملت سعة الغرفة.';
+  if(/GUARDIAN_STAY_REQUIRED/.test(code))return 'سكّن ولي الأمر أولًا في نفس الغرفة.';
+  if(/OVERLAP|EXCLUSION|CONFLICT/.test(code)||sqlstate==='23P01')return 'توجد إقامة متداخلة أو تغيّرت البيانات. أعد اختيار الفترة والشخص.';
+  if(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+){2,}$/.test(code))return 'تعذر حفظ بيانات التسكين. لو اتكرر أرسل للدعم هذا الرمز: '+code;
+  return 'تعذر حفظ بيانات التسكين. تأكد من الإنترنت وحاول مرة أخرى.';
+}
 function canonicalAccommodationMutation(promise,successMessage,failureMessage){
   var conference=getCurrentConference(),conferenceId=conference&&String(conference.id||''),generation=conferenceTabHydrationGeneration;
   return promise.then(function(result){
@@ -2531,7 +2546,7 @@ function canonicalAccommodationMutation(promise,successMessage,failureMessage){
   }).catch(function(error){
     if(window.console&&typeof window.console.error==='function')window.console.error('Canonical accommodation mutation failed',error&&error.diagnostic||error);
     var message=typeof failureMessage==='function'?failureMessage(error):failureMessage;
-    showToast(message||'تعذر حفظ بيانات التسكين.','#E74C3C');return false;
+    showToast(message||describeCanonicalAccommodationFailure(error),'#E74C3C');return false;
   });
 }
 
@@ -2694,7 +2709,7 @@ function formatCanonicalRoomAssignmentFailure(error){
   if(code==='ROOM_CONFERENCE_PERIOD_OVERLAP')return 'تداخل مع مؤتمر آخر';
   if(code==='MODULE_PERMISSION_REQUIRED'||code==='INSUFFICIENT_PRIVILEGE')return 'لا توجد صلاحية إدارة';
   if(code==='CANONICAL_CONFERENCE_SCOPE_CHANGED'||code==='CANONICAL_CONFERENCE_SESSION_CHANGED')return 'تغير المؤتمر أو الجلسة';
-  return 'تعذر التخصيص';
+  return describeCanonicalAccommodationFailure(error);
 }
 
 function confirmCanonicalConferenceHouseRooms(){
@@ -3023,7 +3038,7 @@ function formatCanonicalAccommodationAssignmentFailure(error){
   if(code==='FAMILY_CHILD_GUARDIAN_MISMATCH'||/FAMILY_CHILD_GUARDIAN_MISMATCH/.test(String(error&&error.message||'')))return 'الطفل مرتبط بولي أمر مختلف. اختر ولي الأمر المرتبط به من المشاركين، ولا يمكن تغيير العلاقة من التسكين.';
   if(/SHARED_CHILD_GUARDIAN/.test(code)||/SHARED_CHILD_GUARDIAN/.test(String(error&&error.message||'')))return 'إقامة الطفل مع المرافق تتطلب ربطه بمرافق نشط ومسكن في الغرفة نفسها طوال الفترة.';
   if(/CAPACITY|FULL/.test(code))return 'لا توجد سعة متاحة لهذه الفترة.';
-  return 'تعذر حفظ بيانات التسكين.';
+  return describeCanonicalAccommodationFailure(error);
 }
 function confirmCanonicalAccommodationAssignment(){
   var draft=canonicalAccommodationAssignmentDraft,error=ge('canonicalAccommodationAssignmentError'),button=ge('canonicalAccommodationAssignmentConfirm');

@@ -119,7 +119,7 @@ test('accommodation mutation waits for all downstream hydration before success',
     hydrateCanonicalConferenceAccommodation:()=>dependencies[0].promise,hydrateCanonicalConferenceTransport:()=>dependencies[1].promise,hydrateCanonicalConferenceRestaurant:()=>dependencies[2].promise,hydrateCanonicalConferenceBranding:()=>dependencies[3].promise,
     getConferenceTabHydrators:()=>[sandbox.hydrateCanonicalConferenceBranding],runConferenceHydrators:(id,hydrators)=>Promise.all([...new Set(hydrators)].map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
     showToast:(message,color)=>toasts.push([message,color])};sandbox.window=sandbox;
-  vm.runInNewContext(mutation,sandbox);
+  sandbox.describeCanonicalAccommodationFailure=()=>'';vm.runInNewContext(mutation,sandbox);
   const operation=sandbox.canonicalAccommodationMutation(Promise.resolve({ok:true}),'saved');
   await Promise.resolve();await Promise.resolve();
   assert.deepEqual(renders,[]);assert.deepEqual(toasts,[]);
@@ -139,7 +139,7 @@ test('accommodation mutation refreshes the latest invalidation instead of failin
     getConferenceTabHydrationInvalidation:()=>invalidation,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},
     renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
     showToast:(message,color)=>toasts.push([message,color])};sandbox.window=sandbox;
-  vm.runInNewContext(mutation,sandbox);
+  sandbox.describeCanonicalAccommodationFailure=()=>'';vm.runInNewContext(mutation,sandbox);
   const operation=sandbox.canonicalAccommodationMutation(Promise.resolve({ok:true}),'saved');
   await Promise.resolve();await Promise.resolve();
   invalidation++;
@@ -160,7 +160,7 @@ test('accommodation mutation cannot announce success after scope changes',async(
     hydrateCanonicalConferenceAccommodation:()=>dependencies[0].promise,hydrateCanonicalConferenceTransport:()=>dependencies[1].promise,hydrateCanonicalConferenceRestaurant:()=>dependencies[2].promise,
     getConferenceTabHydrators:()=>[sandbox.hydrateCanonicalConferenceRestaurant],runConferenceHydrators:(id,hydrators)=>Promise.all(hydrators.map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:(...args)=>renders.push(args),isConferenceHydrationDenied:()=>false,
     showToast:(...args)=>toasts.push(args)};sandbox.window=sandbox;
-  vm.runInNewContext(mutation,sandbox);
+  sandbox.describeCanonicalAccommodationFailure=()=>'';vm.runInNewContext(mutation,sandbox);
   const operation=sandbox.canonicalAccommodationMutation(Promise.resolve({ok:true}),'saved');
   await Promise.resolve();await Promise.resolve();current={id:'conference-b'};dependencies.forEach(item=>item.resolve({}));
   assert.equal(await operation,false);assert.deepEqual(renders,[]);
@@ -173,7 +173,7 @@ test('mutation completion waits for a tab activated while downstream refresh is 
     hydrateCanonicalConferenceAccommodation:()=>operational[0].promise,hydrateCanonicalConferenceTransport:()=>operational[1].promise,hydrateCanonicalConferenceRestaurant:()=>operational[2].promise,
     getConferenceTabHydrators:()=>[],runConferenceHydrators:(id,hydrators)=>Promise.all(hydrators.map(fn=>fn(id))),invalidateConferenceTabHydration:()=>{},conferenceTabHydrationKey:(id,tab)=>id+':'+tab,getConferenceTabHydrationInvalidation:()=>1,conferenceTabHydrationStates:states,conferenceTabHydrationFlights:{},renderConferenceTabHydrationState:()=>{},renderReadyConferenceTab:()=>{},isConferenceHydrationDenied:()=>false,
     hydrateConferenceTabDataOnDemand:tab=>{assert.equal(tab,6);return activeTab.promise;},showToast:()=>{}};sandbox.window=sandbox;
-  vm.runInNewContext(mutation,sandbox);
+  sandbox.describeCanonicalAccommodationFailure=()=>'';vm.runInNewContext(mutation,sandbox);
   const operation=sandbox.canonicalAccommodationMutation(Promise.resolve({ok:true}),'saved').then(value=>{settled=true;return value;});
   await Promise.resolve();await Promise.resolve();sandbox.currentTab=6;operational.forEach(item=>item.resolve({}));
   await Promise.resolve();await Promise.resolve();assert.equal(settled,false);
