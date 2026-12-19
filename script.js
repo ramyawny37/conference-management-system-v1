@@ -70,13 +70,13 @@ function restoreStoredCanonicalConference(record){
   var service=window.ConferenceCanonicalBundle;
   var document=record&&record.data;
   if(!service||!document||document.type!=='conference-canonical-bundle'){
-    showToast('❌ هذا السجل القديم ليس حزمة مؤتمر مركزية قابلة للاستعادة.','#E74C3C');
+    showToast('❌ هذا السجل القديم ليس حزمة مؤتمر مركزية قابلة للاستعادة.','error');
     return Promise.resolve(false);
   }
   var bundle;
   try{bundle=service.parse(JSON.stringify(document));}
   catch(error){
-    showToast('❌ صيغة حزمة المؤتمر غير متوافقة.','#E74C3C');
+    showToast('❌ صيغة حزمة المؤتمر غير متوافقة.','error');
     return Promise.resolve(false);
   }
   return service.validate(bundle,{mode:'new'}).then(function(result){
@@ -88,7 +88,7 @@ function restoreStoredCanonicalConference(record){
     return true;
   }).catch(function(error){
     console.error('تعذر استعادة حزمة المؤتمر المركزية المحفوظة:',error);
-    showToast('❌ تعذر استعادة حزمة المؤتمر المركزية.','#E74C3C');
+    showToast('❌ تعذر استعادة حزمة المؤتمر المركزية.','error');
     return false;
   });
 }
@@ -145,7 +145,7 @@ function hydrateCanonicalConferenceCore(localConferenceId,options){
     return result;
   }).catch(function(error){
     if(options.silent!==true&&typeof showToast==='function'){
-      showToast('تعذر تحميل بيانات المؤتمر المحدثة.','#E74C3C');
+      showToast('تعذر تحميل بيانات المؤتمر المحدثة.','error');
     }
     throw error;
   });
@@ -166,7 +166,7 @@ function hydrateCanonicalConferenceParticipations(localConferenceId,options){
     }
     return result;
   }).catch(function(error){
-    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المشاركين المحدثة.','#E74C3C');
+    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المشاركين المحدثة.','error');
     throw error;
   });
 }
@@ -191,7 +191,7 @@ function hydrateCanonicalConferenceBranding(localConferenceId,options){
     }
     return result;
   }).catch(function(error){
-    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل هوية المؤتمر المحدثة.','#E74C3C');
+    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل هوية المؤتمر المحدثة.','error');
     throw error;
   });
 }
@@ -200,7 +200,7 @@ function hydrateCanonicalConferenceActivity(localConferenceId,options){
   var link=getCanonicalConferenceCoreLink(localConferenceId),integration=window.PlatformIntegration;
   if(!link||!link.remoteConferenceId)return Promise.resolve({status:'local_only'});
   if(!integration||typeof integration.hydrateConferenceActivity!=='function')return Promise.reject({code:'CANONICAL_CONFERENCE_ACTIVITY_UNAVAILABLE'});
-  return integration.hydrateConferenceActivity(String(localConferenceId),String(link.remoteConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===6)renderActivityLog();if(typeof integration.startConferenceChangeWatch==='function')integration.startConferenceChangeWatch(String(localConferenceId),String(link.remoteConferenceId));return result}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل سجل العمليات.','#E74C3C');throw error});
+  return integration.hydrateConferenceActivity(String(localConferenceId),String(link.remoteConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===6)renderActivityLog();if(typeof integration.startConferenceChangeWatch==='function')integration.startConferenceChangeWatch(String(localConferenceId),String(link.remoteConferenceId));return result}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل سجل العمليات.','error');throw error});
 }
 function captureCanonicalConferenceTabViewState(){
   var scrollTop=typeof window!=='undefined'&&window.pageYOffset||0,active=typeof document!=='undefined'?document.activeElement:null,activeId=active&&active.id||'',start=null,end=null;
@@ -270,7 +270,7 @@ function hydrateCanonicalConferenceAccommodation(localConferenceId,options){
     }
     return result;
   }).catch(function(error){
-    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات التسكين المحدثة.','#E74C3C');
+    if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات التسكين المحدثة.','error');
     throw error;
   });
 }
@@ -284,12 +284,12 @@ function hydrateCanonicalConferenceAccommodationDependents(localConferenceId){
 function hydrateCanonicalConferenceTransport(localConferenceId,options){
   options=options||{};
   if(!window.CanonicalConferenceTransport||!window.CanonicalConferenceTransport.isLinked(localConferenceId))return Promise.resolve({status:'local_only'});
-  return window.CanonicalConferenceTransport.hydrate(String(localConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===1&&typeof renderTransports==='function')renderTransports();return result;}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المواصلات المعتمدة.','#E74C3C');throw error;});
+  return window.CanonicalConferenceTransport.hydrate(String(localConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===1&&typeof renderTransports==='function')renderTransports();return result;}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المواصلات المعتمدة.','error');throw error;});
 }
 function hydrateCanonicalConferenceRestaurant(localConferenceId,options){
   options=options||{};
   if(!window.CanonicalConferenceRestaurant||!window.CanonicalConferenceRestaurant.isLinked(localConferenceId))return Promise.resolve({status:'local_only'});
-  return window.CanonicalConferenceRestaurant.hydrate(String(localConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===2&&typeof renderAccounts==='function')renderAccounts();return result;}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المطعم المعتمدة.','#E74C3C');throw error;});
+  return window.CanonicalConferenceRestaurant.hydrate(String(localConferenceId)).then(function(result){var current=getCurrentConference();if(options.deferRender!==true&&current&&String(current.id)===String(localConferenceId)&&currentTab===2&&typeof renderAccounts==='function')renderAccounts();return result;}).catch(function(error){if(options.silent!==true&&typeof showToast==='function')showToast('تعذر تحميل بيانات المطعم المعتمدة.','error');throw error;});
 }
 function completeCurrentConference(){
   var conference = getCurrentConference();
@@ -299,7 +299,7 @@ function completeCurrentConference(){
     var integration=window.PlatformIntegration;
     if(!integration||!integration.getConferenceCoreState(conference.id)||
       window.navigator&&window.navigator.onLine===false){
-      showToast('تعذر إنهاء المؤتمر دون اتصال بالخادم.','#E74C3C');
+      showToast('تعذر إنهاء المؤتمر دون اتصال بالخادم.','error');
       return false;
     }
     return integration.mutateConferenceCore(conference.id,{
@@ -312,7 +312,7 @@ function completeCurrentConference(){
       showSelectConferenceModal();
       return true;
     }).catch(function(){
-      showToast('تعذر إنهاء المؤتمر. أعد المحاولة.','#E74C3C');
+      showToast('تعذر إنهاء المؤتمر. أعد المحاولة.','error');
       return false;
     });
   }
@@ -468,7 +468,7 @@ function exportJsonFile(){
     showToast('✅ تم تصدير JSON');
   }).catch(function(error){
     console.error('تعذر تصدير حزمة المؤتمر المركزية:',error);
-    showToast('❌ تعذر تصدير بيانات المؤتمر من الخادم.','#E74C3C');
+    showToast('❌ تعذر تصدير بيانات المؤتمر من الخادم.','error');
   });
 }
 
@@ -657,7 +657,7 @@ function downloadFullApplicationBackup(){
     return result;
   }catch(error){
     console.error('تعذر تنزيل النسخة الاحتياطية الكاملة:',error);
-    showToast('❌ تعذر تنزيل النسخة الاحتياطية الكاملة. تحقق من البيانات وحاول مرة أخرى.','#E74C3C');
+    showToast('❌ تعذر تنزيل النسخة الاحتياطية الكاملة. تحقق من البيانات وحاول مرة أخرى.','error');
     return null;
   }
 }
@@ -843,7 +843,7 @@ function inspectFullApplicationBackup(event){
   if(!file)return;
   var service=window.FullBackupService;
   if(!service||typeof service.readFullBackupFile!=='function'){
-    showToast('❌ خدمة فحص النسخة الاحتياطية غير متاحة.','#E74C3C');
+    showToast('❌ خدمة فحص النسخة الاحتياطية غير متاحة.','error');
     input.value='';
     return;
   }
@@ -894,7 +894,7 @@ function loadFromFile(e){
         setTimeout(function(){window.location.reload();},900);
       }).catch(function(error){
         console.error('تعذر استعادة حزمة المؤتمر المركزية:',error);
-        showToast('❌ تعذر استعادة حزمة المؤتمر.','#E74C3C');
+        showToast('❌ تعذر استعادة حزمة المؤتمر.','error');
       });
     }catch(error){
       console.error('تعذر قراءة حزمة المؤتمر المركزية:',error);
@@ -1179,7 +1179,7 @@ function switchTab(n,options){
     window.ConferenceTemplateHousesEditor.close();
   }
   if(!getCurrentConference()&&tabId!==settingsTabId){
-    showToast('يرجى اختيار مؤتمر أو إنشاء مؤتمر جديد أولًا.','#E67E22');
+    showToast('يرجى اختيار مؤتمر أو إنشاء مؤتمر جديد أولًا.','warning');
     return false;
   }
   syncConferenceTabVisibility();
@@ -1745,7 +1745,7 @@ function openV3ReportsPrintWindow(title){
   if(!printHtml)return null;
   var printWindow=window.open('','_blank','width=1200,height=900');
   if(!printWindow){
-    showToast('تعذر فتح نافذة الطباعة.','#E74C3C');
+    showToast('تعذر فتح نافذة الطباعة.','error');
     return null;
   }
   printWindow.document.open();
@@ -2027,12 +2027,12 @@ function downloadV3ReportsPdfBlob(blob,fileName){
 
 function saveV3ReportsPdf(){
   if(typeof html2canvas!=='function'){
-    showToast('تعذر إنشاء ملف PDF لأن مكتبة html2canvas غير متاحة محليًا.','#E74C3C');
+    showToast('تعذر إنشاء ملف PDF لأن مكتبة html2canvas غير متاحة محليًا.','error');
     return false;
   }
   var stageState=createV3ReportsPdfStage();
   if(!stageState){
-    showToast('تعذر تجهيز التقرير لإنشاء ملف PDF.','#E74C3C');
+    showToast('تعذر تجهيز التقرير لإنشاء ملف PDF.','error');
     return false;
   }
   showToast('جارٍ إنشاء ملف PDF...','#1F4E79');
@@ -2055,7 +2055,7 @@ function saveV3ReportsPdf(){
   }).catch(function(error){
     removeV3ReportsPdfStage(stageState);
     if(typeof console!=='undefined'&&console.error)console.error('تعذر إنشاء PDF لتقارير الحسابات:',error);
-    showToast('تعذر إنشاء ملف PDF.','#E74C3C');
+    showToast('تعذر إنشاء ملف PDF.','error');
   });
   return true;
 }
@@ -2143,7 +2143,7 @@ function buildV3RestaurantSheet(context){
 
 function exportV3ReportsExcel(){
   if(typeof XLSX==='undefined'||!XLSX.utils){
-    showToast('مكتبة تصدير Excel غير متاحة محليًا.','#E74C3C');
+    showToast('مكتبة تصدير Excel غير متاحة محليًا.','error');
     return false;
   }
   var conference=getCurrentConference();
@@ -2540,13 +2540,13 @@ function canonicalAccommodationMutation(promise,successMessage,failureMessage){
     },function(error){
       var code=String(error&&error.code||'');
       if(code==='CANONICAL_CONFERENCE_SESSION_CHANGED'||code==='CANONICAL_CONFERENCE_SCOPE_CHANGED'||code==='CANONICAL_CONFERENCE_HYDRATION_STALE')throw error;
-      showToast('تم تنفيذ العملية، لكن تعذر تحديث البيانات المعروضة. أعد تحميل التسكين للتحقق من النتيجة.','#E74C3C');
+      showToast('تم تنفيذ العملية، لكن تعذر تحديث البيانات المعروضة. أعد تحميل التسكين للتحقق من النتيجة.','error');
       throw error||{code:'CANONICAL_CONFERENCE_REFRESH_FAILED'};
     });
   }).catch(function(error){
     if(window.console&&typeof window.console.error==='function')window.console.error('Canonical accommodation mutation failed',error&&error.diagnostic||error);
     var message=typeof failureMessage==='function'?failureMessage(error):failureMessage;
-    showToast(message||describeCanonicalAccommodationFailure(error),'#E74C3C');return false;
+    showToast(message||describeCanonicalAccommodationFailure(error),'error');return false;
   });
 }
 
@@ -2623,7 +2623,7 @@ function findCanonicalAccommodationEntity(kind,id,state){
 
 function chooseCanonicalConferenceHouse(){
   var current=getCurrentConference(),conferenceId=current&&String(current.id||''),generation=conferenceTabHydrationGeneration,service=window.CanonicalConferenceHouses;
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   if(!current||!service)return false;
   return service.listRoomOptions(current.id).then(function(directory){
     var selectedConference=getCurrentConference();
@@ -2634,7 +2634,7 @@ function chooseCanonicalConferenceHouse(){
     renderCanonicalConferenceHouseSelector();
     var modal=ge('conferenceHouseSelectorModal');if(modal){modal.style.display='flex';document.body.classList.add('house-selector-open');}
     return true;
-  }).catch(function(error){showToast(String(error&&error.code||'')==='ROOM_CONFERENCE_PERIOD_OVERLAP'?'الغرفة مخصصة لمؤتمر آخر خلال فترة متداخلة.':'تعذر تخصيص غرفة المؤتمر.','#E74C3C');return false;});
+  }).catch(function(error){showToast(String(error&&error.code||'')==='ROOM_CONFERENCE_PERIOD_OVERLAP'?'الغرفة مخصصة لمؤتمر آخر خلال فترة متداخلة.':'تعذر تخصيص غرفة المؤتمر.','error');return false;});
 }
 
 function closeCanonicalConferenceHouseSelector(){
@@ -2733,26 +2733,26 @@ function confirmCanonicalConferenceHouseRooms(){
     closeCanonicalConferenceHouseSelector();
     if(!failed.length){showToast('✅ تم تخصيص '+successful+' غرفة للمؤتمر');return summary;}
     var details=failed.map(function(item){return 'غرفة '+item.room.roomNumber+': '+formatCanonicalRoomAssignmentFailure(item.error);}).join('، ');
-    showToast('تم تخصيص '+successful+' من '+summary.requested+' غرفة. '+details,'#E67E22');return summary;
+    showToast('تم تخصيص '+successful+' من '+summary.requested+' غرفة. '+details,'warning');return summary;
   });
 }
 
 function unassignCanonicalConferenceRoom(roomId,revision){
   var current=getCurrentConference(),service=window.CanonicalConferenceHouses;
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   if(!current||!service||!confirm('حذف الغرفة من المؤتمر؟'))return false;
   return canonicalAccommodationMutation(service.assignRoom(current.id,roomId,false,revision),'✅ تم حذف الغرفة من المؤتمر',function(error){return String(error&&error.code||'')==='ROOM_ASSIGNMENT_HAS_OCCUPANCIES'?'لا يمكن حذف غرفة بها إشغالات.':'تعذر حذف الغرفة.';});
 }
 
 function unassignCanonicalConferenceHouse(houseId,revision){
   var current=getCurrentConference();
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   if(!current||!window.CanonicalConferenceHouses||!confirm('إلغاء إتاحة البيت لهذا المؤتمر؟'))return false;
   return canonicalAccommodationMutation(window.CanonicalConferenceHouses.assign(current.id,houseId,false,revision),'✅ تم إلغاء إتاحة البيت',function(error){return String(error&&error.code||'')==='HOUSE_ASSIGNMENT_HAS_OCCUPANCIES'?'لا يمكن إلغاء البيت مع وجود نزلاء في غرفه.':'تعذر إلغاء إتاحة البيت.';});
 }
 
 function assignCanonicalAccommodation(roomId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var room=findCanonicalAccommodationEntity('room',roomId);
   if(!room||room.isClosed){alert('لا يمكن إضافة نزيل إلى غرفة مغلقة أو غير موجودة.');return false;}
   var current=getCurrentConference(),integration=window.PlatformIntegration,state=integration&&integration.getConferenceParticipationState(current.id),modal=ge('canonicalAccommodationAssignmentModal');
@@ -3098,11 +3098,11 @@ function confirmCanonicalAccommodationAssignment(){
 }
 
 function editCanonicalAccommodation(occupancyId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),integration=window.PlatformIntegration,occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId),modal=ge('canonicalAccommodationAssignmentModal');
   if(!current||!integration||!occupancy||!modal)return false;
   var participationState=integration.getConferenceParticipationState(current.id),participations=(participationState&&participationState.items||[]).filter(function(item){return item.status==='active';});
-  if(!participations.some(function(item){return String(item.participationId)===String(occupancy.participationId);})){showToast('لم تعد مشاركة النزيل نشطة.','#E74C3C');return false;}
+  if(!participations.some(function(item){return String(item.participationId)===String(occupancy.participationId);})){showToast('لم تعد مشاركة النزيل نشطة.','error');return false;}
   canonicalAccommodationAssignmentDraft={mode:'edit',conferenceId:String(current.id),roomId:String(occupancy.roomId||canonicalAccommodationOccupancyRoomId(occupancy.occupancyId)),occupancyId:String(occupancy.occupancyId),revision:Number(occupancy.revision),participationId:String(occupancy.participationId),participations:participations,available:[],selectedParticipationId:String(occupancy.participationId),originalArrivalDay:Number(occupancy.arrivalDay),originalLeaveDay:occupancy.leaveDay==null?null:Number(occupancy.leaveDay)};
   ge('canonicalAccommodationAssignmentTitle').textContent='تعديل أو استبدال النزيل';
   ge('canonicalAccommodationArrivalDay').value=String(occupancy.arrivalDay);
@@ -3155,7 +3155,7 @@ function canonicalAccommodationOccupancyRoomId(occupancyId){
 }
 
 function moveCanonicalAccommodation(occupancyId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),integration=window.PlatformIntegration,occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId),rooms=[];
   if(!occupancy)return false;
   var sourceRoomId=canonicalAccommodationOccupancyRoomId(occupancyId);
@@ -3176,7 +3176,7 @@ function closeCanonicalAccommodationMoveDayDialog(){
 }
 function openCanonicalAccommodationMoveDayDialog(conference,occupancy,room,integration){
   var modal=ge('canonicalAccommodationMoveDayModal'),input=ge('canonicalAccommodationMoveDayInput'),label=ge('canonicalAccommodationMoveDayTarget'),error=ge('canonicalAccommodationMoveDayError');
-  if(!modal||!input||!label||!error){showToast('تعذر فتح نافذة النقل.','#E74C3C');return false;}
+  if(!modal||!input||!label||!error){showToast('تعذر فتح نافذة النقل.','error');return false;}
   canonicalAccommodationMoveDraft={conferenceId:conference.id,occupancyId:occupancy.occupancyId,revision:occupancy.revision,roomId:room.roomId,leaveDay:occupancy.leaveDay,arrivalDay:occupancy.arrivalDay,bedType:occupancy.bedType,extraBedPersonType:occupancy.extraBedPersonType};
   var confirmButton=ge('canonicalAccommodationMoveDayConfirm');
   if(confirmButton)confirmButton.disabled=false;
@@ -3253,18 +3253,18 @@ function runCanonicalAccommodationOccupancyMutation(conferenceId,occupancyId,ope
     return result;
   },function(error){
     if(canonicalAccommodationOccupancyFlights[key]===flight)delete canonicalAccommodationOccupancyFlights[key];
-    showToast('تعذر تنفيذ عملية النزيل. أعد المحاولة.','#E74C3C');
+    showToast('تعذر تنفيذ عملية النزيل. أعد المحاولة.','error');
     console.error('Canonical accommodation occupancy mutation failed',error);
     return false;
   });
 }
 
 function removeCanonicalAccommodation(occupancyId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var draft=canonicalAccommodationRoomEditorDraft,current=getCurrentConference(),modal=ge('roomModal');
   var occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId);
   if(!draft||!current||!modal||modal.style.display==='none'||String(draft.conferenceId)!==String(current.id)||!occupancy||!draft.stays[String(occupancyId)]){
-    showToast('افتح محرر الغرفة لإزالة النزيل ثم احفظ التعديلات.','#E74C3C');return false;
+    showToast('افتح محرر الغرفة لإزالة النزيل ثم احفظ التعديلات.','error');return false;
   }
   var stay=draft.stays[String(occupancyId)];
   if(stay.removed)return false;
@@ -3309,17 +3309,17 @@ function stageCanonicalAccommodationRoomRemoval(occupancyId,cascade){
   return true;
 }
 function setCanonicalAccommodationArrival(occupancyId,arrived){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId);
   if(!current||!occupancy)return false;
-  if(isCanonicalAccommodationChild(occupancy)){showToast('الوصول تابع للوالد ولا يُسجل للطفل بشكل مستقل.','#E74C3C');return false;}
+  if(isCanonicalAccommodationChild(occupancy)){showToast('الوصول تابع للوالد ولا يُسجل للطفل بشكل مستقل.','error');return false;}
   return runCanonicalAccommodationOccupancyMutation(current.id,occupancy.occupancyId,function(){
     return canonicalAccommodationMutation(window.PlatformIntegration.setConferenceAccommodationArrival(current.id,occupancy.occupancyId,occupancy.revision,arrived===true),arrived?'✅ تم تسجيل الوصول':'تم تصحيح حالة الوصول');
   });
 }
 
 function setCanonicalAccommodationRoomKey(roomId,presetHolderOccupancyId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room)return false;
   var conferenceId=String(current.id),generation=conferenceTabHydrationGeneration,day=getConferenceOperationalDay(current);
@@ -3328,25 +3328,25 @@ function setCanonicalAccommodationRoomKey(roomId,presetHolderOccupancyId){
   var applyKeyHolder=function(holder){
     var selectedConference=getCurrentConference(),latestRoom=findCanonicalAccommodationEntity('room',roomId);
     if(generation!==conferenceTabHydrationGeneration||!selectedConference||String(selectedConference.id)!==conferenceId||!latestRoom||String(latestRoom.roomAssignmentRevision)!==String(room.roomAssignmentRevision)){
-      showToast('تغير المؤتمر أو بيانات الغرفة. أعد فتح اختيار مستلم المفتاح.','#E74C3C');return false;
+      showToast('تغير المؤتمر أو بيانات الغرفة. أعد فتح اختيار مستلم المفتاح.','error');return false;
     }
     if(!currentConferenceSectionCapability('accommodationManage')){
-      showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;
+      showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;
     }
     if(String(getConferenceOperationalDay(selectedConference))!==String(day)){
-      showToast('تغير يوم التشغيل. أعد فتح اختيار مستلم المفتاح.','#E74C3C');return false;
+      showToast('تغير يوم التشغيل. أعد فتح اختيار مستلم المفتاح.','error');return false;
     }
     if(holder&&isCanonicalAccommodationChild(holder)){
-      showToast('مستلم المفتاح يجب أن يكون ولي الأمر أو نزيلًا بالغًا.','#E74C3C');return false;
+      showToast('مستلم المفتاح يجب أن يكون ولي الأمر أو نزيلًا بالغًا.','error');return false;
     }
     if(holder&&!getCanonicalAccommodationOccupanciesOnDay(latestRoom,getConferenceOperationalDay(selectedConference)).some(function(item){return !isCanonicalAccommodationChild(item)&&String(item.occupancyId)===String(holder.occupancyId);})){
-      showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','#E74C3C');return false;
+      showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','error');return false;
     }
     return canonicalAccommodationMutation(window.PlatformIntegration.setConferenceAccommodationRoomKey(selectedConference.id,latestRoom.roomId,latestRoom.roomAssignmentRevision,holder&&holder.occupancyId),'🔑 تم تحديث تسليم المفتاح');
   };
   if(presetHolderOccupancyId!==undefined){
     var presetHolder=presetHolderOccupancyId===null?null:occupants.filter(function(item){return String(item.occupancyId)===String(presetHolderOccupancyId);})[0];
-    if(presetHolderOccupancyId!==null&&!presetHolder){showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','#E74C3C');return false;}
+    if(presetHolderOccupancyId!==null&&!presetHolder){showToast('النزيل لم يعد موجودًا في الغرفة في يوم التشغيل الحالي.','error');return false;}
     return applyKeyHolder(presetHolder);
   }
   openSearchableSelectDialog('اختر مستلم مفتاح الغرفة',options,applyKeyHolder);
@@ -3645,7 +3645,7 @@ function stageCanonicalAccommodationRoomGuardian(slotKey,person){
   if(!draft||!slot||!search||!person||!String(person.fullName||'').trim())return false;
   // One save carries one new guardian. A second one would replace the first while its slot still points at it, and the whole save would be rejected.
   var heldElsewhere=draft.guardian&&Object.keys(draft.slots).some(function(key){return key!==slotKey&&draft.slots[key].guardianDraftId===draft.guardian.draftId;});
-  if(heldElsewhere){showToast('يمكن إضافة اسم جديد واحد فقط في كل حفظ. احفظ الغرفة أولاً ثم أضف الاسم التالي.','#E67E22');return false;}
+  if(heldElsewhere){showToast('يمكن إضافة اسم جديد واحد فقط في كل حفظ. احفظ الغرفة أولاً ثم أضف الاسم التالي.','warning');return false;}
   var draftId='guardian-'+crypto.randomUUID();
   draft.guardian={draftId:draftId,participationId:null,personId:person.personId||null,fullName:String(person.fullName).trim(),phone:String(person.phone||'').trim(),church:String(person.church||'').trim(),gender:person.gender||null,dateOfBirth:person.dateOfBirth||null};
   slot.guardianDraftId=draftId;slot.selectedParticipationId=null;slot.selectedLabel=draft.guardian.fullName;
@@ -3667,14 +3667,14 @@ function resumeCanonicalAccommodationRoomSlotForPerson(personId,slotKey){
     var active=getCurrentConference(),state=integration.getConferenceParticipationState(expectedConferenceId);
     if(canonicalAccommodationRoomEditorDraft!==draft||!active||String(active.id)!==expectedConferenceId||String(draft.roomId)!==expectedRoomId||!getCanonicalAccommodationRoomSlotDraft(slotKey))return false;
     var participation=state&&(state.items||[]).find(function(item){return item.status==='active'&&String(item.personId)===String(personId);});
-    if(!participation){showToast('تم حفظ الشخص لكن لم تظهر مشاركته بعد. أعد فتح الغرفة للتحقق.','#E74C3C');return false;}
+    if(!participation){showToast('تم حفظ الشخص لكن لم تظهر مشاركته بعد. أعد فتح الغرفة للتحقق.','error');return false;}
     draft.participations=(state.items||[]).filter(function(item){return item.status==='active';});
     var search=ge('canonicalRoomSlotSearch_'+slotKey);
     if(!search)return false;
     search.value=participation.person&&participation.person.fullName||'';
     renderCanonicalAccommodationRoomSlotCandidates(slotKey);
     return selectCanonicalAccommodationRoomSlotParticipation(slotKey,participation.participationId);
-  }).catch(function(){showToast('تم حفظ الشخص لكن تعذر تحديث قائمة المشاركين. أعد فتح الغرفة.','#E74C3C');return false;});
+  }).catch(function(){showToast('تم حفظ الشخص لكن تعذر تحديث قائمة المشاركين. أعد فتح الغرفة.','error');return false;});
 }
 var canonicalRoomChildAdditionPending=false;
 var ACCOMMODATION_REPORT_CSS='*{box-sizing:border-box}body{margin:0;font:12px/1.4 Tahoma,Arial,sans-serif;color:#13233b}h1{margin:0 0 5px;font-size:18px}h1 small{font-size:11px;font-weight:400;color:#5b6b80;margin-inline-start:10px}h2{margin:8px 0 5px;font-size:15px;break-after:avoid}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:start}.room{break-inside:avoid;border:1px solid #94a3b3;border-radius:6px;overflow:hidden}.room header{display:flex;justify-content:space-between;align-items:baseline;padding:3px 7px;font-size:11.5px}.room header b{font-size:16px}.room.full header{background:#d8f5e5}.room.partial header{background:#ffe6c2}.room.over header{background:#fbd5d5}.fam{padding:2px 7px;border-top:1px solid #e3e8ef}.p{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}.p .n{font-weight:700}.p .m{color:#5b6b80;font-size:11px}.p.child{margin:2px 14px 0 0;padding-right:6px;border-right:2px solid #7c3aed}.p.child .n{font-weight:400}.tag{margin-inline-start:auto;padding:0 6px;border-radius:8px;font-size:10.5px}.tag.sub{background:#d8f5e5;color:#0c6b3c}.tag.nosub{background:#ffe6c2;color:#9a4a05}.floor{margin-bottom:4px}';
@@ -3716,7 +3716,7 @@ function buildCanonicalAccommodationReportPdf(reportHtml){
 
 function exportCanonicalAccommodationReview(){
   var current=getCurrentConference(),integration=window.PlatformIntegration,state=canonicalAccommodationState();
-  if(!current||!state||!(state.houses||[]).length){showToast('لا يوجد تسكين لتصديره.','#E74C3C');return false;}
+  if(!current||!state||!(state.houses||[]).length){showToast('لا يوجد تسكين لتصديره.','error');return false;}
   var day=getConferenceOperationalDay(current),partState=integration&&typeof integration.getConferenceParticipationState==='function'?integration.getConferenceParticipationState(current.id):null,byParticipation={};
   ((partState&&partState.items)||[]).forEach(function(item){byParticipation[String(item.participationId)]=item;});
   var ageText=function(person){var value=canonicalAccommodationPersonAgeText(person);return value?esc(value):'';};
@@ -3743,7 +3743,7 @@ function exportCanonicalAccommodationReview(){
     body+='<div class="floor"><h2>'+esc(house.name||'')+' · '+esc(floor.name||'')+'</h2><div class="grid">'+cards+'</div></div>';
     pages++;
   });});
-  if(!pages){showToast('لا يوجد تسكين لتصديره.','#E74C3C');return false;}
+  if(!pages){showToast('لا يوجد تسكين لتصديره.','error');return false;}
   // The report is shown inside the page (not a pop-up window) so it can be printed, saved as PDF or shared from a phone.
   var title='مراجعة الغرف والتسكين',scope='#accommodationReport ';
   var reportCss=ACCOMMODATION_REPORT_CSS.replace(/(^|\})([^@}{][^{}]*)\{/g,function(match,start,selectors){return start+selectors.split(',').map(function(selector){var value=selector.trim();return value==='body'?'#accommodationReport':scope+value;}).join(',')+'{';});
@@ -3765,14 +3765,14 @@ function exportCanonicalAccommodationReview(){
     return pdfPromise;
   }
   overlay.querySelector('.ar-pdf').onclick=function(){
-    ensureReportPdf().then(function(blob){downloadV3ReportsPdfBlob(blob,pdfFileName);showToast('تم إنشاء ملف PDF.');}).catch(function(){showToast('تعذر إنشاء ملف PDF.','#E74C3C');});
+    ensureReportPdf().then(function(blob){downloadV3ReportsPdfBlob(blob,pdfFileName);showToast('تم إنشاء ملف PDF.');}).catch(function(){showToast('تعذر إنشاء ملف PDF.','error');});
   };
   var shareButton=overlay.querySelector('.ar-share');
   if(navigator.share&&navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[new File(['%PDF'],'t.pdf',{type:'application/pdf'})]}))shareButton.hidden=false;
   shareButton.onclick=function(){
     ensureReportPdf().then(function(blob){return navigator.share({files:[new File([blob],pdfFileName,{type:'application/pdf'})],title:title});}).catch(function(error){
       if(error&&error.name==='AbortError')return;
-      showToast(pdfPromise?'اضغط مشاركة مرة أخرى.':'تعذر إنشاء ملف PDF.','#E67E22');
+      showToast(pdfPromise?'اضغط مشاركة مرة أخرى.':'تعذر إنشاء ملف PDF.','warning');
     });
   };
   document.head.appendChild(style);document.body.appendChild(overlay);
@@ -3861,7 +3861,7 @@ function renderCanonicalAccommodationCompactOccupants(occupancies,keyHolder,canM
 }
 
 function accommodationRoomQuickAction(kind,roomId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var room=findCanonicalAccommodationEntity('room',roomId),day=getConferenceOperationalDay(getCurrentConference());
   if(!room)return false;
   if(kind==='extra-bed')return addCanonicalAccommodationRoomExtraBed(roomId);
@@ -3893,7 +3893,7 @@ function startCanonicalAccommodationRoomMove(roomId){
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId),day=getConferenceOperationalDay(current);
   if(!current||!room)return false;
   var stays=canonicalAccommodationRoomTopLevelStays(room,day);
-  if(!stays.length){showToast('لا يوجد نزلاء في الغرفة لنقلهم.','#E74C3C');return false;}
+  if(!stays.length){showToast('لا يوجد نزلاء في الغرفة لنقلهم.','error');return false;}
   if(stays.length===1)return moveCanonicalAccommodationWholeRoom(roomId);
   var items=[{label:'الغرفة كاملة ('+getCanonicalAccommodationOccupanciesOnDay(room,day).length+' نزيل)',searchText:'الغرفة كاملة الكل',data:'__room__'}].concat(stays.map(function(item){return {label:(item.person&&item.person.fullName)||'نزيل',searchText:(item.person&&item.person.fullName)||'',data:String(item.occupancyId)};}));
   openSearchableSelectDialog('نقل: اختر الغرفة كاملة أو نزيلًا',items,function(choice){
@@ -3907,10 +3907,10 @@ function startCanonicalAccommodationRoomMove(roomId){
 function dropCanonicalAccommodationOccupancyOnRoom(occupancyId,targetRoomId){
   var current=getCurrentConference(),integration=window.PlatformIntegration,occupancy=findCanonicalAccommodationEntity('occupancy',occupancyId),target=findCanonicalAccommodationEntity('room',targetRoomId);
   if(!current||!integration||!occupancy||!target||canonicalAccommodationOccupancyRoomId(occupancyId)===String(targetRoomId))return false;
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
-  if(target.isClosed){showToast('الغرفة المستهدفة مغلقة.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
+  if(target.isClosed){showToast('الغرفة المستهدفة مغلقة.','error');return false;}
   var day=getConferenceOperationalDay(current),capacity=Number(target.baseCapacity||0)+Number(target.extraBedCapacity||0),used=getCanonicalAccommodationOccupanciesOnDay(target,day).filter(function(item){return item.bedType!=='shared';}).length;
-  if(used>=capacity&&occupancy.bedType!=='shared'){showToast('الغرفة المستهدفة ممتلئة.','#E74C3C');return false;}
+  if(used>=capacity&&occupancy.bedType!=='shared'){showToast('الغرفة المستهدفة ممتلئة.','error');return false;}
   var name=(occupancy.person&&occupancy.person.fullName)||'النزيل';
   if(!confirm('نقل '+name+' إلى الغرفة '+(target.roomNumber||'')+' ابتداءً من اليوم '+day+'؟'))return false;
   var arrival=Math.max(Number(day),Number(occupancy.arrivalDay));
@@ -3930,14 +3930,14 @@ function moveCanonicalAccommodationWholeRoom(roomId){
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId),integration=window.PlatformIntegration,day=getConferenceOperationalDay(current);
   if(!current||!room||!integration)return false;
   var stays=canonicalAccommodationRoomTopLevelStays(room,day);
-  if(!stays.length){showToast('لا يوجد نزلاء في الغرفة لنقلهم.','#E74C3C');return false;}
+  if(!stays.length){showToast('لا يوجد نزلاء في الغرفة لنقلهم.','error');return false;}
   var needed=getCanonicalAccommodationOccupanciesOnDay(room,day).filter(function(item){return item.bedType!=='shared';}).length,targets=[];
   (canonicalAccommodationState().houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(target){
     if(target.isClosed||String(target.roomId)===String(room.roomId))return;
     var capacity=Number(target.baseCapacity||0)+Number(target.extraBedCapacity||0),used=getCanonicalAccommodationOccupanciesOnDay(target,day).filter(function(item){return item.bedType!=='shared';}).length;
     if(capacity-used>=needed)targets.push({house:house,floor:floor,room:target,free:capacity-used});
   });});});
-  if(!targets.length){showToast('لا توجد غرفة أخرى مفتوحة بها أماكن تكفي نزلاء هذه الغرفة.','#E74C3C');return false;}
+  if(!targets.length){showToast('لا توجد غرفة أخرى مفتوحة بها أماكن تكفي نزلاء هذه الغرفة.','error');return false;}
   openSearchableSelectDialog('نقل نزلاء الغرفة '+(room.roomNumber||'')+' إلى',targets.map(function(entry){return {label:entry.house.name+' / '+entry.floor.name+' / غرفة '+entry.room.roomNumber+' (متاح '+entry.free+')',searchText:entry.house.name+' '+entry.floor.name+' '+entry.room.roomNumber,data:entry.room};}),function(target){
     if(!target)return;
     if(!confirm('نقل '+stays.length+' من نزلاء الغرفة '+(room.roomNumber||'')+' إلى الغرفة '+(target.roomNumber||'')+' ابتداءً من اليوم '+day+'؟'))return;
@@ -3957,13 +3957,13 @@ function addCanonicalAccommodationRoomExtraBed(roomId,delta){
   if(!current||!room||room.isClosed)return false;
   if(delta<0){
     var extraNow=Number(room.extraBedCapacity||0),day=getConferenceOperationalDay(current);
-    if(extraNow<=0){showToast('لا يوجد سرير إضافي لحذفه.','#E74C3C');return false;}
+    if(extraNow<=0){showToast('لا يوجد سرير إضافي لحذفه.','error');return false;}
     var extraUsed=(room.occupancies||[]).filter(function(item){return item.bedType==='extra'&&item.extraBedSource==='manual'&&(item.leaveDay==null||Number(item.leaveDay)>day);}).length;
-    if(extraUsed>=extraNow){showToast('كل الأسرّة الإضافية مستخدمة. انقل النزيل أو سجّل مغادرته أولًا.','#E74C3C');return false;}
+    if(extraUsed>=extraNow){showToast('كل الأسرّة الإضافية مستخدمة. انقل النزيل أو سجّل مغادرته أولًا.','error');return false;}
   }
   if(!confirm((delta<0?'حذف سرير إضافي من الغرفة ':'إضافة سرير إضافي للغرفة ')+(room.roomNumber||'')+'؟'))return false;
   var integration=window.PlatformIntegration;
-  if(!integration||typeof integration.saveConferenceFamilyAccommodationDraft!=='function'){showToast('مسار حفظ الغرفة غير متاح.','#E74C3C');return false;}
+  if(!integration||typeof integration.saveConferenceFamilyAccommodationDraft!=='function'){showToast('مسار حفظ الغرفة غير متاح.','error');return false;}
   var structure={roomNumber:String(room.roomNumber||''),baseCapacity:Number(room.baseCapacity||0),extraBedCapacity:Number(room.extraBedCapacity||0)+delta,notes:String(room.notes||''),isClosed:room.isClosed===true,closedDay:room.closedDay==null?null:Number(room.closedDay),position:room.position==null?null:Number(room.position)};
   var draft={operationId:crypto.randomUUID(),roomDraft:{roomId:String(room.roomId),expectedRevision:Number(room.revision),expectedAssignmentRevision:Number(room.roomAssignmentRevision||0),structure:structure},guardian:null,children:[],stays:[]};
   return canonicalAccommodationMutation(integration.saveConferenceFamilyAccommodationDraft(current.id,draft),delta<0?'✅ تم حذف السرير الإضافي':'✅ تمت إضافة سرير إضافي',formatCanonicalAccommodationAssignmentFailure);
@@ -3978,7 +3978,7 @@ function departCanonicalAccommodationFromRoomEditor(occupancyId){
     input.value=stay.leaveDay==null?'':String(stay.leaveDay);
     row.classList.remove('is-departing');
   }else{
-    if(Number(stay.arrivalDay)>=day){showToast('لا يمكن تسجيل مغادرة في يوم الوصول نفسه أو قبله. استخدم الإزالة بدلًا منها.','#E74C3C');return false;}
+    if(Number(stay.arrivalDay)>=day){showToast('لا يمكن تسجيل مغادرة في يوم الوصول نفسه أو قبله. استخدم الإزالة بدلًا منها.','error');return false;}
     input.value=String(day);
     row.classList.add('is-departing');
   }
@@ -4007,17 +4007,17 @@ function canonicalRoomAcValidatePeriods(periods){
   return '';
 }
 function saveCanonicalAccommodationRoomAcPeriods(roomId,periods,message){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId),integration=window.PlatformIntegration;
-  if(!current||!room||!integration||typeof integration.setConferenceAccommodationRoomAirConditioning!=='function'){showToast('مسار حفظ التكييف غير متاح.','#E74C3C');return false;}
+  if(!current||!room||!integration||typeof integration.setConferenceAccommodationRoomAirConditioning!=='function'){showToast('مسار حفظ التكييف غير متاح.','error');return false;}
   var problem=canonicalRoomAcValidatePeriods(periods);
-  if(problem){showToast(problem,'#E74C3C');return false;}
+  if(problem){showToast(problem,'error');return false;}
   return canonicalAccommodationMutation(integration.setConferenceAccommodationRoomAirConditioning(current.id,room.roomId,room.roomAssignmentRevision,periods),message||'❄️ تم تحديث التكييف',formatCanonicalAccommodationAssignmentFailure);
 }
 function canonicalRoomAcDayOptions(from,to,selected,emptyLabel){var out=emptyLabel?'<option value="">'+esc(emptyLabel)+'</option>':'',d;for(d=Number(from);d<=Number(to);d++)out+='<option value="'+d+'"'+(String(d)===String(selected)?' selected':'')+'>يوم '+d+'</option>';return out;}
 function closeCanonicalAccommodationRoomAc(){var modal=ge('roomAcModal');if(modal)modal.style.display='none';}
 function openCanonicalAccommodationRoomAc(roomId){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room)return false;
   var modal=ge('roomAcModal');
@@ -4081,16 +4081,16 @@ function saveCanonicalAccommodationRoomAcFromDialog(roomId){
 }
 
 function setCanonicalAccommodationRoomClosed(roomId,closed){
-  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('accommodationManage')){showToast('ليس لديك صلاحية إدارة التسكين.','error');return false;}
   var current=getCurrentConference(),room=findCanonicalAccommodationEntity('room',roomId);
   if(!current||!room||room.isClosed===closed)return false;
   if(closed){
     var closeDay=getConferenceOperationalDay(current),blocking=(room.occupancies||[]).filter(function(item){return (!item.participationStatus||item.participationStatus==='active')&&(Number(item.arrivalDay)>=closeDay||item.leaveDay==null||Number(item.leaveDay)>closeDay);});
-    if(blocking.length){showToast('لا يمكن إغلاق الغرفة وبها '+blocking.length+' نزيل إقامتهم مستمرة. سجّل مغادرتهم أو انقلهم أولًا.','#E74C3C');return false;}
+    if(blocking.length){showToast('لا يمكن إغلاق الغرفة وبها '+blocking.length+' نزيل إقامتهم مستمرة. سجّل مغادرتهم أو انقلهم أولًا.','error');return false;}
   }
   if(!confirm(closed?'إغلاق الغرفة؟':'فتح الغرفة؟'))return false;
   var integration=window.PlatformIntegration,structure={roomNumber:String(room.roomNumber||''),baseCapacity:Number(room.baseCapacity||0),extraBedCapacity:Number(room.extraBedCapacity||0),notes:String(room.notes||''),isClosed:closed,closedDay:closed?getConferenceOperationalDay(current):null,position:Number(room.position||0)};
-  if(!integration||typeof integration.saveConferenceFamilyAccommodationDraft!=='function'){showToast('مسار حفظ الغرفة غير متاح.','#E74C3C');return false;}
+  if(!integration||typeof integration.saveConferenceFamilyAccommodationDraft!=='function'){showToast('مسار حفظ الغرفة غير متاح.','error');return false;}
   var draft={operationId:crypto.randomUUID(),roomDraft:{roomId:String(room.roomId),expectedRevision:Number(room.revision),expectedAssignmentRevision:Number(room.roomAssignmentRevision||0),structure:structure},guardian:null,children:[],stays:[]};
   return canonicalAccommodationMutation(integration.saveConferenceFamilyAccommodationDraft(current.id,draft),closed?'✅ تم إغلاق الغرفة':'✅ تم فتح الغرفة',formatCanonicalAccommodationAssignmentFailure);
 }
@@ -4232,7 +4232,7 @@ function addCanonicalAccommodationGuestToRoom(participationId){
   var draft=canonicalAccommodationRoomEditorDraft;
   if(!draft)return false;
   var slotKey=canonicalAccommodationRoomFreeSlotKeys()[0];
-  if(!slotKey){showToast('لا توجد أماكن متاحة في الغرفة. زوّد الأسرّة الإضافية من بيانات وإعدادات الغرفة.','#E74C3C');return false;}
+  if(!slotKey){showToast('لا توجد أماكن متاحة في الغرفة. زوّد الأسرّة الإضافية من بيانات وإعدادات الغرفة.','error');return false;}
   var item=(draft.participations||[]).find(function(candidate){return String(candidate.participationId)===String(participationId);});
   if(!item)return false;
   var slot=draft.slots[slotKey];
@@ -4257,7 +4257,7 @@ function addCanonicalAccommodationFamilyToRoom(participationId){
   var pool=canonicalAccommodationRoomAddPool(),item=(draft.participations||[]).find(function(candidate){return String(candidate.participationId)===String(participationId);});
   if(!item||!pool.unhoused[String(item.participationId)])return false;
   var members=[item].concat(canonicalAccommodationUnhousedFamilyAdults(item,pool)),free=canonicalAccommodationRoomFreeSlotKeys().length;
-  if(members.length>free)showToast('الغرفة تسع '+free+' فقط. أُضيف أول '+free+' من الأسرة.','#E74C3C');
+  if(members.length>free)showToast('الغرفة تسع '+free+' فقط. أُضيف أول '+free+' من الأسرة.','error');
   var added=0;
   members.slice(0,free).forEach(function(member){if(addCanonicalAccommodationGuestToRoom(member.participationId))added++;});
   if(added)showToast('أُضيف '+added+' من الأسرة للغرفة. أضف الأطفال من صفوفهم.');
@@ -4266,7 +4266,7 @@ function addCanonicalAccommodationFamilyToRoom(participationId){
 
 function addCanonicalAccommodationNewPersonToRoom(){
   var slotKey=canonicalAccommodationRoomFreeSlotKeys()[0];
-  if(!slotKey){showToast('لا توجد أماكن متاحة في الغرفة. زوّد الأسرّة الإضافية من بيانات وإعدادات الغرفة.','#E74C3C');return false;}
+  if(!slotKey){showToast('لا توجد أماكن متاحة في الغرفة. زوّد الأسرّة الإضافية من بيانات وإعدادات الغرفة.','error');return false;}
   return openCanonicalAccommodationRoomSlotPersonDialog(slotKey);
 }
 
@@ -4315,14 +4315,14 @@ function markCanonicalAccommodationRoomKeyHolderRows(keyHolder){
 
 function confirmCanonicalAccommodationRoomKeyFromDialog(roomId){
   var selected=document.querySelector('#roomModalKeyCard input[name="roomKeyHolder"]:checked');
-  if(!selected){showToast('اختر مستلم المفتاح أولًا.','#E74C3C');return false;}
+  if(!selected){showToast('اختر مستلم المفتاح أولًا.','error');return false;}
   return setCanonicalAccommodationRoomKey(roomId,selected.value);
 }
 
 function openCanonicalAccommodationRoomDetails(roomId){
   var room=findCanonicalAccommodationEntity('room',roomId),current=getCurrentConference();
   if(!room||!current)return false;
-  if(isAccommodationViewOnly(current)){showToast('أنت تعرض يومًا آخر للعرض فقط. ارجع لليوم الحالي لفتح الغرفة.','#E67E22');return false;}
+  if(isAccommodationViewOnly(current)){showToast('أنت تعرض يومًا آخر للعرض فقط. ارجع لليوم الحالي لفتح الغرفة.','warning');return false;}
   var location=null;
   (canonicalAccommodationState().houses||[]).some(function(house){return (house.floors||[]).some(function(floor){return (floor.rooms||[]).some(function(item){if(String(item.roomId)!==String(roomId))return false;location={house:house,floor:floor};return true;});});});
   var day=getConferenceOperationalDay(current),occupancies=getCanonicalAccommodationOccupanciesOnDay(room,day),keyHolder=canonicalAccommodationActiveKeyHolder(room,day),canManage=currentConferenceSectionCapability('accommodationManage');
@@ -4392,7 +4392,7 @@ function openCanonicalAccommodationRoomDetails(roomId){
   if(canManage)ge('m_extra_beds').oninput=function(){
     var desired=Number(this.value),minimum=manualExtraOccupancies.length;
     Object.keys(canonicalAccommodationRoomEditorDraft.slots).forEach(function(key){var slot=canonicalAccommodationRoomEditorDraft.slots[key];if(slot.bedType==='extra'&&(slot.selectedParticipationId||slot.guardianDraftId))minimum++;});
-    if(!Number.isInteger(desired)||desired<minimum){this.value=String(Math.max(minimum,Number(room.extraBedCapacity||0)));showToast('لا يمكن تقليل الأسرة الإضافية تحت الإشغال أو الاختيارات الحالية.','#E74C3C');return;}
+    if(!Number.isInteger(desired)||desired<minimum){this.value=String(Math.max(minimum,Number(room.extraBedCapacity||0)));showToast('لا يمكن تقليل الأسرة الإضافية تحت الإشغال أو الاختيارات الحالية.','error');return;}
     Object.keys(canonicalAccommodationRoomEditorDraft.slots).filter(function(key){return canonicalAccommodationRoomEditorDraft.slots[key].bedType==='extra';}).forEach(function(key){var index=Number(key.split('_')[1]),slot=canonicalAccommodationRoomEditorDraft.slots[key];if(index>=desired&&!slot.selectedParticipationId&&!slot.guardianDraftId){var row=ge('m_guests').querySelector('[data-canonical-slot="'+key+'"]');if(row)row.remove();delete canonicalAccommodationRoomEditorDraft.slots[key];}});
     for(var index=manualExtraOccupancies.length;index<desired;index++){var slotKey='extra_'+index;if(!canonicalAccommodationRoomEditorDraft.slots[slotKey])ge('m_guests').insertAdjacentHTML('beforeend',renderEmptySlot('extra',index));}
     updateDisplayedExtraBeds();
@@ -4474,14 +4474,14 @@ function saveCanonicalAccommodationRoomData(){
   if(ge('roomModalSaveButton').disabled)return false;
   var draft=canonicalAccommodationRoomEditorDraft,current=getCurrentConference(),room=draft&&findCanonicalAccommodationEntity('room',draft.roomId);
   if(!draft||!current||String(current.id)!==draft.conferenceId||!room||Number(room.revision)!==draft.revision||!currentConferenceSectionCapability('accommodationManage')){
-    showToast('تغيرت بيانات الغرفة أو الصلاحيات. أعد فتح محرر الغرفة.','#E74C3C');return false;
+    showToast('تغيرت بيانات الغرفة أو الصلاحيات. أعد فتح محرر الغرفة.','error');return false;
   }
   var baseCapacity=Number(ge('m_beds').value),extraCapacity=Number(ge('m_extra_beds').value),closedDay=String(ge('m_closed_day').value||'').trim();
   if(!Number.isInteger(baseCapacity)||baseCapacity<1||!Number.isInteger(extraCapacity)||extraCapacity<0||closedDay&&!/^\d+$/.test(closedDay)){
-    showToast('تحقق من سعة الغرفة ويوم الإغلاق.','#E74C3C');return false;
+    showToast('تحقق من سعة الغرفة ويوم الإغلاق.','error');return false;
   }
   var structure={roomNumber:String(ge('m_num').value||'').trim(),baseCapacity:baseCapacity,extraBedCapacity:extraCapacity,notes:String(ge('m_notes').value||'').trim(),isClosed:ge('m_closed').checked===true,closedDay:ge('m_closed').checked===true&&closedDay?Number(closedDay):null,position:draft.position};
-  if(!structure.roomNumber){showToast('رقم الغرفة مطلوب.','#E74C3C');return false;}
+  if(!structure.roomNumber){showToast('رقم الغرفة مطلوب.','error');return false;}
   var structureChanged=Object.keys(draft.original).some(function(key){return draft.original[key]!==structure[key];});
   var assignments=[],invalid=false;
   Object.keys(draft.slots).forEach(function(slotKey){
@@ -4513,7 +4513,7 @@ function saveCanonicalAccommodationRoomData(){
     var changed=Number(arrivalText)!==original.arrivalDay||(leaveText?Number(leaveText):null)!==original.leaveDay||bedType!==original.bedType||extraType!==original.extraBedPersonType;
     if(changed)updates.push({occupancyId:occupancyId,expectedRevision:original.expectedRevision,arrivalDay:Number(arrivalText),leaveDay:leaveText?Number(leaveText):null,bedType:bedType,extraBedPersonType:extraType});
   });
-  if(invalid){showToast('تحقق من بيانات الإقامة والاسم البديل. استبدال ولي الأمر المرتبط بأطفال غير متاح من هذا الحقل.','#E74C3C');return false;}
+  if(invalid){showToast('تحقق من بيانات الإقامة والاسم البديل. استبدال ولي الأمر المرتبط بأطفال غير متاح من هذا الحقل.','error');return false;}
   if(!structureChanged&&!assignments.length&&!updates.length&&!replacements.length&&!removals.length&&!(draft.children||[]).length){closeRM();return true;}
   ge('roomModalSaveButton').disabled=true;
   return Promise.resolve().then(function(){
@@ -4521,7 +4521,7 @@ function saveCanonicalAccommodationRoomData(){
   }).then(function(result){
     if(!result)return false;
     if(!verifyCanonicalAccommodationRoomDraftResult(draft,assignments,replacements,removals)){
-      showToast('تم إرسال الحفظ، لكن تعذر تأكيد الحالة المحدثة. أعد تحميل التسكين قبل المتابعة.','#E74C3C');
+      showToast('تم إرسال الحفظ، لكن تعذر تأكيد الحالة المحدثة. أعد تحميل التسكين قبل المتابعة.','error');
       return false;
     }
     showToast('✅ تم حفظ بيانات الغرفة والتسكين');
@@ -4535,7 +4535,7 @@ function saveCanonicalAccommodationRoomData(){
   },function(error){
     if(canonicalAccommodationRoomEditorDraft===draft){
       ge('roomModalSaveButton').disabled=false;
-      showToast('تعذر حفظ بيانات الغرفة. أعد المحاولة.','#E74C3C');
+      showToast('تعذر حفظ بيانات الغرفة. أعد المحاولة.','error');
     }
     console.error('Canonical accommodation room save failed',error);
     return false;
@@ -5263,13 +5263,13 @@ function saveTransport(){
   var current=getCurrentConference();
   if(!isCanonicalTransportConference(current))return false;
   var state=window.CanonicalConferenceTransport.getState(current.id);
-  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','#E74C3C');return false;}
+  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','error');return false;}
   var transports=getConferenceTransportVehicles(current);
   var name=ge('t_name').value.trim(),icon=ge('t_icon').value,cap=parseInt(ge('t_cap').value,10);
   if(!name){alert('أدخل الاسم');return false;}
   if(!cap||cap<1||cap>300){alert('العدد 1-300');return false;}
   var existing=editTransId&&transports.find(function(item){return item.id===editTransId;});
-  if(editTransId&&!existing){showToast('وسيلة المواصلات لم تعد متاحة','#E74C3C');return false;}
+  if(editTransId&&!existing){showToast('وسيلة المواصلات لم تعد متاحة','error');return false;}
   var removeOverflow=false;
   if(existing&&cap<existing.capacity){
     var overflow=(existing.seats||[]).filter(function(seat){return seat.seat>cap&&seat.name;});
@@ -5280,21 +5280,21 @@ function saveTransport(){
   window.CanonicalConferenceTransport.mutateVehicle(conferenceId,{operation:existing?'update':'create',vehicleId:existing&&existing.id,expectedRevision:existing&&existing.revision,name:name,icon:icon,capacity:cap,position:existing?existing.position:transports.length,removeOverflow:removeOverflow}).then(function(){
     var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;
     closeTM();if(currentTab===1)renderTransports();showToast(existing?'✅ تم التعديل':'✅ أُضيفت '+name);
-  },function(){showToast('تعذر حفظ وسيلة المواصلات','#E74C3C');});
+  },function(){showToast('تعذر حفظ وسيلة المواصلات','error');});
   return false;
 }
 function deleteTransport(){
   var current=getCurrentConference();
   if(!isCanonicalTransportConference(current))return false;
   var state=window.CanonicalConferenceTransport.getState(current.id);
-  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','#E74C3C');return false;}
+  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','error');return false;}
   var t=getConferenceTransportVehicles(current).find(function(item){return item.id===editTransId;});
   if(!t||!confirm('حذف '+t.name+'؟'))return false;
   var conferenceId=String(current.id);
   window.CanonicalConferenceTransport.mutateVehicle(conferenceId,{operation:'delete',vehicleId:t.id,expectedRevision:t.revision,removeOverflow:false}).then(function(){
     var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;
-    closeTM();if(currentTab===1)renderTransports();showToast('🗑️ تم حذف وسيلة المواصلات','#E74C3C');
-  },function(){showToast('تعذر حذف وسيلة المواصلات','#E74C3C');});
+    closeTM();if(currentTab===1)renderTransports();showToast('🗑️ تم حذف وسيلة المواصلات','error');
+  },function(){showToast('تعذر حذف وسيلة المواصلات','error');});
   return false;
 }
 // ── Seat Modal ───────────────────────────────────────────
@@ -5723,12 +5723,12 @@ function saveSeat(){
     if(canonicalSeatSavePending)return false;
     var conferenceId=String(current.id);
     var transportState=window.CanonicalConferenceTransport.getState(conferenceId);
-    if(!transportState||!transportState.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','#E74C3C');return false;}
+    if(!transportState||!transportState.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','error');return false;}
     if(!name){alert('أدخل الاسم');return false;}
     var sourceSeat=(t.seats||[]).find(function(item){return item.seat===editSeatNum;});
     var selectedParticipationId=ge('s_person_id').value||sourceSeat&&sourceSeat.participationId||'';
     var eligibleResident=getConferenceOperationalResidents(current).byParticipationId[String(selectedParticipationId)];
-    if(!eligibleResident){showToast('يجب اختيار مشارك لديه تسكين فعلي نشط','#E74C3C');return false;}
+    if(!eligibleResident){showToast('يجب اختيار مشارك لديه تسكين فعلي نشط','error');return false;}
     var existingAssignment=editSeatRiderIndex!==null&&sourceSeat&&sourceSeat.riders&&getTransportRiderData(sourceSeat.riders[editSeatRiderIndex])||sourceSeat;
     var guardianSeatNumber=type==='child_shared'||type==='infant'?normalizeTransportSeatNumber(ge('s_guardian_select').value||note):null;
     var guardianSeat=guardianSeatNumber!==null&&(t.seats||[]).find(function(item){return item.seat===guardianSeatNumber;});
@@ -5748,7 +5748,7 @@ function saveSeat(){
       var transportState=window.CanonicalConferenceTransport.getState(conferenceId);
       ge('s_shared_children_list').querySelectorAll('.s-shared-child:checked').forEach(function(checkbox){var row=checkbox.closest('.transport-child-assignment-row'),mode=row.querySelector('.transport-child-mode').value,childParticipationId=checkbox.getAttribute('data-participation-id'),prior=(transportState.assignments||[]).find(function(item){return item.participationId===childParticipationId;});if(childParticipationId)childDrafts.push({participationId:childParticipationId,vehicleId:t.id,mode:mode==='independent'?'independent':'shared',riderKind:'child',seatNumber:mode==='independent'?normalizeTransportSeatNumber(row.querySelector('.transport-child-seat-number').value):null,expectedRevision:prior?prior.revision:null});});
       return seatManualSharedChildren.reduce(function(sequence,manual){return sequence.then(function(){return ensureCanonicalGuardianChildAccommodation(current,adultParticipationId,manual).then(function(child){var latest=window.CanonicalConferenceTransport.getState(conferenceId),prior=(latest.assignments||[]).find(function(item){return item.participationId===child.participationId;});childDrafts.push({participationId:child.participationId,vehicleId:t.id,mode:manual.mode==='independent'?'independent':'shared',riderKind:'child',seatNumber:manual.mode==='independent'?normalizeTransportSeatNumber(manual.seatNumber):null,expectedRevision:prior?prior.revision:null});});});},Promise.resolve()).then(function(){return childDrafts.reduce(function(sequence,draft){return sequence.then(function(){return window.CanonicalConferenceTransport.setAssignment(conferenceId,draft);});},Promise.resolve());});
-    }).then(function(){var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;closeSM();if(currentTab===1)renderTransports();showToast('✅ تم حفظ تسكين الراكب');},function(){showToast('تعذر إكمال حفظ الطفل مركزيًا؛ أعد فتح المقعد لمتابعة الحالة دون تكرار العملية.','#E74C3C');}).finally(function(){canonicalSeatSavePending=false;});
+    }).then(function(){var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;closeSM();if(currentTab===1)renderTransports();showToast('✅ تم حفظ تسكين الراكب');},function(){showToast('تعذر إكمال حفظ الطفل مركزيًا؛ أعد فتح المقعد لمتابعة الحالة دون تكرار العملية.','error');}).finally(function(){canonicalSeatSavePending=false;});
     return false;
   }
 
@@ -5786,7 +5786,7 @@ function removeTransportSeatRider(transportId,seatNumber,riderIndex){
   if(isCanonicalTransportConference(current)){
     if(!rider.assignmentId)return false;
     var conferenceId=String(current.id);
-    window.CanonicalConferenceTransport.removeAssignment(conferenceId,rider.assignmentId,rider.revision).then(function(){var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;closeSM();if(currentTab===1)renderTransports();showToast('تمت إزالة '+riderName+' من الكرسي','#E74C3C');},function(){showToast('تعذر إزالة الراكب','#E74C3C');});
+    window.CanonicalConferenceTransport.removeAssignment(conferenceId,rider.assignmentId,rider.revision).then(function(){var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;closeSM();if(currentTab===1)renderTransports();showToast('تمت إزالة '+riderName+' من الكرسي','error');},function(){showToast('تعذر إزالة الراكب','error');});
     return false;
   }
   return false;
@@ -5839,7 +5839,7 @@ function restaurantExceptionHandlerKey(value){
 
 function isCanonicalRestaurantConference(conference){return !!(conference&&window.CanonicalConferenceRestaurant&&window.CanonicalConferenceRestaurant.isLinked(conference.id));}
 function canMutateRestaurant(operation,action){var current=getCurrentConference();if(isCanonicalRestaurantConference(current)){var state=window.CanonicalConferenceRestaurant.getState(current.id);return !!(state&&state.canManage);}return canEditCurrentConferenceData();}
-function mutateCanonicalRestaurant(conference,operation,payload,revision,message){return window.CanonicalConferenceRestaurant.mutate(conference.id,operation,payload,revision).then(function(){calculateMealSummary(conference);renderAccounts();showToast(message);return true;},function(){showToast('تعذر حفظ بيانات المطعم المعتمدة.','#E74C3C');return false;});}
+function mutateCanonicalRestaurant(conference,operation,payload,revision,message){return window.CanonicalConferenceRestaurant.mutate(conference.id,operation,payload,revision).then(function(){calculateMealSummary(conference);renderAccounts();showToast(message);return true;},function(){showToast('تعذر حفظ بيانات المطعم المعتمدة.','error');return false;});}
 
 function setRestaurantV3MealBoundary(field,value){
   if(!canMutateRestaurant('setRestaurantV3MealBoundary',null))return false;
@@ -6730,7 +6730,7 @@ function downloadCardPng(key,button){
   getCardPngFile(key).then(function(file){
     downloadCardPngFile(file);
   }).catch(function(){
-    showToast('تعذر إنشاء صورة الكارت.','#E74C3C');
+    showToast('تعذر إنشاء صورة الكارت.','error');
   }).then(function(){
     delete cardPngDownloads[key];
     if(button){button.disabled=false;button.textContent=oldText}
@@ -6764,9 +6764,9 @@ function closeShareCenter(){
   shareCenterCardKey='';
 }
 function openShareCenter(key){
-  if(typeof CardEngine==='undefined'||!CardEngine||typeof CardEngine.getCardByKey!=='function'){showToast('تعذر تحميل نظام الكروت.','#E74C3C');return}
+  if(typeof CardEngine==='undefined'||!CardEngine||typeof CardEngine.getCardByKey!=='function'){showToast('تعذر تحميل نظام الكروت.','error');return}
   var card=CardEngine.getCardByKey(key);
-  if(!card||(!card.personType&&card.type!=='room')){showToast('تعذر العثور على الكارت.','#E74C3C');return}
+  if(!card||(!card.personType&&card.type!=='room')){showToast('تعذر العثور على الكارت.','error');return}
   var cardTitle=card.type==='room'?'الغرفة '+(card.roomNumber||'—'):(card.name||'ضيف');
   closeShareCenter();
   shareCenterCardKey=key;
@@ -6815,7 +6815,7 @@ function createSelectedCardsShareOverlay(title,content){
 }
 function shareSelectedCards(){
   var keys=getSelectedCardKeys();
-  if(!keys.length){showToast('اختر كارتًا واحدًا على الأقل.','#E67E22');return}
+  if(!keys.length){showToast('اختر كارتًا واحدًا على الأقل.','warning');return}
   if(keys.length===1){shareCard(keys[0]);return}
   addActivityLog('cards_share_started','تم بدء مشاركة مجموعة كروت',{details:'عدد الكروت: '+keys.length,section:'cards',entityType:'card_selection',entityId:''});
   var content='<p class="cards-bulk-share-intro">اختر طريقة مشاركة '+keys.length+' كارت.</p><div class="share-center-actions"><button class="btn btn-green share-center-primary-action" onclick="openSelectedCardsQueue(\'share\')">إرسال بالتتابع لكل صاحب</button><button class="btn btn-blue" onclick="openSelectedCardsOnePhone()">مشاركة الكروت مع رقم واحد</button></div>';
@@ -6823,7 +6823,7 @@ function shareSelectedCards(){
 }
 function downloadSelectedCards(){
   var keys=getSelectedCardKeys();
-  if(!keys.length){showToast('اختر كارتًا واحدًا على الأقل.','#E67E22');return}
+  if(!keys.length){showToast('اختر كارتًا واحدًا على الأقل.','warning');return}
   if(keys.length===1){downloadCardPng(keys[0],null);return}
   openSelectedCardsQueue('download');
 }
@@ -6853,7 +6853,7 @@ function shareSelectedQueueCard(button){
   var key=selectedCardsQueue[selectedCardsQueueIndex];
   var card=CardEngine.getCardByKey(key);
   if(!card)return;
-  if(!navigator.share||!navigator.canShare){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. استخدم تنزيل PNG.','#E67E22');return}
+  if(!navigator.share||!navigator.canShare){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. استخدم تنزيل PNG.','warning');return}
   setShareCenterButtonBusy(button,true,'جارٍ تجهيز الكارت...');
   getCardPngFile(key).then(function(file){
     var data={title:getCardShareTitle(card),text:buildConferenceCardShareMessage(card),files:[file]};
@@ -6861,8 +6861,8 @@ function shareSelectedQueueCard(button){
     return navigator.share(data);
   }).then(function(){recordLinkedConferenceOutputEvent('card_shared');advanceSelectedCardsQueue()}).catch(function(error){
     if(error&&error.name==='AbortError')return;
-    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. استخدم تنزيل PNG.','#E67E22');return}
-    showToast('تعذر مشاركة صورة الكارت عبر النظام.','#E74C3C');
+    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. استخدم تنزيل PNG.','warning');return}
+    showToast('تعذر مشاركة صورة الكارت عبر النظام.','error');
   }).then(function(){setShareCenterButtonBusy(button,false,'')});
 }
 function downloadSelectedQueueCard(button){
@@ -6871,7 +6871,7 @@ function downloadSelectedQueueCard(button){
   getCardPngFile(key).then(function(file){
     downloadCardPngFile(file);
     advanceSelectedCardsQueue();
-  }).catch(function(){showToast('تعذر إنشاء صورة الكارت.','#E74C3C')}).then(function(){setShareCenterButtonBusy(button,false,'')});
+  }).catch(function(){showToast('تعذر إنشاء صورة الكارت.','error')}).then(function(){setShareCenterButtonBusy(button,false,'')});
 }
 function openSelectedCardsOnePhone(){
   selectedCardsQueue=getSelectedCardKeys();
@@ -6893,18 +6893,18 @@ function shareSelectedCardsFiles(button){
     return navigator.share(data).then(function(){recordLinkedConferenceOutputEvent('card_shared')});
   }).catch(function(error){
     if(error&&error.name==='AbortError')return;
-    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة عدة صور مباشرة. استخدم المشاركة أو التحميل الفردي.','#E67E22');return}
-    showToast('تعذر تجهيز أو مشاركة الكروت.','#E74C3C');
+    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة عدة صور مباشرة. استخدم المشاركة أو التحميل الفردي.','warning');return}
+    showToast('تعذر تجهيز أو مشاركة الكروت.','error');
   }).then(function(){setShareCenterButtonBusy(button,false,'')});
 }
 function openSelectedCardsWhatsApp(){
-  if(!selectedCardsOnePhonePrepared){showToast('جهّز ملفات الكروت أولًا.','#E67E22');return}
+  if(!selectedCardsOnePhonePrepared){showToast('جهّز ملفات الكروت أولًا.','warning');return}
   var input=ge('selectedCardsOnePhone');
   var phone=normalizePhoneNumber(input?input.value:'');
-  if(!phone){showToast('أدخل رقم هاتف صحيح.','#E74C3C');if(input)input.focus();return}
-  if(!/^20(?:10|11|12|15)\d{8}$/.test(phone)){showToast('رقم الهاتف غير صحيح.','#E74C3C');if(input)input.focus();return}
+  if(!phone){showToast('أدخل رقم هاتف صحيح.','error');if(input)input.focus();return}
+  if(!/^20(?:10|11|12|15)\d{8}$/.test(phone)){showToast('رقم الهاتف غير صحيح.','error');if(input)input.focus();return}
   var whatsappWindow=window.open('https://wa.me/'+phone,'conferenceWhatsAppBulkShare');
-  if(!whatsappWindow){showToast('تعذر فتح واتساب. يرجى السماح بالنوافذ المنبثقة.','#E67E22');return}
+  if(!whatsappWindow){showToast('تعذر فتح واتساب. يرجى السماح بالنوافذ المنبثقة.','warning');return}
   whatsappWindow.focus();
 }
 function downloadShareCenterPng(button){
@@ -6915,7 +6915,7 @@ function downloadShareCenterPng(button){
 function shareCenterViaSystem(button){
   var card=getShareCenterCard();
   if(!card)return;
-  if(!navigator.share||!navigator.canShare){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. يمكنك فتح واتساب أو تنزيل PNG.','#E67E22');return}
+  if(!navigator.share||!navigator.canShare){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. يمكنك فتح واتساب أو تنزيل PNG.','warning');return}
   var linkedOutputAudit=recordLinkedConferenceOutputEvent,current=getCurrentConference();
   if(!current||!getCanonicalConferenceCoreLink(current.id))addActivityLog('card_shared','تمت مشاركة كارت واحد',{details:getCardShareTitle(card),section:'cards',entityType:card.type==='room'?'room':'person',entityId:shareCenterCardKey});
   setShareCenterButtonBusy(button,true,'جارٍ تجهيز البطاقة...');
@@ -6925,8 +6925,8 @@ function shareCenterViaSystem(button){
     return navigator.share(shareData).then(function(){linkedOutputAudit('card_shared')});
   }).catch(function(error){
     if(error&&error.name==='AbortError')return;
-    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. يمكنك فتح واتساب أو تنزيل PNG.','#E67E22');return}
-    showToast('تعذر مشاركة صورة البطاقة عبر النظام.','#E74C3C');
+    if(error&&error.name==='NotSupportedError'){showToast('هذا الجهاز لا يدعم مشاركة الصور مباشرة. يمكنك فتح واتساب أو تنزيل PNG.','warning');return}
+    showToast('تعذر مشاركة صورة البطاقة عبر النظام.','error');
   }).then(function(){setShareCenterButtonBusy(button,false,'')});
 }
 function copyCardPngToClipboard(file){
@@ -6940,15 +6940,15 @@ function openShareCenterWhatsApp(button){
   var inputPhone=phoneInput?phoneInput.value:'';
   var phone=normalizePhoneNumber(inputPhone);
   if(!card)return;
-  if(!phone){showToast('أدخل رقم هاتف صحيح.','#E74C3C');if(phoneInput)phoneInput.focus();return}
-  if(!/^20(?:10|11|12|15)\d{8}$/.test(phone)){showToast('رقم الهاتف غير صحيح.','#E74C3C');if(phoneInput)phoneInput.focus();return}
+  if(!phone){showToast('أدخل رقم هاتف صحيح.','error');if(phoneInput)phoneInput.focus();return}
+  if(!/^20(?:10|11|12|15)\d{8}$/.test(phone)){showToast('رقم الهاتف غير صحيح.','error');if(phoneInput)phoneInput.focus();return}
   addActivityLog('card_shared','تمت مشاركة كارت واحد',{details:getCardShareTitle(card),section:'cards',entityType:card.type==='room'?'room':'person',entityId:shareCenterCardKey});
   var whatsappUrl='https://wa.me/'+phone;
   var supportsImageClipboard=navigator.clipboard&&typeof navigator.clipboard.write==='function'&&typeof ClipboardItem!=='undefined';
   if(!supportsImageClipboard){
     var fallbackWindow=window.open(whatsappUrl,'_blank');
-    if(!fallbackWindow){showToast('تعذر فتح واتساب. يرجى السماح بالنوافذ المنبثقة.','#E74C3C');return}
-    showToast('هذا المتصفح لا يدعم نسخ الصور، استخدم زر تنزيل PNG لإرسال الكارت.','#E67E22');
+    if(!fallbackWindow){showToast('تعذر فتح واتساب. يرجى السماح بالنوافذ المنبثقة.','error');return}
+    showToast('هذا المتصفح لا يدعم نسخ الصور، استخدم زر تنزيل PNG لإرسال الكارت.','warning');
     return;
   }
   if(!document.hasFocus()){
@@ -6962,7 +6962,7 @@ function openShareCenterWhatsApp(button){
   getCardPngFile(shareCenterCardKey).then(function(file){
     return copyCardPngToClipboard(file);
   }).then(function(){
-    showToast('تم نسخ الكارت. بعد فتح واتساب استخدم لصق (Ctrl+V أو Paste) لإرسال الصورة.','#27AE60');
+    showToast('تم نسخ الكارت. بعد فتح واتساب استخدم لصق (Ctrl+V أو Paste) لإرسال الصورة.','success');
     var whatsappWindow=window.open(
       whatsappUrl,
       'conferenceWhatsAppShare'
@@ -7043,14 +7043,14 @@ function prepareConferenceCardPrint(keys,multiple){
   return printRoot.children.length;
 }
 function printOne(k){
-  if(!prepareConferenceCardPrint([k],false)){showToast('تعذر العثور على الكارت للطباعة.','#E74C3C');return}
+  if(!prepareConferenceCardPrint([k],false)){showToast('تعذر العثور على الكارت للطباعة.','error');return}
   window.print();
   recordLinkedConferenceOutputEvent('card_printed');
 }
 function printSel(){
   var keys=getSelectedCardKeys();
-  if(!keys.length){showToast('اختر كارت واحد على الأقل.','#E67E22');return}
-  if(!prepareConferenceCardPrint(keys,true)){showToast('الكروت المحددة غير ظاهرة للطباعة.','#E74C3C');return}
+  if(!keys.length){showToast('اختر كارت واحد على الأقل.','warning');return}
+  if(!prepareConferenceCardPrint(keys,true)){showToast('الكروت المحددة غير ظاهرة للطباعة.','error');return}
   window.print();
   recordLinkedConferenceOutputEvent('cards_printed');
 }
@@ -7266,7 +7266,7 @@ function openDiscoveredConferenceFromStartup(remoteConferenceId){
       if(!result||!result.ok){
         var failedStage=result&&(result.failedStage||result.status||
           result.data&&result.data.failedStage)||'unknown';
-        showToast('تعذر إكمال العملية بأمان. المرحلة: '+failedStage,'#E74C3C');
+        showToast('تعذر إكمال العملية بأمان. المرحلة: '+failedStage,'error');
       }else{
         completedSuccessfully=true;
       }
@@ -7470,7 +7470,7 @@ function readConferenceBrandingImage(input,field){
   if(!file)return;
   if(!/^image\/(png|jpeg|webp)$/i.test(file.type||'')){
     input.value='';
-    showToast('اختر صورة بصيغة PNG أو JPG أو WEBP.','#E74C3C');
+    showToast('اختر صورة بصيغة PNG أو JPG أو WEBP.','error');
     return;
   }
   var reader=new FileReader();
@@ -7491,9 +7491,9 @@ function readConferenceBrandingImage(input,field){
         var colorPromise=conferenceBrandingDraft.autoColors?applyConferenceBrandingAutoColors(compressed):Promise.resolve(false);
         colorPromise.then(function(){prepareConferenceBrandingDraftBanner()});
       }else updateConferenceBrandingPreview();
-    }).catch(function(){showToast('تعذر ضغط صورة الهوية.','#E74C3C')});
+    }).catch(function(){showToast('تعذر ضغط صورة الهوية.','error')});
   };
-  reader.onerror=function(){showToast('تعذر قراءة ملف الصورة.','#E74C3C')};
+  reader.onerror=function(){showToast('تعذر قراءة ملف الصورة.','error')};
   reader.readAsDataURL(file);
 }
 function conferenceBrandingColorHex(red,green,blue){
@@ -7842,7 +7842,7 @@ function saveConferenceBranding(){
       }
       current.branding=previousBranding;
       current.updatedAt=previousUpdatedAt;
-      showToast('تعذر حفظ الهوية. قد تكون الصور أكبر من مساحة التخزين المتاحة.','#E74C3C');
+      showToast('تعذر حفظ الهوية. قد تكون الصور أكبر من مساحة التخزين المتاحة.','error');
       return false;
     }
     addActivityLog('branding_updated','تم تعديل هوية المؤتمر',{section:'settings',entityType:'conference',entityId:current.id});
@@ -7854,7 +7854,7 @@ function saveConferenceBranding(){
   }).catch(function(){
     current.branding=previousBranding;
     current.updatedAt=previousUpdatedAt;
-    showToast('تعذر ضغط صور الهوية.','#E74C3C');
+    showToast('تعذر ضغط صور الهوية.','error');
     return false;
   });
 }
@@ -8438,7 +8438,7 @@ function searchCanonicalPersonSuggestions(){
     box.textContent='';
     items.forEach(function(person){var option=document.createElement('button');option.type='button';option.className='btn btn-gray';option.style.cssText='display:block;width:100%;text-align:right;margin:3px 0';option.setAttribute('role','option');option.textContent=String(person.fullName||'')+(person.phone?' — '+person.phone:'');option.onclick=function(){canonicalPersonSearchGeneration++;canonicalPersonSelectedId=person.personId;canonicalPersonSelectedName=String(person.fullName||'');canonicalPersonSelectedSnapshot={revision:Number(person.revision),church:String(person.church||''),phone:String(person.phone||''),gender:String(person.gender||''),dateOfBirth:String(person.dateOfBirth||'').slice(0,10)};field.value=canonicalPersonSelectedName;ge('person_church').value=person.church||'';ge('person_phone').value=person.phone||'';ge('person_gender').value=person.gender||'';ge('person_date_of_birth').value=String(person.dateOfBirth||'').slice(0,10);ge('person_age').value=canonicalPersonAgeFromBirthDate(person.dateOfBirth);box.style.display='none';};box.appendChild(option);});
     box.style.display=items.length?'block':'none';
-  }).catch(function(){var active=getCurrentConference();if(generation===canonicalPersonSearchGeneration&&active&&String(active.id)===canonicalPersonDialogConferenceId&&ge('personModal').style.display!=='none'){box.style.display='none';showToast('تعذر البحث في دليل الأشخاص.','#E74C3C');}});
+  }).catch(function(){var active=getCurrentConference();if(generation===canonicalPersonSearchGeneration&&active&&String(active.id)===canonicalPersonDialogConferenceId&&ge('personModal').style.display!=='none'){box.style.display='none';showToast('تعذر البحث في دليل الأشخاص.','error');}});
 }
 function clearCanonicalConferencePersonSelection(){
   if(canonicalPersonSavePending||ge('personDialogId').value)return false;
@@ -8457,7 +8457,7 @@ function openPersonDialog(personId){
   var current=getCurrentConference();
   canonicalPersonDialogConferenceId=current?String(current.id):null;
   var linked=!!(current&&getCanonicalConferenceCoreLink(current.id));
-  if(linked&&!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','#E74C3C');return false;}
+  if(linked&&!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','error');return false;}
   if(linked&&personId){
     var state=window.PlatformIntegration&&window.PlatformIntegration.getConferenceParticipationState(current.id);
     var selected=state&&state.items.find(function(item){return item.participationId===String(personId);});
@@ -8466,7 +8466,7 @@ function openPersonDialog(personId){
     return window.PlatformIntegration.getConferenceCanonicalPerson(current.id,selected.personId).then(function(person){
       var activeConference=getCurrentConference();
       if(editGeneration!==canonicalPersonSearchGeneration||!activeConference||String(activeConference.id)!==String(current.id)||String(activeConference.id)!==canonicalPersonDialogConferenceId)return false;
-      if(!person){showToast('تعذر تحميل بيانات الشخص الحالية.','#E74C3C');return false;}
+      if(!person){showToast('تعذر تحميل بيانات الشخص الحالية.','error');return false;}
       canonicalPersonSelectedId=person.personId;canonicalPersonSelectedName=person.fullName;
       canonicalPersonSelectedSnapshot={revision:Number(person.revision),church:String(person.church||''),phone:String(person.phone||''),gender:String(person.gender||''),dateOfBirth:String(person.dateOfBirth||'').slice(0,10)};
       ge('personDialogId').value=selected.participationId;
@@ -8481,7 +8481,7 @@ function openPersonDialog(personId){
       ge('person_notes_field').style.display='none';
       ge('personModalTitle').textContent='تعديل بيانات الشخص في الدليل المركزي';
       ge('personModal').style.display='flex';setTimeout(function(){ge('person_full_name').focus();},0);return true;
-    }).catch(function(){showToast('تعذر تحميل بيانات الشخص الحالية.','#E74C3C');return false;});
+    }).catch(function(){showToast('تعذر تحميل بيانات الشخص الحالية.','error');return false;});
   }
   var person = personId ? getPersonById(personId) : null;
   ge('personDialogId').value = person ? person.id : '';
@@ -8520,13 +8520,13 @@ function deletePersonFromDatabase(personId){
 }
 
 function deleteCanonicalConferenceParticipation(linkedCurrent,participationId){
-  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','error');return false;}
   var integration=window.PlatformIntegration;
   var state=integration&&integration.getConferenceParticipationState(linkedCurrent.id);
   var participation=state&&state.items.find(function(item){return item.participationId===String(participationId||'');});
   if(!participation)return false;
   if(!confirm('هل تريد إزالة مشاركة "'+esc(participation.person.fullName||'الشخص')+'" من المؤتمر؟ سيُزال تسكينه إن وُجد، لكن بياناته ستبقى في بنك الأشخاص المركزي.'))return false;
-  return integration.deleteConferenceParticipation(linkedCurrent.id,participation.participationId).then(function(){renderSettings();showToast('تم حذف المشاركة من المؤتمر مع الاحتفاظ بالشخص في البنك المركزي');return true;}).catch(function(){showToast('تعذر حذف المشارك.','#E74C3C');return false;});
+  return integration.deleteConferenceParticipation(linkedCurrent.id,participation.participationId).then(function(){renderSettings();showToast('تم حذف المشاركة من المؤتمر مع الاحتفاظ بالشخص في البنك المركزي');return true;}).catch(function(){showToast('تعذر حذف المشارك.','error');return false;});
 }
 
 function deleteLocalOnlyPersonFromDatabase(personId){
@@ -8585,7 +8585,7 @@ function savePersonDialog(){
   var personId = ge('personDialogId').value;
   var linkedCurrent=getCurrentConference();
   if(!linkedCurrent||String(linkedCurrent.id)!==canonicalPersonDialogConferenceId){
-    showToast('تم تغيير المؤتمر أثناء فتح بيانات الشخص. أغلق النافذة وأعد فتحها من المؤتمر الحالي.','#E74C3C');
+    showToast('تم تغيير المؤتمر أثناء فتح بيانات الشخص. أغلق النافذة وأعد فتحها من المؤتمر الحالي.','error');
     return false;
   }
   if(linkedCurrent&&getCanonicalConferenceCoreLink(linkedCurrent.id)){
@@ -8604,12 +8604,12 @@ function refreshCanonicalPeopleAfterDuplicate(localId,personId){
     var exists=!!(current&&String(current.id)===String(localId)&&state&&Array.isArray(state.items)&&state.items.some(function(item){
       return String(item.personId||item.person&&item.person.id||'')===String(personId)&&item.status==='active';
     }));
-    if(!exists){showToast('تعذر تأكيد مشاركة الشخص في المؤتمر الحالي. أعد تحميل القائمة والتحقق من البيانات.','#E74C3C');return false;}
+    if(!exists){showToast('تعذر تأكيد مشاركة الشخص في المؤتمر الحالي. أعد تحميل القائمة والتحقق من البيانات.','error');return false;}
     closePersonDialog();
     if(accommodationAssignment)return Promise.resolve(resumeCanonicalAccommodationAssignmentForPerson(personId)).then(function(){showToast('الشخص موجود بالفعل في المؤتمر وتم تحديث القائمة.');return true;});
     if(accommodationRoomSlotKey)return Promise.resolve(resumeCanonicalAccommodationRoomSlotForPerson(personId,accommodationRoomSlotKey)).then(function(resumed){if(resumed)showToast('الشخص موجود بالفعل في المؤتمر وتم ربطه بمسودة الغرفة.');return !!resumed;});
     renderSettings();showToast('الشخص موجود بالفعل في المؤتمر وتم تحديث القائمة.');return true;
-  }).catch(function(){showToast('تعذر التحقق من مشاركة الشخص في المؤتمر الحالي.','#E74C3C');return false;});
+  }).catch(function(){showToast('تعذر التحقق من مشاركة الشخص في المؤتمر الحالي.','error');return false;});
 }
 function isCanonicalParticipationDuplicate(error){
   var code=error&&error.code,detail=error&&error.diagnostic;
@@ -8617,22 +8617,22 @@ function isCanonicalParticipationDuplicate(error){
 }
 function saveCanonicalConferenceParticipant(linkedCurrent,personId){
   if(canonicalPersonSavePending)return false;
-  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','error');return false;}
   if(personDialogContext.guestRowId||personDialogContext.childRowId)return false;
   if(personId){
     var snapshot=canonicalPersonSelectedSnapshot;
     if(!snapshot||!canonicalPersonSelectedId||!Number.isInteger(snapshot.revision)||snapshot.revision<1)return false;
-    if(!ge('person_full_name').value.trim()){showToast('الاسم الكامل مطلوب.','#E74C3C');return false;}
+    if(!ge('person_full_name').value.trim()){showToast('الاسم الكامل مطلوب.','error');return false;}
     if(!confirm('تحديث بيانات الشخص في الدليل المركزي؟ سيظهر التعديل في جميع الموديولات التي تستخدم نفس الشخص.'))return false;
     var gender=ge('person_gender').value.trim();
     if(gender==='ذكر')gender='male';else if(gender==='أنثى')gender='female';
-    if(gender!==''&&gender!=='male'&&gender!=='female'){showToast('قيمة النوع غير صحيحة.','#E74C3C');return false;}
+    if(gender!==''&&gender!=='male'&&gender!=='female'){showToast('قيمة النوع غير صحيحة.','error');return false;}
     canonicalPersonSavePending=true;
     return window.PlatformIntegration.updateConferenceCanonicalPerson(linkedCurrent.id,canonicalPersonSelectedId,snapshot.revision,{
       fullName:ge('person_full_name').value.trim(),phone:ge('person_phone').value.trim(),church:ge('person_church').value.trim(),
       gender:gender||null,dateOfBirth:ge('person_date_of_birth').value||null
     }).then(function(){canonicalPersonSavePending=false;closePersonDialog();renderSettings();showToast('تم تحديث بيانات الشخص في الدليل المركزي');return true;})
-      .catch(function(error){showToast(error&&error.code==='PERSON_REVISION_CONFLICT'?'تم تعديل الشخص من جهاز آخر. أعد فتح بياناته.':'تعذر تحديث بيانات الشخص.','#E74C3C');return false;})
+      .catch(function(error){showToast(error&&error.code==='PERSON_REVISION_CONFLICT'?'تم تعديل الشخص من جهاز آخر. أعد فتح بياناته.':'تعذر تحديث بيانات الشخص.','error');return false;})
       .finally(function(){canonicalPersonSavePending=false;});
   }
   var linkedFullName=ge('person_full_name').value.trim();
@@ -8646,7 +8646,7 @@ function saveCanonicalConferenceParticipant(linkedCurrent,personId){
     var accommodationAssignment=personDialogContext.accommodationAssignment===true;
     var accommodationRoomSlotKey=personDialogContext.accommodationRoomSlotKey||'';
     if(accommodationRoomSlotKey){canonicalPersonSavePending=false;var stagedExisting=stageCanonicalAccommodationRoomGuardian(accommodationRoomSlotKey,{personId:selectedPersonId,fullName:linkedFullName,church:snapshot.church,phone:snapshot.phone,gender:snapshot.gender,dateOfBirth:snapshot.dateOfBirth});if(stagedExisting){closePersonDialog();showToast('تمت إضافة ولي الأمر إلى مسودة الغرفة');}return stagedExisting;}
-    return window.PlatformIntegration.createConferenceParticipationForExistingPerson(linkedCurrent.id,selectedPersonId).then(function(){canonicalPersonSavePending=false;closePersonDialog();if(accommodationAssignment)resumeCanonicalAccommodationAssignmentForPerson(selectedPersonId);else if(accommodationRoomSlotKey)resumeCanonicalAccommodationRoomSlotForPerson(selectedPersonId,accommodationRoomSlotKey);else renderSettings();showToast('✅ تمت إضافة الشخص للمؤتمر');return true;}).catch(function(error){if(isCanonicalParticipationDuplicate(error))return refreshCanonicalPeopleAfterDuplicate(linkedCurrent.id,selectedPersonId);showToast('تعذر إضافة الشخص للمؤتمر.','#E74C3C');return false;}).finally(function(){canonicalPersonSavePending=false;});
+    return window.PlatformIntegration.createConferenceParticipationForExistingPerson(linkedCurrent.id,selectedPersonId).then(function(){canonicalPersonSavePending=false;closePersonDialog();if(accommodationAssignment)resumeCanonicalAccommodationAssignmentForPerson(selectedPersonId);else if(accommodationRoomSlotKey)resumeCanonicalAccommodationRoomSlotForPerson(selectedPersonId,accommodationRoomSlotKey);else renderSettings();showToast('✅ تمت إضافة الشخص للمؤتمر');return true;}).catch(function(error){if(isCanonicalParticipationDuplicate(error))return refreshCanonicalPeopleAfterDuplicate(linkedCurrent.id,selectedPersonId);showToast('تعذر إضافة الشخص للمؤتمر.','error');return false;}).finally(function(){canonicalPersonSavePending=false;});
   }
   var genderValue=ge('person_gender').value.trim();
   if(genderValue==='ذكر')genderValue='male';
@@ -8659,7 +8659,7 @@ function saveCanonicalConferenceParticipant(linkedCurrent,personId){
   var priorPersonIds={};
   var priorState=window.PlatformIntegration.getConferenceParticipationState(linkedCurrent.id);
   (priorState&&priorState.items||[]).forEach(function(item){priorPersonIds[String(item.personId)]=true;});
-  return window.PlatformIntegration.createConferenceParticipationWithPerson(linkedCurrent.id,{fullName:linkedFullName,church:ge('person_church').value.trim(),phone:ge('person_phone').value.trim(),gender:genderValue,dateOfBirth:ge('person_date_of_birth').value||null}).then(function(response){var created=(response&&response.items||[]).find(function(item){return !priorPersonIds[String(item.personId)]&&String(item.person&&item.person.fullName||'')===linkedFullName;});var createdPersonId=created&&String(created.personId||'');canonicalPersonSavePending=false;closePersonDialog();if(accommodationAssignment)resumeCanonicalAccommodationAssignmentForPerson(createdPersonId);else if(accommodationRoomSlotKey)resumeCanonicalAccommodationRoomSlotForPerson(createdPersonId,accommodationRoomSlotKey);else renderSettings();showToast('✅ تم حفظ بيانات الشخص');return true;}).catch(function(){showToast('تعذر حفظ الشخص.','#E74C3C');return false;}).finally(function(){canonicalPersonSavePending=false;});
+  return window.PlatformIntegration.createConferenceParticipationWithPerson(linkedCurrent.id,{fullName:linkedFullName,church:ge('person_church').value.trim(),phone:ge('person_phone').value.trim(),gender:genderValue,dateOfBirth:ge('person_date_of_birth').value||null}).then(function(response){var created=(response&&response.items||[]).find(function(item){return !priorPersonIds[String(item.personId)]&&String(item.person&&item.person.fullName||'')===linkedFullName;});var createdPersonId=created&&String(created.personId||'');canonicalPersonSavePending=false;closePersonDialog();if(accommodationAssignment)resumeCanonicalAccommodationAssignmentForPerson(createdPersonId);else if(accommodationRoomSlotKey)resumeCanonicalAccommodationRoomSlotForPerson(createdPersonId,accommodationRoomSlotKey);else renderSettings();showToast('✅ تم حفظ بيانات الشخص');return true;}).catch(function(){showToast('تعذر حفظ الشخص.','error');return false;}).finally(function(){canonicalPersonSavePending=false;});
 }
 
 function saveLocalOnlyPersonDialog(personId){
@@ -8687,7 +8687,7 @@ function saveLocalOnlyPersonDialog(personId){
 
 function setCanonicalParticipantStatus(participationId,status){
   var current=getCurrentConference();
-  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','#E74C3C');return false;}
+  if(!currentConferenceSectionCapability('peopleManage')){showToast('ليس لديك صلاحية إدارة الأشخاص.','error');return false;}
   if(!current||!getCanonicalConferenceCoreLink(current.id))return false;
   var conferenceId=String(current.id||''),generation=conferenceTabHydrationGeneration;
   return window.PlatformIntegration.setConferenceParticipationStatus(current.id,participationId,status).then(function(){
@@ -8695,7 +8695,7 @@ function setCanonicalParticipantStatus(participationId,status){
   }).then(function(){
     showToast(status==='apologized'?'تم تسجيل الاعتذار وإزالة التسكين إن وُجد':'تم تفعيل المشاركة');
     return true;
-  }).catch(function(){showToast('تعذر تحديث حالة المشارك.','#E74C3C');return false;});
+  }).catch(function(){showToast('تعذر تحديث حالة المشارك.','error');return false;});
 }
 
 function renderTrashSection(){
@@ -8752,7 +8752,7 @@ function renderHouseTemplatesSettings() {
     },function(){
       var route=getCanonicalConferenceRoute();
       if(route&&route.kind==='application'&&route.tabName==='settings'&&route.settingsView==='houses'&&currentTab===6){
-        showToast('تعذر تحميل بيوت المؤتمرات.','#E74C3C');
+        showToast('تعذر تحميل بيوت المؤتمرات.','error');
       }
     });
     return '<div class="card"><div class="ui-state ui-state--loading" role="status">جارٍ تحميل بيوت المؤتمرات...</div></div>';
@@ -8959,7 +8959,7 @@ function canonicalHouseDirectoryDialog(kind,entity,parentId){
 }
 function createHouseTemplate(){return canonicalHouseDirectoryDialog('house',null,null);}
 function editCanonicalHouseDirectory(id){var entity=findCanonicalHouseDirectoryEntity('house',id);return entity?canonicalHouseDirectoryDialog('house',entity,null):false;}
-function reportCanonicalHouseDirectoryMutationFailure(action,error){showToast('تعذر '+action+'. تحقق من الصلاحيات أو ارتباط العنصر بحجوزات قائمة، ثم حاول مرة أخرى.','#E74C3C');if(window.console&&console.error)console.error('CANONICAL_HOUSE_DIRECTORY_MUTATION_FAILED',error);return false;}
+function reportCanonicalHouseDirectoryMutationFailure(action,error){showToast('تعذر '+action+'. تحقق من الصلاحيات أو ارتباط العنصر بحجوزات قائمة، ثم حاول مرة أخرى.','error');if(window.console&&console.error)console.error('CANONICAL_HOUSE_DIRECTORY_MUTATION_FAILED',error);return false;}
 function deactivateCanonicalHouse(id){var state=window.CanonicalConferenceHouses.getState(),house=(state&&state.houses||[]).filter(function(item){return item.houseId===id;})[0];if(!house||!confirm('إيقاف البيت عن الاستخدام الجديد؟'))return false;return window.CanonicalConferenceHouses.mutate('deactivate_house',{houseId:id,expectedRevision:house.revision}).then(function(){return refreshCanonicalHouseDirectory('✅ تم إيقاف البيت');}).catch(function(error){return reportCanonicalHouseDirectoryMutationFailure('إيقاف البيت',error);});}
 function reactivateCanonicalHouse(id){
   var house=findCanonicalHouseDirectoryEntity('house',id);
@@ -8975,7 +8975,7 @@ function deleteCanonicalHouse(id){
   var state=window.CanonicalConferenceHouses.getState();
   var house=(state&&state.houses||[]).filter(function(item){return item.houseId===id;})[0];
   if(!house)return false;
-  if((house.floors||[]).length){showToast('لا يمكن حذف البيت قبل حذف الغرف والأدوار التابعة له.','#E74C3C');return false;}
+  if((house.floors||[]).length){showToast('لا يمكن حذف البيت قبل حذف الغرف والأدوار التابعة له.','error');return false;}
   if(!confirm('حذف البيت «'+house.name+'» نهائيًا؟ لا يمكن التراجع عن الحذف.'))return false;
   return window.CanonicalConferenceHouses.mutate('delete_house',{houseId:id,expectedRevision:house.revision})
     .then(function(){selectedHouseTemplateId=null;return refreshCanonicalHouseDirectory('✅ تم حذف البيت');})
@@ -9386,7 +9386,7 @@ function deleteHouseTemplate(id) {
       selectedHouseTemplateId = appData.houseTemplates.length ? appData.houseTemplates[0].id : null;
     }
     renderSettings();
-    showToast('🗑️ تم نقل خريطة البيت إلى سلة المحذوفات', '#E74C3C');
+    showToast('🗑️ تم نقل خريطة البيت إلى سلة المحذوفات', 'error');
     return true;
   },function(){
     selectedHouseTemplateId = previousSelectedHouseTemplateId;
@@ -9537,7 +9537,7 @@ function createConferenceFromSelection(){
       var canonicalState=integration&&
         integration.getConferenceCoreState(current.id);
       if(!canonicalState||window.navigator&&window.navigator.onLine===false){
-        showToast('تعذر تعديل بيانات المؤتمر دون اتصال بالخادم.','#E74C3C');
+        showToast('تعذر تعديل بيانات المؤتمر دون اتصال بالخادم.','error');
         return false;
       }
       return integration.mutateConferenceCore(current.id,{
@@ -9560,24 +9560,24 @@ function createConferenceFromSelection(){
         return false;
       });
     }
-    showToast('تعديل مؤتمر غير مرتبط بالخادم غير مدعوم.','#E74C3C');
+    showToast('تعديل مؤتمر غير مرتبط بالخادم غير مدعوم.','error');
     return false;
   }
 
   if(!name||!startDate||!endDate||!period||!period.valid){
-    showToast('اسم المؤتمر وتاريخا البداية والنهاية مطلوبة.','#E74C3C');
+    showToast('اسم المؤتمر وتاريخا البداية والنهاية مطلوبة.','error');
     return false;
   }
   if(!window.PlatformDeviceSession||typeof window.PlatformDeviceSession.invokeModuleProtected!=='function'||
      !window.StartupConferenceDiscovery||typeof window.StartupConferenceDiscovery.refresh!=='function'){
-    showToast('خدمة إنشاء المؤتمرات غير متاحة.','#E74C3C');
+    showToast('خدمة إنشاء المؤتمرات غير متاحة.','error');
     return false;
   }
   if(conferenceCanonicalCreatePending)return conferenceCanonicalCreatePending;
   if(!conferenceCanonicalCreateDraft||conferenceCanonicalCreateDraft.name!==name||
      conferenceCanonicalCreateDraft.startDate!==startDate||conferenceCanonicalCreateDraft.endDate!==endDate){
     if(!window.crypto||typeof window.crypto.randomUUID!=='function'){
-      showToast('تعذر إنشاء معرّف آمن للمؤتمر.','#E74C3C');return false;
+      showToast('تعذر إنشاء معرّف آمن للمؤتمر.','error');return false;
     }
     conferenceCanonicalCreateDraft={name:name,startDate:startDate,endDate:endDate,
       operationId:window.crypto.randomUUID(),conferenceId:window.crypto.randomUUID()};
@@ -9607,7 +9607,7 @@ function createConferenceFromSelection(){
     showStartupConferenceList();
     return Promise.resolve(openDiscoveredConferenceFromStartup(draft.conferenceId)).then(function(opened){
       if(!opened||opened.ok!==true){
-        showToast('تم إنشاء المؤتمر وظهر في القائمة، لكن تعذر فتحه. يمكنك إعادة فتحه من قائمة المؤتمرات.','#E74C3C');
+        showToast('تم إنشاء المؤتمر وظهر في القائمة، لكن تعذر فتحه. يمكنك إعادة فتحه من قائمة المؤتمرات.','error');
         return false;
       }
       showToast('تم إنشاء المؤتمر وفتحه بنجاح');
@@ -9693,7 +9693,7 @@ function editCurrentConference(){
   if(link&&(!window.PlatformIntegration||
     !window.PlatformIntegration.getConferenceCoreState(current.id)||
     window.navigator&&window.navigator.onLine===false)){
-    showToast('تعذر تعديل بيانات المؤتمر دون اتصال بالخادم.','#E74C3C');
+    showToast('تعذر تعديل بيانات المؤتمر دون اتصال بالخادم.','error');
     return false;
   }
   openNewConferenceModal('edit');
@@ -10036,7 +10036,7 @@ function doBulkAssign(){
   }
   if(!isCanonicalTransportConference(current))return false;
   var state=window.CanonicalConferenceTransport.getState(current.id);
-  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','#E74C3C');return false;}
+  if(!state||!state.canManage){showToast('ليست لديك صلاحية إدارة المواصلات','error');return false;}
   var conferenceId=String(current.id);
   toAssign.reduce(function(sequence,guest,index){
     return sequence.then(function(){
@@ -10045,7 +10045,7 @@ function doBulkAssign(){
   },Promise.resolve()).then(function(){
     var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;
     closeBulk();if(currentTab===1)renderTransports();showToast('⚡ تم توزيع '+toAssign.length+' شخص','#1F4E79');
-  },function(){showToast('تعذر إكمال التوزيع الجماعي','#E74C3C');});
+  },function(){showToast('تعذر إكمال التوزيع الجماعي','error');});
   return false;
 }
 

@@ -9,7 +9,7 @@
   function valid(){return state.status==='editing'&&state.lock&&state.lock.owned===true&&Date.parse(state.lock.expiresAt||'')>Date.now();}
   function clearTimer(){if(timer!==null)global.clearInterval(timer);timer=null;}
   function rerender(){if(typeof global.renderAccommodation==='function')global.renderAccommodation();}
-  function notify(message,color){if(message&&typeof global.showToast==='function')global.showToast(message,color||'#E67E22');rerender();}
+  function notify(message,color){if(message&&typeof global.showToast==='function')global.showToast(message,color||'warning');rerender();}
   function stale(result){return Object.assign({},result||{},{status:'stale_ignored'});}
   function applyOwned(result,token){
     if(token!==generation||currentId()!==state.localConferenceId)return stale(result);

@@ -3131,7 +3131,7 @@ function printConferenceFinancialReport(){
   var printHtml=buildFinancialReportPrintHtml(model);
   var printWindow=window.open('','_blank');
   if(!printWindow){
-    if(typeof showToast==='function')showToast('تعذر فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة.','#E67E22');
+    if(typeof showToast==='function')showToast('تعذر فتح نافذة الطباعة. يرجى السماح بالنوافذ المنبثقة.','warning');
     return false;
   }
   var printStarted=false;
@@ -3377,7 +3377,7 @@ function createFinancialReportWorksheet(sheetData){
 
 function exportConferenceFinancialReportToExcel(){
   if(typeof XLSX==='undefined'||!XLSX.utils){
-    if(typeof showToast==='function')showToast('مكتبة تصدير Excel غير متاحة محليًا.','#E74C3C');
+    if(typeof showToast==='function')showToast('مكتبة تصدير Excel غير متاحة محليًا.','error');
     return false;
   }
   try{
@@ -3393,7 +3393,7 @@ function exportConferenceFinancialReportToExcel(){
     return true;
   }catch(error){
     if(typeof console!=='undefined'&&console.error)console.error('تعذر تصدير التقرير المالي إلى Excel:',error);
-    if(typeof showToast==='function')showToast('تعذر إنشاء ملف Excel المالي.','#E74C3C');
+    if(typeof showToast==='function')showToast('تعذر إنشاء ملف Excel المالي.','error');
     return false;
   }
 }
@@ -3474,7 +3474,7 @@ function saveFinancialItemsSettings(){
   var draft=getFinancialItemsDraft();
   var normalized=normalizeFinancialItems(draft);
   if(getCanonicalConferenceFinance(conference)){
-    saveCanonicalFinanceCollection(conference,'EXPENSE',normalized.enabled,normalized.items,function(){resetFinancialItemsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ المصروفات الإضافية')},function(){showToast('تعذر حفظ المصروفات الإضافية.','#E74C3C')});
+    saveCanonicalFinanceCollection(conference,'EXPENSE',normalized.enabled,normalized.items,function(){resetFinancialItemsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ المصروفات الإضافية')},function(){showToast('تعذر حفظ المصروفات الإضافية.','error')});
     return;
   }
   var accounts=normalizeConferenceAccounts(conference);
@@ -3483,7 +3483,7 @@ function saveFinancialItemsSettings(){
     items:normalized.items.map(copyFinancialItemForDraft)
   };
   accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ المصروفات الإضافية.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ المصروفات الإضافية.','error');return}
   resetFinancialItemsDraftFromSaved();
   renderAccounts();
   showToast('✅ تم حفظ المصروفات الإضافية');
@@ -3637,7 +3637,7 @@ function saveIncomeItemsSettings(){
   if(!conference)return;
   var normalized=normalizeIncomeItems(getIncomeItemsDraft());
   if(getCanonicalConferenceFinance(conference)){
-    saveCanonicalFinanceCollection(conference,'INCOME',normalized.enabled,normalized.items,function(){resetIncomeItemsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ الإيرادات')},function(){showToast('تعذر حفظ الإيرادات.','#E74C3C')});
+    saveCanonicalFinanceCollection(conference,'INCOME',normalized.enabled,normalized.items,function(){resetIncomeItemsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ الإيرادات')},function(){showToast('تعذر حفظ الإيرادات.','error')});
     return;
   }
   var accounts=normalizeConferenceAccounts(conference);
@@ -3646,7 +3646,7 @@ function saveIncomeItemsSettings(){
     items:normalized.items.map(copyIncomeItemForDraft)
   };
   accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ الإيرادات.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ الإيرادات.','error');return}
   resetIncomeItemsDraftFromSaved();
   renderAccounts();
   showToast('✅ تم حفظ الإيرادات');
@@ -3790,7 +3790,7 @@ function saveSettlementsSettings(){
   if(!conference)return;
   var normalized=normalizeSettlements(getSettlementsDraft());
   if(getCanonicalConferenceFinance(conference)){
-    saveCanonicalFinanceCollection(conference,'SETTLEMENT',normalized.enabled,normalized.items,function(){resetSettlementsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ التسويات النهائية')},function(){showToast('تعذر حفظ التسويات النهائية.','#E74C3C')});
+    saveCanonicalFinanceCollection(conference,'SETTLEMENT',normalized.enabled,normalized.items,function(){resetSettlementsDraftFromSaved();renderAccounts();showToast('✅ تم حفظ التسويات النهائية')},function(){showToast('تعذر حفظ التسويات النهائية.','error')});
     return;
   }
   var accounts=normalizeConferenceAccounts(conference);
@@ -3799,7 +3799,7 @@ function saveSettlementsSettings(){
     items:normalized.items.map(copySettlementItemForDraft)
   };
   accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ التسويات النهائية.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ التسويات النهائية.','error');return}
   resetSettlementsDraftFromSaved();
   renderAccounts();
   showToast('✅ تم حفظ التسويات النهائية');
@@ -3993,7 +3993,7 @@ function readNullableAccountNumber(inputId,label){
   if(raw==='')return {ok:true,value:null};
   var value=Number(raw);
   if(!isFinite(value)||value<0){
-    showToast('قيمة '+label+' غير صحيحة. أدخل رقمًا صفرًا أو أكبر.','#E74C3C');
+    showToast('قيمة '+label+' غير صحيحة. أدخل رقمًا صفرًا أو أكبر.','error');
     if(input)input.focus();
     return {ok:false,value:null};
   }
@@ -4005,7 +4005,7 @@ function readNullableAccountInteger(inputId,label){
   if(!result.ok||result.value===null)return result;
   if(Math.floor(result.value)!==result.value){
     var input=typeof ge==='function'?ge(inputId):document.getElementById(inputId);
-    showToast('قيمة '+label+' يجب أن تكون عددًا صحيحًا.','#E74C3C');
+    showToast('قيمة '+label+' يجب أن تكون عددًا صحيحًا.','error');
     if(input)input.focus();
     return {ok:false,value:null};
   }
@@ -4023,7 +4023,7 @@ function saveAccommodationDefaults(){
   var precisionInput=ge('accounts_rounding_precision');
   var precision=Number(precisionInput?precisionInput.value:2);
   if(!Number.isInteger(precision)||precision<0||precision>6){
-    showToast('عدد المنازل العشرية يجب أن يكون رقمًا صحيحًا من 0 إلى 6.','#E74C3C');
+    showToast('عدد المنازل العشرية يجب أن يكون رقمًا صحيحًا من 0 إلى 6.','error');
     if(precisionInput)precisionInput.focus();
     return;
   }
@@ -4046,11 +4046,11 @@ function saveAccommodationDefaults(){
   var canonicalFinance=getCanonicalConferenceFinance(conference);
   if(canonicalFinance){
     var settings=canonicalFinance.settings;
-    window.CanonicalConferenceFinance.mutate(conference.id,'SETTINGS','UPSERT',null,{currency:accounts.settings.currency,roundingPrecision:precision,expensesEnabled:settings.expensesEnabled,incomeEnabled:settings.incomeEnabled,settlementsEnabled:settings.settlementsEnabled,adjustmentsEnabled:settings.adjustmentsEnabled}).then(function(){renderAccounts();showToast('✅ تم حفظ إعدادات الإقامة العامة')}).catch(function(){showToast('تعذر حفظ إعدادات الإقامة.','#E74C3C')});
+    window.CanonicalConferenceFinance.mutate(conference.id,'SETTINGS','UPSERT',null,{currency:accounts.settings.currency,roundingPrecision:precision,expensesEnabled:settings.expensesEnabled,incomeEnabled:settings.incomeEnabled,settlementsEnabled:settings.settlementsEnabled,adjustmentsEnabled:settings.adjustmentsEnabled}).then(function(){renderAccounts();showToast('✅ تم حفظ إعدادات الإقامة العامة')}).catch(function(){showToast('تعذر حفظ إعدادات الإقامة.','error')});
     return;
   }
   if(typeof save==='function'&&save()===false){
-    showToast('تعذر حفظ إعدادات الإقامة.','#E74C3C');
+    showToast('تعذر حفظ إعدادات الإقامة.','error');
     return;
   }
   renderAccounts();
@@ -4112,7 +4112,7 @@ function saveAirConditioningDefaults(){
   defaults.personRate=personRate.value;
   accounts.updatedAt=new Date().toISOString();
   if(typeof save==='function'&&save()===false){
-    showToast('تعذر حفظ إعدادات التكييف.','#E74C3C');
+    showToast('تعذر حفظ إعدادات التكييف.','error');
     return;
   }
   renderAccounts();
@@ -4170,7 +4170,7 @@ function saveMealsDefaults(){
   meals.manualTotal=manual.value;
   meals.notes=ge('accounts_meals_notes').value.trim();
   accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ إعدادات الوجبات.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ إعدادات الوجبات.','error');return}
   renderAccounts();
   showToast('✅ تم حفظ إعدادات الوجبات');
 }
@@ -4292,7 +4292,7 @@ function saveAccommodationHouseSettings(houseId){
   settings.rooms=settings.rooms&&typeof settings.rooms==='object'?settings.rooms:{};
   settings.notes=ge('account_house_notes_'+domKey).value.trim();
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ إعدادات البيت.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ إعدادات البيت.','error');return}
   renderAccounts();
   showToast('✅ تم حفظ إعدادات البيت');
 }
@@ -4301,7 +4301,7 @@ function resetAccommodationHouseSettings(houseId){
   if(!confirm('هل تريد إعادة إعدادات هذا البيت إلى الإعداد العام؟ ستظل تخصيصات الغرف محفوظة.'))return;
   var conference=getCurrentConference();
   var settings=getAccommodationHouseSettings(houseId,false);
-  if(!conference||!settings){showToast('لا توجد إعدادات مخصصة لهذا البيت.','#E67E22');return}
+  if(!conference||!settings){showToast('لا توجد إعدادات مخصصة لهذا البيت.','warning');return}
   settings.enabled=null;
   settings.overrides={
     calculationMethod:null,
@@ -4316,7 +4316,7 @@ function resetAccommodationHouseSettings(houseId){
   settings.fixedAmount=null;
   settings.manualTotal=null;
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إعادة إعدادات البيت.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إعادة إعدادات البيت.','error');return}
   renderAccounts();
   showToast('✅ عادت إعدادات البيت إلى الإعداد العام');
 }
@@ -4328,7 +4328,7 @@ function resetAccommodationHouseAndRoomsSettings(houseId){
   if(!conference||!accommodation)return;
   if(Object.prototype.hasOwnProperty.call(accommodation.houses,houseId))delete accommodation.houses[houseId];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إعادة إعدادات البيت والغرف.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إعادة إعدادات البيت والغرف.','error');return}
   renderAccounts();
   showToast('✅ تم حذف تخصيصات حساب البيت والغرف');
 }
@@ -4418,7 +4418,7 @@ function saveAirConditioningHouseSettings(houseId){
   settings.rooms=settings.rooms&&typeof settings.rooms==='object'?settings.rooms:{};
   settings.notes=ge('air_house_notes_'+key).value.trim();
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ إعدادات تكييف البيت.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ إعدادات تكييف البيت.','error');return}
   renderAccounts();
   showToast('✅ تم حفظ إعدادات تكييف البيت');
 }
@@ -4427,7 +4427,7 @@ function resetAirConditioningHouseSettings(houseId){
   if(!confirm('هل تريد إعادة إعدادات تكييف هذا البيت إلى الإعداد العام؟ ستظل تخصيصات تكييف الغرف محفوظة.'))return;
   var conference=getCurrentConference();
   var settings=getAirConditioningHouseSettings(houseId,false);
-  if(!conference||!settings){showToast('لا توجد إعدادات تكييف مخصصة لهذا البيت.','#E67E22');return}
+  if(!conference||!settings){showToast('لا توجد إعدادات تكييف مخصصة لهذا البيت.','warning');return}
   var canonical=window.PlatformIntegration&&window.PlatformIntegration.getConferenceAirConditioningState&&window.PlatformIntegration.getConferenceAirConditioningState(conference.id);if(canonical){window.PlatformIntegration.mutateConferenceAirConditioning(conference.id,'HOUSE',houseId,'CLEAR',{}).then(renderAccounts).catch(handleCanonicalAccommodationMutationError);return;}
   settings.enabled=null;
   settings.overrides={calculationMethod:null,timeUnit:null,durationMode:null,includeClosedRooms:null,roomRate:null,unitRate:null,personRate:null};
@@ -4435,7 +4435,7 @@ function resetAirConditioningHouseSettings(houseId){
   settings.fixedAmount=null;
   settings.manualTotal=null;
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إعادة إعدادات تكييف البيت.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إعادة إعدادات تكييف البيت.','error');return}
   renderAccounts();
   showToast('✅ عادت إعدادات تكييف البيت إلى الإعداد العام');
 }
@@ -4448,7 +4448,7 @@ function resetAirConditioningHouseAndRoomsSettings(houseId){
   var canonical=window.PlatformIntegration&&window.PlatformIntegration.getConferenceAirConditioningState&&window.PlatformIntegration.getConferenceAirConditioningState(conference.id);if(canonical){window.PlatformIntegration.mutateConferenceAirConditioning(conference.id,'HOUSE',houseId,'CLEAR_SUBTREE',{}).then(renderAccounts).catch(handleCanonicalAccommodationMutationError);return;}
   if(Object.prototype.hasOwnProperty.call(airConditioning.houses,houseId))delete airConditioning.houses[houseId];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إعادة إعدادات تكييف البيت والغرف.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إعادة إعدادات تكييف البيت والغرف.','error');return}
   renderAccounts();
   showToast('✅ تم حذف تخصيصات تكييف البيت والغرف');
 }
@@ -4465,7 +4465,7 @@ function openAccommodationRoomSettings(houseId,roomId){
   (context.rooms||[]).forEach(function(room){
     if(!roomContext&&room.houseId===houseId&&room.id===roomId)roomContext=room;
   });
-  if(!roomContext){showToast('تعذر العثور على الغرفة.','#E74C3C');return}
+  if(!roomContext){showToast('تعذر العثور على الغرفة.','error');return}
   closeAccommodationRoomSettings();
   var overlay=document.createElement('div');
   overlay.id='accommodationRoomAccountsModal';
@@ -4573,7 +4573,7 @@ function saveAccommodationRoomSettings(houseId,roomId){
     if(houseSettings&&houseSettings.rooms)delete houseSettings.rooms[roomId];
   }
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ تخصيص الغرفة.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ تخصيص الغرفة.','error');return}
   closeAccommodationRoomSettings();
   renderAccounts();
   showToast('✅ تم حفظ تخصيص الغرفة');
@@ -4585,12 +4585,12 @@ function clearAccommodationRoomSettings(houseId,roomId){
   var houseSettings=getAccommodationHouseSettings(houseId,false);
   if(!conference||!houseSettings||!houseSettings.rooms||!Object.prototype.hasOwnProperty.call(houseSettings.rooms,roomId)){
     closeAccommodationRoomSettings();
-    showToast('لا يوجد تخصيص محفوظ لهذه الغرفة.','#E67E22');
+    showToast('لا يوجد تخصيص محفوظ لهذه الغرفة.','warning');
     return;
   }
   delete houseSettings.rooms[roomId];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إلغاء تخصيص الغرفة.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إلغاء تخصيص الغرفة.','error');return}
   closeAccommodationRoomSettings();
   renderAccounts();
   showToast('✅ تم إلغاء تخصيص الغرفة');
@@ -4608,7 +4608,7 @@ function openAirConditioningRoomSettings(houseId,roomId){
   (context.rooms||[]).forEach(function(room){
     if(!roomContext&&room.houseId===houseId&&room.id===roomId)roomContext=room;
   });
-  if(!roomContext){showToast('تعذر العثور على الغرفة.','#E74C3C');return}
+  if(!roomContext){showToast('تعذر العثور على الغرفة.','error');return}
   closeAirConditioningRoomSettings();
   var overlay=document.createElement('div');
   overlay.id='airConditioningRoomAccountsModal';
@@ -4696,7 +4696,7 @@ function saveAirConditioningRoomSettings(houseId,roomId){
     if(houseSettings&&houseSettings.rooms)delete houseSettings.rooms[roomId];
   }
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ تخصيص تكييف الغرفة.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ تخصيص تكييف الغرفة.','error');return}
   closeAirConditioningRoomSettings();
   renderAccounts();
   showToast('✅ تم حفظ تخصيص تكييف الغرفة');
@@ -4709,12 +4709,12 @@ function clearAirConditioningRoomSettings(houseId,roomId){
   var canonical=window.PlatformIntegration&&conference&&window.PlatformIntegration.getConferenceAirConditioningState&&window.PlatformIntegration.getConferenceAirConditioningState(conference.id);if(canonical){window.PlatformIntegration.mutateConferenceAirConditioning(conference.id,'ROOM',roomId,'CLEAR',{}).then(function(){closeAirConditioningRoomSettings();renderAccounts()}).catch(handleCanonicalAccommodationMutationError);return;}
   if(!conference||!houseSettings||!houseSettings.rooms||!Object.prototype.hasOwnProperty.call(houseSettings.rooms,roomId)){
     closeAirConditioningRoomSettings();
-    showToast('لا يوجد تخصيص تكييف محفوظ لهذه الغرفة.','#E67E22');
+    showToast('لا يوجد تخصيص تكييف محفوظ لهذه الغرفة.','warning');
     return;
   }
   delete houseSettings.rooms[roomId];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إلغاء تخصيص تكييف الغرفة.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إلغاء تخصيص تكييف الغرفة.','error');return}
   closeAirConditioningRoomSettings();
   renderAccounts();
   showToast('✅ تم إلغاء تخصيص تكييف الغرفة');
@@ -4939,7 +4939,7 @@ function saveMealsDaySettings(day){
   });
   if(isMealsDaySettingsEmpty(settings))delete getMealsAccounts().dayOverrides[String(day)];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر حفظ تخصيص يوم الوجبات.','#E74C3C');return}
+  if(save()===false){showToast('تعذر حفظ تخصيص يوم الوجبات.','error');return}
   renderAccounts();
   showToast('✅ تم حفظ تخصيص يوم الوجبات');
 }
@@ -4949,12 +4949,12 @@ function clearMealsDaySettings(day){
   var conference=getCurrentConference();
   var meals=getMealsAccounts();
   if(!conference||!meals||!Object.prototype.hasOwnProperty.call(meals.dayOverrides,String(day))){
-    showToast('لا يوجد تخصيص محفوظ لهذا اليوم.','#E67E22');
+    showToast('لا يوجد تخصيص محفوظ لهذا اليوم.','warning');
     return;
   }
   delete meals.dayOverrides[String(day)];
   conference.accounts.updatedAt=new Date().toISOString();
-  if(save()===false){showToast('تعذر إلغاء تخصيص يوم الوجبات.','#E74C3C');return}
+  if(save()===false){showToast('تعذر إلغاء تخصيص يوم الوجبات.','error');return}
   renderAccounts();
   showToast('✅ تم إلغاء تخصيص يوم الوجبات');
 }
@@ -5114,11 +5114,11 @@ function saveFinancialV3Adjustment(){
   var draft=getFinancialV3Draft();
   var amount=Number(draft.amount);
   if(!isFinite(amount)||amount<0){
-    showToast('يرجى إدخال مبلغ صحيح.','#E74C3C');
+    showToast('يرجى إدخال مبلغ صحيح.','error');
     return;
   }
   if(amount===0){
-    showToast('لا يمكن حفظ تعديل بقيمة صفر.','#E74C3C');
+    showToast('لا يمكن حفظ تعديل بقيمة صفر.','error');
     return;
   }
   var normalized={
@@ -5130,7 +5130,7 @@ function saveFinancialV3Adjustment(){
   };
   if(canonicalFinance){
     var current=canonicalFinance.adjustments.filter(function(item){return item.id===normalized.id})[0];
-    window.CanonicalConferenceFinance.mutate(conference.id,'ADJUSTMENT','UPSERT',normalized.id,{type:normalized.type,category:normalized.category,amount:normalized.amount,note:normalized.note}).then(function(){resetFinancialV3DraftFromSaved();renderAccounts();showToast('تم حفظ التعديل المالي.')}).catch(function(){showToast('تعذر حفظ التعديل المالي.','#E74C3C')});
+    window.CanonicalConferenceFinance.mutate(conference.id,'ADJUSTMENT','UPSERT',normalized.id,{type:normalized.type,category:normalized.category,amount:normalized.amount,note:normalized.note}).then(function(){resetFinancialV3DraftFromSaved();renderAccounts();showToast('تم حفظ التعديل المالي.')}).catch(function(){showToast('تعذر حفظ التعديل المالي.','error')});
     return;
   }
   var adjustments=Array.isArray(conference.financialV3.adjustments)?conference.financialV3.adjustments.slice():[];
@@ -5145,7 +5145,7 @@ function saveFinancialV3Adjustment(){
   if(!replaced)adjustments.push(normalized);
   conference.financialV3.adjustments=adjustments;
   if(save()===false){
-    showToast('تعذر حفظ التعديل المالي.','#E74C3C');
+    showToast('تعذر حفظ التعديل المالي.','error');
     return;
   }
   resetFinancialV3DraftFromSaved();
@@ -5158,7 +5158,7 @@ function deleteFinancialV3Adjustment(adjustmentId){
   var conference=typeof getCurrentConference==='function'?getCurrentConference():null;
   if(!conference)return;
   if(getCanonicalConferenceFinance(conference)){
-    window.CanonicalConferenceFinance.mutate(conference.id,'ADJUSTMENT','DELETE',adjustmentId,{}).then(function(){if(financialV3Draft&&financialV3Draft.editingId===adjustmentId)resetFinancialV3DraftFromSaved();renderAccounts();showToast('تم حذف التعديل المالي.')}).catch(function(){showToast('تعذر حذف التعديل المالي.','#E74C3C')});
+    window.CanonicalConferenceFinance.mutate(conference.id,'ADJUSTMENT','DELETE',adjustmentId,{}).then(function(){if(financialV3Draft&&financialV3Draft.editingId===adjustmentId)resetFinancialV3DraftFromSaved();renderAccounts();showToast('تم حذف التعديل المالي.')}).catch(function(){showToast('تعذر حذف التعديل المالي.','error')});
     return;
   }
   if(typeof normalizeFinancialV3==='function')conference.financialV3=normalizeFinancialV3(conference.financialV3);
@@ -5168,7 +5168,7 @@ function deleteFinancialV3Adjustment(adjustmentId){
     resetFinancialV3DraftFromSaved();
   }
   if(save()===false){
-    showToast('تعذر حذف التعديل المالي.','#E74C3C');
+    showToast('تعذر حذف التعديل المالي.','error');
     return;
   }
   renderAccounts();

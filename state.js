@@ -108,7 +108,7 @@ function resetConferenceRuntimeSelection(){
 function notifyPersistenceFailure(message){
   try{
     if(typeof showToast==='function'){
-      showToast(message,'#E74C3C');
+      showToast(message,'error');
       return;
     }
   }catch(notificationError){

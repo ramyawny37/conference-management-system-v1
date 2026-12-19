@@ -16,10 +16,12 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 function ge(id) { return document.getElementById(id); }
 
 var toastHideTimer=null;
-function showToast(msg, c) {
-  var t = ge('toast'), failed = /^#?e74c3c$/i.test(String(c || '').replace('#', '')) || /^#?c0392b$/i.test(String(c || '').replace('#', ''));
+var TOAST_TONES={success:'var(--platform-success)',error:'var(--platform-danger-strong)',warning:'var(--platform-warning)'};
+var TOAST_LEGACY_TONES={'#27AE60':'success','#E74C3C':'error','#C0392B':'error','#E67E22':'warning'};
+function showToast(msg, tone) {
+  var t = ge('toast'), key = TOAST_TONES[tone] ? tone : (TOAST_LEGACY_TONES[String(tone || '').toUpperCase()] || (tone ? '' : 'success')), failed = key === 'error';
   if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; }
-  t.textContent = msg; t.style.background = c || '#27AE60'; t.style.display = 'block';
+  t.textContent = msg; t.style.background = key ? TOAST_TONES[key] : tone; t.style.display = 'block';
   t.setAttribute('role', failed ? 'alert' : 'status');
   t.onclick = function() { t.style.display = 'none'; if (toastHideTimer) { clearTimeout(toastHideTimer); toastHideTimer = null; } };
   toastHideTimer = setTimeout(function() { t.style.display = 'none'; toastHideTimer = null; }, failed ? 9000 : 2500);

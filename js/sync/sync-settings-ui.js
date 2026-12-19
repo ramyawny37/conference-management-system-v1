@@ -64,7 +64,7 @@
     var service=global.TemplateDiagnosticExport;
     if(!service||typeof service.exportBundle!=='function'){
       if(typeof global.showToast==='function'){
-        global.showToast('تعذر تشغيل تصدير تشخيص القوالب.','#E74C3C');
+        global.showToast('تعذر تشغيل تصدير تشخيص القوالب.','error');
       }
       return Promise.resolve(false);
     }
@@ -75,7 +75,7 @@
       return result;
     }).catch(function(){
       if(typeof global.showToast==='function'){
-        global.showToast('تعذر تصدير تشخيص القوالب.','#E74C3C');
+        global.showToast('تعذر تصدير تشخيص القوالب.','error');
       }
       return false;
     });

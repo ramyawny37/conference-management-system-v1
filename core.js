@@ -1586,7 +1586,7 @@ function applyTemplate(id){
 }
 
 function archiveCurrentConference(){
-  showToast('❌ الأرشفة المحلية القديمة متوقفة. استخدم حزمة المؤتمر المركزية.','#E74C3C');
+  showToast('❌ الأرشفة المحلية القديمة متوقفة. استخدم حزمة المؤتمر المركزية.','error');
   return false;
 }
 
@@ -1607,6 +1607,6 @@ function createEmptyTrashStructure(sourceTrash){
 }
 
 function backupAppData(){
-  showToast('❌ النسخ الداخلي القديم متوقف. استخدم حزمة المؤتمر أو النسخة الكاملة.','#E74C3C');
+  showToast('❌ النسخ الداخلي القديم متوقف. استخدم حزمة المؤتمر أو النسخة الكاملة.','error');
   return false;
 }
