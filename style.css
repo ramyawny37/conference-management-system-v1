@@ -145,7 +145,7 @@ body.house-selector-open{overflow:hidden}
 .gc-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #EDE0F5;font-size:11px}
 .gc-foot{background:#D2B4DE;text-align:center;padding:4px;font-size:9px;font-weight:700;color:#6C3483}
 .welcome-cards-grid,#cardsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;overflow-x:hidden}
-.welcome-card{--welcome-primary:#6C3483;--welcome-secondary:#8E44AD;--welcome-text:#1A2A3A;--welcome-font:'Segoe UI',Arial,sans-serif;position:relative;width:100%;max-width:100%;min-width:0;height:auto;min-height:300px;aspect-ratio:auto;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;border:1px solid var(--welcome-primary);border-radius:16px;background:linear-gradient(145deg,#fff,#FCFAFD);color:var(--welcome-text);font-family:var(--welcome-font);box-shadow:0 6px 20px rgba(42,35,64,.12);isolation:isolate;direction:rtl}
+.welcome-card{--welcome-primary:#6C3483;--welcome-secondary:#8E44AD;--welcome-text:#1A2A3A;--welcome-font:var(--platform-font-family);position:relative;width:100%;max-width:100%;min-width:0;height:auto;min-height:300px;aspect-ratio:auto;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;border:1px solid var(--welcome-primary);border-radius:16px;background:linear-gradient(145deg,#fff,#FCFAFD);color:var(--welcome-text);font-family:var(--welcome-font);box-shadow:0 6px 20px rgba(42,35,64,.12);isolation:isolate;direction:rtl}
 .welcome-card-selected{box-shadow:0 0 0 3px #27AE60,0 5px 18px rgba(42,35,64,.14)}
 .welcome-card-header{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-start;flex:0 0 112px;min-height:112px;padding:14px 18px;overflow:hidden;background:linear-gradient(135deg,var(--welcome-primary),var(--welcome-secondary));text-align:right}
 .welcome-card-header:after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.22),rgba(0,0,0,.48))}
@@ -980,7 +980,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
   --wh-shadow:0 3px 12px rgba(30,65,100,.07);
   display:grid;grid-template-columns:minmax(0,1fr) 268px;grid-template-areas:"main sidebar";min-height:100vh;
   direction:ltr;background:var(--wh-bg);color:var(--wh-text);
-  font-family:"Segoe UI",Tahoma,Arial,sans-serif;transition:grid-template-columns .2s ease
+  font-family:var(--platform-font-family);transition:grid-template-columns .2s ease
 }
 .warehouse-app.sidebar-collapsed{grid-template-columns:minmax(0,1fr) 76px}
 .warehouse-sidebar{grid-area:sidebar;position:sticky;top:0;z-index:40;display:flex;width:auto;height:100vh;min-height:0;overflow:hidden;flex-direction:column;direction:rtl;background:var(--wh-nav);color:rgba(255,255,255,.72);box-shadow:-8px 0 28px rgba(20,54,86,.08)}
