@@ -35,6 +35,7 @@
   --platform-surface-glass:rgba(255,255,255,.72);
   --platform-surface-near-solid:rgba(255,255,255,.92);
   --platform-overlay:rgba(17,39,61,.55);
+  --platform-dialog-header:linear-gradient(135deg,#0a58d6,#2f9bff);
   --platform-text:#173a60;
   --platform-text-secondary:#426987;
   --platform-text-muted:#6e8299;
