@@ -8239,8 +8239,8 @@ function renderSettings(){
     h+='<div class="settings-list">';
     appData.templates.forEach(function(t){
       h+='<div class="settings-list-item">';
-      h+='<div><div style="font-weight:700">'+esc(t.name)+'</div><div style="font-size:10px;color:#5a7a9a">'+esc(t.createdAt||'')+'</div></div>';
-      h+='<div class="row" style="gap:6px">';
+      h+='<div><div class="settings-item-title">'+esc(t.name)+'</div><div class="settings-item-meta">'+esc(t.createdAt||'')+'</div></div>';
+      h+='<div class="row settings-item-actions">';
       h+='<button class="btn btn-purple btn-sm" onclick="ConferenceTemplateHousesEditor.open(\''+t.id+'\')">إدارة بيوت وغرف القالب</button>';
       h+='<button class="btn btn-blue btn-sm" onclick="applyTemplate(\''+t.id+'\')">تشغيل</button>';
       h+='<button class="btn btn-red btn-sm" onclick="moveTemplateToTrash(\''+t.id+'\')">حذف</button>';
@@ -8255,19 +8255,19 @@ function renderSettings(){
   h+='<section class="settings-section settings-branding-section settings-ui-accordion settings-event-summary"><button type="button" class="settings-branding-toggle" aria-expanded="false" onclick="var content=this.nextElementSibling;var isOpen=content.classList.toggle(\'settings-branding-content-open\');content.setAttribute(\'aria-hidden\',isOpen?\'false\':\'true\');this.setAttribute(\'aria-expanded\',isOpen?\'true\':\'false\');this.querySelector(\'.settings-branding-toggle-arrow\').textContent=isOpen?\'▲\':\'▼\'"><span>ملخص الحدث</span><span class="settings-branding-toggle-arrow" aria-hidden="true">▼</span></button><div class="settings-branding-content settings-ui-accordion-content" aria-hidden="true">';
   var ag=activeGuests();var days=getDays();
   h+='<div class="stats">';
-  h+='<div class="stat-card" style="border-top:4px solid #1F4E79"><div class="stat-val" style="color:#1F4E79">'+days+'</div><div class="stat-lbl">📅 الأيام</div></div>';
-  h+='<div class="stat-card" style="border-top:4px solid #27AE60"><div class="stat-val" style="color:#27AE60">'+(ag.adults.length+ag.children.length)+'</div><div class="stat-lbl">👥 إجمالي الأفراد</div></div>';
-  h+='<div class="stat-card" style="border-top:4px solid #E67E22"><div class="stat-val" style="color:#E67E22">'+getConferenceTransportVehicles(current).length+'</div><div class="stat-lbl">🚌 وسائل مواصلات</div></div>';
+  h+='<div class="stat-card stat-card-primary"><div class="stat-val">'+days+'</div><div class="stat-lbl">📅 الأيام</div></div>';
+  h+='<div class="stat-card stat-card-success"><div class="stat-val">'+(ag.adults.length+ag.children.length)+'</div><div class="stat-lbl">👥 إجمالي الأفراد</div></div>';
+  h+='<div class="stat-card stat-card-warning"><div class="stat-val">'+getConferenceTransportVehicles(current).length+'</div><div class="stat-lbl">🚌 وسائل مواصلات</div></div>';
   h+='</div>';
   // per-day attendance
-  h+='<div style="margin-top:10px"><div style="font-size:12px;font-weight:700;color:#1F4E79;margin-bottom:6px">📈 الحضور اليومي</div>';
+  h+='<div class="settings-attendance"><div class="settings-attendance-title">📈 الحضور اليومي</div>';
   for(var d=1;d<=days;d++){
     var p=personsOnDay(d);var total=p.adults+p.children;
     var pct=ag.adults.length+ag.children.length>0?Math.round(total/(ag.adults.length+ag.children.length)*100):0;
-    h+='<div class="day-report-row" style="background:#EAF4FC">';
-    h+='<div style="font-weight:700;min-width:50px">يوم '+d+'</div>';
-    h+='<div class="settings-attendance-progress" style="flex:1;background:#BDD7EE;border-radius:6px;height:10px;overflow:hidden"><div style="background:#2E75B6;width:'+pct+'%;height:100%"></div></div><strong class="settings-attendance-percent">'+pct+'%</strong>';
-    h+='<div style="min-width:80px;text-align:left">'+total+' شخص ('+p.adults+' بالغ + '+p.children+' طفل)</div>';
+    h+='<div class="day-report-row settings-attendance-row">';
+    h+='<div class="settings-attendance-day">يوم '+d+'</div>';
+    h+='<div class="settings-attendance-progress"><div class="settings-attendance-fill" style="width:'+pct+'%"></div></div><strong class="settings-attendance-percent">'+pct+'%</strong>';
+    h+='<div class="settings-attendance-total">'+total+' شخص ('+p.adults+' بالغ + '+p.children+' طفل)</div>';
     h+='</div>';
   }
   h+='</div></div></section></div>';
@@ -8311,8 +8311,8 @@ function renderPeopleDatabaseSection(){
     people.slice().reverse().forEach(function(p){
       var person=linked?p.person:p;
       h += '<div class="settings-list-item">';
-      h += '<div><div style="font-weight:700">' + esc(person.fullName) + '</div><div style="font-size:10px;color:#5a7a9a">' + esc(linked?canonicalParticipantMetaText(p):personMetaText(person) || '-') + '</div></div>';
-      h += '<div class="row" style="gap:4px">';
+      h += '<div><div class="settings-item-title">' + esc(person.fullName) + '</div><div class="settings-item-meta">' + esc(linked?canonicalParticipantMetaText(p):personMetaText(person) || '-') + '</div></div>';
+      h += '<div class="row settings-item-actions">';
       if(linked){
         if(canManage)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button><button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
       } else h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
@@ -8714,8 +8714,8 @@ function renderTrashSection(){
     var list = trash[t.key] || [];
     if (!list.length) return;
     hasAny = true;
-    h += '<div style="margin-bottom:8px">';
-    h += '<div style="font-weight:700;color:#5a7a9a;margin-bottom:4px">' + t.title + '</div>';
+    h += '<div class="settings-trash-group">';
+    h += '<div class="settings-trash-group-title">' + t.title + '</div>';
     list.slice().reverse().forEach(function(item){
       var title = '';
       if (t.key === 'rooms') {
@@ -8724,9 +8724,9 @@ function renderTrashSection(){
       } else {
         title = esc((item.payload && item.payload.name) || 'عنصر');
       }
-      h += '<div class="row" style="justify-content:space-between;padding:6px 8px;border:1px solid #EEF3F8;border-radius:9px;margin-bottom:5px">';
-      h += '<div><div style="font-weight:700">' + title + '</div><div style="font-size:10px;color:#AAB5C0">' + esc(item.deletedAt || '') + '</div></div>';
-      h += '<div class="row" style="gap:6px">';
+      h += '<div class="row settings-trash-item">';
+      h += '<div><div class="settings-item-title">' + title + '</div><div class="settings-item-meta">' + esc(item.deletedAt || '') + '</div></div>';
+      h += '<div class="row settings-item-actions">';
       h += '<button class="btn btn-blue btn-sm" onclick="restoreTrashItem(\'' + t.key + '\', \'' + item.id + '\')">استرجاع</button>';
       if(t.key!=='templates'&&t.key!=='houseTemplates'){
         h += '<button class="btn btn-red btn-sm" onclick="purgeTrashItem(\'' + t.key + '\', \'' + item.id + '\')">حذف نهائي</button>';
@@ -8736,7 +8736,7 @@ function renderTrashSection(){
     h += '</div>';
   });
   if (!hasAny) {
-    h += '<div style="color:#AAB5C0;padding:12px;font-size:11px">سلة المحذوفات فارغة</div>';
+    h += '<div class="settings-trash-empty">سلة المحذوفات فارغة</div>';
   }
   h += '</div></section>';
   return h;
