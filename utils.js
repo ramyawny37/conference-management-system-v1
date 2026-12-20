@@ -46,3 +46,17 @@ function gl(g, day) {
 function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
 function dayOptions(days, selected) { var h = '<option value="">—</option>'; for (var i = 1; i <= days; i++)h += '<option value="' + i + '" ' + (selected == i ? 'selected' : '') + '>يوم ' + i + '</option>'; return h; }
+
+var xlsxLibraryLoading=null;
+function loadXlsxLibrary(){
+  if(typeof XLSX!=='undefined'&&XLSX.utils)return Promise.resolve(XLSX);
+  if(xlsxLibraryLoading)return xlsxLibraryLoading;
+  xlsxLibraryLoading=new Promise(function(resolve,reject){
+    var tag=document.createElement('script');
+    tag.src='libs/xlsx.full.min.js';
+    tag.onload=function(){if(typeof XLSX!=='undefined'&&XLSX.utils)resolve(XLSX);else{xlsxLibraryLoading=null;reject(new Error('XLSX_UNAVAILABLE'));}};
+    tag.onerror=function(){xlsxLibraryLoading=null;reject(new Error('XLSX_LOAD_FAILED'));};
+    document.head.appendChild(tag);
+  });
+  return xlsxLibraryLoading;
+}

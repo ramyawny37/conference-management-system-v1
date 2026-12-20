@@ -12,7 +12,8 @@ vm.runInContext(fs.readFileSync(asset,'utf8'),sandbox,{filename:'xlsx.full.min.j
 assert(sandbox.window.XLSX,'window.XLSX must be available');
 assert.strictEqual(typeof sandbox.window.XLSX.read,'function');
 assert(sandbox.window.XLSX.utils&&typeof sandbox.window.XLSX.utils.sheet_to_json==='function');
-assert(index.indexOf('libs/xlsx.full.min.js')<index.indexOf('script.js?rev='),'XLSX must load before import logic');
+assert(index.indexOf('libs/xlsx.full.min.js')===-1,'XLSX must not block the first page load; it loads on demand');
+assert(fs.readFileSync(path.join(root,'utils.js'),'utf8').includes("tag.src='libs/xlsx.full.min.js'"),'on-demand loader must point at the local XLSX asset');
 assert(script.includes("if(typeof XLSX === 'undefined')"),'existing import guard must remain unchanged');
 assert(script.includes("XLSX.utils.sheet_to_json(sheet, { defval: '' })"),'existing import conversion must remain unchanged');
 console.log('XLSX runtime contract tests: passed');

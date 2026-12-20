@@ -3377,7 +3377,7 @@ function createFinancialReportWorksheet(sheetData){
 
 function exportConferenceFinancialReportToExcel(){
   if(typeof XLSX==='undefined'||!XLSX.utils){
-    if(typeof showToast==='function')showToast('مكتبة تصدير Excel غير متاحة محليًا.','error');
+    loadXlsxLibrary().then(exportConferenceFinancialReportToExcel).catch(function(){if(typeof showToast==='function')showToast('تعذر تحميل مكتبة Excel. تحقق من الاتصال وأعد المحاولة.','error');});
     return false;
   }
   try{

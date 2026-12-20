@@ -2143,7 +2143,7 @@ function buildV3RestaurantSheet(context){
 
 function exportV3ReportsExcel(){
   if(typeof XLSX==='undefined'||!XLSX.utils){
-    showToast('مكتبة تصدير Excel غير متاحة محليًا.','error');
+    loadXlsxLibrary().then(exportV3ReportsExcel).catch(function(){showToast('تعذر تحميل مكتبة Excel. تحقق من الاتصال وأعد المحاولة.','error');});
     return false;
   }
   var conference=getCurrentConference();
@@ -8363,8 +8363,10 @@ function importLocalOnlyPeopleExcelFile(e){
   var f = e.target.files && e.target.files[0];
   if(!f) return;
   if(typeof XLSX === 'undefined'){
-    alert('تعذر استيراد Excel: مكتبة XLSX غير متاحة.');
-    e.target.value = '';
+    loadXlsxLibrary().then(function(){importLocalOnlyPeopleExcelFile(e);}).catch(function(){
+      alert('تعذر استيراد Excel: تعذر تحميل مكتبة XLSX. تحقق من الاتصال وأعد المحاولة.');
+      e.target.value = '';
+    });
     return;
   }
   var reader = new FileReader();
