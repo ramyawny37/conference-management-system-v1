@@ -9,7 +9,7 @@ function fn(name){
   const next=script.indexOf('\nfunction ',start+10);
   return script.slice(start,next);
 }
-const settings=fn('renderSettings')+fn('renderPeopleDatabaseSection')+fn('renderTrashSection')+fn('renderConferenceBrandingSettings')+fn('renderActivityLogSection');
+const settings=fn('renderSettings')+fn('renderSettingsContent')+fn('renderPeopleDatabaseSection')+fn('renderTrashSection')+fn('renderConferenceBrandingSettings')+fn('renderActivityLogSection');
 
 test('settings tab keeps every control and handler',()=>{
   ['editCurrentConference','createNewConference','saveTemplate','exportJsonFile','loadFromFile','downloadFullApplicationBackup','inspectFullApplicationBackup','completeCurrentConference','deleteCurrentConference','returnToStartupScreen','ConferenceTemplateHousesEditor.open','applyTemplate','moveTemplateToTrash','restoreTrashItem','clearActivityLog','toggleActivityLogSection','toggleConferenceBrandingSection','openPersonDialog','deletePersonFromDatabase','openPeopleExcelImport'].forEach(h=>assert.ok(settings.includes(h),h));
@@ -18,8 +18,16 @@ test('settings tab keeps every control and handler',()=>{
 });
 
 test('settings tab has no hard-coded colours in markup or settings css',()=>{
-  const body=fn('renderSettings')+fn('renderTrashSection');
+  const body=fn('renderSettingsContent')+fn('renderTrashSection');
   assert.doesNotMatch(body,/style="[^"]*#[0-9a-fA-F]{3,6}/);
   const layer=css.split('\n').filter(l=>/(^|[ ,}])(\.settings-|#tab6|\.sync-settings-)/.test(l)&&!/reservations/.test(l)).join('\n');
   assert.doesNotMatch(layer,/#[0-9a-fA-F]{3,6}\b/);
+});
+
+test('settings re-render keeps the tab height and scroll position',()=>{
+  const body=fn('renderSettings');
+  assert.match(body,/offsetHeight/);
+  assert.match(body,/style\.minHeight/);
+  assert.match(body,/scrollTo\(0,scrollTop\)/);
+  assert.match(body,/renderSettingsContent\(\)/);
 });

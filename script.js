@@ -8070,6 +8070,15 @@ function hydrateCanonicalTemplatesForSettings(){
   return canonicalTemplateHydrationFlight;
 }
 function renderSettings(){
+  // Re-rendering replaces the whole tab; keep its height and the reader's scroll position so the page does not jump back.
+  var host=ge('tab6'),scrollTop=window.pageYOffset||0,hostHeight=host?host.offsetHeight:0;
+  if(host&&hostHeight>0)host.style.minHeight=hostHeight+'px';
+  try{renderSettingsContent();}finally{
+    if(scrollTop>0&&Math.abs((window.pageYOffset||0)-scrollTop)>2&&typeof window.scrollTo==='function')window.scrollTo(0,scrollTop);
+    if(host)setTimeout(function(){host.style.minHeight='';},1500);
+  }
+}
+function renderSettingsContent(){
   var current = getCurrentConference();
   var activeSettingsTab = settingsTab || 'general';
   if(activeSettingsTab!=='general'&&activeSettingsTab!=='houses'&&activeSettingsTab!=='people'){
