@@ -243,6 +243,10 @@ tr:nth-child(even) td{background:#F7FBFF}
 #tab6 .settings-action-group-title{margin-bottom:var(--platform-space-3);color:var(--platform-text);font-size:var(--platform-compact-font-size-section);font-weight:var(--platform-compact-font-weight-heavy)}
 #tab6 .settings-action-group-sensitive{border-color:color-mix(in srgb,var(--platform-danger) 24%,var(--platform-border));background:var(--platform-danger-soft)}
 #tab6 .settings-actions-grid{gap:var(--platform-space-3)}
+#tab6 .settings-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tab6 .settings-actions-grid .btn-soft{background:var(--platform-primary-soft);color:var(--platform-primary-dark)}
+#tab6 .settings-action-group-sensitive .settings-action-group-title{color:var(--platform-danger-strong)}
+#tab6 .settings-action-group-sensitive .btn-orange{background:var(--platform-warning-soft);color:var(--platform-warning)}
 #tab6 .settings-actions-grid .btn{min-width:0;padding:var(--platform-space-3) var(--platform-space-4);white-space:normal;overflow-wrap:anywhere}
 #tab6 .settings-branding-toggle{padding:var(--platform-space-4) var(--platform-space-5);border-radius:var(--platform-radius-control);background:var(--platform-surface-soft);color:var(--platform-text);font-size:var(--platform-compact-font-size-heading);font-weight:var(--platform-compact-font-weight-heavy)}
 #tab6 .settings-branding-toggle:hover{background:var(--platform-primary-soft)}
