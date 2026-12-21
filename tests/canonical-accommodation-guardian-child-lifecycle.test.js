@@ -41,7 +41,7 @@ test('compact child family cue remains readable without restoring independent co
   const html=context.renderCanonicalAccommodationCompactOccupants([child],child,true);
   assert.match(html,/guest-link/);
   assert.match(html,/>مرافق</);
-  assert.match(css,/\.accommodation-person-type\{[^}]*color:#9a4a05/);
+  assert.match(css,/\.accommodation-person-type\{[^}]*color:var\(--platform-warning-strong\)/);
   for(const forbidden of ['accommodation-compact-key','accommodation-arrival','setCanonicalAccommodationArrival'])assert.doesNotMatch(html,new RegExp(forbidden));
 });
 

@@ -41,6 +41,13 @@
   --platform-success-strong:#0c6b3c;
   --platform-warning-strong:#805511;
   --platform-text-strong:#13233b;
+  --platform-info:#0e7490;
+  --platform-primary-bright:#3a8ef0;
+  --platform-primary-border:#a9c7ee;
+  --platform-warning-border:#ead7a8;
+  --platform-danger-border:#efc0bc;
+  --platform-success-border:#9bd7b4;
+  --platform-danger-deep:#a32a20;
   --platform-neutral:#708196;
   --platform-background:#f3f7fb;
   --platform-page-background:radial-gradient(ellipse at 7% 16%,rgba(174,208,247,.3) 0,rgba(174,208,247,0) 36%),radial-gradient(ellipse at 94% 70%,rgba(232,205,176,.18) 0,rgba(232,205,176,0) 39%),radial-gradient(ellipse at 48% 100%,rgba(176,207,242,.22) 0,rgba(176,207,242,0) 46%),linear-gradient(145deg,#fcfdff 0%,#f2f7fc 56%,#fcf8f4 100%);
