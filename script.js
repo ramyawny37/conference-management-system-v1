@@ -6291,13 +6291,12 @@ function renderCards(){
       });
     });
   }
-  var h='<div class="card no-print cards-dashboard">';
-  h+='<div class="cards-dashboard-title">🪪 كروت الضيوف</div>';
-  h+='<div class="cards-dashboard-stats"><div class="cards-dashboard-stat"><span>🪪</span><div><small>إجمالي الكروت</small><strong>'+totalCards+'</strong></div></div><div class="cards-dashboard-stat"><span>👁️</span><div><small>الكروت المعروضة حاليًا</small><strong>'+items.length+'</strong></div></div><div class="cards-dashboard-stat"><span>☑️</span><div><small>الكروت المحددة</small><strong>'+selC+'</strong></div></div></div>';
-  h+='<div class="cards-dashboard-controls"><div class="cards-mode-controls"><button class="btn '+(cardMode==='person'?'btn-purple':'btn-gray')+'" onclick="setCardMode(\'person\')">👤 لكل فرد</button><button class="btn '+(cardMode==='room'?'btn-purple':'btn-gray')+'" onclick="setCardMode(\'room\')">🚪 لكل غرفة</button></div>';
-  h+='<div class="cards-selection-controls"><button class="btn '+(cardsSelectionMode?'btn-purple':'btn-blue')+' btn-sm" onclick="toggleCardsSelectionMode()">☑️ تحديد متعدد</button>';
-  if(cardsSelectionMode)h+='<button class="btn btn-blue btn-sm" onclick="selAll(true)">✔️ كل المعروض</button><button class="btn btn-gray btn-sm" onclick="clearSelectedCards()">✖️ إلغاء التحديد</button>';
-  h+='</div></div></div>';
+  var h='<div class="cards-page-head no-print"><div class="cards-page-title"><div class="people-breadcrumb">المؤتمرات ‹ '+esc(context.conference.name||'')+' ‹ الكروت</div><h3>🪪 كروت الضيوف</h3></div>';
+  h+='<div class="cards-selection-controls"><button class="btn '+(cardsSelectionMode?'btn-gray':'btn-blue')+'" onclick="toggleCardsSelectionMode()">☑️ تحديد متعدد</button>';
+  if(cardsSelectionMode)h+='<button class="btn btn-soft" onclick="selAll(true)">✔️ كل المعروض</button><button class="btn btn-gray" onclick="clearSelectedCards()">✖️ إلغاء التحديد</button>';
+  h+='</div></div>';
+  h+='<div class="cards-kpis no-print"><div class="cards-kpi cards-kpi-total"><span>🪪</span><div><b>'+totalCards+'</b><small>إجمالي الكروت</small></div></div><div class="cards-kpi cards-kpi-ok"><span>👁️</span><div><b>'+items.length+'</b><small>الكروت المعروضة حاليًا</small></div></div><div class="cards-kpi cards-kpi-sel"><span>☑️</span><div><b>'+selC+'</b><small>الكروت المحددة</small></div></div></div>';
+  h+='<div class="cards-mode-controls cards-mode-switch no-print"><button class="btn '+(cardMode==='person'?'btn-blue':'btn-gray')+'" onclick="setCardMode(\'person\')">👤 لكل فرد</button><button class="btn '+(cardMode==='room'?'btn-blue':'btn-gray')+'" onclick="setCardMode(\'room\')">🚪 لكل غرفة</button></div>';
   if(selC)h+='<div class="card no-print cards-selection-actions"><strong>تم تحديد '+selC+' كارت</strong><div class="cards-selection-actions-buttons"><button class="btn btn-green" onclick="shareSelectedCards()">📤 مشاركة</button><button class="btn btn-blue" onclick="downloadSelectedCards()">💾 تحميل PNG</button><button class="btn btn-purple" onclick="printSel()">🖨️ طباعة</button><button class="btn btn-gray" onclick="clearSelectedCards()">✖️ إلغاء التحديد</button></div></div>';
   h+='<div class="grid3'+(cardMode==='person'?' welcome-cards-grid':'')+'" id="cardsGrid">';
   items.forEach(function(it){
