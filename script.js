@@ -2032,7 +2032,7 @@ function saveV3ReportsPdf(){
     showToast('تعذر تجهيز التقرير لإنشاء ملف PDF.','error');
     return false;
   }
-  showToast('جارٍ إنشاء ملف PDF...','#1F4E79');
+  showToast('جارٍ إنشاء ملف PDF...','info');
   captureV3ReportsSectionCanvases(stageState).then(function(sectionCanvases){
     var pageCanvases=buildV3ReportsPdfPageCanvases(sectionCanvases);
     var pageImages=pageCanvases.map(function(canvas){
@@ -2626,7 +2626,7 @@ function chooseCanonicalConferenceHouse(){
     var selectedConference=getCurrentConference();
     if(generation!==conferenceTabHydrationGeneration||!selectedConference||String(selectedConference.id)!==conferenceId)throw {code:'CANONICAL_CONFERENCE_SCOPE_CHANGED'};
     var houses=(directory&&directory.houses||[]).filter(function(house){return (house.floors||[]).some(function(floor){return (floor.rooms||[]).length;});});
-    if(!houses.length){showToast('لا توجد غرف في دليل بيوت المؤتمرات.','#5A7A9A');return false;}
+    if(!houses.length){showToast('لا توجد غرف في دليل بيوت المؤتمرات.','neutral');return false;}
     conferenceHouseSelectorState={status:'ready',conferenceId:conferenceId,generation:generation,directory:{houses:houses},selectedHouseId:String(houses[0].houseId),selectedRooms:{},floorOpen:{}};
     renderCanonicalConferenceHouseSelector();
     var modal=ge('conferenceHouseSelectorModal');if(modal){modal.style.display='flex';document.body.classList.add('house-selector-open');}
@@ -3756,7 +3756,7 @@ function exportCanonicalAccommodationReview(){
   var pdfFileName='مراجعة-التسكين-'+safeCardPngFilePart(current.name||'المؤتمر','المؤتمر')+'-يوم-'+safeCardPngFilePart(String(day),'1')+'.pdf';
   var pdfPromise=null;
   function ensureReportPdf(){
-    if(!pdfPromise){showToast('جارٍ إنشاء ملف PDF...','#1F4E79');var pdfButtons=overlay.querySelectorAll('.ar-pdf,.ar-share');pdfButtons.forEach(function(button){button.disabled=true;});
+    if(!pdfPromise){showToast('جارٍ إنشاء ملف PDF...','info');var pdfButtons=overlay.querySelectorAll('.ar-pdf,.ar-share');pdfButtons.forEach(function(button){button.disabled=true;});
       var enable=function(){pdfButtons.forEach(function(button){button.disabled=false;});};
       pdfPromise=buildCanonicalAccommodationReportPdf(overlay.querySelector('#accommodationReport').innerHTML).then(function(blob){enable();return blob;},function(error){enable();pdfPromise=null;throw error;});}
     return pdfPromise;
@@ -4915,14 +4915,14 @@ function renderActiveRoomsManager(){
   var container = ge('active_rooms_container');
   if(!container || !current || !house) return;
   var displayed = ensureAccommodationDisplayState(current);
-  var h = '<div style="margin-bottom:10px;color:#5a7a9a;font-size:11px">اختر الغرف النشطة التي تظهر في شاشة التسكين.</div>';
+  var h = '<div style="margin-bottom:10px;color:var(--platform-text-muted);font-size:11px">اختر الغرف النشطة التي تظهر في شاشة التسكين.</div>';
   h += '<div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap">';
   h += '<button class="btn btn-blue btn-sm" onclick="setAllActiveRoomsForHouse(true)">تحديد الكل</button>';
   h += '<button class="btn btn-gray btn-sm" onclick="setAllActiveRoomsForHouse(false)">إلغاء تحديد الكل</button>';
   h += '</div>';
   (house.floors || []).forEach(function(floor){
-    h += '<div style="border:1px solid #E5EEF7;border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#FAFCFF">';
-    h += '<div style="font-weight:700;color:#1F4E79;margin-bottom:6px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
+    h += '<div style="border:1px solid var(--platform-neutral-soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:var(--platform-surface-soft)">';
+    h += '<div style="font-weight:700;color:var(--platform-text);margin-bottom:6px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
     h += '<div class="row" style="gap:6px">';
     h += '<button class="btn btn-blue btn-sm" onclick="setAllActiveRoomsForFloor(\'' + house.id + '\',\'' + floor.id + '\',true)">تحديد الدور</button>';
     h += '<button class="btn btn-gray btn-sm" onclick="setAllActiveRoomsForFloor(\'' + house.id + '\',\'' + floor.id + '\',false)">إلغاء تحديد الدور</button>';
@@ -4930,28 +4930,28 @@ function renderActiveRoomsManager(){
     if((floor.rooms || []).length){
       (floor.rooms || []).forEach(function(room){
         var checked = !!displayed[room.id];
-        h += '<label class="modal-list-item'+(checked?' selected':'')+'" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #E5EEF7;border-radius:8px;margin-bottom:6px;background:' + (checked ? '#EAF8EF' : '#fff') + ';cursor:pointer">';
+        h += '<label class="modal-list-item'+(checked?' selected':'')+'" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--platform-neutral-soft);border-radius:8px;margin-bottom:6px;background:' + (checked ? 'var(--platform-success-soft)' : 'var(--platform-surface)') + ';cursor:pointer">';
         h += '<input type="checkbox" style="width:auto" ' + (checked ? 'checked' : '') + ' onchange="toggleActiveRoom(\'' + room.id + '\', this.checked)">';
-        h += '<div style="flex:1;min-width:0"><div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div><div style="font-size:10px;color:#7a8ea6">' + (parseInt(room.beds, 10) || 1) + ' أسرة</div></div>';
+        h += '<div style="flex:1;min-width:0"><div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div><div style="font-size:10px;color:var(--platform-text-muted)">' + (parseInt(room.beds, 10) || 1) + ' أسرة</div></div>';
         h += '</label>';
       });
     }else{
-      h += '<div style="color:#AAB5C0;font-size:11px;padding:4px 0">لا توجد غرف في هذا الدور</div>';
+      h += '<div style="color:var(--platform-primary-border);font-size:11px;padding:4px 0">لا توجد غرف في هذا الدور</div>';
     }
     h += '</div>';
   });
   var availableTemplateRooms = getAvailableTemplateRoomsForConferenceHouse(house);
   if (availableTemplateRooms.length) {
-    h += '<div style="margin-top:12px;border-top:1px solid #DDE8F2;padding-top:10px">';
-    h += '<div style="font-weight:700;color:#1F4E79;margin-bottom:8px">غرف جديدة متاحة من القالب</div>';
+    h += '<div style="margin-top:12px;border-top:1px solid var(--platform-border);padding-top:10px">';
+    h += '<div style="font-weight:700;color:var(--platform-text);margin-bottom:8px">غرف جديدة متاحة من القالب</div>';
     availableTemplateRooms.forEach(function(room) {
-      h += '<div class="modal-list-item" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #E5EEF7;border-radius:8px;margin-bottom:6px;background:#fff">';
+      h += '<div class="modal-list-item" style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid var(--platform-neutral-soft);border-radius:8px;margin-bottom:6px;background:var(--platform-surface)">';
       h += '<div style="flex:1;min-width:0"><div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div>';
-      h += '<div style="font-size:10px;color:#7a8ea6">' + esc(room.templateFloorName || '') + ' • ' + room.beds + ' أسرة</div></div>';
+      h += '<div style="font-size:10px;color:var(--platform-text-muted)">' + esc(room.templateFloorName || '') + ' • ' + room.beds + ' أسرة</div></div>';
       if (room.conferenceFloorId) {
         h += '<button class="btn btn-green btn-sm" onclick="addAvailableTemplateRoom(\'' + room.templateRoomId + '\')">إضافة</button>';
       } else {
-        h += '<span style="font-size:10px;color:#C0392B">أضف الدور أولًا</span>';
+        h += '<span style="font-size:10px;color:var(--platform-danger-strong)">أضف الدور أولًا</span>';
       }
       h += '</div>';
     });
@@ -6344,7 +6344,7 @@ function renderPersonConferenceCard(card){
 function renderCards(){
   var tab = ge('tab4');
   if(typeof CardEngine === 'undefined' || !CardEngine || typeof CardEngine.getPersonCards !== 'function' || typeof CardEngine.getRoomCards !== 'function'){
-    tab.innerHTML = '<div class="card" style="text-align:center;padding:20px;color:#95a5a6;">تعذر تحميل نظام الكروت.</div>';
+    tab.innerHTML = '<div class="card" style="text-align:center;padding:20px;color:var(--platform-neutral);">تعذر تحميل نظام الكروت.</div>';
     return;
   }
   var context = typeof CardEngine.getConferenceContext === 'function' ? CardEngine.getConferenceContext() : null;
@@ -9630,7 +9630,7 @@ function renderNewConferenceModal(){
   var templates = appData.houseTemplates || [];
   var h = '';
   if (!templates.length) {
-    h = '<div style="text-align:center;padding:20px;color:#95a5a6;">لا توجد بيوت محفوظة بعد</div>';
+    h = '<div style="text-align:center;padding:20px;color:var(--platform-neutral);">لا توجد بيوت محفوظة بعد</div>';
     container.innerHTML = h;
     return;
   }
@@ -9640,16 +9640,16 @@ function renderNewConferenceModal(){
       conferenceDraft.houses[house.id] = { selected: false, rooms: {} };
     }
     var state = conferenceDraft.houses[house.id];
-    h += '<div style="border:1px solid #EEF3F8;border-radius:10px;padding:8px;margin-bottom:8px;background:#fff">';
-    h += '<label style="display:flex;align-items:center;gap:6px;font-weight:700;color:#1F4E79;margin-bottom:8px"><input type="checkbox" id="nc_house_'+house.id+'" '+(state.selected ? 'checked' : '')+' onchange="toggleConferenceHouse(\''+house.id+'\', this.checked)" style="width:auto"> '+esc(house.name || 'بيت غير مسمى')+'</label>';
+    h += '<div style="border:1px solid var(--platform-surface-muted);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--platform-surface)">';
+    h += '<label style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--platform-text);margin-bottom:8px"><input type="checkbox" id="nc_house_'+house.id+'" '+(state.selected ? 'checked' : '')+' onchange="toggleConferenceHouse(\''+house.id+'\', this.checked)" style="width:auto"> '+esc(house.name || 'بيت غير مسمى')+'</label>';
     h += '<div style="padding-right:18px">';
     (house.floors || []).forEach(function(floor) {
       h += '<div style="margin-bottom:6px">';
-      h += '<div style="font-size:11px;font-weight:700;color:#5a7a9a;margin-bottom:4px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
+      h += '<div style="font-size:11px;font-weight:700;color:var(--platform-text-muted);margin-bottom:4px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
       h += '<div style="display:flex;flex-wrap:wrap;gap:6px">';
       (floor.rooms || []).forEach(function(room) {
         var checked = !!state.rooms[room.id];
-        h += '<label style="display:flex;align-items:center;gap:4px;font-size:10px;background:'+(checked?'#D5F5E3':'#F7FBFF')+';border:1px solid '+(checked?'#27AE60':'#E3EEF9')+';border-radius:6px;padding:3px 6px">';
+        h += '<label style="display:flex;align-items:center;gap:4px;font-size:10px;background:'+(checked?'var(--platform-success-soft)':'var(--platform-surface-soft)')+';border:1px solid '+(checked?'var(--platform-success)':'var(--platform-primary-soft)')+';border-radius:6px;padding:3px 6px">';
         h += '<input type="checkbox" '+(checked ? 'checked' : '')+' onchange="toggleConferenceRoom(\''+house.id+'\', \'" + floor.id + "\', \'" + room.id + "\', this.checked)" style="width:auto">';
         h += 'غرفة '+esc(room.number || '')+'';
         h += '</label>';
@@ -9700,11 +9700,11 @@ function renderImportHouseModal() {
   if (!container) return;
   var templates = appData.houseTemplates || [];
   if (!templates.length) {
-    container.innerHTML = '<div style="text-align:center;padding:20px;color:#95a5a6;">لا توجد خرائط بيوت في المكتبة.</div>';
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--platform-neutral);">لا توجد خرائط بيوت في المكتبة.</div>';
     return;
   }
   if (!importHouseDialog.templateId) {
-    var h = '<div style="margin-bottom:8px;color:#5a7a9a;font-size:11px">اختر بيتًا ثم اختر الغرف التي تريد استيرادها فقط.</div>';
+    var h = '<div style="margin-bottom:8px;color:var(--platform-text-muted);font-size:11px">اختر بيتًا ثم اختر الغرف التي تريد استيرادها فقط.</div>';
     templates.forEach(function(ht) {
       h += '<div class="import-item" onclick="selectImportHouseTemplate(\'' + ht.id + '\')"><span>🏠 ' + esc(ht.name) + '</span><span>' + (ht.description ? ' - ' + esc(ht.description) : '') + '</span></div>';
     });
@@ -9729,10 +9729,10 @@ function renderImportHouseModal() {
   var totalCount = 0;
   var h2 = '<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">';
   h2 += '<button class="btn btn-gray btn-sm" onclick="backToImportHouseList()">← رجوع</button>';
-  h2 += '<div style="font-size:11px;color:#5a7a9a;flex:1;min-width:160px">اختر غرفًا محددة من البيت: <b>' + esc(template.name || 'بيت غير مسمى') + '</b></div>';
+  h2 += '<div style="font-size:11px;color:var(--platform-text-muted);flex:1;min-width:160px">اختر غرفًا محددة من البيت: <b>' + esc(template.name || 'بيت غير مسمى') + '</b></div>';
   h2 += '</div>';
   h2 += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">';
-  h2 += '<div style="font-size:10px;color:#7a8ea6">يمكنك إلغاء أي غرفة لا تريد استيرادها.</div>';
+  h2 += '<div style="font-size:10px;color:var(--platform-text-muted)">يمكنك إلغاء أي غرفة لا تريد استيرادها.</div>';
   h2 += '<div class="row" style="gap:6px;flex-wrap:wrap">';
   h2 += '<button class="btn btn-blue btn-sm" onclick="setAllImportRooms(true)">تحديد الكل</button>';
   h2 += '<button class="btn btn-gray btn-sm" onclick="setAllImportRooms(false)">إلغاء الكل</button>';
@@ -9740,29 +9740,29 @@ function renderImportHouseModal() {
   h2 += '</div></div>';
 
   (template.floors || []).forEach(function(floor) {
-    h2 += '<div style="border:1px solid #E5EEF7;border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#FAFCFF">';
-    h2 += '<div style="font-weight:700;color:#1F4E79;margin-bottom:6px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
+    h2 += '<div style="border:1px solid var(--platform-neutral-soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:var(--platform-surface-soft)">';
+    h2 += '<div style="font-weight:700;color:var(--platform-text);margin-bottom:6px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
     if (floor.rooms && floor.rooms.length) {
       floor.rooms.forEach(function(room) {
         totalCount++;
         var key = floor.id + '::' + room.id;
         if (importHouseDialog.selectedRooms[key] === undefined) importHouseDialog.selectedRooms[key] = true;
         if (importHouseDialog.selectedRooms[key]) selectedCount++;
-        h2 += '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid #E5EEF7;border-radius:8px;margin-bottom:6px;background:' + (importHouseDialog.selectedRooms[key] ? '#EAF8EF' : '#fff') + ';cursor:pointer">';
+        h2 += '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--platform-neutral-soft);border-radius:8px;margin-bottom:6px;background:' + (importHouseDialog.selectedRooms[key] ? 'var(--platform-success-soft)' : 'var(--platform-surface)') + ';cursor:pointer">';
         h2 += '<input type="checkbox" style="width:auto" ' + (importHouseDialog.selectedRooms[key] ? 'checked' : '') + ' onchange="toggleImportRoom(\'' + template.id + '\', \' ' + floor.id + '::' + room.id + '\', this.checked)">';
         h2 += '<div style="flex:1;min-width:0">';
         h2 += '<div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div>';
-        h2 += '<div style="font-size:10px;color:#7a8ea6">' + (parseInt(room.beds, 10) || 1) + ' أسرة' + (room.closed ? ' • مغلقة' : '') + '</div>';
+        h2 += '<div style="font-size:10px;color:var(--platform-text-muted)">' + (parseInt(room.beds, 10) || 1) + ' أسرة' + (room.closed ? ' • مغلقة' : '') + '</div>';
         h2 += '</div>';
         h2 += '</label>';
       });
     } else {
-      h2 += '<div style="color:#AAB5C0;font-size:11px;padding:4px 0">لا توجد غرف في هذا الدور</div>';
+      h2 += '<div style="color:var(--platform-primary-border);font-size:11px;padding:4px 0">لا توجد غرف في هذا الدور</div>';
     }
     h2 += '</div>';
   });
 
-  h2 += '<div style="font-size:10px;color:#5a7a9a;margin-top:6px">المحدد الآن: ' + selectedCount + ' من ' + totalCount + ' غرفة</div>';
+  h2 += '<div style="font-size:10px;color:var(--platform-text-muted);margin-top:6px">المحدد الآن: ' + selectedCount + ' من ' + totalCount + ' غرفة</div>';
   container.innerHTML = h2;
 }
 
@@ -9853,7 +9853,7 @@ function openBulkAssign(){
     opt.textContent = t.icon + ' ' + t.name + ' (' + freeSeats + ' كرسي فارغ)';
     sel.appendChild(opt);
   });
-  ge('bulk_guests').innerHTML = '<div style="color:#AAB5C0;text-align:center;padding:14px;font-size:11px">اختر وسيلة المواصلات أولاً</div>';
+  ge('bulk_guests').innerHTML = '<div style="color:var(--platform-primary-border);text-align:center;padding:14px;font-size:11px">اختر وسيلة المواصلات أولاً</div>';
   ge('bulk_info').textContent = '';
   ge('bulk_count').textContent = '';
   ge('bulkModal').style.display = 'flex';
@@ -9880,7 +9880,7 @@ function renderBulkGuests(){
   ge('bulk_info').textContent = 'كراسي فارغة: ' + freeSeats + ' | أفراد لم يُوزَّعوا: ' + guests.length;
 
   if(!guests.length){
-    ge('bulk_guests').innerHTML = '<div style="color:#27AE60;text-align:center;padding:14px;font-size:11px">✅ كل الأفراد تم توزيعهم على المواصلات</div>';
+    ge('bulk_guests').innerHTML = '<div style="color:var(--platform-success);text-align:center;padding:14px;font-size:11px">✅ كل الأفراد تم توزيعهم على المواصلات</div>';
     return;
   }
   // group by room
@@ -9891,14 +9891,14 @@ function renderBulkGuests(){
   });
   var h = '';
   Object.keys(byRoom).sort().forEach(function(roomNum){
-    h += '<div style="font-size:10px;font-weight:700;color:#1F4E79;margin:6px 0 3px;padding:3px 5px;background:#EAF4FC;border-radius:5px">🏨 غرفة ' + esc(roomNum) + '</div>';
+    h += '<div style="font-size:10px;font-weight:700;color:var(--platform-text);margin:6px 0 3px;padding:3px 5px;background:var(--platform-primary-soft);border-radius:5px">🏨 غرفة ' + esc(roomNum) + '</div>';
     byRoom[roomNum].forEach(function(g){
       var checked = bulkSelected[g.participationId] !== false; // default selected
       if(bulkSelected[g.participationId] === undefined) bulkSelected[g.participationId] = true;
-      h += '<label style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;margin-bottom:2px;background:'+(checked?'#D5F5E3':'#F8F9FA')+';border:1px solid '+(checked?'#27AE60':'#E0E0E0')+'" id="blbl_'+esc(g.participationId)+'">';
+      h += '<label style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;margin-bottom:2px;background:'+(checked?'var(--platform-success-soft)':'var(--platform-surface-soft)')+';border:1px solid '+(checked?'var(--platform-success)':'var(--platform-border)')+'" id="blbl_'+esc(g.participationId)+'">';
       h += '<input type="checkbox" '+(checked?'checked':'')+' style="width:auto" onchange="toggleBulk(\''+esc(g.participationId)+'\',this.checked)">';
       h += '<span style="font-size:12px;font-weight:'+(checked?'700':'400')+'">'+(g.guardian?'🧒':'👤')+' '+esc(g.name)+'</span>';
-      if(g.guardian) h += '<span style="font-size:9px;color:#7D4E00">مع '+esc(g.guardian)+'</span>';
+      if(g.guardian) h += '<span style="font-size:9px;color:var(--platform-warning-strong)">مع '+esc(g.guardian)+'</span>';
       h += '</label>';
     });
   });
@@ -9919,7 +9919,7 @@ function bulkSelectAll(val){
   ge('bulk_guests').querySelectorAll('input[type="checkbox"]').forEach(function(cb){ cb.checked = val; });
   ge('bulk_guests').querySelectorAll('label').forEach(function(lbl){
     lbl.style.background = val ? '#D5F5E3' : '#F8F9FA';
-    lbl.style.border = '1px solid ' + (val ? '#27AE60' : '#E0E0E0');
+    lbl.style.border = '1px solid ' + (val ? '#27AE60' : 'var(--platform-border)');
     var sp = lbl.querySelector('span');
     if(sp) sp.style.fontWeight = val ? '700' : '400';
   });
@@ -9963,7 +9963,7 @@ function doBulkAssign(){
     });
   },Promise.resolve()).then(function(){
     var active=getCurrentConference();if(!active||String(active.id)!==conferenceId)return;
-    closeBulk();if(currentTab===1)renderTransports();showToast('⚡ تم توزيع '+toAssign.length+' شخص','#1F4E79');
+    closeBulk();if(currentTab===1)renderTransports();showToast('⚡ تم توزيع '+toAssign.length+' شخص','info');
   },function(){showToast('تعذر إكمال التوزيع الجماعي','error');});
   return false;
 }

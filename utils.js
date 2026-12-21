@@ -16,7 +16,7 @@ function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&
 function ge(id) { return document.getElementById(id); }
 
 var toastHideTimer=null;
-var TOAST_TONES={success:'var(--platform-success)',error:'var(--platform-danger-strong)',warning:'var(--platform-warning)'};
+var TOAST_TONES={success:'var(--platform-success)',error:'var(--platform-danger-strong)',warning:'var(--platform-warning)',info:'var(--platform-primary-dark)',neutral:'var(--platform-neutral)'};
 var TOAST_LEGACY_TONES={'#27AE60':'success','#E74C3C':'error','#C0392B':'error','#E67E22':'warning'};
 function showToast(msg, tone) {
   var t = ge('toast'), key = TOAST_TONES[tone] ? tone : (TOAST_LEGACY_TONES[String(tone || '').toUpperCase()] || (tone ? '' : 'success')), failed = key === 'error';

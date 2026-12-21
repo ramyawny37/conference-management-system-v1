@@ -3151,7 +3151,7 @@ function printConferenceFinancialReport(){
 
 function saveConferenceFinancialReportAsPdf(){
   if(typeof showToast==='function'){
-    showToast('اختر «حفظ بتنسيق PDF» من نافذة الطباعة.','#6C3483');
+    showToast('اختر «حفظ بتنسيق PDF» من نافذة الطباعة.','info');
   }
   return printConferenceFinancialReport();
 }
@@ -3492,7 +3492,7 @@ function saveFinancialItemsSettings(){
 function cancelFinancialItemsSettings(){
   resetFinancialItemsDraftFromSaved();
   renderAccounts();
-  showToast('تم إلغاء التعديلات غير المحفوظة.','#607D8B');
+  showToast('تم إلغاء التعديلات غير المحفوظة.','neutral');
 }
 
 function resetFinancialItemsSettings(){
@@ -3655,7 +3655,7 @@ function saveIncomeItemsSettings(){
 function cancelIncomeItemsSettings(){
   resetIncomeItemsDraftFromSaved();
   renderAccounts();
-  showToast('تم إلغاء تعديلات الإيرادات غير المحفوظة.','#607D8B');
+  showToast('تم إلغاء تعديلات الإيرادات غير المحفوظة.','neutral');
 }
 
 function resetIncomeItemsSettings(){
@@ -3808,7 +3808,7 @@ function saveSettlementsSettings(){
 function cancelSettlementsSettings(){
   resetSettlementsDraftFromSaved();
   renderAccounts();
-  showToast('تم إلغاء تعديلات التسويات غير المحفوظة.','#607D8B');
+  showToast('تم إلغاء تعديلات التسويات غير المحفوظة.','neutral');
 }
 
 function resetSettlementsSettings(){
@@ -4832,7 +4832,7 @@ function renderMealsExpenseSummary(expense){
 }
 
 function renderMealExpenseDetails(meal){
-  var html='<div style="margin:6px 0;padding:8px;border:1px solid #e5e7eb;border-radius:8px">';
+  var html='<div style="margin:6px 0;padding:8px;border:1px solid var(--platform-border);border-radius:8px">';
   html+='<b>'+getAccountMealLabel(meal.mealKey)+'</b> — '+(meal.enabled?'مفعّلة':'غير مفعّلة');
   html+='<div>البالغون: '+meal.adults+' — المصدر: '+getMealsSettingSourceLabel(meal.sources.adults)+'</div>';
   html+='<div>الأطفال: '+meal.children+' — المصدر: '+getMealsSettingSourceLabel(meal.sources.children)+'</div>';
