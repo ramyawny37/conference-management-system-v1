@@ -8214,8 +8214,8 @@ function renderPeopleDatabaseSection(){
   h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span></div>';
   h += '<div class="settings-people-toolbar">';
   if(canView)h += '<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)">';
-  if(!linked)h += '<button class="btn btn-blue" onclick="openPeopleExcelImport()">📥 استيراد ملف إكسل</button>';
-  if(canManage)h += '<button class="btn btn-purple" onclick="openPersonDialog()" '+(linked&&!canonicalState?'disabled':'')+'>➕ إضافة شخص جديد</button>';
+  if(!linked)h += '<button class="btn btn-soft" onclick="openPeopleExcelImport()">📥 استيراد ملف إكسل</button>';
+  if(canManage)h += '<button class="btn btn-blue" onclick="openPersonDialog()" '+(linked&&!canonicalState?'disabled':'')+'>➕ إضافة شخص جديد</button>';
   h += '</div>';
   if(linked&&!canView){
     h += '<div class="ui-state settings-empty-state" role="alert">ليس لديك صلاحية مشاهدة الأشخاص.</div>';
@@ -8233,7 +8233,7 @@ function renderPeopleDatabaseSection(){
       if(linked){
         if(canManage)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button><button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
       } else h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
-      if(canManage)h += '<button class="btn btn-red btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
+      if(canManage)h += '<button class="btn btn-soft-danger btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
       h += '</div>';
       h += '</div>';
     });
