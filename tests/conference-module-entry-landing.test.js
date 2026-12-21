@@ -53,7 +53,7 @@ function runtime(storedTab,routeTab){
   return {sandbox,calls,storage,focusCalls,setReady:value=>{ready=value;}};
 }
 
-for(const requestedTab of [0,1,2,3,4,5,6]){
+for(const requestedTab of [0,1,2,3,4,6]){
   test(`canonical Conference application route restores exact tab ${requestedTab}`,()=>{
     const state=runtime((requestedTab+1)%7,requestedTab);
     assert.strictEqual(state.sandbox.restoreLastApplicationTab(),true);

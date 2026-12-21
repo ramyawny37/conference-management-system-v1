@@ -23,7 +23,8 @@ test('runtime owns one canonical header, sidebar and workspace host',()=>{
 
 test('conference sections use the canonical expandable sidebar and Conference route owner',()=>{
   assert.match(html,/data-platform-nav-group="conference"[\s\S]*id="conferencePlatformSubnav"/);
-  for(let tab=0;tab<=6;tab++)assert.match(html,new RegExp(`data-conference-tab="${tab}"`));
+  for(const tab of [0,1,2,3,4,6])assert.match(html,new RegExp(`data-conference-tab="${tab}"`));
+  assert.doesNotMatch(html,/data-conference-tab="5"/);
   assert.match(integration,/conferenceTab[\s\S]*resolveConferenceTabRoute[\s\S]*platformServices\(\)\.navigate\(targetRoute\)/);
   assert.match(integration,/conference-section-change/);
 });

@@ -85,13 +85,10 @@ assert.doesNotMatch(stateSource,/localStorage[^\n]*accommodationSearchQuery|acco
 assert.match(styleSource,/@media\(max-width:600px\)\{#tab0 \.accommodation-hero\{[^}]*\}#tab0 \.accommodation-hero-title h1\{[^}]*\}#tab0 \.accommodation-toolbar-row\{flex-direction:column/,
   'search controls must include a mobile layout');
 
-assert.match(indexSource,/data-conference-tab="5">البحث</,
-  'the existing Search tab must remain');
-assert.match(source,/function renderSearch\(\)/,'existing Search tab renderer must remain');
-assert.match(source,/function liveSearch\(q\)/,'existing Search tab search must remain');
-assert.match(source,/function liveSearch\(q\)[\s\S]*transports\.forEach/,
-  'existing transport search must remain');
-assert.match(source,/function liveSearch\(q\)[\s\S]*openSM\(/,
-  'existing transport result action must remain');
+assert.doesNotMatch(indexSource,/data-conference-tab="5"/,
+  'the removed Search tab must not be in the navigation');
+assert.doesNotMatch(indexSource,/id="tab5"/,'the removed Search tab must not have a page');
+assert.doesNotMatch(source,/function renderSearch\(\)|function liveSearch\(q\)/,
+  'the removed Search tab code must be gone');
 
 console.log('accommodation search tests: passed');

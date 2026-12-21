@@ -1066,17 +1066,15 @@ var SETTINGS_INTERNAL_VIEW_KEY = browserStorageNamespace.key(
 var currentApplicationView = 'application';
 
 function getValidApplicationTabIds(){
-  return [0, 1, 2, 3, 4, 5, 6];
+  return [0, 1, 2, 3, 4, 6];
 }
 
 function normalizeLegacyApplicationTabId(tabId){
   var parsedTabId=typeof tabId==='number'?tabId:parseInt(tabId,10);
   if(!isFinite(parsedTabId))return null;
-  // Legacy mapping: 2(Restaurant)->2(Accounts), 3(Search)->5(Search), 4(Cards)->4(Cards), 5(Settings)->6(Settings), 6(Accounts)->2(Accounts), 7(Reports)->3(Reports)
+  // Legacy mapping: 2(Restaurant)->2(Accounts), 4(Cards)->4(Cards), 6(Accounts)->2(Accounts), 7(Reports)->3(Reports). The removed Search tab (5) has no mapping.
   if (parsedTabId === 2) return 2; // Restaurant/Accounts -> Accounts
-  if (parsedTabId === 3) return 5; // Search -> Search
   if (parsedTabId === 4) return 4; // Cards -> Cards
-  if (parsedTabId === 5) return 6; // Settings -> Settings
   if (parsedTabId === 6) return 2; // Accounts -> Accounts
   if (parsedTabId === 7) return 3; // Reports -> Reports
   return getValidApplicationTabIds().indexOf(parsedTabId) > -1 ? parsedTabId : null;
@@ -1150,7 +1148,7 @@ function resetAdministrativeViewScroll(){
 // Conference tabs the person has no read capability for are hidden, not entered.
 // Capabilities come from the server (list_accessible_conferences); without them (local
 // or not yet resolved conferences) nothing is hidden.
-var CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],2:['finance'],3:['reports'],4:['branding'],5:['search'],6:['core']};
+var CONFERENCE_TAB_CAPABILITIES={0:['accommodation'],1:['transport'],2:['finance'],3:['reports'],4:['branding'],6:['core']};
 function conferenceTabAllowed(tabId){
   var current=getCurrentConference(),decision=currentConferenceRuntimeActivationDecision,caps=decision&&decision.capabilities;
   if(!current||!caps||typeof caps!=='object'||String(decision.conferenceId||'')!==String(current.id||''))return true;
@@ -1215,7 +1213,7 @@ function switchTab(n,options){
 }
 
 function getApplicationTabIdByName(tabName){
-  var tabIds={accommodation:0,transportation:1,accounts:2,reports:3,cards:4,search:5,settings:6};
+  var tabIds={accommodation:0,transportation:1,accounts:2,reports:3,cards:4,settings:6};
   var tabId=Object.prototype.hasOwnProperty.call(tabIds,tabName)?tabIds[tabName]:null;
   return isValidApplicationTab(tabId)?tabId:null;
 }
@@ -1342,7 +1340,7 @@ function conferenceTabHydrationKey(conferenceId,tabId){return String(conferenceI
 function getConferenceTabHydrationState(conferenceId,tabId){return conferenceTabHydrationStates[conferenceTabHydrationKey(conferenceId,tabId)]||null;}
 function getConferenceTabHydrationInvalidation(conferenceId,tabId){return conferenceTabHydrationInvalidations[conferenceTabHydrationKey(conferenceId,tabId)]||0;}
 function invalidateConferenceTabHydration(conferenceId,tabIds){
-  var ids=Array.isArray(tabIds)?tabIds:[0,1,2,3,4,5,6];
+  var ids=Array.isArray(tabIds)?tabIds:[0,1,2,3,4,6];
   ids.forEach(function(tabId){
     var key=conferenceTabHydrationKey(conferenceId,tabId);
     conferenceTabHydrationInvalidations[key]=getConferenceTabHydrationInvalidation(conferenceId,tabId)+1;
@@ -1440,7 +1438,6 @@ function renderConferenceTabContent(n){
     else if (n === 2) renderAccounts();
     else if (n === 3) renderV3Reports();
     else if (n === 4) renderCards();
-    else if (n === 5) renderSearch();
     else if (n === 6) renderSettings();
     return true;
   }catch(error){
@@ -6259,95 +6256,6 @@ function renderRestaurantV3Settings(conference){
   }
   html+='</div>';
   return html;
-}
-
-// ═══════════════════════════════════════════════════════
-// TAB 3: SEARCH
-// ═══════════════════════════════════════════════════════
-function renderSearch(){
-  var current = getCurrentConference();
-  if (!current) {
-    ge('tab5').innerHTML = '<div class="card" style="text-align:center;padding:20px;color:#95a5a6;">لا توجد بيانات مؤتمر جاهزة حالياً.</div>';
-    return;
-  }
-  var h='<div class="card"><div class="card-title">🔍 بحث — رقم الغرفة أو اسم الشخص</div>';
-  h+='<div class="row" style="margin-bottom:8px"><input id="sInput" style="flex:1;font-size:12px;border-color:#2E75B6" placeholder="اكتب رقم الغرفة أو اسم الشخص..." onkeyup="liveSearch(this.value)"><button class="btn btn-gray btn-sm" onclick="ge(\'sInput\').value=\'\';liveSearch(\'\')">مسح</button></div>';
-  h+='<div id="sRes"></div></div>';
-  ge('tab5').innerHTML=h;
-}
-function liveSearch(q){
-  q=(q||'').trim();var el=ge('sRes');if(!q){el.innerHTML='';return}
-  var h='';
-  var current = getCurrentConference();
-  var transports = getConferenceTransportVehicles(current);
-  
-  var roomResults = [];
-  getAllRooms().forEach(function(r) {
-    if (r.number.indexOf(q) !== -1) {
-      roomResults.push({ room: r, house: r.house, floor: r.floor });
-    }
-  });
-
-  roomResults.forEach(function(res) {
-    var r = res.room, house = res.house, floor = res.floor;
-    var roomPeople=getConferenceRoomPeople(r,current),present=getConferenceRoomPeopleOnDay(r,undefined,current),ag=present.filter(function(person){return !person.isChild}),lg=roomPeople.filter(function(person){return !person.isChild&&!person.participationStatus&&gl(person)}),ac=present.filter(function(person){return person.isChild});
-    var tSeats=[];transports.forEach(function(t){t.seats.filter(function(s){return s.room===r.number&&s.name}).forEach(function(s){tSeats.push({t:t,s:s})})});
-    h+='<div style="border:2px solid #2E75B6;border-radius:11px;overflow:hidden;margin-bottom:8px">';
-    h+='<div style="background:linear-gradient(135deg,#1F4E79,#2E75B6);color:#fff;padding:8px 12px;font-weight:700;display:flex;justify-content:space-between;font-size:12px"><span>🏨 غرفة '+esc(r.number)+' ('+esc(house.name)+')</span><span style="opacity:.9">'+(ag.length+ac.length)+'/'+r.beds+'</span></div>';
-    h+='<div style="padding:10px">';
-    ag.forEach(function(g,i){h+='<div style="display:flex;justify-content:space-between;padding:4px 7px;background:'+(i%2===0?'#EAF4FC':'#fff')+';border-radius:5px;margin-bottom:2px;font-size:11px"><span>👤 '+esc(gn(g))+'</span><span class="pill p-adult">بالغ</span></div>'});
-    ac.forEach(function(c){h+='<div style="background:#FFF9EC;border:1px solid #F9D57A;border-radius:5px;padding:4px 7px;margin-bottom:2px;display:flex;justify-content:space-between;font-size:11px"><span>🧒 '+esc(c.name)+'</span><span style="color:#7D4E00;font-size:9px">'+esc(c.guardianFullName||c.guardian||'')+'</span></div>'});
-    if(lg.length)h+='<div style="font-size:9px;color:#E74C3C;margin-top:3px">غادر: '+lg.map(function(g){return esc(gn(g))}).join('، ')+'</div>';
-    if(tSeats.length){h+='<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:3px">';tSeats.forEach(function(x){h+='<span style="background:#D5F5E3;border:1.5px solid #27AE60;border-radius:5px;padding:2px 7px;font-size:9px;font-weight:700">'+esc(x.t.icon)+' كرسي '+x.s.seat+': '+esc(x.s.name)+'</span>'});h+='</div>';}
-    h+='<div class="row" style="margin-top:7px;gap:4px"><button class="btn btn-blue btn-sm" onclick="editCanonicalHouseRoom(\''+r.id+'\')">✏️</button></div>';
-    h+='</div></div>';
-  });
-
-  var nRes=[],tRes=[];
-
-  getAllRooms().forEach(function(r){
-    getConferenceRoomPeople(r,current).forEach(function(person){
-      if((person.name||gn(person)).indexOf(q)>=0){
-        nRes.push({
-          name:person.name||gn(person),
-          room:r.number,
-          house:r.house.name,
-          type:person.isChild?'طفل':'بالغ',
-          note:'',members:null,left:!!person.leftDay
-        });
-      }
-    });
-  });
-
-  transports.forEach(function(t) {
-    (t.seats || []).forEach(function(s) {
-      if (s.name && s.name.indexOf(q) >= 0) {
-        tRes.push({ t: t, s: s });
-      }
-    });
-  });
-
-  if(!nRes.length&&!tRes.length&&!roomResults.length){el.innerHTML='<div style="text-align:center;padding:14px;color:#E74C3C;font-size:12px">❌ لا نتائج لـ "'+esc(q)+'"</div>';return}
-  if(nRes.length){
-    h+='<div style="font-weight:700;color:#1F4E79;margin:7px 0 4px;font-size:11px">👤 نتائج الاسم</div>';
-    nRes.forEach(function(p){
-      var tSeat=null;transports.forEach(function(t){var sx=t.seats.find(function(s){return s.name===p.name});if(sx)tSeat={t:t,s:sx}});
-      h+='<div style="background:#EAF4FC;border:1.5px solid #BDD7EE;border-radius:9px;padding:8px 11px;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;gap:5px">';
-      h+='<div><div style="font-weight:700;font-size:12px">'+(p.left?'<s style="opacity:.5">'+esc(p.name)+'</s> <span class="pill p-left">غادر</span>':esc(p.name))+'</div>';
-      h+='<div style="font-size:10px;color:#5a7a9a">غرفة '+esc(p.room)+' ('+esc(p.house)+')</div>';
-      if(tSeat)h+='<div style="font-size:10px;color:#27AE60">'+esc(tSeat.t.icon)+' كرسي '+tSeat.s.seat+'</div>';
-      h+='</div><span class="pill '+(p.type==='بالغ'?'p-adult':'p-child')+'">'+esc(p.type)+'</span></div>';
-    });
-  }
-  if(tRes.length){
-    h+='<div style="font-weight:700;color:#27AE60;margin:7px 0 4px;font-size:11px">🚌 في المواصلات</div>';
-    tRes.forEach(function(x){
-      h+='<div style="background:#D5F5E3;border:1.5px solid #27AE60;border-radius:9px;padding:8px 11px;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">';
-      h+='<div><div style="font-weight:700;font-size:12px">'+esc(x.s.name)+'</div><div style="font-size:10px;color:#1B5E20">'+esc(x.t.icon)+' '+esc(x.t.name)+' — كرسي '+x.s.seat+'</div></div>';
-      h+='<button class="btn btn-blue btn-sm" onclick="openSM(\''+x.t.id+'\','+x.s.seat+')">✏️</button></div>';
-    });
-  }
-  el.innerHTML=h;
 }
 
 // ═══════════════════════════════════════════════════════
