@@ -14,8 +14,8 @@ const guide=read('docs/platform-design-system.md');
 
 test('design layers have one documented runtime owner and deterministic cache graph',()=>{
   const assets=[
-    'shared-design-tokens.css?rev=platform-tajawal-font-v6',
-    'style.css?rev=style-colours-unified-v109',
+    'shared-design-tokens.css?rev=platform-design-tokens-v7',
+    'style.css?rev=style-colours-final-v110',
     'canonical-platform-shell.css?rev=platform-notification-mobile-v6'
   ];
   for(const asset of assets){

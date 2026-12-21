@@ -44,7 +44,7 @@
 .stats{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .stat-card{background:var(--platform-surface);border-radius:11px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.07);flex:1 1 100px}
 .stat-val{font-size:19px;font-weight:800}
-.stat-lbl{font-size:9px;color:#7A9AB8;margin-top:1px}
+.stat-lbl{font-size:9px;color:var(--platform-neutral);margin-top:1px}
 .transport-rider-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.transport-rider-actions .btn{min-width:48px}
 .transport-shared-child-option{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--platform-border);border-radius:8px;margin-bottom:5px;background:var(--platform-surface)}.transport-shared-child-option>input[type="checkbox"]{width:auto}.transport-shared-child-option span{display:flex;flex:1;flex-direction:column;gap:1px}.transport-shared-child-option small{color:var(--platform-text-muted);font-size:9px}.transport-child-mode{width:auto;min-width:105px}.transport-child-seat-number{width:86px!important}
 .transport-manual-child-entry{display:flex;align-items:center;gap:6px;margin-top:8px}.transport-manual-child-entry input{flex:1}.transport-manual-child{display:flex;align-items:center;gap:6px;margin-top:5px;padding:6px 8px;border-radius:8px;background:var(--platform-danger-soft);border:1px solid #f2d49a}.transport-manual-child .transport-child-name{min-width:100px;flex:1}.transport-manual-child small,.transport-manual-badge{display:inline-block;border-radius:999px;padding:1px 6px;background:#fff0cc;color:#8a5a00;font-size:8px;font-weight:700}@media(max-width:600px){.transport-child-assignment-row{flex-wrap:wrap}.transport-child-assignment-row span{min-width:calc(100% - 30px)}.transport-child-mode{flex:1}.transport-child-seat-number{flex:1;width:auto!important}}
@@ -135,15 +135,15 @@ body.house-selector-open{overflow:hidden}
   .toast{width:calc(100% - 20px);text-align:center}
 }
 .connection-status{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#E74C3C;color:var(--platform-text-on-color);padding:5px 15px;border-radius:8px;font-size:11px;font-weight:700;z-index:10001;display:none}
-.connection-status.online{background:#27AE60}
+.connection-status.online{background:var(--platform-success)}
 .connection-status.show{display:block}
 .sync-bar{background:rgba(0,0,0,.25);color:var(--platform-text-on-color);font-size:10px;padding:2px 7px;border-radius:5px;white-space:nowrap}
-.sync-bar.live{background:#27AE60}
+.sync-bar.live{background:var(--platform-success)}
 .guest-card{border:2px solid var(--platform-auxiliary);border-radius:11px;overflow:hidden;margin-bottom:9px;page-break-inside:avoid}
 .gc-head{background:linear-gradient(135deg,#6C3483,var(--platform-auxiliary));color:var(--platform-text-on-color);padding:8px 11px;font-weight:700;font-size:11px}
 .gc-body{padding:9px 11px}
-.gc-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #EDE0F5;font-size:11px}
-.gc-foot{background:#D2B4DE;text-align:center;padding:4px;font-size:9px;font-weight:700;color:#6C3483}
+.gc-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--platform-auxiliary-soft);font-size:11px}
+.gc-foot{background:var(--platform-auxiliary-border);text-align:center;padding:4px;font-size:9px;font-weight:700;color:var(--platform-auxiliary-strong)}
 .welcome-cards-grid,#cardsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;overflow-x:hidden}
 .welcome-card{--welcome-primary:#6C3483;--welcome-secondary:#8E44AD;--welcome-text:#1A2A3A;--welcome-font:var(--platform-font-family);position:relative;width:100%;max-width:100%;min-width:0;height:auto;min-height:300px;aspect-ratio:auto;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box;border:1px solid var(--welcome-primary);border-radius:16px;background:linear-gradient(145deg,#fff,#FCFAFD);color:var(--welcome-text);font-family:var(--welcome-font);box-shadow:0 6px 20px rgba(42,35,64,.12);isolation:isolate;direction:rtl}
 .welcome-card-selected{box-shadow:0 0 0 3px #27AE60,0 5px 18px rgba(42,35,64,.14)}
@@ -381,7 +381,7 @@ tr:nth-child(even) td{background:var(--platform-surface-soft)}
 @media(max-width:600px){.reports-v3-dashboard{max-width:100%}.reports-v3-dashboard .reports-v3-hero,.reports-v3-dashboard .reports-v3-section{padding:var(--platform-space-4)}.reports-v3-dashboard .reports-v3-top-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-v3-top-card{min-height:88px;padding:var(--platform-space-3)}.reports-v3-top-card strong{font-size:18px}.reports-v3-top-card-final strong{font-size:20px}.reports-v3-secondary-grid{grid-template-columns:1fr}.reports-v3-actions{display:grid;grid-template-columns:1fr}.reports-v3-actions .btn{width:100%;min-height:var(--platform-compact-touch-target)}.reports-v3-metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.reports-v3-result-card{padding:var(--platform-space-4)}.reports-v3-result-card strong{font-size:18px}.reports-v3-table-scroll{width:100%}}
 .settings-library-section>.card{box-shadow:none;border:0;padding:0;margin:0}
 /* Conference houses page — one owner for the whole page (header, KPIs, house list, floors, rooms). */
-.houses-page{display:flex;min-width:0;flex-direction:column;gap:14px;direction:rtl;color:#13233b}
+.houses-page{display:flex;min-width:0;flex-direction:column;gap:14px;direction:rtl;color:var(--platform-text-strong)}
 .houses-page-head{display:flex;align-items:center;gap:14px;padding:12px 18px;border-radius:26px;background:#ffffffcc;box-shadow:0 10px 30px #13233b14}
 .houses-page-head>div{flex:1;min-width:0}
 .houses-page-head small{color:var(--platform-text-secondary);font-size:12px}
@@ -391,7 +391,7 @@ tr:nth-child(even) td{background:var(--platform-surface-soft)}
 .houses-outline-button{min-height:38px;border:1px solid #cbd5e1;background:var(--platform-surface);color:var(--platform-text)}
 .houses-icon-button{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;padding:0;border:1px solid #cbd5e1;border-radius:99px;background:var(--platform-surface);color:var(--platform-text);font:inherit;font-size:16px;cursor:pointer;list-style:none}
 .houses-icon-button::-webkit-details-marker{display:none}
-.houses-icon-danger{color:#b42318}
+.houses-icon-danger{color:var(--platform-danger-strong)}
 .houses-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .houses-kpi{display:flex;min-width:0;align-items:center;gap:10px;padding:10px 14px;border-radius:20px;background:var(--kpi-bg);color:var(--kpi-color)}
 .houses-kpi-houses{--kpi-color:#1558c0;--kpi-bg:#e0ecff}.houses-kpi-floors{--kpi-color:#0c6b3c;--kpi-bg:var(--platform-success-soft)}.houses-kpi-rooms{--kpi-color:#9a4a05;--kpi-bg:var(--platform-warning-soft)}.houses-kpi-base{--kpi-color:#0c6b3c;--kpi-bg:var(--platform-success-soft)}.houses-kpi-extra{--kpi-color:#6b21a8;--kpi-bg:#f3e8ff}
@@ -399,12 +399,12 @@ tr:nth-child(even) td{background:var(--platform-surface-soft)}
 .houses-kpi div{display:flex;flex-direction:column;line-height:1.15}.houses-kpi b{font-size:22px}.houses-kpi div>span{font-size:11.5px}
 .houses-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:var(--platform-surface);font-size:11.5px;font-weight:700;white-space:nowrap}
 .houses-chip-blue{color:var(--platform-primary-dark)}.houses-chip-green{color:#0c6b3c}.houses-chip-type{color:#6b21a8}
-.houses-kpi-type{--kpi-color:#6b21a8;--kpi-bg:#f1e8fd}
+.houses-kpi-type{--kpi-color:var(--platform-auxiliary-strong);--kpi-bg:var(--platform-auxiliary-soft)}
 button.houses-chip-type{border:2px solid transparent;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer}
-button.houses-chip-type.is-active{border-color:#6b21a8;background:#f1e8fd}
+button.houses-chip-type.is-active{border-color:var(--platform-auxiliary-strong);background:var(--platform-auxiliary-soft)}
 button.houses-kpi-type{border:2px solid transparent;font:inherit;text-align:start;cursor:pointer}
-button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21a833}
-.houses-filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 14px;border-radius:16px;background:#f1e8fd;color:#6b21a8;font-weight:700}
+button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);box-shadow:0 0 0 3px #6b21a833}
+.houses-filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 14px;border-radius:16px;background:var(--platform-auxiliary-soft);color:var(--platform-auxiliary-strong);font-weight:700}
 .house-floor-toggle{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-align:start;cursor:pointer}
 .house-floor-chevron{display:inline-flex;color:var(--platform-text)}
 .house-floor-chevron .app-icon{width:20px;height:20px;transition:transform .15s}
@@ -414,7 +414,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .house-templates-layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start;direction:rtl}
 .house-templates-sidebar{display:flex;min-width:0;flex-direction:column;gap:10px}
 .houses-search{display:flex;height:44px;align-items:center;gap:10px;padding:0 18px;border-radius:99px;background:var(--platform-surface);box-shadow:0 6px 18px #13233b14;color:#1558c0;font-size:19px}
-.houses-search input{min-width:0;flex:1;border:0;background:transparent;box-shadow:none;color:#13233b;font:inherit;font-size:14px;outline:0}
+.houses-search input{min-width:0;flex:1;border:0;background:transparent;box-shadow:none;color:var(--platform-text-strong);font:inherit;font-size:14px;outline:0}
 .house-template-list{display:flex;flex-direction:column;gap:10px}
 .house-template-list-card{display:flex;width:100%;align-items:center;gap:12px;padding:14px;border:0;border-radius:22px;background:var(--platform-surface);color:#13233b;box-shadow:0 2px 8px #13233b12;font:inherit;text-align:right;cursor:pointer}
 .house-template-list-card[hidden]{display:none}
@@ -433,7 +433,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .house-template-name{margin:0;overflow:hidden;font-size:26px;text-overflow:ellipsis;white-space:nowrap}
 .house-template-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .house-switch{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:none;font:inherit;font-size:13.5px;cursor:pointer}
-.house-switch-track{position:relative;width:46px;height:27px;border-radius:99px;background:#9aa8b8}
+.house-switch-track{position:relative;width:46px;height:27px;border-radius:99px;background:var(--platform-neutral)}
 .house-switch-track span{position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--platform-surface);transition:left .15s}
 .house-switch.is-on .house-switch-track{background:var(--platform-primary-dark)}.house-switch.is-on .house-switch-track span{left:22px}
 .house-more-actions{position:relative}.house-more-actions[open]{z-index:30}.house-more-actions>div{position:absolute;top:calc(100% + 6px);left:0;min-width:150px;padding:8px;border:1px solid var(--platform-border);border-radius:14px;background:var(--platform-surface);box-shadow:0 12px 28px #13233b22}
@@ -448,10 +448,10 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .house-room-card{display:flex;min-width:0;align-items:center;gap:12px;padding:8px 12px;border-radius:18px;background:var(--platform-surface);box-shadow:0 1px 4px #13233b10}
 .house-room-number{width:56px;color:var(--platform-primary-dark);font-size:18px}
 .house-room-info{min-width:0;flex:1;color:var(--platform-text-secondary);font-size:12px}
-.house-room-features{color:#35506f;font-size:11.5px}
+.house-room-features{color:var(--platform-text-secondary);font-size:11.5px}
 .house-room-notes{margin-top:2px;overflow-wrap:anywhere}
 .house-room-beds{display:inline-flex;align-items:center;gap:6px;font-size:12.5px}
-.house-room-beds-base{color:#0c6b3c}.house-room-beds-extra{color:#6b21a8}.house-room-beds b{color:#13233b}
+.house-room-beds-base{color:var(--platform-success-strong)}.house-room-beds-extra{color:var(--platform-auxiliary-strong)}.house-room-beds b{color:var(--platform-text-strong)}
 .house-room-actions{display:flex;align-items:center;gap:6px}
 .house-rooms-more{display:flex;flex-direction:column;gap:8px}
 .house-rooms-more>summary{padding:2px;color:var(--platform-primary-dark);font-size:12.5px;font-weight:700;text-align:center;cursor:pointer}
@@ -687,7 +687,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 .user-management-summary-identity{min-width:0;flex:1}.user-management-summary-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--platform-text-muted)}
 .user-management-summary-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .user-management-summary-stats span{display:grid;gap:2px;padding:10px;text-align:center;border-radius:11px;background:var(--platform-surface);border:1px solid #e8e5f5;color:#64748b;font-size:.82rem}
-.user-management-summary-stats strong{font-size:1.05rem;color:#312e81}
+.user-management-summary-stats strong{font-size:1.05rem;color:var(--platform-text-strong)}
 .user-management-summary h2{margin:0 0 4px;font-size:1.1rem}
 .user-management-summary .user-management-status{margin-inline-start:auto}
 .user-management-avatar{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--platform-primary-soft);font-size:1.45rem}
@@ -1129,7 +1129,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 /* Canonical accommodation parity: house metrics and collapsible floor sections. */
 
 /* Canonical accommodation room parity: status and capacity are visual only. */
-.accommodation-dashboard .accommodation-room-card{min-width:0;--room-status-color:#98a3af}
+.accommodation-dashboard .accommodation-room-card{min-width:0;--room-status-color:var(--platform-neutral)}
 .accommodation-dashboard .accommodation-room-card.room-status-full{--room-status-color:var(--platform-success)}
 .accommodation-dashboard .accommodation-room-card.room-status-partial{--room-status-color:var(--platform-warning)}
 .accommodation-dashboard .accommodation-room-card.room-status-over{--room-status-color:var(--platform-danger)}
@@ -1273,7 +1273,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .kpi-guests{--kpi-color:#0c6b3c;--kpi-bg:var(--platform-success-soft)}
 #tab0 .kpi-arrived{--kpi-color:#0c6b3c;--kpi-bg:var(--platform-success-soft)}
 #tab0 .kpi-keys{--kpi-color:#9a4a05;--kpi-bg:var(--platform-warning-soft)}
-#tab0 .kpi-beds{--kpi-color:#6b21a8;--kpi-bg:#f3e8ff}
+#tab0 .kpi-beds{--kpi-color:var(--platform-auxiliary-strong);--kpi-bg:var(--platform-auxiliary-soft)}
 #tab0 .kpi-label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
 #tab0 .kpi-label .app-icon{font-size:17px}
 #tab0 .accommodation-canonical-summary strong{font-size:28px;line-height:1.1}
@@ -1302,14 +1302,14 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-house-icon{display:inline-flex;flex:none;width:46px;height:46px;align-items:center;justify-content:center;border-radius:14px;background:var(--platform-primary-soft);color:var(--platform-primary-dark);font-size:23px}
 #tab0 .accommodation-house-title{flex:1;min-width:200px}
 #tab0 .accommodation-house-title>div{display:flex;align-items:center;gap:10px}
-#tab0 .accommodation-house-title strong{font-size:20px;color:#13233b}
+#tab0 .accommodation-house-title strong{font-size:20px;color:var(--platform-text-strong)}
 #tab0 .accommodation-house-meter{display:block;width:320px;max-width:100%;height:8px;margin-top:6px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;overflow:hidden;background:var(--platform-border-strong)}
 #tab0 .accommodation-house-meter::-webkit-progress-bar{background:var(--platform-border-strong)}
 #tab0 .accommodation-house-meter::-webkit-progress-value{border-radius:99px;background:linear-gradient(90deg,var(--platform-primary-dark),#4a9bf5)}
 #tab0 .accommodation-house-meter::-moz-progress-bar{border-radius:99px;background:linear-gradient(90deg,var(--platform-primary-dark),#4a9bf5)}
 #tab0 .accommodation-floor-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #tab0 .accommodation-floor-section{margin-top:10px;border:1px solid var(--platform-border);border-radius:22px;background:#ffffffb3;overflow:hidden}
-#tab0 .accommodation-floor-toggle{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;background:none;color:#13233b;font:inherit;text-align:start;cursor:pointer}
+#tab0 .accommodation-floor-toggle{display:flex;width:100%;align-items:center;gap:10px;padding:12px 14px;border:0;background:none;color:var(--platform-text-strong);font:inherit;text-align:start;cursor:pointer}
 #tab0 .accommodation-floor-toggle strong{display:inline-flex;flex:1;min-width:0;align-items:center;gap:6px;font-size:15px}
 #tab0 .accommodation-floor-beds{display:inline-flex;flex:none;align-items:center;gap:4px;white-space:nowrap}
 #tab0 .accommodation-floor-beds .app-icon{width:14px;height:14px}
@@ -1328,7 +1328,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-room-card.room-status-partial{--rc:#9a4a05;--rbg:#ffe6c2;--rsoft:var(--platform-warning-soft)}
 #tab0 .accommodation-room-card.room-status-over{--rc:#b42318;--rbg:#fde2e0;--rsoft:var(--platform-danger-soft)}
 #tab0 .accommodation-room-card.room-status-closed{--rc:#475569;--rbg:var(--platform-border);--rsoft:var(--platform-background)}
-#tab0 .accommodation-room-ops-card{align-self:start;position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;padding:12px 14px;border:0;border-radius:24px;background:linear-gradient(160deg,var(--rbg),var(--rsoft));box-shadow:0 8px 20px color-mix(in srgb,var(--rc) 13%,transparent);color:#13233b}
+#tab0 .accommodation-room-ops-card{align-self:start;position:relative;display:flex;min-width:0;flex-direction:column;gap:9px;padding:12px 14px;border:0;border-radius:24px;background:linear-gradient(160deg,var(--rbg),var(--rsoft));box-shadow:0 8px 20px color-mix(in srgb,var(--rc) 13%,transparent);color:var(--platform-text-strong)}
 #tab0 .accommodation-room-card-head{display:flex;align-items:center;gap:8px}
 #tab0 .accommodation-room-card-open{display:flex;padding:0;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
 #tab0 .accommodation-room-number{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
@@ -1338,12 +1338,12 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .room-icon{position:relative;display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:99px;background:var(--platform-surface);color:#35506f;font-size:11.5px;font-weight:700}
 #tab0 .room-icon .app-icon{font-size:14px}
 #tab0 .room-icon{flex:none;white-space:nowrap}
-#tab0 .room-icon-extra{background:#f1e4ff;color:#6b21a8}
+#tab0 .room-icon-extra{background:var(--platform-auxiliary-soft);color:var(--platform-auxiliary-strong)}
 #tab0 .room-icon-bath{background:var(--platform-primary-soft);color:#1e5a8a}#tab0 .room-icon-bath b{font-size:11px}
 #tab0 .room-icon-bunk{background:var(--platform-primary-soft);color:#3c3489}#tab0 .room-icon-pull{background:#faece7;color:#712b13}#tab0 .room-icon-bunk b,#tab0 .room-icon-pull b{font-size:11px}
 #tab0 .room-icon-ac{background:var(--platform-primary-soft);color:var(--platform-primary-dark)}
 #tab0 .room-icon-key,#tab0 .room-head-end .room-icon-key{position:relative;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--platform-surface);color:#9a4a05;cursor:pointer}
-#tab0 .room-icon-key.is-delivered{color:#0c6b3c}
+#tab0 .room-icon-key.is-delivered{color:var(--platform-success-strong)}
 #tab0 .room-icon-key .app-icon{font-size:15px}
 #tab0 [data-tip]{position:relative}
 #tab0 [data-tip]:hover::after,#tab0 [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;z-index:30;bottom:calc(100% + 6px);inset-inline-start:0;max-width:220px;width:max-content;padding:6px 10px;border-radius:10px;background:#13233b;color:var(--platform-text-on-color);font-size:11.5px;font-weight:600;line-height:1.5;white-space:normal;pointer-events:none;box-shadow:0 8px 20px #0004}
@@ -1351,14 +1351,14 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-room-card-body{display:block}
 #tab0 .accommodation-compact-occupants{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px;align-items:start}
 #tab0 .accommodation-compact-person{display:flex;align-items:center;gap:8px;min-width:0;padding:6px 9px;border:0;border-radius:14px;background:var(--platform-surface);box-shadow:0 1px 3px #13233b14;color:inherit;text-align:start;font:inherit}
-#tab0 .accommodation-compact-person.is-child{grid-column:1/-1;border:1.5px solid #c4b5fd}
+#tab0 .accommodation-compact-person.is-child{grid-column:1/-1;border:1.5px solid var(--platform-auxiliary-border)}
 #tab0 .accommodation-compact-person.is-available{justify-content:center;min-height:42px;border:1.5px dashed color-mix(in srgb,var(--rc) 47%,transparent);background:transparent;box-shadow:none;color:var(--rc);font-size:12px;font-weight:700;cursor:pointer}
 #tab0 .accommodation-compact-person.is-available:disabled{cursor:default}
 #tab0 .accommodation-compact-person.is-available .app-icon{font-size:15px}
 #tab0 .guest-avatar{display:inline-flex;flex:none;width:30px;height:30px;align-items:center;justify-content:center;border-radius:50%;background:#d8f5e5;color:#0c6b3c;font-size:13px;font-weight:800;box-shadow:0 0 0 3px var(--platform-surface)}
 #tab0 .is-child-shared .guest-avatar{background:var(--platform-warning-soft);color:#9a4a05}
 #tab0 .is-child-bed .guest-avatar{background:var(--platform-border-strong);color:#0e7490}
-#tab0 .is-extra .guest-avatar{background:#f1e4ff;color:#6b21a8}
+#tab0 .is-extra .guest-avatar{background:var(--platform-auxiliary-soft);color:var(--platform-auxiliary-strong)}
 #tab0 .accommodation-compact-person-main{display:flex;flex:1;min-width:0;flex-direction:column;line-height:1.2}
 #tab0 .accommodation-compact-name{overflow-wrap:anywhere;white-space:normal;font-size:13px;font-weight:700;line-height:1.3}
 #tab0 .guest-link{display:inline-flex;flex:none;width:18px;height:18px;align-items:center;justify-content:center;border-radius:50%;background:var(--platform-primary-soft);color:#6d28d9}
@@ -1367,11 +1367,11 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .is-child-bed .accommodation-person-type{background:var(--platform-border-strong);color:#0e7490}
 #tab0 .accommodation-person-type .app-icon{font-size:13px}
 #tab0 .accommodation-family-root-note{color:var(--platform-text-secondary);font-size:10px}
-#tab0 .accommodation-guardian-missing{color:#b42318;font-size:10px;font-weight:700}
+#tab0 .accommodation-guardian-missing{color:var(--platform-danger-strong);font-size:10px;font-weight:700}
 #tab0 .accommodation-arrival,#tab0 .guest-state{display:inline-flex;flex:0 0 22px;align-items:center;justify-content:center;width:22px;min-width:22px;max-width:22px;height:22px;min-height:22px;padding:0;border:0;border-radius:50%;background:transparent;font-size:0;cursor:pointer}
 #tab0 .accommodation-arrival .app-icon,#tab0 .guest-state .app-icon{font-size:16px}
-#tab0 .accommodation-arrival.arrived,#tab0 .guest-state.arrived{color:#0c6b3c}
-#tab0 .accommodation-arrival.not-arrived{color:#94a3b3}
+#tab0 .accommodation-arrival.arrived,#tab0 .guest-state.arrived{color:var(--platform-success-strong)}
+#tab0 .accommodation-arrival.not-arrived{color:var(--platform-neutral)}
 #tab0 .accommodation-arrival:disabled{cursor:default}
 #tab0 .accommodation-empty-room{grid-column:1/-1;padding:10px;border:1.5px dashed color-mix(in srgb,var(--rc) 47%,transparent);border-radius:14px;color:var(--rc);font-size:12px;font-weight:700;text-align:center}
 #tab0 .accommodation-room-actions{display:flex;align-items:center;gap:6px}
@@ -1383,8 +1383,8 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #tab0 .accommodation-room-manage{flex:none;width:auto;min-width:max-content;white-space:nowrap;display:inline-flex;align-items:center;min-height:28px;height:28px;padding:0 12px;border:0;border-radius:99px;background:var(--rc);color:var(--platform-text-on-color);font-size:11.5px;font-weight:700;box-shadow:none}
 #tab0 .room-action{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:var(--platform-surface);color:#5b6b80;cursor:pointer}
 #tab0 .room-action .app-icon{font-size:14px}
-#tab0 .room-action-extra{color:#6b21a8}
-#tab0 .room-action-danger{color:#b42318}
+#tab0 .room-action-extra{color:var(--platform-auxiliary-strong)}
+#tab0 .room-action-danger{color:var(--platform-danger-strong)}
 @media(max-width:900px){#tab0 .accommodation-canonical-summary{flex-wrap:wrap;margin-top:-40px;padding:0 12px}#tab0 .accommodation-canonical-summary>div{flex:1 1 calc(50% - 12px)}#tab0 .accommodation-hero-body{flex-wrap:wrap}}
 @media(max-width:600px){#tab0 .accommodation-hero{padding:16px 14px 14px;border-radius:26px}#tab0 .accommodation-hero-title h1{margin:0;font-size:23px}#tab0 .accommodation-toolbar-row{flex-direction:column;align-items:stretch}
 #tab0 .accommodation-hero-pills{display:none}
@@ -1450,14 +1450,14 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .canonical-room-person-head>.canonical-room-guest-actions{grid-area:actions;display:flex;align-items:center;gap:6px}
 #roomModal.canonical-room-readonly .canonical-room-action{width:34px;height:34px;min-width:34px;min-height:34px;border-radius:8px}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-stay-fields{grid-area:stay;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:end;gap:7px;min-width:0}
-#roomModal.canonical-room-readonly .canonical-room-stay-fields>label{display:flex;min-width:0;flex-direction:column;gap:4px;color:#315672;font-size:9px;font-weight:900}
+#roomModal.canonical-room-readonly .canonical-room-stay-fields>label{display:flex;min-width:0;flex-direction:column;gap:4px;color:var(--platform-text-secondary);font-size:9px;font-weight:900}
 #roomModal.canonical-room-readonly .canonical-room-stay-fields input,#roomModal.canonical-room-readonly .canonical-room-stay-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:5px 7px}
 #roomModal.canonical-room-readonly .canonical-room-replace-panel{grid-area:replace;margin:0;border:0}
 #roomModal.canonical-room-readonly .canonical-room-replace-panel>summary{width:max-content;color:var(--platform-secondary);font-size:9px;font-weight:900;cursor:pointer;list-style:none}#roomModal.canonical-room-readonly .canonical-room-replace-panel>summary::-webkit-details-marker{display:none}
 #roomModal.canonical-room-readonly .canonical-room-replace-panel[open]{padding:7px;border:1px solid var(--platform-border);border-radius:9px;background:var(--platform-surface-soft)}#roomModal.canonical-room-readonly .canonical-room-replace-panel[open]>summary{margin-bottom:6px}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest:not(.canonical-room-child)>.canonical-room-status-fields{grid-area:status;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-child{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(130px,180px);align-items:center;gap:8px;margin:2px 12px 7px 0;padding:8px 10px;border:1px solid #ead7aa;border-radius:10px;background:var(--platform-danger-soft)}
-#roomModal.canonical-room-readonly .canonical-room-child .guest-slot-label{color:#805511;font-weight:900}
+#roomModal.canonical-room-readonly .canonical-room-child .guest-slot-label{color:var(--platform-warning-strong);font-weight:900}
 #roomModal.canonical-room-readonly .canonical-room-empty-slot{display:grid;grid-template-columns:72px minmax(260px,1fr) 84px 84px;align-items:end;gap:8px;min-height:50px;margin-bottom:6px;padding:7px 9px;border:1px dashed #b9ccdb;border-radius:10px;background:var(--platform-surface);overflow:visible}
 #roomModal.canonical-room-readonly .canonical-room-empty-slot>.guest-slot-label{align-self:center}
 #roomModal.canonical-room-readonly .canonical-room-slot-picker{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-width:0}
@@ -1471,7 +1471,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .canonical-room-empty-slot>.canonical-room-slot-pending{grid-column:2/-1;color:var(--platform-text-muted);font-size:10px}
 #roomModal.canonical-room-readonly .room-children-section{order:2;margin:0;border-radius:12px;background:var(--platform-surface)}
 #roomModal.canonical-room-readonly .room-visible-note-section{order:3;display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:10px;margin:0;padding:9px 11px;border:1px solid #e3d4ad;border-radius:11px;background:var(--platform-danger-soft)}
-#roomModal.canonical-room-readonly .room-visible-note-label{display:flex;min-width:0;flex-direction:column;gap:2px;color:#72531b}#roomModal.canonical-room-readonly .room-visible-note-label strong{font-size:12px;font-weight:900}#roomModal.canonical-room-readonly .room-visible-note-label small{color:#8b795a;font-size:9px}
+#roomModal.canonical-room-readonly .room-visible-note-label{display:flex;min-width:0;flex-direction:column;gap:2px;color:var(--platform-warning-strong)}#roomModal.canonical-room-readonly .room-visible-note-label strong{font-size:12px;font-weight:900}#roomModal.canonical-room-readonly .room-visible-note-label small{color:var(--platform-warning-strong);font-size:9px}
 #roomModal.canonical-room-readonly .room-visible-note-input{box-sizing:border-box;width:100%;min-width:0;min-height:36px;padding:7px 10px;border:1px solid #dfcfaa;border-radius:8px;background:var(--platform-surface);color:var(--platform-text);font:inherit}
 #roomModal.canonical-room-readonly .room-settings-panel{order:4;margin:0;overflow:hidden;border:1px solid var(--platform-border);border-radius:12px;background:var(--platform-surface)}
 #roomModal.canonical-room-readonly .room-settings-summary{display:grid;grid-template-columns:34px minmax(150px,auto) minmax(0,1fr);align-items:center;gap:8px;min-height:52px;padding:8px 11px;background:var(--platform-surface-soft);cursor:pointer;list-style:none}#roomModal.canonical-room-readonly .room-settings-summary::-webkit-details-marker{display:none}
@@ -1518,7 +1518,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.room-dialog-full{--rd-a:#0c6b3c;--rd-b:var(--platform-success)}
 #roomModal.room-dialog-partial{--rd-a:#b45309;--rd-b:var(--platform-warning)}
 #roomModal.room-dialog-closed{--rd-a:var(--platform-text-secondary);--rd-b:#94a3b8}
-#roomModal.room-dialog-over{--rd-a:#b42318;--rd-b:#ef6a5e}
+#roomModal.room-dialog-over{--rd-a:var(--platform-danger-strong);--rd-b:var(--platform-danger)}
 #roomModal.canonical-room-readonly .room-modal-header{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 20px;background:linear-gradient(135deg,var(--rd-a),var(--rd-b));color:var(--platform-text-on-color)}
 #roomModal.canonical-room-readonly .room-modal-number{order:0;font-size:48px;font-weight:900;line-height:1}
 #roomModal.canonical-room-readonly .room-modal-heading{order:1;flex:1;min-width:0}
@@ -1539,8 +1539,8 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal .room-key-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 #roomModal .room-key-icon{display:inline-flex;width:40px;height:40px;align-items:center;justify-content:center;border-radius:14px;background:var(--platform-warning-soft);color:#9a4a05;font-size:20px}
 #roomModal .room-key-head strong{display:block;font-size:17px}
-#roomModal .room-key-head small{color:#9a4a05;font-size:12px;font-weight:700}
-#roomModal .room-key-head small.is-delivered{color:#0c6b3c}
+#roomModal .room-key-head small{color:var(--platform-warning-strong);font-size:12px;font-weight:700}
+#roomModal .room-key-head small.is-delivered{color:var(--platform-success-strong)}
 #roomModal .room-key-hint{margin:0 0 8px;color:var(--platform-text-secondary);font-size:12px}
 #roomModal .room-key-options{display:flex;flex-direction:column;gap:8px}
 #roomModal .room-key-option{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid var(--platform-border-strong);border-radius:16px;background:var(--platform-surface);cursor:pointer}
@@ -1549,7 +1549,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal .room-key-option strong{font-size:13px}
 #roomModal .room-key-option small{color:var(--platform-text-secondary);font-size:11px}
 #roomModal .room-key-confirm{width:100%;min-height:44px;margin-top:10px;border-radius:99px}
-#roomModal .room-key-clear{display:block;width:100%;margin-top:8px;border:0;background:transparent;color:#b42318;font-size:12px;font-weight:700;cursor:pointer}
+#roomModal .room-key-clear{display:block;width:100%;margin-top:8px;border:0;background:transparent;color:var(--platform-danger-strong);font-size:12px;font-weight:700;cursor:pointer}
 @media(max-width:760px){#roomModal.canonical-room-readonly .room-command-center>.mbody{grid-template-columns:1fr}#roomModal.canonical-room-readonly .room-guests-section,#roomModal.canonical-room-readonly .room-key-card,#roomModal.canonical-room-readonly .room-visible-note-section,#roomModal.canonical-room-readonly .room-children-section,#roomModal.canonical-room-readonly .room-settings-panel,#roomModal.canonical-room-readonly .room-command-summary{grid-column:1;grid-row:auto}#roomModal.canonical-room-readonly .room-modal-number{font-size:36px}}
 #roomModal .room-key-option input[type=radio]{flex:none;width:20px;height:20px;margin:0;padding:0;accent-color:var(--platform-primary-dark)}
 #roomModal .room-key-option{width:100%;box-sizing:border-box}
@@ -1560,7 +1560,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal .guest-avatar{display:inline-flex;flex:none;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--platform-success-soft);color:#0c6b3c;font-size:14px;font-weight:800}
 #roomModal .is-child-shared .guest-avatar{background:var(--platform-warning-soft);color:#9a4a05}
 #roomModal .is-child-bed .guest-avatar{background:var(--platform-border-strong);color:#0e7490}
-#roomModal .is-extra .guest-avatar{background:#f1e4ff;color:#6b21a8}
+#roomModal .is-extra .guest-avatar{background:var(--platform-auxiliary-soft);color:var(--platform-auxiliary-strong)}
 #roomModal .guest-link{display:inline-flex;width:18px;height:18px;align-items:center;justify-content:center;border-radius:50%;background:var(--platform-primary-soft);color:#6d28d9}
 #roomModal .canonical-room-person-head>.canonical-room-stay-chip,#roomModal .canonical-room-person-head>.accommodation-person-type{grid-area:chip}
 #roomModal .canonical-room-stay-chip{padding:3px 10px;border-radius:99px;background:var(--platform-surface-muted);color:#1558c0;font-size:11px;font-weight:800;white-space:nowrap}
@@ -1593,7 +1593,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .room-command-center>.mbody{gap:10px;padding:12px}
 #roomModal.canonical-room-readonly .room-modal-number{font-size:42px}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest[data-canonical-stay]:not(.canonical-room-child){margin-bottom:10px;padding:10px 12px;border:1px solid #cfdceb;border-inline-start:5px solid #0c6b3c;border-radius:14px;background:var(--platform-surface);box-shadow:0 2px 8px #13233b14}
-#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.is-extra:not(.canonical-room-child){border-inline-start-color:#6b21a8}
+#roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.is-extra:not(.canonical-room-child){border-inline-start-color:var(--platform-auxiliary-strong)}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.canonical-room-child{margin:-4px 26px 10px 0;border:1px solid #e8d3a6;border-inline-start:5px solid #9a4a05;border-radius:12px;background:var(--platform-danger-soft);box-shadow:0 1px 5px #13233b10}
 #roomModal.canonical-room-readonly .guest-person-row.canonical-room-guest.is-child-bed{border-inline-start-color:#0e7490;background:var(--platform-surface-soft);border-color:#bfe6ee}
 #roomModal .guest-avatar{width:30px;height:30px;font-size:13px}
@@ -1739,7 +1739,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
  #tab0 .accommodation-room-card .room-action .app-icon{width:44px;height:44px;padding:11px;box-sizing:border-box;border-radius:50%;background:var(--platform-surface);border:1px solid #cbd5e1;color:var(--platform-text)}
  #tab0 .accommodation-room-card .room-action[data-label]::after{content:attr(data-label);font-size:11px;font-weight:700;color:var(--platform-text-secondary);line-height:1.2;white-space:nowrap}
  #tab0 .accommodation-room-card .room-action-danger .app-icon{background:var(--platform-danger-soft);border-color:#f4b8b1;color:#b42318}
- #tab0 .accommodation-room-card .room-action-extra .app-icon{color:#6b21a8}
+ #tab0 .accommodation-room-card .room-action-extra .app-icon{color:var(--platform-auxiliary-strong)}
 }
 @media(max-width:760px){
  #roomModal.canonical-room-readonly .room-command-center>.mbody>.room-command-summary{grid-column:1/-1;grid-row:auto;order:1}
@@ -1773,7 +1773,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal .room-note-extras{grid-column:1/-1;align-self:stretch;box-sizing:border-box;width:100%;margin:0;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:2px}
 #roomModal .room-note-extras .room-modal-field{display:flex;flex-direction:column;gap:3px;margin:0}
 #roomModal .room-note-extras .room-modal-field input{box-sizing:border-box;width:76px;min-height:36px;padding:6px 8px;border:1px solid #dfcfaa;border-radius:8px;background:var(--platform-surface);color:var(--platform-text);font:inherit}
-#roomModal .room-note-extras .lbl{margin:0;color:#72531b;font-size:11px;font-weight:900}
+#roomModal .room-note-extras .lbl{margin:0;color:var(--platform-warning-strong);font-size:11px;font-weight:900}
 #roomModal .room-note-extras .room-closed-state{box-sizing:border-box;width:auto;display:flex;min-height:36px;align-items:center;gap:7px;padding:5px 10px;border:1px solid #e3d4ad;border-radius:9px;background:var(--platform-surface);color:#72531b;font-size:12px;font-weight:900}
 #roomModal .room-note-extras .room-closed-state>input{width:18px;height:18px;min-width:18px;min-height:18px;margin:0;padding:0;accent-color:var(--platform-secondary)}
 @media(max-width:600px){#roomModal .room-note-extras{display:grid;grid-template-columns:1fr 1fr;align-items:end}#roomModal .room-note-extras .room-closed-state{grid-column:1/-1;order:-1;width:100%}#roomModal .room-note-extras .room-modal-field input{width:100%;min-height:44px}}
@@ -1786,7 +1786,7 @@ button.houses-kpi-type.is-active{border-color:#6b21a8;box-shadow:0 0 0 3px #6b21
 #roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-closed-state{grid-column:1/-1}
 #roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-modal-field:has(#m_closed_day){display:none}
 #roomModal.canonical-room-readonly .room-note-extras .room-modal-field input{width:100%;min-height:40px;text-align:center}
-#roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info{margin:0;color:#7a6a45;font-size:10px;font-weight:700}
+#roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info{margin:0;color:var(--platform-warning-strong);font-size:10px;font-weight:700}
 #roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info>summary{cursor:pointer;list-style:none}
 #roomModal.canonical-room-readonly .room-note-extras .canonical-room-extra-info>summary::-webkit-details-marker{display:none}
 #roomModal.canonical-room-readonly .room-note-extras:not(:has(#m_closed:checked)) .room-modal-field:has(#m_closed_day){opacity:.55}
