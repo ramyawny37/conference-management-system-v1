@@ -1277,6 +1277,13 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 #tab6 .people-card .people-menu summary{border:0;background:var(--platform-surface-muted);border-radius:var(--platform-radius-pill)}
 .people-card-link{font-size:var(--platform-font-size-xs);color:var(--platform-text-secondary)}
 .people-no-match[hidden]{display:none}
+.people-banner{display:flex;align-items:center;gap:var(--platform-space-3);padding:var(--platform-space-3) var(--platform-space-4);border-radius:var(--platform-radius-lg);background:var(--platform-success-soft);color:var(--platform-info)}
+.people-banner-icon{flex:none;width:38px;height:38px;border-radius:var(--platform-radius-card);background:var(--platform-surface-glass);display:inline-flex;align-items:center;justify-content:center}
+.people-banner-text{flex:1;min-width:0;display:flex;flex-direction:column;font-size:var(--platform-font-size-sm);line-height:1.5}
+#tab6 .people-banner .btn{border-radius:var(--platform-radius-pill);background:var(--platform-surface);color:var(--platform-info)}
+.people-chip.pending,#tab6 .people-banner .btn:disabled,#tab6 .people-filter-btn:disabled,#tab6 .settings-people-head-actions .btn-soft:disabled{opacity:.55;cursor:not-allowed}
+#tab6 .people-filter-btn{border-radius:var(--platform-radius-pill);min-height:var(--platform-touch-target)}
+#tab6 .settings-people-standalone .settings-people-toolbar{margin-bottom:0;flex-wrap:nowrap}
 @media(max-width:900px){#tab6 .settings-people-list{grid-template-columns:repeat(2,minmax(0,1fr))}.people-kpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){#tab6 .settings-people-list{grid-template-columns:1fr}.people-kpis{grid-template-columns:repeat(2,1fr)}}
 

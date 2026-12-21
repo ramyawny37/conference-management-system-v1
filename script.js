@@ -8096,6 +8096,7 @@ var peopleCardIcons={
   house:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
   warn:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>',
   kid:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21c.4-3.6 2.6-5.5 6-5.5s5.6 1.9 6 5.5"/></svg>',
+  link:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
   search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   church:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M10 4.5h4M6 21V12l6-5 6 5v9zM10 21v-5h4v5"/></svg>',
   phone:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
@@ -8138,6 +8139,7 @@ function renderPeopleDatabaseSection(){
   h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span></div></div>';
   h += '<div class="settings-people-head-actions">';
   if(!linked)h += '<button class="btn btn-soft" onclick="openPeopleExcelImport()">📥 استيراد ملف إكسل</button>';
+  else if(canManage)h += '<button class="btn btn-soft" disabled title="قريبًا: بعد ربط البيانات" data-people-pending="import">📥 استيراد ملف إكسل</button>';
   if(canManage)h += '<button class="btn btn-blue" onclick="openPersonDialog()" '+(linked&&!canonicalState?'disabled':'')+'>➕ إضافة شخص جديد</button>';
   h += '</div></div>';
   if(linked&&canView&&canonicalState&&people.length){
@@ -8147,13 +8149,19 @@ function renderPeopleDatabaseSection(){
     });
     h += '</div>';
   }
+  if(linked&&canView&&canonicalState&&people.length){
+    h += '<div class="people-banner" data-people-pending="banner"><span class="people-banner-icon">'+peopleCardIcons.link+'</span><div class="people-banner-text"><b>أسماء المؤتمر مرتبطة بفعالية في الحجوزات.</b><span>اسم الفعالية وعدد الأسماء المحدّثة تلقائيًا سيظهران هنا بعد ربط البيانات.</span></div><button type="button" class="btn btn-soft" disabled title="قريبًا: بعد ربط البيانات">فتح الفعالية</button></div>';
+  }
   h += '<div class="settings-people-toolbar">';
-  if(canView)h += '<label class="people-search-box">'+peopleCardIcons.search+'<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)"></label>';
+  if(canView)h += '<label class="people-search-box">'+peopleCardIcons.search+'<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)"></label><button type="button" class="btn btn-gray people-filter-btn" disabled title="قريبًا: بعد ربط البيانات" data-people-pending="filter">تصفية</button>';
   h += '</div>';
   if(linked&&canView&&canonicalState&&people.length){
     h += '<div class="people-chips" role="group" aria-label="تصفية الأشخاص">';
     conferencePeopleFilterLabels.forEach(function(f){
       h += '<button type="button" class="people-chip'+(f[0]==='all'?' on':'')+'" data-people-filter="'+f[0]+'" onclick="setConferencePeopleFilter(\''+f[0]+'\')">'+f[1]+'<i>'+counts[f[0]]+'</i></button>';
+    });
+    [['source-reservations','من الحجوزات'],['source-direct','أُضيفوا مباشرة'],['source-central','من البنك المركزي']].forEach(function(f){
+      h += '<button type="button" class="people-chip pending" disabled title="قريبًا: بعد ربط البيانات" data-people-pending="'+f[0]+'">'+f[1]+'<i>—</i></button>';
     });
     h += '</div>';
   }
@@ -8185,7 +8193,6 @@ function renderPeopleDatabaseSection(){
         h += '<div class="settings-item-meta people-card-info">';
         if(person.church)h += '<span>'+peopleCardIcons.church+esc(person.church)+'</span>';
         if(person.phone)h += '<span class="people-phone">'+peopleCardIcons.phone+esc(person.phone)+'</span>';
-        if(!person.church&&!person.phone)h += '<span>-</span>';
         h += '</div>';
       } else h += '<div class="settings-item-meta">' + esc(personMetaText(person)||'-') + '</div>';
       var guardian=linked&&p.guardianParticipationId?people.find(function(x){return String(x.participationId)===String(p.guardianParticipationId);}):null;
