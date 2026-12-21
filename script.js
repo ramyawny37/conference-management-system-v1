@@ -372,29 +372,7 @@ function moveTemplateToTrash(id){
   },function(){return false;});
 }
 
-function moveArchiveToTrash(id){
-  var target = null;
-  (appData.archives || []).forEach(function(a){ if (!target && a.id === id) target = a; });
-  if (!target) return;
-  if (!confirm('حذف عنصر الأرشيف؟ يمكن استعادته من سلة المحذوفات.')) return;
-  pushTrashItem('archives', target);
-  appData.archives = removeByIdFromArray(appData.archives, id);
-  if(!save())return false;
-  renderSettings();
-  showToast('🗑️ تم نقل الأرشيف إلى سلة المحذوفات');
-}
 
-function moveBackupToTrash(id){
-  var target = null;
-  (appData.backups || []).forEach(function(b){ if (!target && b.id === id) target = b; });
-  if (!target) return;
-  if (!confirm('حذف النسخة الاحتياطية؟ يمكن استعادتها من سلة المحذوفات.')) return;
-  pushTrashItem('backups', target);
-  appData.backups = removeByIdFromArray(appData.backups, id);
-  if(!save())return false;
-  renderSettings();
-  showToast('🗑️ تم نقل النسخة إلى سلة المحذوفات');
-}
 
 function restoreTrashItem(type, trashId){
   var list = (appData.trash && appData.trash[type]) || [];
@@ -1028,28 +1006,6 @@ function getHouseTemplateRooms(house){
   return rooms;
 }
 
-function renderRoomTypeStatCards(rooms,includeTotal){
-  var summary=buildRoomTypeSummary(rooms);
-  var icons={
-    single:'1️⃣',
-    double:'2️⃣',
-    triple:'3️⃣',
-    quadruple:'4️⃣',
-    quintuple:'5️⃣',
-    sextuple:'6️⃣',
-    sevenPlus:'7️⃣'
-  };
-  var h='<div class="house-templates-heading-stats" dir="rtl">';
-  if(includeTotal){
-    h+='<div class="house-heading-stat-card"><span class="house-heading-stat-icon">🚪</span><span class="house-heading-stat-label">إجمالي الغرف</span><strong>'+summary.counts.total+'</strong></div>';
-  }
-  summary.items.forEach(function(item){
-    if(!item.count||item.key==='unknown')return;
-    h+='<div class="house-heading-stat-card"><span class="house-heading-stat-icon">'+icons[item.key]+'</span><span class="house-heading-stat-label">'+item.label+'</span><strong>'+item.count+'</strong></div>';
-  });
-  h+='</div>';
-  return h;
-}
 
 // ═══════════════════════════════════════════════════════
 // TABS
@@ -2376,16 +2332,6 @@ function setAccommodationQuickFilter(filter){
   renderAccommodation();
 }
 
-function accommodationRoomMatchesQuickFilter(room,filter){
-  var occupants=getAccommodationOccupants(room);
-  if(filter==='occupied')return occupants.length>0;
-  if(filter==='empty')return occupants.length===0;
-  if(filter==='arrived')return occupants.some(function(person){return person.arrived===true;});
-  if(filter==='not-arrived')return occupants.some(function(person){return person.arrived!==true;});
-  if(filter==='key-delivered')return !!room.keyHolderPersonId;
-  if(filter==='key-not-delivered')return !room.keyHolderPersonId;
-  return true;
-}
 
 function toggleAccommodationFloor(key,button){
   var open=accommodationOpenFloors[String(key)]!==true,section=button&&button.closest?button.closest('.accommodation-floor-section'):null;
@@ -4789,26 +4735,6 @@ function getRoomMoveTargetsFromHouses(houses, excludeRoomId){
   return out;
 }
 
-function getRoomMoveTargetFloors(house, excludeRoomId, currentFloorId, options){
-  if(!house) return [];
-  options = options || {};
-  var targets = getRoomMoveTargetsFromHouses([house], excludeRoomId);
-  if(options.activeOnly){
-    var displayed = getActiveRoomIdsMap();
-    targets = targets.filter(function(t){ return !!displayed[t.room.id]; });
-  }
-  var floorMap = {};
-  targets.forEach(function(t){
-    if(t.floor.id === currentFloorId) return;
-    if(!floorMap[t.floor.id]){
-      floorMap[t.floor.id] = { house: t.house, floor: t.floor, rooms: [] };
-    }
-    floorMap[t.floor.id].rooms.push(t.room);
-  });
-  var floors = [];
-  Object.keys(floorMap).forEach(function(id){ floors.push(floorMap[id]); });
-  return floors;
-}
 
 function cloneHouseTemplateToConference(template, options){
   options = options || {};
@@ -4843,50 +4769,9 @@ function cloneHouseTemplateToConference(template, options){
   return out;
 }
 
-function openAssignConferenceHouseSelector(){
-  var current = getCurrentConference();
-  var templates = appData.houseTemplates || [];
-  if(!current) return;
-  if(!templates.length){
-    alert('لا توجد بيوت مؤتمر متاحة في المكتبة.');
-    return;
-  }
-  var items = templates.map(function(t){
-    return {
-      label: (t.name || 'بيت غير مسمى') + (t.description ? ' - ' + t.description : ''),
-      searchText: (t.name || '') + ' ' + (t.description || ''),
-      data: t
-    };
-  });
-  openSearchableSelectDialog('إسناد بيت للمؤتمر', items, function(template){
-    if(!template) return;
-    if(!requireLocalOnlyAccommodationMutation())return;
-    current.houses = current.houses || [];
-    var alreadyAssigned = current.houses.some(function(house) { return house.sourceTemplateId === template.id; });
-    if (alreadyAssigned) {
-      alert('هذا البيت مضاف بالفعل إلى المؤتمر الحالي');
-      return;
-    }
-    var newHouse = cloneHouseTemplateToConference(template);
-    current.houses.push(newHouse);
-    var displayedMap = ensureAccommodationDisplayState(current);
-    current.accommodationDisplayedRoomIds = (current.accommodationDisplayedRoomIds || []).filter(function(id){
-      return !!displayedMap[id];
-    });
-    if(!save())return;
-    renderAccommodation();
-    showToast('✅ تم إسناد بيت المؤتمر');
-  });
-}
 
 
-function openNewRoomForFloor(houseId, floorId) {
-  openActiveRoomsManager(houseId);
-}
 
-function renderAddRoomPickerModal(){
-  openActiveRoomsManager(activeRoomsManager.houseId);
-}
 
 function closeAddRoomPickerModal(){
   ge('addRoomFromTemplateModal').style.display = 'none';
@@ -8908,15 +8793,6 @@ function deleteCanonicalHouseFloor(id){var floor=findCanonicalHouseDirectoryEnti
 function editCanonicalHouseRoom(id){var entity=findCanonicalHouseDirectoryEntity('room',id);return entity?canonicalHouseDirectoryDialog('room',entity,null):false;}
 function deleteCanonicalHouseRoom(id){var room=findCanonicalHouseDirectoryEntity('room',id);if(!room||!confirm('حذف الغرفة؟'))return false;return window.CanonicalConferenceHouses.mutate('delete_room',{roomId:id,expectedRevision:room.revision}).then(function(){return refreshCanonicalHouseDirectory('✅ تم حذف الغرفة');}).catch(function(error){return reportCanonicalHouseDirectoryMutationFailure('حذف الغرفة',error);});}
 
-function createLegacyHouseTemplate() {
-  editHouseTemplateId = null;
-  selectedHouseTemplateId = null;
-  ge('ht_title').textContent = '🏠 إنشاء خريطة بيت جديدة';
-  ge('ht_name').value = '';
-  ge('ht_desc').value = '';
-  ht_renderTemplate(null);
-  ge('houseTemplateModal').style.display = 'flex';
-}
 
 function openFloorFromHouseEditor() {
   if (!editHouseTemplateId) {
@@ -9618,11 +9494,6 @@ function editCurrentConference(){
   openNewConferenceModal('edit');
 }
 
-function openConferenceHouseSelector(){
-  openNewConferenceModal('edit');
-  var houseSel = ge('cfg_house_template');
-  if (houseSel) houseSel.focus();
-}
 
 function renderNewConferenceModal(){
   var container = ge('nc_houses_container');
@@ -9687,13 +9558,6 @@ function createNewConference(){
   return openNewConferenceModal('create');
 }
 
-function openImportHouseModal() {
-  var container = ge('ih_list_container');
-  importHouseDialog.templateId = null;
-  importHouseDialog.selectedRooms = {};
-  renderImportHouseModal();
-  ge('importHouseModal').style.display = 'flex';
-}
 
 function renderImportHouseModal() {
   var container = ge('ih_list_container');
