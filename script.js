@@ -8233,7 +8233,7 @@ function renderPeopleDatabaseSection(){
       if(linked){
         if(canManage)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button><button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
       } else h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
-      if(canManage)h += '<button class="btn btn-soft-danger btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
+      if(canManage)h += '<button class="btn btn-red btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
       h += '</div>';
       h += '</div>';
     });

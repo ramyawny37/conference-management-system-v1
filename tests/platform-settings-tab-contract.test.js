@@ -35,7 +35,8 @@ test('settings re-render keeps the tab height and scroll position',()=>{
 test('people tab keeps every action and uses one button hierarchy',()=>{
   const body=fn('renderPeopleDatabaseSection');
   ['openPeopleExcelImport','openPersonDialog','setCanonicalParticipantStatus','deletePersonFromDatabase','retryCanonicalConferencePeople','settings-people-search','filterConferencePeopleList'].forEach(h=>assert.ok(body.includes(h)||script.includes(h),h));
-  assert.doesNotMatch(body,/btn-purple|btn-red |style="/);
+  assert.doesNotMatch(body,/btn-purple|btn-soft-danger|style="/);
+  assert.match(body,/btn btn-red btn-sm" onclick="deletePersonFromDatabase/);
   assert.doesNotMatch(css,/var\(--platform-[a-z0-9-]+,var\(/);
   assert.equal((css.match(/^#tab6 \.settings-people-search\{/gm)||[]).length,1);
 });

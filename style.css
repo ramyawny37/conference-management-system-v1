@@ -245,8 +245,6 @@ tr:nth-child(even) td{background:var(--platform-surface-soft)}
 #tab6 .settings-actions-grid{gap:var(--platform-space-3)}
 #tab6 .settings-summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 #tab6 .settings-people-toolbar .btn-soft,#tab6 .settings-actions-grid .btn-soft{background:var(--platform-primary-soft);color:var(--platform-primary-dark)}
-#tab6 .settings-people-list .btn-soft-danger{background:var(--platform-danger-soft);color:var(--platform-danger-deep)}
-#tab6 .settings-people-list .btn-soft-danger:hover{background:var(--platform-danger-border)}
 #tab6 .settings-actions-grid .btn-soft{background:var(--platform-primary-soft);color:var(--platform-primary-dark)}
 #tab6 .settings-action-group-sensitive .settings-action-group-title{color:var(--platform-danger-strong)}
 #tab6 .settings-action-group-sensitive .btn-orange{background:var(--platform-warning-soft);color:var(--platform-warning)}
