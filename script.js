@@ -8088,6 +8088,24 @@ function renderSettingsContent(){
   renderActivityLog();
 }
 
+var conferencePeopleFilterState={query:'',filter:'all'};
+var conferencePeopleFilterLabels=[['all','الكل'],['active','نشط'],['apologized','معتذر'],['unhoused','غير مسكّنين'],['child','أطفال']];
+function getConferencePeopleHousingMap(conferenceId){
+  var map={};
+  try{
+    var integration=window.PlatformIntegration,state=integration&&typeof integration.getConferenceAccommodationState==='function'?integration.getConferenceAccommodationState(conferenceId):null;
+    (state&&state.houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){(room.occupancies||[]).forEach(function(occupancy){
+      if(occupancy&&occupancy.participationId&&!map[String(occupancy.participationId)])map[String(occupancy.participationId)]=(room.number||room.roomNumber||'')+(house.name?' · '+house.name:'');
+    });});});});
+  }catch(error){}
+  return map;
+}
+function conferencePersonIsChild(participation){
+  var person=participation&&participation.person||{};
+  if(person.gender==='child'||(participation&&participation.guardianParticipationId))return true;
+  var years=canonicalAccommodationPersonAgeYears(person);
+  return years!==null&&years<12;
+}
 function renderPeopleDatabaseSection(){
   var current=getCurrentConference();
   var linked=!!(current&&getCanonicalConferenceCoreLink(current.id));
@@ -8095,13 +8113,39 @@ function renderPeopleDatabaseSection(){
   var canManage=!linked||currentConferenceSectionCapability('peopleManage');
   var canonicalState=linked&&window.PlatformIntegration&&typeof window.PlatformIntegration.getConferenceParticipationState==='function'?window.PlatformIntegration.getConferenceParticipationState(current.id):null;
   var people=linked?(canView&&canonicalState?canonicalState.items:[]):getPeopleList();
+  var housing=linked&&canView&&canonicalState?getConferencePeopleHousingMap(current.id):{};
+  var genderLabels={male:'ذكر',female:'أنثى',child:'طفل'};
+  var counts={all:people.length,active:0,apologized:0,unhoused:0,child:0,housed:0};
+  if(linked)people.forEach(function(p){
+    if(p.status==='active')counts.active++;
+    if(p.status==='apologized')counts.apologized++;
+    if(housing[String(p.participationId)])counts.housed++;else if(p.status==='active')counts.unhoused++;
+    if(conferencePersonIsChild(p))counts.child++;
+  });
+  conferencePeopleFilterState={query:'',filter:'all'};
   var h = '<section class="settings-section settings-branding-section settings-people-standalone">';
-  h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span></div>';
-  h += '<div class="settings-people-toolbar">';
-  if(canView)h += '<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)">';
+  h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span>';
+  h += '<div class="settings-people-head-actions">';
   if(!linked)h += '<button class="btn btn-soft" onclick="openPeopleExcelImport()">📥 استيراد ملف إكسل</button>';
   if(canManage)h += '<button class="btn btn-blue" onclick="openPersonDialog()" '+(linked&&!canonicalState?'disabled':'')+'>➕ إضافة شخص جديد</button>';
+  h += '</div></div>';
+  if(linked&&canView&&canonicalState&&people.length){
+    h += '<div class="people-kpis">';
+    [['total','إجمالي المشاركين',counts.all],['ok','نشطون',counts.active],['house','مسكّنون',counts.housed],['warn','بدون سكن',counts.unhoused],['kid','أطفال',counts.child]].forEach(function(k){
+      h += '<div class="people-kpi people-kpi-'+k[0]+'"><b>'+k[2]+'</b><span>'+k[1]+'</span></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="settings-people-toolbar">';
+  if(canView)h += '<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)">';
   h += '</div>';
+  if(linked&&canView&&canonicalState&&people.length){
+    h += '<div class="people-chips" role="group" aria-label="تصفية الأشخاص">';
+    conferencePeopleFilterLabels.forEach(function(f){
+      h += '<button type="button" class="people-chip'+(f[0]==='all'?' on':'')+'" data-people-filter="'+f[0]+'" onclick="setConferencePeopleFilter(\''+f[0]+'\')">'+f[1]+'<i>'+counts[f[0]]+'</i></button>';
+    });
+    h += '</div>';
+  }
   if(linked&&!canView){
     h += '<div class="ui-state settings-empty-state" role="alert">ليس لديك صلاحية مشاهدة الأشخاص.</div>';
   } else if(linked&&!canonicalState){
@@ -8112,8 +8156,21 @@ function renderPeopleDatabaseSection(){
     h += '<div class="settings-list settings-people-list">';
     people.slice().reverse().forEach(function(p){
       var person=linked?p.person:p;
-      h += '<div class="settings-list-item">';
-      h += '<div><div class="settings-item-title">' + esc(person.fullName) + '</div><div class="settings-item-meta">' + esc(linked?canonicalParticipantMetaText(p):personMetaText(person) || '-') + '</div></div>';
+      var name=String(person.fullName||'').trim();
+      var years=canonicalAccommodationPersonAgeYears(person);
+      var room=linked?housing[String(p.participationId)]:'';
+      var tags=[];
+      if(linked)tags.push(p.status==='active'?'active':'apologized');
+      if(linked&&!room&&p.status==='active')tags.push('unhoused');
+      if(linked&&conferencePersonIsChild(p))tags.push('child');
+      var genderText=[genderLabels[person.gender]||person.gender||'',years===null?'':years+' سنة'].filter(Boolean).join(' · ');
+      h += '<div class="settings-list-item people-card" data-people-tags="'+tags.join(' ')+'">';
+      h += '<div class="people-card-main"><span class="people-avatar'+(linked&&p.status!=='active'?' off':'')+'" aria-hidden="true">'+esc(name.charAt(0)||'؟')+'</span>';
+      h += '<div class="people-card-text"><div class="settings-item-title">' + esc(name) + '</div><div class="people-card-tags">';
+      if(linked)h += '<span class="people-tag '+(p.status==='active'?'ok':'off')+'">'+(p.status==='active'?'نشط':'معتذر')+'</span>';
+      if(genderText)h += '<span class="people-tag neutral">'+esc(genderText)+'</span>';
+      h += '</div><div class="settings-item-meta">' + esc((linked?[person.church,person.phone].filter(Boolean).join(' • '):personMetaText(person))||'-') + '</div></div></div>';
+      if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
       h += '<div class="row settings-item-actions">';
       if(linked){
         if(canManage)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button><button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
@@ -8122,20 +8179,40 @@ function renderPeopleDatabaseSection(){
       h += '</div>';
       h += '</div>';
     });
-    h += '</div>';
+    h += '</div><div class="ui-state settings-empty-state people-no-match" hidden>لا توجد نتائج مطابقة.</div>';
   }
   h += '</section>';
   return h;
 }
 
-function filterConferencePeopleList(query){
+function applyConferencePeopleFilters(){
   var list=document.querySelector('#tab6 .settings-people-list');
   if(!list)return;
-  var normalized=String(query||'').trim().toLocaleLowerCase();
+  var normalized=String(conferencePeopleFilterState.query||'').trim().toLocaleLowerCase();
+  var filter=conferencePeopleFilterState.filter||'all';
+  var shown=0;
   Array.prototype.forEach.call(list.querySelectorAll('.settings-list-item'),function(row){
     var details=row.firstElementChild;
-    row.style.display=normalized&&(!details||!details.textContent.toLocaleLowerCase().includes(normalized))?'none':'';
+    var tags=' '+String(row.getAttribute('data-people-tags')||'')+' ';
+    var hide=(normalized&&(!details||!details.textContent.toLocaleLowerCase().includes(normalized)))||(filter!=='all'&&tags.indexOf(' '+filter+' ')===-1);
+    row.style.display=hide?'none':'';
+    if(!hide)shown++;
   });
+  var empty=document.querySelector('#tab6 .people-no-match');
+  if(empty)empty.hidden=shown>0;
+}
+
+function filterConferencePeopleList(query){
+  conferencePeopleFilterState.query=query;
+  applyConferencePeopleFilters();
+}
+
+function setConferencePeopleFilter(filter){
+  conferencePeopleFilterState.filter=filter;
+  Array.prototype.forEach.call(document.querySelectorAll('#tab6 .people-chip'),function(chip){
+    chip.classList.toggle('on',chip.getAttribute('data-people-filter')===filter);
+  });
+  applyConferencePeopleFilters();
 }
 
 function canonicalParticipantMetaText(participation){
