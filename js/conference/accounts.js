@@ -3523,7 +3523,7 @@ function renderFinancialItemDraft(item,context){
   var result=calculateFinancialItem(item,context);
   var key=getFinancialItemJsKey(item.id);
   var method=item.calculationMethod;
-  var html='<div class="settings-section" style="margin:8px 0"><div class="settings-branding-grid">';
+  var html='<div class="settings-section u-my-8"><div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(item.enabled?'checked':'')+' onchange="updateFinancialItemDraft(\''+key+'\',\'enabled\',this.checked,true)"><span>تفعيل البند</span></label></div>';
   html+='<div class="settings-branding-field"><label class="lbl">اسم البند</label><input type="text" value="'+esc(item.name)+'" oninput="updateFinancialItemDraft(\''+key+'\',\'name\',this.value,false)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">طريقة الحساب</label><select onchange="updateFinancialItemDraft(\''+key+'\',\'calculationMethod\',this.value,true)">';
@@ -3542,7 +3542,7 @@ function renderFinancialItemDraft(item,context){
     html+='<div class="settings-branding-field"><label class="lbl">'+(method==='per_day'?'سعر اليوم':method==='per_room'?'سعر الغرفة':method==='per_person'?'سعر الشخص':'سعر الوحدة')+'</label><input type="number" min="0" step="0.01" value="'+(item.unitPrice===null?'':item.unitPrice)+'" onchange="updateFinancialItemDraft(\''+key+'\',\'unitPrice\',this.value,true)"></div>';
   }
   html+='<div class="settings-branding-field"><label class="lbl">الملاحظات</label><textarea rows="2" oninput="updateFinancialItemDraft(\''+key+'\',\'notes\',this.value,false)">'+esc(item.notes)+'</textarea></div>';
-  html+='</div><div class="ui-state settings-empty-state" style="white-space:pre-line"><b>'+esc(result.formula)+'</b><br>الناتج: '+formatAccountMoney(result.total)+'</div>';
+  html+='</div><div class="ui-state settings-empty-state u-pre-line"><b>'+esc(result.formula)+'</b><br>الناتج: '+formatAccountMoney(result.total)+'</div>';
   html+='<div class="settings-branding-actions"><button class="btn btn-red" onclick="removeFinancialItemDraft(\''+key+'\')">حذف البند</button></div></div>';
   return html;
 }
@@ -3557,7 +3557,7 @@ function renderFinancialItemsSettings(){
   html+='<button class="btn btn-blue" onclick="addFinancialItemDraft()">➕ إضافة بند</button></div>';
   if(!draft.items.length)html+='<div class="ui-state settings-empty-state">لا توجد بنود مالية إضافية في المسودة.</div>';
   draft.items.forEach(function(item){html+=renderFinancialItemDraft(item,context)});
-  html+='<div class="settings-summary-card" style="margin-top:10px"><span>إجمالي المصروفات الإضافية</span><strong>'+formatAccountMoney(total)+'</strong></div>';
+  html+='<div class="settings-summary-card u-mt-10"><span>إجمالي المصروفات الإضافية</span><strong>'+formatAccountMoney(total)+'</strong></div>';
   html+='<div class="settings-branding-actions"><button class="btn btn-green" onclick="saveFinancialItemsSettings()">💾 حفظ البنود</button><button class="btn btn-gray" onclick="cancelFinancialItemsSettings()">إلغاء التعديلات</button><button class="btn btn-red" onclick="resetFinancialItemsSettings()">مسح المسودة</button></div>';
   return html;
 }
@@ -3674,7 +3674,7 @@ function renderIncomeItemDraft(item,context){
   var result=calculateIncomeItem(item,context);
   var key=getFinancialItemJsKey(item.id);
   var method=item.calculationMethod;
-  var html='<div class="settings-section" style="margin:8px 0"><div class="settings-branding-grid">';
+  var html='<div class="settings-section u-my-8"><div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(item.enabled?'checked':'')+' onchange="updateIncomeItemDraft(\''+key+'\',\'enabled\',this.checked,true)"><span>تفعيل بند الإيراد</span></label></div>';
   html+='<div class="settings-branding-field"><label class="lbl">اسم الإيراد</label><input type="text" value="'+esc(item.name)+'" oninput="updateIncomeItemDraft(\''+key+'\',\'name\',this.value,false)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">التصنيف</label><input type="text" disabled value="'+getIncomeItemCategoryLabel()+'"></div>';
@@ -3694,7 +3694,7 @@ function renderIncomeItemDraft(item,context){
     html+='<div class="settings-branding-field"><label class="lbl">'+(method==='per_day'?'سعر اليوم':method==='per_room'?'سعر الغرفة':method==='per_person'?'سعر الشخص':'سعر الوحدة')+'</label><input type="number" min="0" step="0.01" value="'+(item.unitPrice===null?'':item.unitPrice)+'" onchange="updateIncomeItemDraft(\''+key+'\',\'unitPrice\',this.value,true)"></div>';
   }
   html+='<div class="settings-branding-field"><label class="lbl">الملاحظات</label><textarea rows="2" oninput="updateIncomeItemDraft(\''+key+'\',\'notes\',this.value,false)">'+esc(item.notes)+'</textarea></div>';
-  html+='</div><div class="ui-state settings-empty-state" style="white-space:pre-line"><b>'+esc(result.formula)+'</b><br>الإيراد: '+formatAccountMoney(result.total)+'</div>';
+  html+='</div><div class="ui-state settings-empty-state u-pre-line"><b>'+esc(result.formula)+'</b><br>الإيراد: '+formatAccountMoney(result.total)+'</div>';
   html+='<div class="settings-branding-actions"><button class="btn btn-red" onclick="removeIncomeItemDraft(\''+key+'\')">حذف بند الإيراد</button></div></div>';
   return html;
 }
@@ -3709,7 +3709,7 @@ function renderIncomeItemsSettings(){
   html+='<button class="btn btn-blue" onclick="addIncomeItemDraft()">➕ إضافة إيراد</button></div>';
   if(!draft.items.length)html+='<div class="ui-state settings-empty-state">لا توجد بنود إيرادات في المسودة.</div>';
   draft.items.forEach(function(item){html+=renderIncomeItemDraft(item,context)});
-  html+='<div class="settings-summary-card" style="margin-top:10px"><span>إجمالي الإيرادات</span><strong>'+formatAccountMoney(total)+'</strong></div>';
+  html+='<div class="settings-summary-card u-mt-10"><span>إجمالي الإيرادات</span><strong>'+formatAccountMoney(total)+'</strong></div>';
   html+='<div class="settings-branding-actions"><button class="btn btn-green" onclick="saveIncomeItemsSettings()">💾 حفظ الإيرادات</button><button class="btn btn-gray" onclick="cancelIncomeItemsSettings()">إلغاء التعديلات</button><button class="btn btn-red" onclick="resetIncomeItemsSettings()">مسح المسودة</button></div>';
   return html;
 }
@@ -3823,7 +3823,7 @@ function renderSettlementDraft(item,context){
   var result=calculateSettlementItem(item,context);
   var key=getFinancialItemJsKey(item.id);
   var method=item.calculationMethod;
-  var html='<div class="settings-section" style="margin:8px 0"><div class="settings-branding-grid">';
+  var html='<div class="settings-section u-my-8"><div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(item.enabled?'checked':'')+' onchange="updateSettlementDraft(\''+key+'\',\'enabled\',this.checked,true)"><span>تفعيل التسوية</span></label></div>';
   html+='<div class="settings-branding-field"><label class="lbl">الهدف</label><select onchange="updateSettlementDraft(\''+key+'\',\'target\',this.value,true)"><option value="expense" '+(item.target==='expense'?'selected':'')+'>مصروف</option><option value="income" '+(item.target==='income'?'selected':'')+'>إيراد</option></select></div>';
   html+='<div class="settings-branding-field"><label class="lbl">العملية</label><select onchange="updateSettlementDraft(\''+key+'\',\'operation\',this.value,true)"><option value="add" '+(item.operation==='add'?'selected':'')+'>إضافة</option><option value="subtract" '+(item.operation==='subtract'?'selected':'')+'>خصم</option></select></div>';
@@ -3844,7 +3844,7 @@ function renderSettlementDraft(item,context){
     html+='<div class="settings-branding-field"><label class="lbl">'+(method==='per_day'?'سعر اليوم':method==='per_room'?'سعر الغرفة':method==='per_person'?'سعر الشخص':'سعر الوحدة')+'</label><input type="number" min="0" step="0.01" value="'+(item.unitPrice===null?'':item.unitPrice)+'" onchange="updateSettlementDraft(\''+key+'\',\'unitPrice\',this.value,true)"></div>';
   }
   html+='<div class="settings-branding-field"><label class="lbl">الملاحظات</label><textarea rows="2" oninput="updateSettlementDraft(\''+key+'\',\'notes\',this.value,false)">'+esc(item.notes)+'</textarea></div>';
-  html+='</div><div class="ui-state settings-empty-state" style="white-space:pre-line"><b>'+esc(result.formula)+'</b><br>القيمة دون إشارة: '+formatAccountMoney(result.unsignedTotal)+'<br>قيمة التأثير: '+formatSettlementSignedAmount(result.signedAmount)+'</div>';
+  html+='</div><div class="ui-state settings-empty-state u-pre-line"><b>'+esc(result.formula)+'</b><br>القيمة دون إشارة: '+formatAccountMoney(result.unsignedTotal)+'<br>قيمة التأثير: '+formatSettlementSignedAmount(result.signedAmount)+'</div>';
   html+='<div class="settings-branding-actions"><button class="btn btn-red" onclick="removeSettlementDraft(\''+key+'\')">حذف التسوية</button></div></div>';
   return html;
 }
@@ -3898,7 +3898,7 @@ function renderAccommodationExpenseSummary(expense,airConditioningExpense,mealsE
     html+='<div class="settings-summary-card"><span>'+card[0]+' '+card[1]+'</span><strong>'+card[2]+'</strong></div>';
   });
   html+='</div>';
-  html+='<div class="ui-state settings-empty-state" style="margin-top:10px">تم تنفيذ حساب الإقامة والتكييف والوجبات فقط. المصروفات الإضافية والتسويات لم تُنفذ بعد.</div>';
+  html+='<div class="ui-state settings-empty-state u-mt-10">تم تنفيذ حساب الإقامة والتكييف والوجبات فقط. المصروفات الإضافية والتسويات لم تُنفذ بعد.</div>';
   return html;
 }
 
@@ -3924,7 +3924,7 @@ function renderAccountsOverview(context,accommodationExpense,airConditioningExpe
     html+='<div class="settings-summary-card"><span>'+card[0]+' '+card[1]+'</span><strong>'+card[2]+'</strong></div>';
   });
   html+='</div>';
-  html+='<div class="ui-state settings-empty-state" style="margin-top:10px">هذه معاينة للبيانات الحالية فقط. لم يتم تفعيل أسعار أو قواعد حساب المصروفات بعد.</div>';
+  html+='<div class="ui-state settings-empty-state u-mt-10">هذه معاينة للبيانات الحالية فقط. لم يتم تفعيل أسعار أو قواعد حساب المصروفات بعد.</div>';
   return html;
 }
 
@@ -4181,7 +4181,7 @@ function renderInheritedAccountField(options){
   var inheritId=inputId+'_inherit';
   var onchange=options.onchange?' onchange="'+options.onchange+'"':'';
   var html='<div class="settings-branding-field"><label class="lbl" for="'+inputId+'">'+options.label+'</label>';
-  html+='<label class="settings-branding-auto-toggle" style="margin-bottom:6px"><input id="'+inheritId+'" class="'+options.inheritClass+'" type="checkbox" '+(inherited?'checked':'')+' onchange="ge(\''+inputId+'\').disabled=this.checked"><span>'+options.inheritText+'</span></label>';
+  html+='<label class="settings-branding-auto-toggle u-mb-6"><input id="'+inheritId+'" class="'+options.inheritClass+'" type="checkbox" '+(inherited?'checked':'')+' onchange="ge(\''+inputId+'\').disabled=this.checked"><span>'+options.inheritText+'</span></label>';
   if(options.type==='select'){
     html+='<select id="'+inputId+'" '+(inherited?'disabled':'')+onchange+'>'+options.options+'</select>';
   }else if(options.type==='boolean'){
@@ -4221,8 +4221,8 @@ function renderAccommodationHouseSettings(houseContext){
   function selectOptions(values,current){
     return values.map(function(item){return '<option value="'+item[0]+'" '+(current===item[0]?'selected':'')+'>'+item[1]+'</option>'}).join('');
   }
-  var html='<div class="settings-section" style="margin:10px 0"><div class="settings-section-title">إعدادات حساب البيت</div>';
-  html+='<label class="settings-branding-auto-toggle" style="margin-bottom:10px"><input type="checkbox" '+(usesDefaults?'checked':'')+' onchange="toggleAccommodationHouseDefaults(\''+jsHouse+'\',this.checked)"><span>استخدام الإعدادات العامة</span></label>';
+  var html='<div class="settings-section u-my-10"><div class="settings-section-title">إعدادات حساب البيت</div>';
+  html+='<label class="settings-branding-auto-toggle u-mb-10"><input type="checkbox" '+(usesDefaults?'checked':'')+' onchange="toggleAccommodationHouseDefaults(\''+jsHouse+'\',this.checked)"><span>استخدام الإعدادات العامة</span></label>';
   html+='<div class="settings-branding-grid">';
   html+=renderInheritedAccountField({inputId:'account_house_enabled_'+domKey,label:'إدخال البيت في الحساب',raw:stored.enabled,resolved:resolved.values.enabled,displayValue:resolved.values.enabled?'نعم':'لا',source:resolved.sources.enabled,type:'boolean',inheritClass:inheritClass,inheritText:'استخدام الإعداد العام'});
   html+=renderInheritedAccountField({inputId:'account_house_method_'+domKey,label:'طريقة الحساب',raw:overrides.calculationMethod,resolved:resolved.values.calculationMethod,displayValue:getAccountCalculationMethodLabel(resolved.values.calculationMethod),source:resolved.sources.calculationMethod,type:'select',options:selectOptions([['selected_rooms','الغرف المختارة في التسكين'],['occupied_rooms','الغرف المشغولة فقط'],['per_person','حسب عدد الأشخاص'],['room_type','حسب نوع الغرفة'],['fixed_house','مبلغ ثابت للبيت'],['manual','حساب يدوي']],overrides.calculationMethod===null||overrides.calculationMethod===undefined?resolved.values.calculationMethod:overrides.calculationMethod),inheritClass:inheritClass,inheritText:'استخدام الإعداد العام'});
@@ -4347,7 +4347,7 @@ function renderAirConditioningHouseSettings(houseContext){
   var domKey=getAccountsDomKey(houseId);
   var jsHouse=String(houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   var canonicalState=window.PlatformIntegration&&window.PlatformIntegration.getConferenceAirConditioningState&&window.PlatformIntegration.getConferenceAirConditioningState((getCurrentConference()||{}).id);
-  if(canonicalState){var c=canonicalState.houseOverrides.find(function(item){return item.scopeId===String(houseId)})||{},html='<div class="settings-section" style="margin:10px 0"><div class="settings-section-title">إعدادات تكييف البيت</div><div class="settings-branding-grid">',option=function(value,label){return '<option value="'+value+'" '+(c.pricingBasis===value?'selected':'')+'>'+label+'</option>'};html+='<div class="settings-branding-field"><label class="lbl">طريقة الحساب</label><select id="air_house_method_'+domKey+'"><option value="">استخدام الإعداد العام</option>'+option('PER_ROOM','لكل غرفة')+option('PER_UNIT','لكل وحدة تكييف')+option('PER_PERSON','لكل شخص')+option('FIXED','مبلغ ثابت للبيت')+option('INCLUDED','التكييف مشمول')+'</select></div>';html+='<div class="settings-branding-field"><label class="lbl">وحدة الزمن</label><select id="air_house_time_'+domKey+'"><option value="">استخدام الإعداد العام</option><option value="DAY" '+(c.timeBasis==='DAY'?'selected':'')+'>لكل يوم</option><option value="NIGHT" '+(c.timeBasis==='NIGHT'?'selected':'')+'>لكل ليلة</option><option value="CONFERENCE" '+(c.timeBasis==='CONFERENCE'?'selected':'')+'>مبلغ ثابت للمؤتمر</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">مدة الحساب</label><select id="air_house_duration_'+domKey+'"><option value="">استخدام الإعداد العام</option><option value="CONFERENCE" '+(c.durationBasis==='CONFERENCE'?'selected':'')+'>مدة المؤتمر كاملة</option><option value="ACTUAL_OCCUPANCY" '+(c.durationBasis==='ACTUAL_OCCUPANCY'?'selected':'')+'>مدة الإشغال الفعلية</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة</label><input id="air_house_room_rate_'+domKey+'" type="number" min="0" step="0.01" value="'+(c.unitPrice==null?'':c.unitPrice)+'"></div><div class="settings-branding-field"><label class="lbl">عدد الوحدات الافتراضي لكل غرفة</label><input id="air_house_units_'+domKey+'" type="number" min="0" step="1" value="'+(c.unitsCount==null?'':c.unitsCount)+'"></div><div class="settings-branding-field"><label class="lbl">مبلغ ثابت</label><input id="air_house_fixed_'+domKey+'" type="number" min="0" step="0.01" value="'+(c.fixedAmount==null?'':c.fixedAmount)+'"></div></div><div class="settings-branding-actions"><button class="btn btn-green" onclick="saveAirConditioningHouseSettings(\''+jsHouse+'\')">💾 حفظ إعدادات تكييف البيت</button><button class="btn btn-gray" onclick="resetAirConditioningHouseSettings(\''+jsHouse+'\')">إعادة إعدادات البيت للإعداد العام</button><button class="btn btn-red" onclick="resetAirConditioningHouseAndRoomsSettings(\''+jsHouse+'\')">إعادة إعدادات البيت والغرف للإعداد العام</button></div></div>';return html;}
+  if(canonicalState){var c=canonicalState.houseOverrides.find(function(item){return item.scopeId===String(houseId)})||{},html='<div class="settings-section u-my-10"><div class="settings-section-title">إعدادات تكييف البيت</div><div class="settings-branding-grid">',option=function(value,label){return '<option value="'+value+'" '+(c.pricingBasis===value?'selected':'')+'>'+label+'</option>'};html+='<div class="settings-branding-field"><label class="lbl">طريقة الحساب</label><select id="air_house_method_'+domKey+'"><option value="">استخدام الإعداد العام</option>'+option('PER_ROOM','لكل غرفة')+option('PER_UNIT','لكل وحدة تكييف')+option('PER_PERSON','لكل شخص')+option('FIXED','مبلغ ثابت للبيت')+option('INCLUDED','التكييف مشمول')+'</select></div>';html+='<div class="settings-branding-field"><label class="lbl">وحدة الزمن</label><select id="air_house_time_'+domKey+'"><option value="">استخدام الإعداد العام</option><option value="DAY" '+(c.timeBasis==='DAY'?'selected':'')+'>لكل يوم</option><option value="NIGHT" '+(c.timeBasis==='NIGHT'?'selected':'')+'>لكل ليلة</option><option value="CONFERENCE" '+(c.timeBasis==='CONFERENCE'?'selected':'')+'>مبلغ ثابت للمؤتمر</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">مدة الحساب</label><select id="air_house_duration_'+domKey+'"><option value="">استخدام الإعداد العام</option><option value="CONFERENCE" '+(c.durationBasis==='CONFERENCE'?'selected':'')+'>مدة المؤتمر كاملة</option><option value="ACTUAL_OCCUPANCY" '+(c.durationBasis==='ACTUAL_OCCUPANCY'?'selected':'')+'>مدة الإشغال الفعلية</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة</label><input id="air_house_room_rate_'+domKey+'" type="number" min="0" step="0.01" value="'+(c.unitPrice==null?'':c.unitPrice)+'"></div><div class="settings-branding-field"><label class="lbl">عدد الوحدات الافتراضي لكل غرفة</label><input id="air_house_units_'+domKey+'" type="number" min="0" step="1" value="'+(c.unitsCount==null?'':c.unitsCount)+'"></div><div class="settings-branding-field"><label class="lbl">مبلغ ثابت</label><input id="air_house_fixed_'+domKey+'" type="number" min="0" step="0.01" value="'+(c.fixedAmount==null?'':c.fixedAmount)+'"></div></div><div class="settings-branding-actions"><button class="btn btn-green" onclick="saveAirConditioningHouseSettings(\''+jsHouse+'\')">💾 حفظ إعدادات تكييف البيت</button><button class="btn btn-gray" onclick="resetAirConditioningHouseSettings(\''+jsHouse+'\')">إعادة إعدادات البيت للإعداد العام</button><button class="btn btn-red" onclick="resetAirConditioningHouseAndRoomsSettings(\''+jsHouse+'\')">إعادة إعدادات البيت والغرف للإعداد العام</button></div></div>';return html;}
   var stored=getAirConditioningHouseSettings(houseId,false)||{};
   var overrides=stored.overrides&&typeof stored.overrides==='object'?stored.overrides:{};
   var resolved=resolveAirConditioningHouseSettings(houseId);
@@ -4363,8 +4363,8 @@ function renderAirConditioningHouseSettings(houseContext){
       return '<option value="'+item[0]+'" '+(current===item[0]?'selected':'')+'>'+item[1]+'</option>';
     }).join('');
   }
-  var html='<div class="settings-section" style="margin:10px 0"><div class="settings-section-title">إعدادات تكييف البيت</div>';
-  html+='<label class="settings-branding-auto-toggle" style="margin-bottom:10px"><input type="checkbox" '+(usesDefaults?'checked':'')+' onchange="toggleAirConditioningHouseDefaults(\''+jsHouse+'\',this.checked)"><span>استخدام الإعدادات العامة</span></label>';
+  var html='<div class="settings-section u-my-10"><div class="settings-section-title">إعدادات تكييف البيت</div>';
+  html+='<label class="settings-branding-auto-toggle u-mb-10"><input type="checkbox" '+(usesDefaults?'checked':'')+' onchange="toggleAirConditioningHouseDefaults(\''+jsHouse+'\',this.checked)"><span>استخدام الإعدادات العامة</span></label>';
   html+='<div class="settings-branding-grid">';
   html+=renderInheritedAccountField({inputId:'air_house_enabled_'+domKey,label:'إدخال البيت في حساب التكييف',raw:stored.enabled,resolved:resolved.values.enabled,displayValue:resolved.values.enabled?'نعم':'لا',source:resolved.sources.enabled,type:'boolean',inheritClass:inheritClass,inheritText:'استخدام الإعداد العام'});
   html+=renderInheritedAccountField({inputId:'air_house_method_'+domKey,label:'طريقة الحساب',raw:overrides.calculationMethod,resolved:resolved.values.calculationMethod,displayValue:getAirConditioningCalculationMethodLabel(resolved.values.calculationMethod),source:resolved.sources.calculationMethod,type:'select',options:options(canonicalAir?[['per_room','لكل غرفة'],['per_unit','لكل وحدة تكييف'],['per_person','لكل شخص'],['fixed_house','مبلغ ثابت للبيت']]:[['per_room','لكل غرفة'],['per_unit','لكل وحدة تكييف'],['per_person','لكل شخص'],['fixed_house','مبلغ ثابت للبيت'],['manual','حساب يدوي']],overrides.calculationMethod===null||overrides.calculationMethod===undefined?resolved.values.calculationMethod:overrides.calculationMethod),inheritClass:inheritClass,inheritText:'استخدام الإعداد العام'});
@@ -4493,7 +4493,7 @@ function renderAccommodationRoomSettings(roomContext){
   }
   var jsHouse=String(houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   var jsRoom=String(roomId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  var html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص حساب الغرفة '+esc(roomContext.number||'')+'</span><span style="cursor:pointer" onclick="closeAccommodationRoomSettings()">✕</span></div><div class="mbody">';
+  var html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص حساب الغرفة '+esc(roomContext.number||'')+'</span><span class="u-pointer" onclick="closeAccommodationRoomSettings()">✕</span></div><div class="mbody">';
   html+='<div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="lbl" for="account_room_included">تضمين الغرفة</label><select id="account_room_included"><option value="auto" '+(stored.included!==true&&stored.included!==false?'selected':'')+'>تلقائي حسب طريقة الحساب</option><option value="true" '+(stored.included===true?'selected':'')+'>تضمين صريح</option><option value="false" '+(stored.included===false?'selected':'')+'>استبعاد صريح</option></select></div>';
   html+=renderInheritedAccountField({inputId:'account_room_method',label:'طريقة الحساب',raw:overrides.calculationMethod,resolved:resolved.values.calculationMethod,displayValue:getAccountCalculationMethodLabel(resolved.values.calculationMethod),source:resolved.sources.calculationMethod,type:'select',options:selectOptions([['selected_rooms','الغرف المختارة في التسكين'],['occupied_rooms','الغرف المشغولة فقط'],['per_person','حسب عدد الأشخاص'],['room_type','حسب نوع الغرفة'],['fixed_house','مبلغ ثابت للبيت'],['manual','حساب يدوي']],overrides.calculationMethod===null||overrides.calculationMethod===undefined?resolved.values.calculationMethod:overrides.calculationMethod),inheritClass:'account-room-inherit',inheritText:'استخدام إعداد البيت'});
@@ -4505,7 +4505,7 @@ function renderAccommodationRoomSettings(roomContext){
   html+='<div class="settings-branding-field"><label class="lbl" for="account_room_manual">إجمالي يدوي للغرفة</label><input id="account_room_manual" type="number" min="0" step="0.01" value="'+(stored.manualTotal===null||stored.manualTotal===undefined?'':stored.manualTotal)+'" placeholder="غير محدد"></div>';
   html+='<div class="settings-branding-field"><label class="lbl" for="account_room_notes">ملاحظات</label><textarea id="account_room_notes" rows="3">'+esc(stored.notes||'')+'</textarea></div>';
   html+='</div>';
-  html+='<div class="ui-state settings-empty-state" style="margin-top:10px">نوع الغرفة الحالي: '+esc(roomTypeLabel)+'</div>';
+  html+='<div class="ui-state settings-empty-state u-mt-10">نوع الغرفة الحالي: '+esc(roomTypeLabel)+'</div>';
   html+=renderAccommodationRoomTypeRatesFields({
     sectionId:'account_room_type_rates',
     inputPrefix:'account_room_type_rate',
@@ -4623,7 +4623,7 @@ function renderAirConditioningRoomSettings(roomContext){
   var houseId=roomContext.houseId;
   var roomId=roomContext.id;
   var canonicalState=window.PlatformIntegration&&window.PlatformIntegration.getConferenceAirConditioningState&&window.PlatformIntegration.getConferenceAirConditioningState((getCurrentConference()||{}).id);
-  if(canonicalState){var c=canonicalState.roomOverrides.find(function(item){return item.scopeId===String(roomId)})||{},jsHouse=String(houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),jsRoom=String(roomId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص تكييف الغرفة '+esc(roomContext.number||'')+'</span><span style="cursor:pointer" onclick="closeAirConditioningRoomSettings()">✕</span></div><div class="mbody"><div class="settings-branding-grid">';html+='<div class="settings-branding-field"><label class="lbl">تضمين الغرفة</label><select id="air_room_included"><option value="auto">تلقائي</option><option value="true" '+(c.included===true?'selected':'')+'>تضمين صريح</option><option value="false" '+(c.included===false?'selected':'')+'>استبعاد صريح</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">طريقة الحساب</label><select id="air_room_method"><option value="">استخدام إعداد البيت</option><option value="PER_ROOM" '+(c.pricingBasis==='PER_ROOM'?'selected':'')+'>لكل غرفة</option><option value="PER_UNIT" '+(c.pricingBasis==='PER_UNIT'?'selected':'')+'>لكل وحدة تكييف</option><option value="PER_PERSON" '+(c.pricingBasis==='PER_PERSON'?'selected':'')+'>لكل شخص</option><option value="INCLUDED" '+(c.pricingBasis==='INCLUDED'?'selected':'')+'>التكييف مشمول</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">وحدة الزمن</label><select id="air_room_time"><option value="">استخدام إعداد البيت</option><option value="DAY" '+(c.timeBasis==='DAY'?'selected':'')+'>لكل يوم</option><option value="NIGHT" '+(c.timeBasis==='NIGHT'?'selected':'')+'>لكل ليلة</option><option value="CONFERENCE" '+(c.timeBasis==='CONFERENCE'?'selected':'')+'>مبلغ ثابت للمؤتمر</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">مدة الحساب</label><select id="air_room_duration"><option value="">استخدام إعداد البيت</option><option value="CONFERENCE" '+(c.durationBasis==='CONFERENCE'?'selected':'')+'>مدة المؤتمر كاملة</option><option value="ACTUAL_OCCUPANCY" '+(c.durationBasis==='ACTUAL_OCCUPANCY'?'selected':'')+'>مدة الإشغال الفعلية</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة</label><input id="air_room_room_rate" type="number" min="0" step="0.01" value="'+(c.unitPrice==null?'':c.unitPrice)+'"></div><div class="settings-branding-field"><label class="lbl">عدد وحدات التكييف</label><input id="air_room_units" type="number" min="0" step="1" value="'+(c.unitsCount==null?'':c.unitsCount)+'"></div></div><div class="settings-branding-actions"><button class="btn btn-green" onclick="saveAirConditioningRoomSettings(\''+jsHouse+'\',\''+jsRoom+'\')">💾 حفظ تخصيص التكييف</button><button class="btn btn-red" onclick="clearAirConditioningRoomSettings(\''+jsHouse+'\',\''+jsRoom+'\')">إلغاء تخصيص التكييف</button><button class="btn btn-gray" onclick="closeAirConditioningRoomSettings()">إغلاق</button></div></div></div>';return html;}
+  if(canonicalState){var c=canonicalState.roomOverrides.find(function(item){return item.scopeId===String(roomId)})||{},jsHouse=String(houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),jsRoom=String(roomId).replace(/\\/g,'\\\\').replace(/'/g,"\\'"),html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص تكييف الغرفة '+esc(roomContext.number||'')+'</span><span class="u-pointer" onclick="closeAirConditioningRoomSettings()">✕</span></div><div class="mbody"><div class="settings-branding-grid">';html+='<div class="settings-branding-field"><label class="lbl">تضمين الغرفة</label><select id="air_room_included"><option value="auto">تلقائي</option><option value="true" '+(c.included===true?'selected':'')+'>تضمين صريح</option><option value="false" '+(c.included===false?'selected':'')+'>استبعاد صريح</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">طريقة الحساب</label><select id="air_room_method"><option value="">استخدام إعداد البيت</option><option value="PER_ROOM" '+(c.pricingBasis==='PER_ROOM'?'selected':'')+'>لكل غرفة</option><option value="PER_UNIT" '+(c.pricingBasis==='PER_UNIT'?'selected':'')+'>لكل وحدة تكييف</option><option value="PER_PERSON" '+(c.pricingBasis==='PER_PERSON'?'selected':'')+'>لكل شخص</option><option value="INCLUDED" '+(c.pricingBasis==='INCLUDED'?'selected':'')+'>التكييف مشمول</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">وحدة الزمن</label><select id="air_room_time"><option value="">استخدام إعداد البيت</option><option value="DAY" '+(c.timeBasis==='DAY'?'selected':'')+'>لكل يوم</option><option value="NIGHT" '+(c.timeBasis==='NIGHT'?'selected':'')+'>لكل ليلة</option><option value="CONFERENCE" '+(c.timeBasis==='CONFERENCE'?'selected':'')+'>مبلغ ثابت للمؤتمر</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">مدة الحساب</label><select id="air_room_duration"><option value="">استخدام إعداد البيت</option><option value="CONFERENCE" '+(c.durationBasis==='CONFERENCE'?'selected':'')+'>مدة المؤتمر كاملة</option><option value="ACTUAL_OCCUPANCY" '+(c.durationBasis==='ACTUAL_OCCUPANCY'?'selected':'')+'>مدة الإشغال الفعلية</option></select></div>';html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة</label><input id="air_room_room_rate" type="number" min="0" step="0.01" value="'+(c.unitPrice==null?'':c.unitPrice)+'"></div><div class="settings-branding-field"><label class="lbl">عدد وحدات التكييف</label><input id="air_room_units" type="number" min="0" step="1" value="'+(c.unitsCount==null?'':c.unitsCount)+'"></div></div><div class="settings-branding-actions"><button class="btn btn-green" onclick="saveAirConditioningRoomSettings(\''+jsHouse+'\',\''+jsRoom+'\')">💾 حفظ تخصيص التكييف</button><button class="btn btn-red" onclick="clearAirConditioningRoomSettings(\''+jsHouse+'\',\''+jsRoom+'\')">إلغاء تخصيص التكييف</button><button class="btn btn-gray" onclick="closeAirConditioningRoomSettings()">إغلاق</button></div></div></div>';return html;}
   var stored=getAirConditioningRoomSettings(houseId,roomId,false)||{};
   var overrides=stored.overrides&&typeof stored.overrides==='object'?stored.overrides:{};
   var resolved=resolveAirConditioningRoomSettings(houseId,roomId);
@@ -4635,7 +4635,7 @@ function renderAirConditioningRoomSettings(roomContext){
   }
   var jsHouse=String(houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   var jsRoom=String(roomId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  var html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص تكييف الغرفة '+esc(roomContext.number||'')+'</span><span style="cursor:pointer" onclick="closeAirConditioningRoomSettings()">✕</span></div><div class="mbody">';
+  var html='<div class="modal" style="max-width:760px" role="dialog" aria-modal="true"><div class="mhead"><span>تخصيص تكييف الغرفة '+esc(roomContext.number||'')+'</span><span class="u-pointer" onclick="closeAirConditioningRoomSettings()">✕</span></div><div class="mbody">';
   html+='<div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="lbl" for="air_room_included">تضمين الغرفة</label><select id="air_room_included"><option value="auto" '+(stored.included!==true&&stored.included!==false?'selected':'')+'>تلقائي</option><option value="true" '+(stored.included===true?'selected':'')+'>تضمين صريح</option><option value="false" '+(stored.included===false?'selected':'')+'>استبعاد صريح</option></select></div>';
   html+=renderInheritedAccountField({inputId:'air_room_method',label:'طريقة الحساب',raw:overrides.calculationMethod,resolved:resolved.values.calculationMethod,displayValue:getAirConditioningCalculationMethodLabel(resolved.values.calculationMethod),source:resolved.sources.calculationMethod,type:'select',options:options(canonicalAir?[['per_room','لكل غرفة'],['per_unit','لكل وحدة تكييف'],['per_person','لكل شخص']]:[['per_room','لكل غرفة'],['per_unit','لكل وحدة تكييف'],['per_person','لكل شخص'],['fixed_house','مبلغ ثابت للبيت'],['manual','حساب يدوي']],overrides.calculationMethod===null||overrides.calculationMethod===undefined?resolved.values.calculationMethod:overrides.calculationMethod),inheritClass:'account-air-room-inherit',inheritText:'استخدام إعداد البيت'});
@@ -4748,7 +4748,7 @@ function renderAirConditioningRoomExpense(roomExpense){
   html+='<div><b>الوحدات:</b> '+roomExpense.unitsCount+' — '+esc(getAccountSettingSourceLabel(roomExpense.unitsCountSource))+'</div>';
   html+='<div><b>المحسوب:</b> '+formatAccountMoney(roomExpense.calculatedTotal)+'</div>';
   html+='<div><b>النهائي:</b> '+formatAccountMoney(roomExpense.finalTotal)+'</div>';
-  html+='<div style="white-space:pre-line"><b>المعادلة:</b> '+esc(roomExpense.formula)+'</div>';
+  html+='<div class="u-pre-line"><b>المعادلة:</b> '+esc(roomExpense.formula)+'</div>';
   html+='</div></details>';
   return html;
 }
@@ -4757,7 +4757,7 @@ function renderAccountsRoomsTable(houseContext,houseExpense,airConditioningHouse
   if(!houseContext.rooms.length)return '<div class="ui-state settings-empty-state">لا توجد غرف داخل هذا البيت.</div>';
   var roomExpenses=houseExpense&&houseExpense.rooms||[];
   var airRoomExpenses=airConditioningHouseExpense&&airConditioningHouseExpense.rooms||[];
-  var html='<div style="overflow-x:auto"><table><thead><tr><th>الغرفة</th><th>الدور</th><th>الحالة</th><th>مضافة للتسكين</th><th>الأسرة الأساسية</th><th>الأسرة الإضافية</th><th>المستخدم من الإضافي</th><th>البالغون</th><th>الأطفال</th><th>الإشغال</th><th>داخلة في الحساب</th><th>سبب الاستبعاد</th><th>طريقة الحساب</th><th>الكمية</th><th>المدة</th><th>السعر</th><th>مصدر السعر</th><th>تكلفة الأسرة الإضافية</th><th>الإجمالي المحسوب</th><th>الإجمالي النهائي</th><th>المعادلة</th><th>تفاصيل التكييف</th><th>الحساب</th></tr></thead><tbody>';
+  var html='<div class="u-scroll-x"><table><thead><tr><th>الغرفة</th><th>الدور</th><th>الحالة</th><th>مضافة للتسكين</th><th>الأسرة الأساسية</th><th>الأسرة الإضافية</th><th>المستخدم من الإضافي</th><th>البالغون</th><th>الأطفال</th><th>الإشغال</th><th>داخلة في الحساب</th><th>سبب الاستبعاد</th><th>طريقة الحساب</th><th>الكمية</th><th>المدة</th><th>السعر</th><th>مصدر السعر</th><th>تكلفة الأسرة الإضافية</th><th>الإجمالي المحسوب</th><th>الإجمالي النهائي</th><th>المعادلة</th><th>تفاصيل التكييف</th><th>الحساب</th></tr></thead><tbody>';
   houseContext.rooms.forEach(function(room,index){
     var jsHouse=String(room.houseId).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var jsRoom=String(room.id).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
@@ -4769,27 +4769,27 @@ function renderAccountsRoomsTable(houseContext,houseExpense,airConditioningHouse
 
 function renderAccommodationHouseExpense(houseExpense){
   if(!houseExpense)return '';
-  return '<div class="settings-summary-grid" style="margin:10px 0">'+
+  return '<div class="settings-summary-grid u-my-10">'+
     '<div class="settings-summary-card"><span>الغرف الداخلة</span><strong>'+houseExpense.includedRoomsCount+'</strong></div>'+
     '<div class="settings-summary-card"><span>الغرف المستبعدة</span><strong>'+houseExpense.excludedRoomsCount+'</strong></div>'+
     '<div class="settings-summary-card"><span>إجمالي الإقامة</span><strong>'+formatAccountMoney(houseExpense.finalTotal)+'</strong></div>'+
-    '</div><div class="ui-state settings-empty-state" style="white-space:pre-line">'+esc(houseExpense.formula)+'</div>';
+    '</div><div class="ui-state settings-empty-state u-pre-line">'+esc(houseExpense.formula)+'</div>';
 }
 
 function renderAirConditioningHouseExpense(houseExpense){
   if(!houseExpense)return '';
-  if(houseExpense.pricingBasis){var rooms=houseExpense.rooms||[];return '<div class="settings-summary-grid" style="margin:10px 0"><div class="settings-summary-card"><span>غرف التكييف الداخلة</span><strong>'+rooms.filter(function(room){return room.included}).length+'</strong></div><div class="settings-summary-card"><span>غرف التكييف المستبعدة</span><strong>'+rooms.filter(function(room){return !room.included}).length+'</strong></div><div class="settings-summary-card"><span>إجمالي التكييف</span><strong>'+formatAccountMoney(houseExpense.finalTotal)+'</strong></div></div>'}
-  return '<div class="settings-summary-grid" style="margin:10px 0">'+
+  if(houseExpense.pricingBasis){var rooms=houseExpense.rooms||[];return '<div class="settings-summary-grid u-my-10"><div class="settings-summary-card"><span>غرف التكييف الداخلة</span><strong>'+rooms.filter(function(room){return room.included}).length+'</strong></div><div class="settings-summary-card"><span>غرف التكييف المستبعدة</span><strong>'+rooms.filter(function(room){return !room.included}).length+'</strong></div><div class="settings-summary-card"><span>إجمالي التكييف</span><strong>'+formatAccountMoney(houseExpense.finalTotal)+'</strong></div></div>'}
+  return '<div class="settings-summary-grid u-my-10">'+
     '<div class="settings-summary-card"><span>غرف التكييف الداخلة</span><strong>'+houseExpense.includedRoomsCount+'</strong></div>'+
     '<div class="settings-summary-card"><span>غرف التكييف المستبعدة</span><strong>'+houseExpense.excludedRoomsCount+'</strong></div>'+
     '<div class="settings-summary-card"><span>إجمالي التكييف</span><strong>'+formatAccountMoney(houseExpense.finalTotal)+'</strong></div>'+
-    '</div><div class="ui-state settings-empty-state" style="white-space:pre-line">'+esc(houseExpense.formula)+'</div>';
+    '</div><div class="ui-state settings-empty-state u-pre-line">'+esc(houseExpense.formula)+'</div>';
 }
 
 function renderAccountsHouseCard(houseContext,houseExpense,airConditioningHouseExpense){
   var accommodationTotal=houseExpense?houseExpense.finalTotal:0;
   var airTotal=airConditioningHouseExpense?airConditioningHouseExpense.finalTotal:0;
-  var html='<section class="settings-section settings-branding-section settings-ui-accordion" style="margin-top:8px">';
+  var html='<section class="settings-section settings-branding-section settings-ui-accordion u-mt-8">';
   html+='<button type="button" class="settings-branding-toggle" aria-expanded="false" onclick="var content=this.nextElementSibling;var isOpen=content.classList.toggle(\'settings-branding-content-open\');content.setAttribute(\'aria-hidden\',isOpen?\'false\':\'true\');this.setAttribute(\'aria-expanded\',isOpen?\'true\':\'false\');this.querySelector(\'.settings-branding-toggle-arrow\').textContent=isOpen?\'▲\':\'▼\'"><span>🏠 '+esc(houseContext.name)+' — الإقامة '+formatAccountMoney(accommodationTotal)+' — التكييف '+formatAccountMoney(airTotal)+' — المجموع '+formatAccountMoney(accommodationTotal+airTotal)+'</span><span class="settings-branding-toggle-arrow" aria-hidden="true">▼</span></button>';
   html+='<div class="settings-branding-content settings-ui-accordion-content" aria-hidden="true">';
   html+='<div class="settings-summary-grid">';
@@ -4838,13 +4838,13 @@ function renderMealExpenseDetails(meal){
   html+='<div>الأطفال: '+meal.children+' — المصدر: '+getMealsSettingSourceLabel(meal.sources.children)+'</div>';
   html+='<div>سعر البالغ: '+formatAccountMoney(meal.adultPrice)+' — المصدر: '+getMealsSettingSourceLabel(meal.sources.adultPrice)+'</div>';
   html+='<div>سعر الطفل: '+formatAccountMoney(meal.childPrice)+' — المصدر: '+getMealsSettingSourceLabel(meal.sources.childPrice)+'</div>';
-  html+='<div style="white-space:pre-line">'+esc(meal.formula)+'</div></div>';
+  html+='<div class="u-pre-line">'+esc(meal.formula)+'</div></div>';
   return html;
 }
 
 function renderMealsExpenseTable(expense){
   if(!expense.days.length)return '<div class="ui-state settings-empty-state">لا توجد أيام مؤتمر متاحة لحساب الوجبات.</div>';
-  var html='<div style="overflow-x:auto"><table><thead><tr><th>اليوم</th><th>البالغون</th><th>الأطفال</th><th>الإفطار</th><th>الغداء</th><th>العشاء</th><th>الإجمالي المحسوب</th><th>الإجمالي النهائي</th><th>التفاصيل</th></tr></thead><tbody>';
+  var html='<div class="u-scroll-x"><table><thead><tr><th>اليوم</th><th>البالغون</th><th>الأطفال</th><th>الإفطار</th><th>الغداء</th><th>العشاء</th><th>الإجمالي المحسوب</th><th>الإجمالي النهائي</th><th>التفاصيل</th></tr></thead><tbody>';
   expense.days.forEach(function(day){
     html+='<tr><td><b>اليوم '+day.day+'</b></td><td>'+day.adults+'</td><td>'+day.children+'</td>';
     ['breakfast','lunch','dinner'].forEach(function(key){
@@ -4857,7 +4857,7 @@ function renderMealsExpenseTable(expense){
     html+=renderMealExpenseDetails(day.meals.breakfast);
     html+=renderMealExpenseDetails(day.meals.lunch);
     html+=renderMealExpenseDetails(day.meals.dinner);
-    html+='<div style="white-space:pre-line"><b>'+esc(day.formula)+'</b></div></div></details></td></tr>';
+    html+='<div class="u-pre-line"><b>'+esc(day.formula)+'</b></div></div></details></td></tr>';
   });
   html+='</tbody></table></div>';
   return html;
@@ -4866,7 +4866,7 @@ function renderMealsExpenseTable(expense){
 function renderMealsDaySettings(dayExpense){
   var day=dayExpense.day;
   var stored=getMealsDaySettings(day,false)||{};
-  var html='<section class="settings-section settings-branding-section settings-ui-accordion" style="margin-top:8px">';
+  var html='<section class="settings-section settings-branding-section settings-ui-accordion u-mt-8">';
   html+='<button type="button" class="settings-branding-toggle" aria-expanded="false" onclick="var content=this.nextElementSibling;var isOpen=content.classList.toggle(\'settings-branding-content-open\');content.setAttribute(\'aria-hidden\',isOpen?\'false\':\'true\');this.setAttribute(\'aria-expanded\',isOpen?\'true\':\'false\');this.querySelector(\'.settings-branding-toggle-arrow\').textContent=isOpen?\'▲\':\'▼\'"><span>اليوم '+day+' — '+dayExpense.adults+' بالغ — '+dayExpense.children+' طفل — '+formatAccountMoney(dayExpense.finalTotal)+'</span><span class="settings-branding-toggle-arrow">▼</span></button>';
   html+='<div class="settings-branding-content settings-ui-accordion-content" aria-hidden="true"><div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="lbl" for="meals_day_enabled_'+day+'">تفعيل اليوم</label><select id="meals_day_enabled_'+day+'"><option value="auto" '+(stored.enabled!==true&&stored.enabled!==false?'selected':'')+'>استخدام الإعداد العام</option><option value="true" '+(stored.enabled===true?'selected':'')+'>مفعّل</option><option value="false" '+(stored.enabled===false?'selected':'')+'>معطّل</option></select></div>';
@@ -4969,8 +4969,8 @@ function renderMealsSection(expense){
 
 function renderAccountsRestaurant(restaurantContext){
   if(!restaurantContext||!restaurantContext.available)return '<div class="ui-state settings-empty-state">لا توجد بيانات مطعم متاحة للمؤتمر الحالي.</div>';
-  var html='<div class="ui-state settings-empty-state" style="margin-bottom:10px">الأسعار والأعداد مقروءة مباشرة من تبويب المطعم.</div>';
-  html+='<div style="overflow-x:auto"><table><thead><tr><th>اليوم</th><th>البالغون</th><th>الأطفال</th><th>الإفطار</th><th>الغداء</th><th>العشاء</th><th>إجمالي اليوم</th></tr></thead><tbody>';
+  var html='<div class="ui-state settings-empty-state u-mb-10">الأسعار والأعداد مقروءة مباشرة من تبويب المطعم.</div>';
+  html+='<div class="u-scroll-x"><table><thead><tr><th>اليوم</th><th>البالغون</th><th>الأطفال</th><th>الإفطار</th><th>الغداء</th><th>العشاء</th><th>إجمالي اليوم</th></tr></thead><tbody>';
   restaurantContext.days.forEach(function(day){
     html+='<tr><td><b>اليوم '+day.day+'</b></td><td>'+day.adults+'</td><td>'+day.children+'</td>';
     ['breakfast','lunch','dinner'].forEach(function(mealKey){
@@ -4980,7 +4980,7 @@ function renderAccountsRestaurant(restaurantContext){
     html+='<td><b>'+formatAccountMoney(day.total)+'</b></td></tr>';
   });
   html+='</tbody></table></div>';
-  html+='<div class="settings-summary-card" style="margin-top:10px"><span>إجمالي المطعم الحالي</span><strong>'+formatAccountMoney(restaurantContext.grandTotal)+'</strong></div>';
+  html+='<div class="settings-summary-card u-mt-10"><span>إجمالي المطعم الحالي</span><strong>'+formatAccountMoney(restaurantContext.grandTotal)+'</strong></div>';
   return html;
 }
 
@@ -5009,7 +5009,7 @@ function renderConferenceFinancialSummary(summary){
   });
   html+='</div>';
   if(summary.warnings.length){
-    html+='<div class="ui-state settings-empty-state" style="margin-top:10px">';
+    html+='<div class="ui-state settings-empty-state u-mt-10">';
     summary.warnings.forEach(function(warning){
       html+='<div>⚠️ '+warning.message+'</div>';
     });
@@ -5179,7 +5179,7 @@ function renderFinancialV3AdjustmentEditor(summary){
   var draft=getFinancialV3Draft();
   var editing=!!draft.editingId;
   var saveIcon=window.AppIcons&&typeof window.AppIcons.icon==='function'?window.AppIcons.icon('checkCircle','',''):'';
-  var html='<div class="settings-section" style="margin-top:10px">';
+  var html='<div class="settings-section u-mt-10">';
   html+='<div class="settings-section-title"><b>'+(editing?'تعديل مالي':'إضافة تعديل مالي')+'</b></div>';
   html+='<div class="settings-branding-grid">';
   html+='<div class="settings-branding-field"><label class="lbl">نوع التعديل</label><select onchange="updateFinancialV3Draft(\'type\',this.value)">';
@@ -5199,7 +5199,7 @@ function renderFinancialV3AdjustmentEditor(summary){
   if(editing)html+='<button class="btn btn-gray" onclick="resetFinancialV3DraftFromSaved();renderAccounts()">إلغاء التعديل</button>';
   html+='</div>';
   if(summary&&summary.enabled===false){
-    html+='<div class="ui-state settings-empty-state" style="margin-top:10px">الملخص المالي معطل حاليًا، لكن التعديلات محفوظة وسيبقى الإجمالي النهائي صفرًا.</div>';
+    html+='<div class="ui-state settings-empty-state u-mt-10">الملخص المالي معطل حاليًا، لكن التعديلات محفوظة وسيبقى الإجمالي النهائي صفرًا.</div>';
   }
   return html;
 }
@@ -5208,10 +5208,10 @@ function renderFinancialV3AdjustmentsList(summary){
   var adjustments=summary&&Array.isArray(summary.adjustments)?summary.adjustments:[];
   var html='';
   if(!adjustments.length){
-    html+='<div class="ui-state settings-empty-state" style="margin-top:10px">لا توجد تعديلات مالية محفوظة.</div>';
+    html+='<div class="ui-state settings-empty-state u-mt-10">لا توجد تعديلات مالية محفوظة.</div>';
     return html;
   }
-  html+='<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>النوع</th><th>التصنيف</th><th>المبلغ</th><th>الملاحظة</th><th>الإجراءات</th></tr></thead><tbody>';
+  html+='<div class="u-scroll-x u-mt-10"><table><thead><tr><th>النوع</th><th>التصنيف</th><th>المبلغ</th><th>الملاحظة</th><th>الإجراءات</th></tr></thead><tbody>';
   adjustments.forEach(function(adjustment){
     html+='<tr>';
     html+='<td>'+esc(getFinancialV3TypeLabel(adjustment.type))+'</td>';

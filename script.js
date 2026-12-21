@@ -697,7 +697,7 @@ function showFullRestorePreflightModal(input){
   var sizeMb=Math.round((file.fileSize/1024/1024)*100)/100;
   var html='<div class="modal" style="max-width:720px">'+
     '<div class="mhead"><span>فحص نسخة احتياطية كاملة</span>'+
-    '<span style="cursor:pointer" onclick="closeFullRestorePreflight()">✕</span></div>'+
+    '<span class="u-pointer" onclick="closeFullRestorePreflight()">✕</span></div>'+
     '<div class="mbody"><div class="modal-section">'+
     '<div><strong>الملف:</strong> '+esc(file.fileName)+'</div>'+
     '<div><strong>الحجم:</strong> '+sizeMb+' MB</div>'+
@@ -717,7 +717,7 @@ function showFullRestorePreflightModal(input){
       candidate.warnings.concat(preview.warnings||[]),false)+
     fullRestorePreviewIssues('مخاطر الروابط السحابية',preview.risks,false)+
     '<div id="fullRestoreExecutionStatus" class="sync-settings-message" style="display:none"></div>'+
-    '<div class="row" style="margin-top:12px">'+
+    '<div class="row u-mt-12">'+
     '<button id="executeFullRestoreButton" class="btn btn-red" '+
     (candidate.errors.length?'disabled':'onclick="showFullRestoreConfirmation()"')+
     '>استعادة جميع بيانات البرنامج</button>'+
@@ -742,7 +742,7 @@ function showFullRestoreConfirmation(){
     '<div class="mhead"><span>تأكيد الاستعادة الكاملة</span></div>'+
     '<div class="mbody"><div class="sync-settings-message sync-settings-error">'+
     'سيتم استبدال جميع بيانات البرنامج الحالية بالنسخة المختارة. سيتم إنشاء نسخة حماية محلية أولًا. هل تريد المتابعة؟</div>'+
-    '<div class="row" style="margin-top:12px">'+
+    '<div class="row u-mt-12">'+
     '<button class="btn btn-red" onclick="executeConfirmedFullRestore()">نعم، استعادة جميع البيانات</button>'+
     '<button class="btn btn-gray" onclick="closeFullRestoreConfirmation()">إلغاء</button>'+
     '</div></div></div>';
@@ -1657,7 +1657,7 @@ function renderV3ReportsActions(){
   return '<div class="settings-branding-actions no-print reports-v3-actions">'+
     '<button class="btn btn-green btn-soft" onclick="printV3Reports()">🖨️ طباعة التقرير</button>'+
     '<button class="btn btn-blue btn-soft" onclick="saveV3ReportsPdf()">📄 حفظ PDF</button>'+
-    '<button class="btn btn-purple btn-soft" onclick="exportV3ReportsExcel()">📊 تصدير Excel</button>'+
+    '<button class="btn btn-soft" onclick="exportV3ReportsExcel()">📊 تصدير Excel</button>'+
   '</div>';
 }
 
@@ -4816,7 +4816,7 @@ function renderActiveRoomsManager(){
       (floor.rooms || []).forEach(function(room){
         var checked = !!displayed[room.id];
         h += '<label class="modal-list-item'+(checked?' selected':'')+'" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--platform-neutral-soft);border-radius:8px;margin-bottom:6px;background:' + (checked ? 'var(--platform-success-soft)' : 'var(--platform-surface)') + ';cursor:pointer">';
-        h += '<input type="checkbox" style="width:auto" ' + (checked ? 'checked' : '') + ' onchange="toggleActiveRoom(\'' + room.id + '\', this.checked)">';
+        h += '<input class="u-w-auto" type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleActiveRoom(\'' + room.id + '\', this.checked)">';
         h += '<div style="flex:1;min-width:0"><div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div><div style="font-size:10px;color:var(--platform-text-muted)">' + (parseInt(room.beds, 10) || 1) + ' أسرة</div></div>';
         h += '</label>';
       });
@@ -6080,7 +6080,7 @@ function renderRestaurantV3Settings(conference){
   if(!plan.mealPriceOverrides.length){
     html+='<div class="restaurant-v3-empty-note">لا توجد استثناءات مسجلة.</div>';
   }else{
-    html+='<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>اليوم والوجبة</th><th>السعر الأساسي</th><th>السعر الاستثنائي</th><th>إجراءات</th></tr></thead><tbody>';
+    html+='<div class="u-scroll-x u-mt-10"><table><thead><tr><th>اليوم والوجبة</th><th>السعر الأساسي</th><th>السعر الاستثنائي</th><th>إجراءات</th></tr></thead><tbody>';
     plan.mealPriceOverrides.forEach(function(item){
       html+='<tr><td>'+labels[item.meal]+' — اليوم '+item.day+'</td><td>'+esc(plan.prices[item.meal])+'</td><td><b>'+esc(item.price)+'</b></td>'+
         '<td><button class="btn btn-gray btn-sm" onclick="editRestaurantV3PriceOverride('+item.day+',\''+item.meal+'\')">تعديل</button> '+
@@ -6101,7 +6101,7 @@ function renderRestaurantV3Settings(conference){
   if(!plan.mealCountOverrides.length){
     html+='<div class="restaurant-v3-empty-note">لا توجد استثناءات مسجلة.</div>';
   }else{
-    html+='<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>اليوم والوجبة</th><th>العدد الأساسي</th><th>الإضافة</th><th>الخصم</th><th>العدد النهائي</th><th>الملاحظة</th><th>إجراءات</th></tr></thead><tbody>';
+    html+='<div class="u-scroll-x u-mt-10"><table><thead><tr><th>اليوم والوجبة</th><th>العدد الأساسي</th><th>الإضافة</th><th>الخصم</th><th>العدد النهائي</th><th>الملاحظة</th><th>إجراءات</th></tr></thead><tbody>';
     plan.mealCountOverrides.forEach(function(item){
       html+='<tr><td>'+labels[item.meal]+' — اليوم '+item.day+'</td><td>'+getMealBaseCount(item.day,item.meal,conference)+'</td>'+
         '<td>'+item.extra+'</td><td>'+item.deduction+'</td><td><b>'+getMealFinalCount(item.day,item.meal,conference)+'</b></td>'+
@@ -6127,7 +6127,7 @@ function renderRestaurantV3Settings(conference){
   if(!mealExceptions.length){
     html+='<div class="restaurant-v3-empty-note">لا توجد استثناءات مسجلة.</div>';
   }else{
-    html+='<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>الشخص</th><th>اليوم</th><th>الوجبة</th><th>النوع</th><th>الملاحظة</th><th>إجراءات</th></tr></thead><tbody>';
+    html+='<div class="u-scroll-x u-mt-10"><table><thead><tr><th>الشخص</th><th>اليوم</th><th>الوجبة</th><th>النوع</th><th>الملاحظة</th><th>إجراءات</th></tr></thead><tbody>';
     mealExceptions.forEach(function(item){
       var restaurantParticipantId=item.participationId||item.personId;
       var person=findRestaurantV3Person(restaurantParticipantId,conference);
@@ -6191,7 +6191,7 @@ function renderModernBannerCard(card){
   if(card.floor)h+='<span class="modern-banner-location-item">'+esc(card.floor)+'</span>';
   h+='</div></div>';
   h+='<div class="welcome-card-footer"></div>';
-  h+='<div class="no-print welcome-card-actions"><button class="btn btn-blue btn-sm" onclick="shareCard(\''+handlerKey+'\')">🔗</button><button class="btn btn-green btn-sm" onclick="downloadCardPng(\''+handlerKey+'\',this)">🖼️ PNG</button><button class="btn btn-purple btn-sm" onclick="printOne(\''+handlerKey+'\')">🖨️</button></div>';
+  h+='<div class="no-print welcome-card-actions"><button class="btn btn-blue btn-sm" onclick="shareCard(\''+handlerKey+'\')">🔗</button><button class="btn btn-green btn-sm" onclick="downloadCardPng(\''+handlerKey+'\',this)">🖼️ PNG</button><button class="btn btn-print btn-sm" onclick="printOne(\''+handlerKey+'\')">🖨️</button></div>';
   h+='</div>';
   return h;
 }
@@ -6222,7 +6222,7 @@ function renderPersonConferenceCard(card){
   if(card.floor)h+='<div class="welcome-card-location-item"><span class="welcome-card-location-label">الدور</span><strong>'+esc(card.floor)+'</strong></div>';
   h+='</div></div>';
   h+='<div class="welcome-card-footer"></div>';
-  h+='<div class="no-print welcome-card-actions"><button class="btn btn-blue btn-sm" onclick="shareCard(\''+handlerKey+'\')">🔗</button><button class="btn btn-green btn-sm" onclick="downloadCardPng(\''+handlerKey+'\',this)">🖼️ PNG</button><button class="btn btn-purple btn-sm" onclick="printOne(\''+handlerKey+'\')">🖨️</button></div>';
+  h+='<div class="no-print welcome-card-actions"><button class="btn btn-blue btn-sm" onclick="shareCard(\''+handlerKey+'\')">🔗</button><button class="btn btn-green btn-sm" onclick="downloadCardPng(\''+handlerKey+'\',this)">🖼️ PNG</button><button class="btn btn-print btn-sm" onclick="printOne(\''+handlerKey+'\')">🖨️</button></div>';
   h+='</div>';
   return h;
 }
@@ -6297,7 +6297,7 @@ function renderCards(){
   h+='</div></div>';
   h+='<div class="cards-kpis no-print"><div class="cards-kpi cards-kpi-total"><span>'+peopleCardIcons.idcard+'</span><div><b>'+totalCards+'</b><small>إجمالي الكروت</small></div></div><div class="cards-kpi cards-kpi-ok"><span>'+peopleCardIcons.eye+'</span><div><b>'+items.length+'</b><small>الكروت المعروضة حاليًا</small></div></div><div class="cards-kpi cards-kpi-sel"><span>'+peopleCardIcons.checks+'</span><div><b>'+selC+'</b><small>الكروت المحددة</small></div></div></div>';
   h+='<div class="cards-mode-controls cards-mode-switch no-print"><button class="btn '+(cardMode==='person'?'btn-blue':'btn-gray')+'" onclick="setCardMode(\'person\')">👤 لكل فرد</button><button class="btn '+(cardMode==='room'?'btn-blue':'btn-gray')+'" onclick="setCardMode(\'room\')">🚪 لكل غرفة</button></div>';
-  if(selC)h+='<div class="card no-print cards-selection-actions"><strong>تم تحديد '+selC+' كارت</strong><div class="cards-selection-actions-buttons"><button class="btn btn-green" onclick="shareSelectedCards()">📤 مشاركة</button><button class="btn btn-blue" onclick="downloadSelectedCards()">💾 تحميل PNG</button><button class="btn btn-purple" onclick="printSel()">🖨️ طباعة</button><button class="btn btn-gray" onclick="clearSelectedCards()">✖️ إلغاء التحديد</button></div></div>';
+  if(selC)h+='<div class="card no-print cards-selection-actions"><strong>تم تحديد '+selC+' كارت</strong><div class="cards-selection-actions-buttons"><button class="btn btn-green" onclick="shareSelectedCards()">📤 مشاركة</button><button class="btn btn-blue" onclick="downloadSelectedCards()">💾 تحميل PNG</button><button class="btn btn-print" onclick="printSel()">🖨️ طباعة</button><button class="btn btn-gray" onclick="clearSelectedCards()">✖️ إلغاء التحديد</button></div></div>';
   h+='<div class="grid3'+(cardMode==='person'?' welcome-cards-grid':'')+'" id="cardsGrid">';
   items.forEach(function(it){
     var checked=!!selectedCards[it.key];
@@ -7807,12 +7807,12 @@ function renderAccommodationV3Settings(conference){
   html+='<div class="settings-branding-field"><label class="lbl">سعر الباقة الثابتة</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.packagePrice)+'" onchange="updateAccommodationV3Setting(\'packagePrice\',this.value)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">سعر الباقة اليومية</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.packageDayPrice)+'" onchange="updateAccommodationV3Setting(\'packageDayPrice\',this.value)"></div>';
   html+='</div>';
-  html+='<div class="settings-section-title" style="margin-top:12px">أسعار أنواع الغرف</div><div class="settings-branding-grid">';
+  html+='<div class="settings-section-title u-mt-12">أسعار أنواع الغرف</div><div class="settings-branding-grid">';
   Object.keys(typeLabels).forEach(function(key){
     html+='<div class="settings-branding-field"><label class="lbl">'+typeLabels[key]+'</label><input type="number" min="0" step="0.5" value="'+esc(plan.roomTypePrices[key]||0)+'" onchange="updateAccommodationV3RoomTypePrice(\''+key+'\',this.value)"></div>';
   });
   html+='</div>';
-  html+='<div class="stats" style="margin-top:12px">';
+  html+='<div class="stats u-mt-12">';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersons+'</div><div class="stat-lbl">إجمالي الأشخاص</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonNights+'</div><div class="stat-lbl">Person Nights</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div>';
@@ -7822,7 +7822,7 @@ function renderAccommodationV3Settings(conference){
   html+='<div class="stat-card"><div class="stat-val">'+Math.round(summary.occupancyRate*100)/100+'%</div><div class="stat-lbl">نسبة الإشغال</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي الإقامة</div></div>';
   html+='</div>';
-  html+='<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>الليلة</th><th>من</th><th>إلى</th><th>الأشخاص</th><th>الغرف المشغولة</th><th>نسبة الإشغال</th><th>تكلفة الليلة</th></tr></thead><tbody>';
+  html+='<div class="u-scroll-x u-mt-12"><table><thead><tr><th>الليلة</th><th>من</th><th>إلى</th><th>الأشخاص</th><th>الغرف المشغولة</th><th>نسبة الإشغال</th><th>تكلفة الليلة</th></tr></thead><tbody>';
   if(!summary.dailySummary.length){
     html+='<tr><td colspan="7" class="ui-state settings-empty-state">لا توجد ليالٍ في جدول المؤتمر.</td></tr>';
   }else{
@@ -7831,7 +7831,7 @@ function renderAccommodationV3Settings(conference){
     });
   }
   html+='</tbody></table></div>';
-  html+='<div class="settings-section-title" style="margin-top:12px">جدول أيام الإقامة</div>';
+  html+='<div class="settings-section-title u-mt-12">جدول أيام الإقامة</div>';
   html+='<div style="overflow-x:auto;margin-top:8px"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الأشخاص</th><th>الغرف المشغولة</th><th>تكلفة اليوم</th></tr></thead><tbody>';
   if(!summary.daySummary.length){
     html+='<tr><td colspan="5" class="ui-state settings-empty-state">لا توجد أيام في جدول المؤتمر.</td></tr>';
@@ -7893,7 +7893,7 @@ function renderAirConditioningV3Settings(conference){
     html+='<div class="settings-branding-field"><label class="lbl">مبلغ الباقة الثابتة</label><input type="number" min="0" step="0.5" value="'+esc(config.fixedAmount||0)+'" onchange="updateAirConditioningV3Setting(\'fixedAmount\',this.value)"></div>';
     html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(config.includeEmptyRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeEmptyRooms\',this.checked)"><span>احتساب الغرف الفارغة</span></label></div>';
     html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(config.includeClosedRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeClosedRooms\',this.checked)"><span>احتساب الغرف المغلقة</span></label></div></div>';
-    html+='<div class="stats" style="margin-top:12px"><div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">Room Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">Unit Days</div></div><div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div></div></div>';return html;
+    html+='<div class="stats u-mt-12"><div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">Room Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">Unit Days</div></div><div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div></div></div>';return html;
   }
   var plan=getConferenceAirConditioningPlan(conference);
   var summary=calculateAirConditioningSummary(conference);
@@ -7921,13 +7921,13 @@ function renderAirConditioningV3Settings(conference){
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(plan.includeEmptyRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeEmptyRooms\',this.checked)"><span>احتساب الغرف الفارغة</span></label></div>';
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(plan.includeClosedRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeClosedRooms\',this.checked)"><span>احتساب الغرف المغلقة</span></label></div>';
   html+='</div>';
-  html+='<div class="stats" style="margin-top:12px">';
+  html+='<div class="stats u-mt-12">';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">Room Days</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">Unit Days</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div>';
   html+='</div>';
-  html+='<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الأشخاص</th><th>الغرف</th><th>الأجهزة</th><th>التكلفة</th></tr></thead><tbody>';
+  html+='<div class="u-scroll-x u-mt-12"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الأشخاص</th><th>الغرف</th><th>الأجهزة</th><th>التكلفة</th></tr></thead><tbody>';
   if(!summary.daySummary.length){
     html+='<tr><td colspan="6" class="ui-state settings-empty-state">لا توجد أيام في جدول المؤتمر.</td></tr>';
   }else{
@@ -8042,7 +8042,7 @@ function renderSettingsContent(){
       h+='<div class="settings-list-item">';
       h+='<div><div class="settings-item-title">'+esc(t.name)+'</div><div class="settings-item-meta">'+esc(t.createdAt||'')+'</div></div>';
       h+='<div class="row settings-item-actions">';
-      h+='<button class="btn btn-purple btn-sm" onclick="ConferenceTemplateHousesEditor.open(\''+t.id+'\')">إدارة بيوت وغرف القالب</button>';
+      h+='<button class="btn btn-blue btn-sm" onclick="ConferenceTemplateHousesEditor.open(\''+t.id+'\')">إدارة بيوت وغرف القالب</button>';
       h+='<button class="btn btn-blue btn-sm" onclick="applyTemplate(\''+t.id+'\')">تشغيل</button>';
       h+='<button class="btn btn-red btn-sm" onclick="moveTemplateToTrash(\''+t.id+'\')">حذف</button>';
       h+='</div></div>';
@@ -8830,7 +8830,7 @@ function canonicalHouseDirectoryDialog(kind,entity,parentId){
   var actions=document.createElement('div');
   actions.className='row canonical-house-directory-actions';
   var saveButton=document.createElement('button');
-  saveButton.type='submit';saveButton.className='btn btn-purple';saveButton.textContent='حفظ '+label;
+  saveButton.type='submit';saveButton.className='btn btn-blue';saveButton.textContent='حفظ '+label;
   var cancelButton=document.createElement('button');
   cancelButton.type='button';cancelButton.className='btn btn-gray';cancelButton.textContent='إلغاء';
   function close(){overlay.remove();if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==='function')previousFocus.focus();}
@@ -9636,16 +9636,16 @@ function renderNewConferenceModal(){
     }
     var state = conferenceDraft.houses[house.id];
     h += '<div style="border:1px solid var(--platform-surface-muted);border-radius:10px;padding:8px;margin-bottom:8px;background:var(--platform-surface)">';
-    h += '<label style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--platform-text);margin-bottom:8px"><input type="checkbox" id="nc_house_'+house.id+'" '+(state.selected ? 'checked' : '')+' onchange="toggleConferenceHouse(\''+house.id+'\', this.checked)" style="width:auto"> '+esc(house.name || 'بيت غير مسمى')+'</label>';
+    h += '<label style="display:flex;align-items:center;gap:6px;font-weight:700;color:var(--platform-text);margin-bottom:8px"><input class="u-w-auto" type="checkbox" id="nc_house_'+house.id+'" '+(state.selected ? 'checked' : '')+' onchange="toggleConferenceHouse(\''+house.id+'\', this.checked)"> '+esc(house.name || 'بيت غير مسمى')+'</label>';
     h += '<div style="padding-right:18px">';
     (house.floors || []).forEach(function(floor) {
-      h += '<div style="margin-bottom:6px">';
+      h += '<div class="u-mb-6">';
       h += '<div style="font-size:11px;font-weight:700;color:var(--platform-text-muted);margin-bottom:4px">'+esc(floor.name || 'دور غير مسمى')+'</div>';
       h += '<div style="display:flex;flex-wrap:wrap;gap:6px">';
       (floor.rooms || []).forEach(function(room) {
         var checked = !!state.rooms[room.id];
         h += '<label style="display:flex;align-items:center;gap:4px;font-size:10px;background:'+(checked?'var(--platform-success-soft)':'var(--platform-surface-soft)')+';border:1px solid '+(checked?'var(--platform-success)':'var(--platform-primary-soft)')+';border-radius:6px;padding:3px 6px">';
-        h += '<input type="checkbox" '+(checked ? 'checked' : '')+' onchange="toggleConferenceRoom(\''+house.id+'\', \'" + floor.id + "\', \'" + room.id + "\', this.checked)" style="width:auto">';
+        h += '<input class="u-w-auto" type="checkbox" '+(checked ? 'checked' : '')+' onchange="toggleConferenceRoom(\''+house.id+'\', \'" + floor.id + "\', \'" + room.id + "\', this.checked)">';
         h += 'غرفة '+esc(room.number || '')+'';
         h += '</label>';
       });
@@ -9737,7 +9737,7 @@ function renderImportHouseModal() {
         if (importHouseDialog.selectedRooms[key] === undefined) importHouseDialog.selectedRooms[key] = true;
         if (importHouseDialog.selectedRooms[key]) selectedCount++;
         h2 += '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--platform-neutral-soft);border-radius:8px;margin-bottom:6px;background:' + (importHouseDialog.selectedRooms[key] ? 'var(--platform-success-soft)' : 'var(--platform-surface)') + ';cursor:pointer">';
-        h2 += '<input type="checkbox" style="width:auto" ' + (importHouseDialog.selectedRooms[key] ? 'checked' : '') + ' onchange="toggleImportRoom(\'' + template.id + '\', \' ' + floor.id + '::' + room.id + '\', this.checked)">';
+        h2 += '<input class="u-w-auto" type="checkbox" ' + (importHouseDialog.selectedRooms[key] ? 'checked' : '') + ' onchange="toggleImportRoom(\'' + template.id + '\', \' ' + floor.id + '::' + room.id + '\', this.checked)">';
         h2 += '<div style="flex:1;min-width:0">';
         h2 += '<div style="font-weight:700">غرفة ' + esc(room.number || '') + '</div>';
         h2 += '<div style="font-size:10px;color:var(--platform-text-muted)">' + (parseInt(room.beds, 10) || 1) + ' أسرة' + (room.closed ? ' • مغلقة' : '') + '</div>';
@@ -9884,7 +9884,7 @@ function renderBulkGuests(){
       var checked = bulkSelected[g.participationId] !== false; // default selected
       if(bulkSelected[g.participationId] === undefined) bulkSelected[g.participationId] = true;
       h += '<label style="display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:6px;cursor:pointer;margin-bottom:2px;background:'+(checked?'var(--platform-success-soft)':'var(--platform-surface-soft)')+';border:1px solid '+(checked?'var(--platform-success)':'var(--platform-border)')+'" id="blbl_'+esc(g.participationId)+'">';
-      h += '<input type="checkbox" '+(checked?'checked':'')+' style="width:auto" onchange="toggleBulk(\''+esc(g.participationId)+'\',this.checked)">';
+      h += '<input class="u-w-auto" type="checkbox" '+(checked?'checked':'')+' onchange="toggleBulk(\''+esc(g.participationId)+'\',this.checked)">';
       h += '<span style="font-size:12px;font-weight:'+(checked?'700':'400')+'">'+(g.guardian?'🧒':'👤')+' '+esc(g.name)+'</span>';
       if(g.guardian) h += '<span style="font-size:9px;color:var(--platform-warning-strong)">مع '+esc(g.guardian)+'</span>';
       h += '</label>';

@@ -247,14 +247,14 @@
     var container=global.document&&global.document.getElementById(BODY_ID);
     if(!template||!container)return '';
     var html='<strong>'+esc(template.name||'قالب مؤتمر')+'</strong> '+
-      '<button class="btn btn-purple btn-sm" onclick="ConferenceTemplateHousesEditor.promptAddHouse()">إضافة بيت</button>';
+      '<button class="btn btn-blue btn-sm" onclick="ConferenceTemplateHousesEditor.promptAddHouse()">إضافة بيت</button>';
     var values=templateHouses(template);
     if(!values.length)html+='<div class="ui-state settings-empty-state">لا توجد بيوت في القالب.</div>';
     values.forEach(function(house){
       html+='<div class="card" style="margin-top:10px"><div class="card-title">🏠 '+esc(house.name)+'</div>'+
         '<div>'+esc(house.description||'')+'</div><div class="row" style="gap:6px">'+
         '<button class="btn btn-gray btn-sm" onclick="ConferenceTemplateHousesEditor.promptEditHouse(\''+esc(house.id)+'\')">تعديل البيت</button>'+
-        '<button class="btn btn-purple btn-sm" onclick="ConferenceTemplateHousesEditor.promptAddFloor(\''+esc(house.id)+'\')">إضافة دور</button>'+
+        '<button class="btn btn-blue btn-sm" onclick="ConferenceTemplateHousesEditor.promptAddFloor(\''+esc(house.id)+'\')">إضافة دور</button>'+
         '<button class="btn btn-red btn-sm" onclick="ConferenceTemplateHousesEditor.removeHouse(\''+esc(house.id)+'\')">حذف البيت</button></div>';
       var floors=Array.isArray(house.floors)?house.floors:[];
       if(!floors.length)html+='<div class="ui-state settings-empty-state">لا توجد أدوار داخل البيت.</div>';
