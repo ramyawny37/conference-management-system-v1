@@ -43,7 +43,7 @@ test('people tab keeps every action and uses one button hierarchy',()=>{
 
 test('people tab renders PeopleDesk cards with KPIs, filter chips and keeps search',()=>{
   const body=fn('renderPeopleDatabaseSection');
-  ['people-kpis','people-chips','people-card','people-avatar','data-people-tags','setConferencePeopleFilter','getConferencePeopleHousingMap'].forEach(t=>assert.ok(body.includes(t)||script.includes(t),t));
+  ['people-kpis','people-chips','people-card','people-menu','people-avatar','data-people-tags','setConferencePeopleFilter','getConferencePeopleHousingMap'].forEach(t=>assert.ok(body.includes(t)||script.includes(t),t));
   ['الكل','نشط','معتذر','غير مسكّنين','أطفال'].forEach(t=>assert.ok(script.includes("'"+t+"'"),t));['إجمالي المشاركين','مسكّنون','بدون سكن'].forEach(t=>assert.ok(body.includes(t),t));
   assert.match(fn('applyConferencePeopleFilters'),/details\.textContent\.toLocaleLowerCase\(\)\.includes\(normalized\)/);
   assert.match(css,/^#tab6 \.settings-people-list\{display:grid;grid-template-columns:repeat\(3/m);

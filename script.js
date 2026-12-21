@@ -8090,6 +8090,16 @@ function renderSettingsContent(){
 
 var conferencePeopleFilterState={query:'',filter:'all'};
 var conferencePeopleFilterLabels=[['all','الكل'],['active','نشط'],['apologized','معتذر'],['unhoused','غير مسكّنين'],['child','أطفال']];
+var peopleCardIcons={
+  total:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.6 3.4-5.5 7-5.5s6.2 1.9 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.3 4 5"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>',
+  house:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
+  warn:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l10 18H2zM12 10v5M12 18v.5"/></svg>',
+  kid:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M6 21c.4-3.6 2.6-5.5 6-5.5s5.6 1.9 6 5.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  church:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M10 4.5h4M6 21V12l6-5 6 5v9zM10 21v-5h4v5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
+};
 function getConferencePeopleHousingMap(conferenceId){
   var map={};
   try{
@@ -8132,12 +8142,12 @@ function renderPeopleDatabaseSection(){
   if(linked&&canView&&canonicalState&&people.length){
     h += '<div class="people-kpis">';
     [['total','إجمالي المشاركين',counts.all],['ok','نشطون',counts.active],['house','مسكّنون',counts.housed],['warn','بدون سكن',counts.unhoused],['kid','أطفال',counts.child]].forEach(function(k){
-      h += '<div class="people-kpi people-kpi-'+k[0]+'"><b>'+k[2]+'</b><span>'+k[1]+'</span></div>';
+      h += '<div class="people-kpi people-kpi-'+k[0]+'">'+peopleCardIcons[k[0]]+'<div><b>'+k[2]+'</b><span>'+k[1]+'</span></div></div>';
     });
     h += '</div>';
   }
   h += '<div class="settings-people-toolbar">';
-  if(canView)h += '<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)">';
+  if(canView)h += '<label class="people-search-box">'+peopleCardIcons.search+'<input type="search" class="settings-people-search" aria-label="بحث في أشخاص المؤتمر" placeholder="بحث بالاسم أو الهاتف أو الكنيسة" oninput="filterConferencePeopleList(this.value)"></label>';
   h += '</div>';
   if(linked&&canView&&canonicalState&&people.length){
     h += '<div class="people-chips" role="group" aria-label="تصفية الأشخاص">';
@@ -8165,18 +8175,30 @@ function renderPeopleDatabaseSection(){
       if(linked&&conferencePersonIsChild(p))tags.push('child');
       var genderText=[genderLabels[person.gender]||person.gender||'',years===null?'':years+' سنة'].filter(Boolean).join(' · ');
       h += '<div class="settings-list-item people-card" data-people-tags="'+tags.join(' ')+'">';
-      h += '<div class="people-card-main"><span class="people-avatar'+(linked&&p.status!=='active'?' off':'')+'" aria-hidden="true">'+esc(name.charAt(0)||'؟')+'</span>';
+      h += '<div class="people-card-body"><div class="people-card-main"><span class="people-avatar'+(linked&&p.status!=='active'?' off':'')+'" aria-hidden="true">'+esc(name.charAt(0)||'؟')+'</span>';
       h += '<div class="people-card-text"><div class="settings-item-title">' + esc(name) + '</div><div class="people-card-tags">';
       if(linked)h += '<span class="people-tag '+(p.status==='active'?'ok':'off')+'">'+(p.status==='active'?'نشط':'معتذر')+'</span>';
       if(genderText)h += '<span class="people-tag neutral">'+esc(genderText)+'</span>';
-      h += '</div><div class="settings-item-meta">' + esc((linked?[person.church,person.phone].filter(Boolean).join(' • '):personMetaText(person))||'-') + '</div></div></div>';
-      if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
-      h += '<div class="row settings-item-actions">';
+      h += '</div></div></div>';
       if(linked){
-        if(canManage)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button><button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
-      } else h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
-      if(canManage)h += '<button class="btn btn-red btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
+        h += '<div class="settings-item-meta people-card-info">';
+        if(person.church)h += '<span>'+peopleCardIcons.church+esc(person.church)+'</span>';
+        if(person.phone)h += '<span class="people-phone">'+peopleCardIcons.phone+esc(person.phone)+'</span>';
+        if(!person.church&&!person.phone)h += '<span>-</span>';
+        h += '</div>';
+      } else h += '<div class="settings-item-meta">' + esc(personMetaText(person)||'-') + '</div>';
       h += '</div>';
+      h += '<div class="people-card-foot">';
+      if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
+      if(!linked)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
+      else if(canManage)h += '<button class="btn btn-gray btn-sm people-edit-btn" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button>';
+      h += '</div>';
+      if(canManage){
+        h += '<details class="people-menu"><summary class="btn btn-gray btn-sm" aria-label="المزيد">⋯</summary><div class="people-menu-panel row settings-item-actions">';
+        if(linked)h += '<button class="btn btn-gray btn-sm" onclick="setCanonicalParticipantStatus(\''+p.participationId+'\',\''+(p.status==='active'?'apologized':'active')+'\')">'+(p.status==='active'?'اعتذار':'تفعيل')+'</button>';
+        h += '<button class="btn btn-red btn-sm" onclick="deletePersonFromDatabase(\'' + (linked?p.participationId:p.id) + '\')">🗑️ حذف</button>';
+        h += '</div></details>';
+      }
       h += '</div>';
     });
     h += '</div><div class="ui-state settings-empty-state people-no-match" hidden>لا توجد نتائج مطابقة.</div>';
