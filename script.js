@@ -8134,7 +8134,8 @@ function renderPeopleDatabaseSection(){
   });
   conferencePeopleFilterState={query:'',filter:'all'};
   var h = '<section class="settings-section settings-branding-section settings-people-standalone">';
-  h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span>';
+  h += '<div class="people-page-head"><div class="people-page-title"><div class="people-breadcrumb">المؤتمرات ‹ '+esc(current&&current.name||'')+' ‹ أشخاص المؤتمر</div>';
+  h += '<div class="settings-people-heading"><h3>أشخاص المؤتمر</h3><span class="settings-count-badge">'+people.length+'</span></div></div>';
   h += '<div class="settings-people-head-actions">';
   if(!linked)h += '<button class="btn btn-soft" onclick="openPeopleExcelImport()">📥 استيراد ملف إكسل</button>';
   if(canManage)h += '<button class="btn btn-blue" onclick="openPersonDialog()" '+(linked&&!canonicalState?'disabled':'')+'>➕ إضافة شخص جديد</button>';
@@ -8187,11 +8188,13 @@ function renderPeopleDatabaseSection(){
         if(!person.church&&!person.phone)h += '<span>-</span>';
         h += '</div>';
       } else h += '<div class="settings-item-meta">' + esc(personMetaText(person)||'-') + '</div>';
+      var guardian=linked&&p.guardianParticipationId?people.find(function(x){return String(x.participationId)===String(p.guardianParticipationId);}):null;
+      if(guardian)h += '<div class="people-card-link">🔗 مرتبط بـ <b>'+esc(guardian.person&&guardian.person.fullName||'')+'</b></div>';
       h += '</div>';
       h += '<div class="people-card-foot">';
       if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
       if(!linked)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
-      else if(canManage)h += '<button class="btn btn-gray btn-sm people-edit-btn" onclick="openPersonDialog(\''+p.participationId+'\')">✏️ تعديل</button>';
+      else if(canManage)h += '<button class="btn btn-gray btn-sm people-edit-btn" onclick="openPersonDialog(\''+p.participationId+'\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> تعديل</button>';
       h += '</div>';
       if(canManage){
         h += '<details class="people-menu"><summary class="btn btn-gray btn-sm" aria-label="المزيد">⋯</summary><div class="people-menu-panel row settings-item-actions">';
