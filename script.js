@@ -8101,15 +8101,24 @@ var peopleCardIcons={
   church:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M10 4.5h4M6 21V12l6-5 6 5v9zM10 21v-5h4v5"/></svg>',
   phone:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>'
 };
+var conferencePeopleHousingRequested={};
 function getConferencePeopleHousingMap(conferenceId){
-  var map={};
+  var map={},state=null;
   try{
-    var integration=window.PlatformIntegration,state=integration&&typeof integration.getConferenceAccommodationState==='function'?integration.getConferenceAccommodationState(conferenceId):null;
-    (state&&state.houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){(room.occupancies||[]).forEach(function(occupancy){
-      if(occupancy&&occupancy.participationId&&!map[String(occupancy.participationId)])map[String(occupancy.participationId)]=(room.number||room.roomNumber||'')+(house.name?' · '+house.name:'');
-    });});});});
-  }catch(error){}
+    var integration=window.PlatformIntegration;
+    state=integration&&typeof integration.getConferenceAccommodationState==='function'?integration.getConferenceAccommodationState(conferenceId):null;
+  }catch(error){state=null;}
+  if(!state)return null;
+  (state.houses||[]).forEach(function(house){(house.floors||[]).forEach(function(floor){(floor.rooms||[]).forEach(function(room){(room.occupancies||[]).forEach(function(occupancy){
+    if(occupancy&&occupancy.participationId&&!map[String(occupancy.participationId)])map[String(occupancy.participationId)]=(room.number||room.roomNumber||'')+(house.name?' · '+house.name:'');
+  });});});});
   return map;
+}
+function ensureConferencePeopleHousing(conferenceId){
+  var key=String(conferenceId);
+  if(conferencePeopleHousingRequested[key]||!currentConferenceSectionCapability('accommodation'))return;
+  conferencePeopleHousingRequested[key]=true;
+  try{hydrateCanonicalConferenceAccommodation(conferenceId).catch(function(){});}catch(error){}
 }
 function conferencePersonIsChild(participation){
   var person=participation&&participation.person||{};
@@ -8124,13 +8133,16 @@ function renderPeopleDatabaseSection(){
   var canManage=!linked||currentConferenceSectionCapability('peopleManage');
   var canonicalState=linked&&window.PlatformIntegration&&typeof window.PlatformIntegration.getConferenceParticipationState==='function'?window.PlatformIntegration.getConferenceParticipationState(current.id):null;
   var people=linked?(canView&&canonicalState?canonicalState.items:[]):getPeopleList();
-  var housing=linked&&canView&&canonicalState?getConferencePeopleHousingMap(current.id):{};
+  var housing=linked&&canView&&canonicalState?getConferencePeopleHousingMap(current.id):null;
+  var housingKnown=!!housing;
+  if(linked&&canView&&canonicalState&&!housingKnown)ensureConferencePeopleHousing(current.id);
+  housing=housing||{};
   var genderLabels={male:'ذكر',female:'أنثى',child:'طفل'};
   var counts={all:people.length,active:0,apologized:0,unhoused:0,child:0,housed:0};
   if(linked)people.forEach(function(p){
     if(p.status==='active')counts.active++;
     if(p.status==='apologized')counts.apologized++;
-    if(housing[String(p.participationId)])counts.housed++;else if(p.status==='active')counts.unhoused++;
+    if(!housingKnown){}else if(housing[String(p.participationId)])counts.housed++;else if(p.status==='active')counts.unhoused++;
     if(conferencePersonIsChild(p))counts.child++;
   });
   conferencePeopleFilterState={query:'',filter:'all'};
@@ -8144,7 +8156,7 @@ function renderPeopleDatabaseSection(){
   h += '</div></div>';
   if(linked&&canView&&canonicalState&&people.length){
     h += '<div class="people-kpis">';
-    [['total','إجمالي المشاركين',counts.all],['ok','نشطون',counts.active],['house','مسكّنون',counts.housed],['warn','بدون سكن',counts.unhoused],['kid','أطفال',counts.child]].forEach(function(k){
+    [['total','إجمالي المشاركين',counts.all],['ok','نشطون',counts.active],['house','مسكّنون',housingKnown?counts.housed:'—'],['warn','بدون سكن',housingKnown?counts.unhoused:'—'],['kid','أطفال',counts.child]].forEach(function(k){
       h += '<div class="people-kpi people-kpi-'+k[0]+'">'+peopleCardIcons[k[0]]+'<div><b>'+k[2]+'</b><span>'+k[1]+'</span></div></div>';
     });
     h += '</div>';
@@ -8158,7 +8170,8 @@ function renderPeopleDatabaseSection(){
   if(linked&&canView&&canonicalState&&people.length){
     h += '<div class="people-chips" role="group" aria-label="تصفية الأشخاص">';
     conferencePeopleFilterLabels.forEach(function(f){
-      h += '<button type="button" class="people-chip'+(f[0]==='all'?' on':'')+'" data-people-filter="'+f[0]+'" onclick="setConferencePeopleFilter(\''+f[0]+'\')">'+f[1]+'<i>'+counts[f[0]]+'</i></button>';
+      var waiting=f[0]==='unhoused'&&!housingKnown;
+      h += '<button type="button" class="people-chip'+(f[0]==='all'?' on':'')+'" data-people-filter="'+f[0]+'" onclick="setConferencePeopleFilter(\''+f[0]+'\')"'+(waiting?' disabled':'')+'>'+f[1]+'<i>'+(waiting?'—':counts[f[0]])+'</i></button>';
     });
     [['source-reservations','من الحجوزات'],['source-direct','أُضيفوا مباشرة'],['source-central','من البنك المركزي']].forEach(function(f){
       h += '<button type="button" class="people-chip pending" disabled title="قريبًا: بعد ربط البيانات" data-people-pending="'+f[0]+'">'+f[1]+'<i>—</i></button>';
@@ -8180,7 +8193,7 @@ function renderPeopleDatabaseSection(){
       var room=linked?housing[String(p.participationId)]:'';
       var tags=[];
       if(linked)tags.push(p.status==='active'?'active':'apologized');
-      if(linked&&!room&&p.status==='active')tags.push('unhoused');
+      if(linked&&housingKnown&&!room&&p.status==='active')tags.push('unhoused');
       if(linked&&conferencePersonIsChild(p))tags.push('child');
       var genderText=[genderLabels[person.gender]||person.gender||'',years===null?'':years+' سنة'].filter(Boolean).join(' · ');
       h += '<div class="settings-list-item people-card" data-people-tags="'+tags.join(' ')+'">';
@@ -8199,7 +8212,7 @@ function renderPeopleDatabaseSection(){
       if(guardian)h += '<div class="people-card-link">🔗 مرتبط بـ <b>'+esc(guardian.person&&guardian.person.fullName||'')+'</b></div>';
       h += '</div>';
       h += '<div class="people-card-foot">';
-      if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
+      if(linked)h += '<div class="people-card-room">'+(room?'<span class="people-tag room">🛏️ '+esc(room)+'</span>':(p.status==='active'&&housingKnown?'<span class="people-tag warn">غير مسكّن</span>':''))+'</div>';
       if(!linked)h += '<button class="btn btn-gray btn-sm" onclick="openPersonDialog(\'' + p.id + '\')">✏️ تعديل</button>';
       else if(canManage)h += '<button class="btn btn-gray btn-sm people-edit-btn" onclick="openPersonDialog(\''+p.participationId+'\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg> تعديل</button>';
       h += '</div>';

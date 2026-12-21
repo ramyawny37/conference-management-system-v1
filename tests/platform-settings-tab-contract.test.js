@@ -49,3 +49,10 @@ test('people tab renders PeopleDesk cards with KPIs, filter chips and keeps sear
   assert.match(css,/^#tab6 \.settings-people-list\{display:grid;grid-template-columns:repeat\(3/m);
   assert.doesNotMatch(body,/style="/);
 });
+
+test('people tab never calls people unhoused before accommodation state is loaded',()=>{
+  const body=fn('renderPeopleDatabaseSection');
+  assert.match(body,/housingKnown/);
+  assert.match(body,/ensureConferencePeopleHousing\(current\.id\)/);
+  assert.match(fn('getConferencePeopleHousingMap'),/if\(!state\)return null/);
+});
