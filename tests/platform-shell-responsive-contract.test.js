@@ -74,12 +74,12 @@ test('the shell has intentional desktop and mobile layout contracts',()=>{
 
 test('Reservations is real module-owned markup within the shared workspace',()=>{
   assert.match(reservations,/data-reservations-module-root/);
-  for(const className of ['reference-dashboard','reference-hero','reference-stats','reference-actions','reference-insights','reference-lower-grid'])assert.match(reservations,new RegExp(className));
+  for(const className of ['reference-dashboard','reference-header','reference-stats','reference-actions','reference-insights','reference-lower-grid'])assert.match(reservations,new RegExp(className));
   assert.match(reservations,/ReservationsPlatformModule/);
   assert.doesNotMatch(reservationsCss,/\.reference-dashboard\.reference-dashboard/);
   assert.doesNotMatch(reservationsCss,/min-height:124px/);
   assert.match(reservationsCss,/\.reference-dashboard\{/);
-  assert.match(reservationsCss,/\.reference-hero\{min-height:122px/);
+  assert.match(reservationsCss,/\.reference-header\{display:flex/);
   assert.match(reservationsCss,/\.reference-stats\{height:66px;[^}]*grid-template-columns:repeat\(5/);
   assert.match(reservationsCss,/\.reference-insights>\.reference-panel\{height:166px/);
   assert.match(reservationsCss,/\.reference-ring\{[^}]*width:80px;height:80px/);
