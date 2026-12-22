@@ -222,3 +222,15 @@ Header card (breadcrumb + title + one blue "تحديد متعدد"), 3 KPI tiles
 - Purple buttons removed from the conference module (reports export → soft, template houses editor/save → blue, cards print → `btn-print`). Remaining `btn-purple`: platform sign-up/sync screens only (outside conference scope).
 - 59 repeated layout-only inline styles in script.js/accounts.js moved to `.u-*` utility classes (with !important to keep inline precedence). Export/print/report/backup/share functions intentionally untouched (standalone HTML needs inline styles).
 - Removed unreferenced stale duplicate `js/utils.js` (git grep found no reference; root `utils.js` is the live file).
+
+## Reservations events page: placeholders waiting for data wiring (do NOT forget)
+
+The events page (overview cards + single-page settings) is on Preview. Items below are shown disabled with "قريبًا" and marked `data-events-pending="…"` in the Reservations source repo (`event-overview-card.tsx`, `events-view.tsx`, `event-management-panel.tsx`):
+
+- `registration-link` (copy public registration link on the card), `share-invite`, `registration-preview`, `registration-qr`
+- `event-alerts` (messages awaiting review, unpaid bookings), `attended-today`
+- `registration-deadline`, `event-color`, `auto-confirmation`
+- `duplicate-event`, `export-event`, `archive-event`
+
+Search in the source repo: `grep -rn data-events-pending src`. Remove the marker when an item is wired. Also not built from the approved mockup: the cards/rows view switch and the global "save changes" bar (each settings section saves by itself).
+The card shows booking-type and period chips only if the events list returns them (verify on Preview).
