@@ -227,10 +227,9 @@ Header card (breadcrumb + title + one blue "تحديد متعدد"), 3 KPI tiles
 
 The events page (overview cards + single-page settings) is on Preview. Items below are shown disabled with "قريبًا" and marked `data-events-pending="…"` in the Reservations source repo (`event-overview-card.tsx`, `events-view.tsx`, `event-management-panel.tsx`):
 
-- `registration-link` (copy public registration link on the card), `share-invite`, `registration-preview`, `registration-qr`
-- `event-alerts` (messages awaiting review, unpaid bookings), `attended-today`
-- `registration-deadline`, `event-color`, `auto-confirmation`
-- `duplicate-event`, `export-event`, `archive-event`
+- `event-color`, `archive-event`: each needs a database field and the owner's go-ahead.
+
+Wired 2026-12-22: registration link, invite sharing, page preview, QR, registration deadline (`closesAt`), alerts, attended today, duplicate (standalone events only; a conference has exactly one event), export. Automatic confirmation is the existing per-purpose message policy.
 
 Search in the source repo: `grep -rn data-events-pending src`. Remove the marker when an item is wired. Also not built from the approved mockup: the cards/rows view switch and the global "save changes" bar (each settings section saves by itself).
 The card shows booking-type and period chips only if the events list returns them (verify on Preview).
