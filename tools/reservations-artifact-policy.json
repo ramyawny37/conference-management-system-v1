@@ -11,7 +11,12 @@
       "sha256": "35f30ba48cdcb95c604f056173f7b56a22d47d46625c834a93ce07a0dd5683fa"
     }
   },
-  "approvedIntegrations": [],
+  "approvedIntegrations": [
+    {
+      "sourceCommit": "bcb4f3dc5fa12c634376d267f2f0d98b7a6cc634",
+      "artifactId": 17719036154
+    }
+  ],
   "rejectedArtifacts": [
     {
       "sourceCommit": "c56a8fdd2ccde4405a3c73f3580b27b08b1cf5c9",
