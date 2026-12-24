@@ -2,7 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 
 const ORIGIN='https://ramyawny37.github.io';
 const cors={'Access-Control-Allow-Headers':'content-type','Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Origin':ORIGIN,'Vary':'Origin'};
-const operations=new Set(['event','submit_family','add_family_member','status','recover','push_config','push_state','subscribe_push','unsubscribe_push']);
+const operations=new Set(['event','check_registered','submit_family','add_family_member','status','recover','push_config','push_state','subscribe_push','unsubscribe_push']);
 function required(name:string){const value=String(Deno.env.get(name)||'').trim();if(!value)throw new Error('PUBLIC_REGISTRATION_SERVER_CONFIGURATION');return value;}
 function json(status:number,body:unknown){return new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});}
 function exact(value:unknown,keys:string[]){if(!value||typeof value!=='object'||Array.isArray(value))return false;const actual=Object.keys(value as Record<string,unknown>).sort();return actual.length===keys.length&&actual.every((key,i)=>key===keys.slice().sort()[i]);}
@@ -30,6 +30,10 @@ Deno.serve(async request=>{
   }else if(operation==='event'){
     if(!exact(args,['publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     result=await service.rpc('public_registration_gateway',{p_operation:'event',p_args:{publicId:uuid((args as any).publicId),fingerprintDigest:hex(fingerprint)}});
+  }else if(operation==='check_registered'){
+    if(!exact(args,['phone','publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
+    const a=args as any;
+    result=await service.rpc('public_registration_gateway',{p_operation:'check_registered',p_args:{publicId:uuid(a.publicId),phone:bounded(a.phone,20,true),fingerprintDigest:hex(fingerprint)}});
   }else if(operation==='status'){
     if(!exact(args,['publicId','trackingSecret']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     const a=args as any,tracking=bounded(a.trackingSecret,128,true);
