@@ -31,9 +31,9 @@ Deno.serve(async request=>{
     if(!exact(args,['publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     result=await service.rpc('public_registration_gateway',{p_operation:'event',p_args:{publicId:uuid((args as any).publicId),fingerprintDigest:hex(fingerprint)}});
   }else if(operation==='check_registered'){
-    if(!exact(args,['phone','publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
+    if(!exact(args,['dateOfBirth','fullName','phone','publicId']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     const a=args as any;
-    result=await service.rpc('public_registration_gateway',{p_operation:'check_registered',p_args:{publicId:uuid(a.publicId),phone:bounded(a.phone,20,true),fingerprintDigest:hex(fingerprint)}});
+    result=await service.rpc('public_registration_gateway',{p_operation:'check_registered',p_args:{publicId:uuid(a.publicId),phone:bounded(a.phone,20,true),fullName:bounded(a.fullName,200,true),dateOfBirth:bounded(a.dateOfBirth,10,true),fingerprintDigest:hex(fingerprint)}});
   }else if(operation==='status'){
     if(!exact(args,['publicId','trackingSecret']))throw new Error('PUBLIC_REGISTRATION_ARGUMENT_INVALID');
     const a=args as any,tracking=bounded(a.trackingSecret,128,true);
