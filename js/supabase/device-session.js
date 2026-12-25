@@ -26,10 +26,11 @@
   function clear(){memorySession=null;if(expiryTimer){global.clearTimeout(expiryTimer);expiryTimer=null;}if(global.document&&typeof global.document.dispatchEvent==='function')global.document.dispatchEvent(new CustomEvent('platform-device-session-invalid'));}
   function validFor(milliseconds){return !!(memorySession&&Date.parse(memorySession.expiresAt)-Date.now()>Number(milliseconds||0));}
   function scheduleExpiry(){if(expiryTimer)global.clearTimeout(expiryTimer);var delay=memorySession?Math.max(0,Date.parse(memorySession.expiresAt)-Date.now()):0;expiryTimer=global.setTimeout(clear,delay);}
+  function establishWithRetry(){return establish().catch(function(error){if(error&&error.code==='DEVICE_SESSION_CHALLENGE_INVALID')return establish();throw error;});}
   function ensureValid(){
     if(validFor(90000))return verify();
     if(ensureFlight)return ensureFlight;
-    ensureFlight=establish().then(function(value){scheduleExpiry();ensureFlight=null;return value.verified;},function(error){ensureFlight=null;throw error;});
+    ensureFlight=establishWithRetry().then(function(value){scheduleExpiry();ensureFlight=null;return value.verified;},function(error){ensureFlight=null;throw error;});
     return ensureFlight;
   }
   function invokeModuleProtected(module,operation,args){return ensureValid().then(function(){var client=global.SupabaseClientLayer.getClient();return currentAuth(client).then(function(auth){if(!memorySession||auth.userId!==memorySession.userId){clear();throw {code:'DEVICE_SESSION_USER_CHANGED'};}return client.functions.invoke('platform-device-operation',{body:{sessionId:memorySession.sessionId,token:memorySession.token,module:module,operation:operation,args:args||{}},headers:{Authorization:'Bearer '+auth.token}});});}).then(function(response){if(response.error)return protectedError(response.error).then(function(error){throw error;});if(!response.data||response.data.ok!==true)throw safeProtectedError(response.data,null,'PLATFORM_DEVICE_OPERATION_DENIED');return response.data.data;});}
