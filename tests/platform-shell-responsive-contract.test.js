@@ -74,16 +74,12 @@ test('the shell has intentional desktop and mobile layout contracts',()=>{
 
 test('Reservations is real module-owned markup within the shared workspace',()=>{
   assert.match(reservations,/data-reservations-module-root/);
-  for(const className of ['reference-dashboard','reference-header','reference-stats','reference-actions','reference-insights','reference-lower-grid'])assert.match(reservations,new RegExp(className));
+  for(const className of ['dash-home','dash-hero','dash-kpis','dash-quick','dash-grid','dash-card--table'])assert.match(reservations,new RegExp(className));
   assert.match(reservations,/ReservationsPlatformModule/);
-  assert.doesNotMatch(reservationsCss,/\.reference-dashboard\.reference-dashboard/);
-  assert.doesNotMatch(reservationsCss,/min-height:124px/);
-  assert.match(reservationsCss,/\.reference-dashboard\{/);
-  assert.match(reservationsCss,/\.reference-header\{display:flex/);
-  assert.match(reservationsCss,/\.reference-stats\{height:66px;[^}]*grid-template-columns:repeat\(5/);
-  assert.match(reservationsCss,/\.reference-insights>\.reference-panel\{height:166px/);
-  assert.match(reservationsCss,/\.reference-ring\{[^}]*width:80px;height:80px/);
-  assert.match(reservationsCss,/\.reference-lower-grid\{[^}]*grid-template-areas:"bookings tools";align-items:start/);
+  assert.match(reservationsCss,/\.dash-home\{/);
+  assert.match(reservationsCss,/\.dash-kpis\{grid-template-columns:repeat\(5/);
+  assert.match(reservationsCss,/\.dash-quick\{display:grid;grid-template-columns:repeat\(4/);
+  assert.match(reservationsCss,/\.dash-grid\{display:grid/);
   assert.doesNotMatch(reservations,/سيتم ربط الصفوف ببيانات الحجوزات بعد اعتماد الشكل/);
 });
 
