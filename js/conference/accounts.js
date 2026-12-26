@@ -5275,7 +5275,7 @@ function renderAccounts(){
     {key:'air-conditioning',title:'التكييف',subtitle:'طريقة الحساب والأسعار والمدة والنتيجة الحالية',icon:'settings',content:renderAirConditioningV3Settings(conference)}
   ];
   var html='<div class="settings-dashboard settings-accounts-dashboard">';
-  html+='<div class="accounts-dashboard-heading"><div><span>Accounts Dashboard</span><h2>الحسابات</h2></div></div>';
+  html+='<div class="accounts-dashboard-heading"><div><span>لوحة الحسابات</span><h2>الحسابات</h2></div></div>';
   html+=renderAccountsV3PrimarySummary(financialV3Summary);
   html+=renderAccountsV3SecondarySummary(financialV3Summary);
   html+='<div class="accounts-workspace-heading"><span>مساحة عمل محركات التكلفة</span><strong>محركات التكلفة</strong></div>';
