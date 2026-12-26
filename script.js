@@ -1450,8 +1450,8 @@ function reconcileConferenceRoute(){
 
 function getAccommodationPricingModeLabel(mode){
   var labels={
-    per_person_night:'Person Night',
-    per_room_night:'Room Night',
+    per_person_night:'لكل شخص في الليلة',
+    per_room_night:'لكل غرفة في الليلة',
     per_person_day:'لكل شخص في اليوم',
     per_room_day:'لكل غرفة في اليوم',
     fixed_package:'باقة ثابتة',
@@ -1529,10 +1529,10 @@ function renderV3AccommodationReport(context){
   html+='<div class="reports-v3-metrics-grid">';
   [
     ['عدد الأشخاص',summary.totalPersons],
-    ['Person Nights',summary.totalPersonNights],
-    ['Person Days',summary.totalPersonDays],
-    ['Room Nights',summary.roomNights],
-    ['Room Days',summary.roomDays],
+    ['ليالي الأفراد',summary.totalPersonNights],
+    ['أيام الأفراد',summary.totalPersonDays],
+    ['ليالي الغرف',summary.roomNights],
+    ['أيام الغرف',summary.roomDays],
     ['نسبة الإشغال',Math.round((summary.occupancyRate||0)*100)/100+'%'],
     ['طريقة التسعير',getAccommodationPricingModeLabel(financial.breakdown.accommodation.pricingMode)]
   ].forEach(function(item){
@@ -1603,9 +1603,9 @@ function renderV3AirConditioningReport(context){
   html+='<div class="reports-v3-result-card"><span>إجمالي التكييف</span><strong>'+formatAccountMoney(summary.totalCost)+'</strong></div>';
   html+='<div class="reports-v3-metrics-grid">';
   [
-    ['Person Days',summary.totalPersonDays],
-    ['Room Days',summary.totalRoomDays],
-    ['Unit Days',summary.totalUnitDays],
+    ['أيام الأفراد',summary.totalPersonDays],
+    ['أيام الغرف',summary.totalRoomDays],
+    ['أيام الوحدات',summary.totalUnitDays],
     ['طريقة التسعير',getAirConditioningPricingModeLabel(summary.pricingMode)]
   ].forEach(function(item){
     html+='<div class="reports-v3-metric"><span>'+esc(item[0])+'</span><strong>'+esc(item[1])+'</strong></div>';
@@ -7785,8 +7785,8 @@ function renderAccommodationV3Settings(conference){
     sevenPlus:'سباعي فأكثر'
   };
   var modeLabels={
-    per_person_night:'Person Night',
-    per_room_night:'Room Night',
+    per_person_night:'لكل شخص في الليلة',
+    per_room_night:'لكل غرفة في الليلة',
     per_person_day:'لكل شخص في اليوم',
     per_room_day:'لكل غرفة في اليوم',
     fixed_package:'Fixed Package',
@@ -7800,8 +7800,8 @@ function renderAccommodationV3Settings(conference){
     html+='<option value="'+mode+'" '+(plan.pricingMode===mode?'selected':'')+'>'+modeLabels[mode]+'</option>';
   });
   html+='</select></div>';
-  html+='<div class="settings-branding-field"><label class="lbl">سعر Person Night</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.personNight)+'" onchange="updateAccommodationV3Setting(\'personNight\',this.value)"></div>';
-  html+='<div class="settings-branding-field"><label class="lbl">سعر Room Night</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.roomNight)+'" onchange="updateAccommodationV3Setting(\'roomNight\',this.value)"></div>';
+  html+='<div class="settings-branding-field"><label class="lbl">سعر الشخص في الليلة</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.personNight)+'" onchange="updateAccommodationV3Setting(\'personNight\',this.value)"></div>';
+  html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة في الليلة</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.roomNight)+'" onchange="updateAccommodationV3Setting(\'roomNight\',this.value)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">سعر الشخص في اليوم</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.personDay)+'" onchange="updateAccommodationV3Setting(\'personDay\',this.value)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">سعر الغرفة في اليوم</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.roomDay)+'" onchange="updateAccommodationV3Setting(\'roomDay\',this.value)"></div>';
   html+='<div class="settings-branding-field"><label class="lbl">سعر الباقة الثابتة</label><input type="number" min="0" step="0.5" value="'+esc(plan.prices.packagePrice)+'" onchange="updateAccommodationV3Setting(\'packagePrice\',this.value)"></div>';
@@ -7814,11 +7814,11 @@ function renderAccommodationV3Settings(conference){
   html+='</div>';
   html+='<div class="stats u-mt-12">';
   html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersons+'</div><div class="stat-lbl">إجمالي الأشخاص</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonNights+'</div><div class="stat-lbl">Person Nights</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonNights+'</div><div class="stat-lbl">ليالي الأفراد</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">أيام الأفراد</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+summary.occupiedRooms+'</div><div class="stat-lbl">الغرف المشغولة</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.roomNights+'</div><div class="stat-lbl">Room Nights</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.roomDays+'</div><div class="stat-lbl">Room Days</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.roomNights+'</div><div class="stat-lbl">ليالي الغرف</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.roomDays+'</div><div class="stat-lbl">أيام الغرف</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+Math.round(summary.occupancyRate*100)/100+'%</div><div class="stat-lbl">نسبة الإشغال</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي الإقامة</div></div>';
   html+='</div>';
@@ -7893,7 +7893,7 @@ function renderAirConditioningV3Settings(conference){
     html+='<div class="settings-branding-field"><label class="lbl">مبلغ الباقة الثابتة</label><input type="number" min="0" step="0.5" value="'+esc(config.fixedAmount||0)+'" onchange="updateAirConditioningV3Setting(\'fixedAmount\',this.value)"></div>';
     html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(config.includeEmptyRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeEmptyRooms\',this.checked)"><span>احتساب الغرف الفارغة</span></label></div>';
     html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(config.includeClosedRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeClosedRooms\',this.checked)"><span>احتساب الغرف المغلقة</span></label></div></div>';
-    html+='<div class="stats u-mt-12"><div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">Room Days</div></div><div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">Unit Days</div></div><div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div></div></div>';return html;
+    html+='<div class="stats u-mt-12"><div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">أيام الأفراد</div></div><div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">أيام الغرف</div></div><div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">أيام الوحدات</div></div><div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div></div></div>';return html;
   }
   var plan=getConferenceAirConditioningPlan(conference);
   var summary=calculateAirConditioningSummary(conference);
@@ -7922,9 +7922,9 @@ function renderAirConditioningV3Settings(conference){
   html+='<div class="settings-branding-field"><label class="settings-branding-auto-toggle"><input type="checkbox" '+(plan.includeClosedRooms?'checked':'')+' onchange="updateAirConditioningV3Setting(\'includeClosedRooms\',this.checked)"><span>احتساب الغرف المغلقة</span></label></div>';
   html+='</div>';
   html+='<div class="stats u-mt-12">';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">Person Days</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">Room Days</div></div>';
-  html+='<div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">Unit Days</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.totalPersonDays+'</div><div class="stat-lbl">أيام الأفراد</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.totalRoomDays+'</div><div class="stat-lbl">أيام الغرف</div></div>';
+  html+='<div class="stat-card"><div class="stat-val">'+summary.totalUnitDays+'</div><div class="stat-lbl">أيام الوحدات</div></div>';
   html+='<div class="stat-card"><div class="stat-val">'+esc(summary.totalCost)+'</div><div class="stat-lbl">إجمالي التكييف</div></div>';
   html+='</div>';
   html+='<div class="u-scroll-x u-mt-12"><table><thead><tr><th>اليوم</th><th>التاريخ</th><th>الأشخاص</th><th>الغرف</th><th>الأجهزة</th><th>التكلفة</th></tr></thead><tbody>';

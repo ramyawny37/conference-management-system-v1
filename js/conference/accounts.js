@@ -5278,7 +5278,7 @@ function renderAccounts(){
   html+='<div class="accounts-dashboard-heading"><div><span>Accounts Dashboard</span><h2>الحسابات</h2></div></div>';
   html+=renderAccountsV3PrimarySummary(financialV3Summary);
   html+=renderAccountsV3SecondarySummary(financialV3Summary);
-  html+='<div class="accounts-workspace-heading"><span>Cost Engines Workspace</span><strong>محركات التكلفة</strong></div>';
+  html+='<div class="accounts-workspace-heading"><span>مساحة عمل محركات التكلفة</span><strong>محركات التكلفة</strong></div>';
   html+='<div class="accounts-cost-workspace">';
   sections.forEach(function(section){
     var icon=window.AppIcons&&typeof window.AppIcons.icon==='function'?window.AppIcons.icon(section.icon,'',''):'';

@@ -126,13 +126,13 @@
     html+='</div>';
     html+='<div class="sync-settings-grid">';
     html+='<div class="sync-settings-panel"><h3>إعداد الاتصال</h3>';
-    html+='<label class="lbl" for="sync_supabase_url">Supabase URL</label>';
+    html+='<label class="lbl" for="sync_supabase_url">رابط Supabase</label>';
     html+='<input id="sync_supabase_url" type="url" dir="ltr" autocomplete="off" value="'+
       escapeHtml(config.url)+'" placeholder="https://project.supabase.co">';
-    html+='<label class="lbl" for="sync_supabase_key">Supabase Anon Key</label>';
+    html+='<label class="lbl" for="sync_supabase_key">مفتاح Supabase العام (Anon Key)</label>';
     html+='<input id="sync_supabase_key" type="password" dir="ltr" autocomplete="new-password" value="" placeholder="'+
       escapeHtml(config.maskedKey||'أدخل المفتاح العام')+'">';
-    html+='<label class="lbl" for="sync_auth_redirect_url">Email Redirect URL</label>';
+    html+='<label class="lbl" for="sync_auth_redirect_url">رابط إعادة التوجيه للبريد</label>';
     html+='<input id="sync_auth_redirect_url" type="url" dir="ltr" autocomplete="off" value="'+
       escapeHtml(config.emailRedirectTo||'')+'" placeholder="'+
       escapeHtml(global.location&&global.location.origin||'https://example.com')+'">';
