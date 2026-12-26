@@ -16,7 +16,7 @@ test('design layers have one documented runtime owner and deterministic cache gr
   const assets=[
     'shared-design-tokens.css?rev=platform-design-tokens-v8',
     'style.css?rev=conference-cleanup-v123',
-    'canonical-platform-shell.css?rev=platform-header-mobile-v2'
+    'canonical-platform-shell.css?rev=platform-header-mobile-v3'
   ];
   for(const asset of assets){
     assert.equal(index.split(asset).length-1,1,asset+' must load once');

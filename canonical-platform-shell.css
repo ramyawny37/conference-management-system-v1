@@ -64,7 +64,7 @@
   .canonical-platform-header .startup-auth-account-name{display:none}
   .canonical-platform-header__account{flex:1 1 0;min-width:0;gap:.3rem;justify-content:flex-start}
   .canonical-platform-header [class*="canonical-platform-header__dat"]{flex:0 0 auto}
-  .canonical-platform-header .canonical-platform-header__account .startup-auth-signed-in{width:auto;flex:0 0 auto;min-width:0;flex-wrap:nowrap;gap:.3rem}
+  .canonical-platform-header .canonical-platform-header__account .startup-auth-signed-in{width:auto;flex:0 1 auto;min-width:0;max-width:100%;flex-wrap:wrap;gap:.3rem}
   .canonical-platform-header .startup-auth-signed-in button,.canonical-platform-header #install-app-btn{flex:0 0 auto;min-height:36px;padding-inline:.45rem;font-size:.72rem;white-space:nowrap}
   .canonical-platform-header #platform-notifications-enabled{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;flex:none}
 }
