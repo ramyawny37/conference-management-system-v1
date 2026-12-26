@@ -26,7 +26,7 @@ const CORE_ASSETS = [
   './fonts/tajawal-arabic-800-normal.woff2',
   './fonts/tajawal-latin-800-normal.woff2',
   './style.css?rev=conference-cleanup-v123',
-  './canonical-platform-shell.css?rev=platform-header-mobile-v1',
+  './canonical-platform-shell.css?rev=platform-header-mobile-v2',
   './modules/reservations/reservations-module.css?rev=source-f4bd98058810',
   './js/application-routing.js?rev=application-route-memory-v1',
   './js/storage/environment-namespace.js',

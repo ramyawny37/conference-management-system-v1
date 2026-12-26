@@ -58,12 +58,16 @@
 
 .platform-notification-panel__mute{display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;border-bottom:1px solid rgba(15,23,42,.08);font-size:.85rem;font-weight:700;cursor:pointer}.platform-notification-panel__mute input{width:1.05rem;height:1.05rem;accent-color:#2563eb}
 
-/* Phone header: keep date, bell and logout on one line (status text stays for screen readers). */
+/* Phone header: keep date, bell, logout (and install when offered) on one line; status text stays for screen readers. */
 @media (max-width:600px){
+  .canonical-platform-header{gap:.35rem}
   .canonical-platform-header .startup-auth-account-name{display:none}
-  .canonical-platform-header__account{flex:1 1 0;min-width:0}
+  .canonical-platform-header__account{flex:1 1 0;min-width:0;gap:.3rem;justify-content:flex-start}
   .canonical-platform-header [class*="canonical-platform-header__dat"]{flex:0 0 auto}
-  .canonical-platform-header .startup-auth-signed-in{min-width:0;flex-wrap:nowrap}
-  .canonical-platform-header .startup-auth-signed-in button{flex:0 0 auto;padding-inline:.6rem;font-size:.78rem}
+  .canonical-platform-header .canonical-platform-header__account .startup-auth-signed-in{width:auto;flex:0 0 auto;min-width:0;flex-wrap:nowrap;gap:.3rem}
+  .canonical-platform-header .startup-auth-signed-in button,.canonical-platform-header #install-app-btn{flex:0 0 auto;min-height:36px;padding-inline:.45rem;font-size:.72rem;white-space:nowrap}
   .canonical-platform-header #platform-notifications-enabled{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;flex:none}
+}
+@media (max-width:420px){
+  .canonical-platform-header:has(#install-app-btn:not([style*="none"])) .canonical-platform-header__time{display:none}
 }
