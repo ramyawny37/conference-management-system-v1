@@ -140,6 +140,8 @@ test('Warehouse navigation lives in the platform sidebar as one accessible prote
     assert.match(index,new RegExp(`data-platform-route="${route}"`));
   assert.match(source,/routeModule!=='warehouse'/);
   assert.match(source,/reflectModuleSubnav\('warehouse',route\)/);
+  assert.match(source,/reflectNavigation:function\(\)\{reflectActiveModule\(activeModuleId\);\}/);
+  assert.match(fs.readFileSync('js/warehouse/workspace.js','utf8'),/PlatformIntegration\.reflectNavigation\(\);return load\(s\)/);
 });
 
 test('Reservations sidebar is one accessible protected route group',()=>{
