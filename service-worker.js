@@ -8,7 +8,7 @@ const CACHE_NAMESPACE = IS_DEVELOPMENT
   : '';
 const CACHE_PREFIX = CACHE_NAMESPACE + 'conference-manager-core-';
 const CACHE_REVISION = IS_DEVELOPMENT
-  ? 'development-source-2c03f49a611c-design-foundation-v1'
+  ? 'development-source-3368435ea925-design-foundation-v1'
   : 'production-3-6-4-notification-mobile-v2';
 // Reinstall the Development worker for the canonical Reservations runtime and Communications center navigation.
 const CACHE_NAME = CACHE_PREFIX + 'v' + APP_VERSION + '-' + CACHE_REVISION;
@@ -27,7 +27,7 @@ const CORE_ASSETS = [
   './fonts/tajawal-latin-800-normal.woff2',
   './style.css?rev=conference-cleanup-v123',
   './canonical-platform-shell.css?rev=platform-header-mobile-v4',
-  './modules/reservations/reservations-module.css?rev=source-2c03f49a611c',
+  './modules/reservations/reservations-module.css?rev=source-3368435ea925',
   './js/application-routing.js?rev=application-route-memory-v1',
   './js/storage/environment-namespace.js',
   './js/storage/indexeddb.js?rev=single-local-persistence-v1',
@@ -51,7 +51,7 @@ const CORE_ASSETS = [
   './js/supabase/canonical-conference-restaurant.js?rev=p6i-b3-v1',
   './js/supabase/canonical-template-library.js?rev=canonical-template-read-write-v2',
   './js/supabase/conference-canonical-bundle.js?rev=canonical-bundle-v1',
-  './modules/reservations/reservations-module.js?rev=source-2c03f49a611c',
+  './modules/reservations/reservations-module.js?rev=source-3368435ea925',
   './js/supabase/system-access-service.js?rev=conference-create-authorization-v1',
   './js/sync/diagnostics-privacy-policy.js?rev=platform-capability-authority-v1',
   './js/sync/access-diagnostics-ui.js?rev=platform-first-login-coordinator-v1',
