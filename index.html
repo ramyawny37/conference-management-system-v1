@@ -89,7 +89,26 @@
         <button type="button" data-platform-route="/reservations/communications">مركز التواصل</button>
       </div>
     </div>
-    <button type="button" class="canonical-platform-nav__item" data-platform-module="warehouse"><span data-app-icon="boxes"></span><span>المخازن</span></button>
+    <div class="canonical-platform-nav__group" data-platform-nav-group="warehouse">
+      <div class="canonical-platform-nav__group-row">
+        <button type="button" class="canonical-platform-nav__item" data-platform-module="warehouse"><span data-app-icon="boxes"></span><span>المخازن</span></button>
+        <button type="button" class="canonical-platform-nav__toggle" data-platform-nav-toggle="warehouse" aria-expanded="false" aria-controls="warehousePlatformSubnav" aria-label="إظهار روابط المخازن">⌄</button>
+      </div>
+      <div class="canonical-platform-subnav" id="warehousePlatformSubnav" hidden>
+        <button type="button" data-platform-route="/warehouse">لوحة المخازن</button>
+        <button type="button" data-platform-route="/warehouse/items">الأصناف</button>
+        <button type="button" data-platform-route="/warehouse/issues">تسجيل صرف</button>
+        <button type="button" data-platform-route="/warehouse/receipts">الاستلام</button>
+        <button type="button" data-platform-route="/warehouse/stores">المخازن</button>
+        <button type="button" data-platform-route="/warehouse/parties">الأشخاص والجهات</button>
+        <button type="button" data-platform-route="/warehouse/reports">التقارير</button>
+        <button type="button" data-platform-route="/warehouse/transfers">التحويلات</button>
+        <button type="button" data-platform-route="/warehouse/approvals">طلبات الاعتماد</button>
+        <button type="button" data-platform-route="/warehouse/adjustments">التسويات</button>
+        <button type="button" data-platform-route="/warehouse/history">حركة المخزون</button>
+        <button type="button" data-platform-route="/warehouse/balances">الأرصدة</button>
+      </div>
+    </div>
     <button type="button" class="canonical-platform-nav__item" disabled aria-disabled="true"><span data-app-icon="bed"></span><span>الإقامة</span><small>قريبًا</small></button>
     <button type="button" class="canonical-platform-nav__item" disabled aria-disabled="true"><span data-app-icon="note"></span><span>المطاعم</span><small>قريبًا</small></button>
     <div class="canonical-platform-nav__group" data-platform-nav-group="platform-administration" hidden>

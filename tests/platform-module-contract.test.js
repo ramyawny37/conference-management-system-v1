@@ -133,13 +133,22 @@ test('Reservations global navigation and static bundle stay inside the unified P
   assert.doesNotMatch(fs.readFileSync('modules/reservations/reservations-module.js','utf8'),/supabase\.co|createClient\(|platform-device-session/);
 });
 
+test('Warehouse navigation lives in the platform sidebar as one accessible protected route group',()=>{
+  assert.match(index,/data-platform-nav-group="warehouse"/);
+  assert.match(index,/data-platform-nav-toggle="warehouse"[^>]*aria-expanded="false"[^>]*aria-controls="warehousePlatformSubnav"/);
+  for(const route of ['/warehouse','/warehouse/items','/warehouse/issues','/warehouse/receipts','/warehouse/stores','/warehouse/parties','/warehouse/reports','/warehouse/transfers','/warehouse/approvals','/warehouse/adjustments','/warehouse/history','/warehouse/balances'])
+    assert.match(index,new RegExp(`data-platform-route="${route}"`));
+  assert.match(source,/routeModule!=='warehouse'/);
+  assert.match(source,/reflectModuleSubnav\('warehouse',route\)/);
+});
+
 test('Reservations sidebar is one accessible protected route group',()=>{
   assert.match(index,/data-platform-nav-group="reservations"/);
   assert.match(index,/data-platform-nav-toggle="reservations"[^>]*aria-expanded="false"[^>]*aria-controls="reservationsPlatformSubnav"/);
   for(const route of ['/reservations','/reservations/bookings/new','/reservations/events','/reservations/participants','/reservations/attendance','/reservations/payments','/reservations/operations','/reservations/reports'])
     assert.match(index,new RegExp(`data-platform-route="${route}"`));
   assert.doesNotMatch(index,/data-platform-route="\/reservations\/reports\/print"/);
-  assert.match(source,/enterProtectedModule\('reservations',route,\{explicitModuleEntry:true\},true\)/);
+  assert.match(source,/enterProtectedModule\(routeModule,route,\{explicitModuleEntry:true\},true\)/);
   assert.match(source,/route\|\|\('\/'\+id\)/);
   assert.match(source,/aria-current','page'/);
 });

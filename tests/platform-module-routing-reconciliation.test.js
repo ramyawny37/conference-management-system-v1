@@ -184,15 +184,16 @@ for(const section of ['stores','documents','items','stock','approvals']){
     assert.strictEqual(state.shellClasses.values.has('platform-warehouse-active'),true);
     assert.strictEqual(state.shellClasses.values.has('platform-conference-active'),false);
     const normalized={documents:'receipts',stock:'balances'}[section]||section;
-    assert.match(state.node.innerHTML,new RegExp('data-wh-route="'+normalized+'"'));
-    assert.match(state.node.innerHTML,new RegExp('warehouse-nav-item active[^>]*>[^<]*<i>'));
+    assert.match(state.node.innerHTML,/warehouse-route-context/);
+    assert.doesNotMatch(state.node.innerHTML,/warehouse-sidebar|warehouse-menu-trigger/);
+    assert.match(html,new RegExp('data-platform-route="/warehouse/'+normalized+'"'));
   });
 }
 
 test('#/warehouse defaults to the Warehouse dashboard without a launcher dependency',()=>{
   const state=warehouseRuntime('/warehouse');
   state.window.openWarehouseWorkspace({route:'/warehouse'});
-  assert.match(state.node.innerHTML,/warehouse-nav-item active[^>]*data-wh-route=""|data-wh-route=""[^>]*warehouse-nav-item active/);
+  assert.match(state.node.innerHTML,/<b>لوحة التحكم<\/b>/);
   assert.doesNotMatch(html,/class="platform-home"/);
   assert.match(html,/id="conferenceWorkspace"[\s\S]*?id="warehouseWorkspace"/);
   assert.doesNotMatch(html,/id="warehouseWorkspace"[^>]+style="display:none"/);

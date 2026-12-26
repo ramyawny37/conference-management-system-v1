@@ -63,27 +63,22 @@ test('Warehouse dashboard and child navigation retain canonical hash routes',()=
       'history','balances','reports'].map(value=>'/warehouse/'+value));
 });
 
-test('mobile drawer and desktop collapse do not mutate the active route',()=>{
+test('the workspace has no menu of its own: navigation lives in the platform sidebar',()=>{
   const state=runtime('/warehouse/issues');
   state.window.openWarehouseWorkspace({route:'/warehouse/issues'});
-  state.menu[1].onclick();
-  assert.equal(state.app.classList.values.has('menu-open'),true);
-  assert.equal(state.route(),'/warehouse/issues');
-  state.menu[0].onclick();
-  assert.equal(state.app.classList.values.has('menu-open'),false);
-  state.collapse.onclick();
-  assert.equal(state.app.classList.values.has('sidebar-collapsed'),true);
+  assert.doesNotMatch(state.node.innerHTML,/warehouse-sidebar|warehouse-menu-trigger|data-wh-menu|data-wh-collapse/);
   assert.equal(state.route(),'/warehouse/issues');
   assert.equal(state.pushes.length,0);
 });
 
-test('sidebar exposes only supported W1 routes and preserves aliases',()=>{
+test('the platform sidebar exposes only supported W1 routes and aliases still resolve',()=>{
   const state=runtime('/warehouse/documents');
   state.window.openWarehouseWorkspace({route:'/warehouse/documents'});
   assert.equal(state.window.WarehouseWorkspace.getSection(),'receipts');
-  for(const route of ['', 'items','issues','receipts','stores','reports','transfers',
+  const index=fs.readFileSync('index.html','utf8');
+  for(const route of ['', 'items','issues','receipts','stores','parties','reports','transfers',
     'approvals','adjustments','history','balances']){
-    assert.match(state.node.innerHTML,new RegExp('data-wh-route="'+route+'"'));
+    assert.match(index,new RegExp('data-platform-route="/warehouse'+(route?'/'+route:'')+'"'));
   }
   assert.doesNotMatch(state.node.innerHTML,
     /الجهات والأشخاص|الحسابات والسداد|التوزيع والحملات|الإعدادات/);
@@ -116,16 +111,15 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
 });
 
 test('restored shell keeps historical geometry without server dependencies',()=>{
-  assert.match(css,/grid-template-columns:minmax\(0,1fr\) 268px/);
-  assert.match(css,/sidebar-collapsed\{grid-template-columns:minmax\(0,1fr\) 76px/);
+  assert.match(css,/\.warehouse-app\{[^}]*grid-template-columns:minmax\(0,1fr\);/);
   assert.match(css,/\.warehouse-topbar\{[\s\S]*?height:76px/);
-  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-drawer-backdrop/);
+  assert.doesNotMatch(css,/warehouse-drawer-backdrop|sidebar-collapsed/);
   assert.doesNotMatch(source,/next\/|\bReact\b|from\s+['"]react|vercel|gateway|document\.cookie|fetch\s*\(/i);
 });
 
-test('RTL Warehouse shell keeps the sidebar physically right of the main workspace',()=>{
-  assert.match(css,/\.warehouse-app\{[\s\S]*?grid-template-areas:"main sidebar"[\s\S]*?direction:ltr/);
-  assert.match(css,/\.warehouse-sidebar\{grid-area:sidebar;[\s\S]*?direction:rtl/);
+test('RTL Warehouse workspace is one column inside the platform shell',()=>{
+  assert.match(css,/\.warehouse-app\{[\s\S]*?grid-template-areas:"main"[\s\S]*?direction:ltr/);
   assert.match(css,/\.warehouse-main\{grid-area:main;[\s\S]*?direction:rtl/);
-  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-sidebar\{[\s\S]*?inset:0 0 0 auto[\s\S]*?transform:translateX\(105%\)/);
+  assert.doesNotMatch(css,/\.warehouse-sidebar/);
 });
+

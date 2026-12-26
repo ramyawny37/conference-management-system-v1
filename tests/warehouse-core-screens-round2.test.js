@@ -113,6 +113,6 @@ test('Core screen layout is keyboard, touch and mobile responsive without page-l
   assert.match(css,/@media\(max-width:430px\)[\s\S]*?min-height:44px/);
   assert.match(css,/\.warehouse-field input:focus,\.warehouse-field select:focus/);
   assert.match(css,/\.warehouse-table-card\{[^}]*overflow-x:auto/);
-  assert.match(css,/grid-template-columns:minmax\(0,1fr\) 268px/);
-  assert.match(css,/sidebar-collapsed\{grid-template-columns:minmax\(0,1fr\) 76px/);
+  assert.match(css,/\.warehouse-app\{[^}]*grid-template-columns:minmax\(0,1fr\);/);
+  assert.doesNotMatch(css,/\.warehouse-sidebar|sidebar-collapsed/);
 });

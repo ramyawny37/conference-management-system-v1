@@ -88,8 +88,8 @@ test('module workspaces do not reintroduce a second brand, topbar, or account sh
   assert.doesNotMatch(warehouse,/class="warehouse-topbar"/);
   assert.doesNotMatch(warehouse,/class="warehouse-account"/);
   assert.doesNotMatch(warehouse,/data-wh-modules/);
-  assert.match(warehouse,/class="warehouse-sidebar"[\s\S]*?<nav>/);
-  assert.match(warehouse,/class="warehouse-menu-trigger" data-wh-menu/);
+  assert.doesNotMatch(warehouse,/warehouse-sidebar|warehouse-menu-trigger|data-wh-menu/);
+  assert.match(html,/data-platform-nav-group="warehouse"/);
   assert.match(html,/data-startup-auth-account-name/);
   assert.match(html,/SyncSettingsUI\.signOut\(\)/);
 });

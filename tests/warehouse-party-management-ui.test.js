@@ -12,7 +12,7 @@ const css=fs.readFileSync('style.css','utf8');
 test('parties route and Arabic navigation are wired',()=>{
   assert.match(workspace,/\['parties','الأشخاص والجهات'\]/);
   assert.match(workspace,/s==='parties'\?global\.WarehousePartyManagement\.load/);
-  assert.match(party,/data-wh-route="parties"/);
+  assert.match(index,/data-platform-route="\/warehouse\/parties"/);
 });
 
 test('Party screen discovers all statuses through the protected operation',()=>{
