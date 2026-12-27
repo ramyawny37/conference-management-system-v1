@@ -78,11 +78,11 @@ test('responsive structure and coherent active runtime cache revision are explic
   const historicalRevision='beneficiary-account-v1';
   const activeRevision='beneficiary-account-v1';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
-  assert.ok(index.includes('js/warehouse/workspace.js?rev='+activeRevision));
+  assert.ok(index.includes('js/warehouse/workspace.js?rev='+'warehouse-home-link-v1'));
   assert.ok(/style\.css\?rev=[\w.-]+/.test(index));
 assert.ok(/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/.test(worker));
   assert.ok(worker.includes("./js/warehouse/historical-operations.js?rev="+historicalRevision));
-  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+activeRevision));
+  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+'warehouse-home-link-v1'));
   assert.ok(/\.\/style\.css\?rev=[\w.-]+/.test(worker));
   assert.ok(index.indexOf('current-store-context.js')<index.indexOf('historical-operations.js')&&index.indexOf('historical-operations.js')<index.indexOf('workspace.js'));
 });
