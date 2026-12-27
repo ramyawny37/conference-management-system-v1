@@ -47,7 +47,7 @@ test('alternate Issue unit survives price, quantity, type, and override-reason e
   assert.match(text,/الوحدة المختارة:\s*باكو/);assert.match(text,/تعادل:\s*10 قطعة/);assert.match(text,/المتاح:\s*30 قطعة/);
   window.document.querySelector('[data-wh-issue-save]').click();await tick();await tick();
   const create=calls.find(call=>call.name==='create_issue_draft');assert.ok(create);
-  assert.deepEqual({...create.args.p_payload.lines[0]},{itemId:ITEM_ONE,unitId:PACK_ONE,quantity:1,unitPrice:120,actualUnitPrice:120,issueType:'subsidized',priceOverrideReason:'رامي',giftRecipientMode:'unknown',giftRecipientPartyId:null,giftRecipientName:null});
+  assert.deepEqual({...create.args.p_payload.lines[0]},{itemId:ITEM_ONE,unitId:PACK_ONE,quantity:1,unitPrice:120,actualUnitPrice:120,paidAmount:0,issueType:'subsidized',priceOverrideReason:'رامي',giftRecipientMode:'unknown',giftRecipientPartyId:null,giftRecipientName:null});
   assert.equal(create.args.p_payload.lines[0].conversionFactor,undefined);
 });
 

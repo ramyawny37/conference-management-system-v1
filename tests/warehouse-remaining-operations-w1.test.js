@@ -74,7 +74,8 @@ test('Reports identify secure screen links accurately, keep authorization-only w
   assert.match(source,/لا ينشئ ملفًا/);
   assert.match(source,/تم التحقق من صلاحية التصدير/);
   assert.doesNotMatch(source,/تم تصدير الملف/);
-  assert.match(source,/تقرير الحركة المالية للمستفيدين[\s\S]*قريبًا/);
+  assert.match(source,/data-wh-route="accounts"[\s\S]*كشف حساب مستفيد/);
+  assert.doesNotMatch(source,/قريبًا — لا يتوفر عقد قراءة آمن/);
 });
 
 test('Current Store strip stays synchronized without first-store fallback or cross-scope weakening',()=>{
@@ -83,9 +84,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=adjustment-conversion-ux-v1/);
+  assert.match(index,/remaining-operations\.js\?rev=beneficiary-account-v1/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=adjustment-conversion-ux-v1/);
+  assert.match(worker,/remaining-operations\.js\?rev=beneficiary-account-v1/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

@@ -85,14 +85,15 @@ test('History DOM is detailed, translated, metadata-resolved, and separates audi
   assert.ok(window.document.querySelector('[name="to"]'));
 });
 
-test('Reports DOM has seven real entries and accurate authorization language',async()=>{
+test('Reports DOM has eight real entries and accurate authorization language',async()=>{
   const {window,api}=boot();
   window.WarehouseCurrentStoreContext.setCurrentWarehouseStore(STORE_ID,stores);
   await api.load('reports');
   const grid=window.document.querySelector('.warehouse-report-grid');
-  assert.equal(grid.querySelectorAll(':scope > button[data-wh-route]').length,7);
+  assert.equal(grid.querySelectorAll(':scope > button[data-wh-route]').length,8);
   assert.doesNotMatch(grid.textContent,/WAREHOUSE_UI_BACKEND_GAP/);
-  assert.match(grid.textContent,/قريبًا — لا يتوفر عقد قراءة آمن للسجل المالي بعد/);
+  assert.match(grid.textContent,/كشف حساب مستفيد/);
+  assert.doesNotMatch(grid.textContent,/قريبًا/);
   assert.match(grid.textContent,/التحقق من صلاحية التصدير/);
   grid.querySelector('[data-wh-authorize-export]').click();
   await new Promise(resolve=>window.setTimeout(resolve,0));

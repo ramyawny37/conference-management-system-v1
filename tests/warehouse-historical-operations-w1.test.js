@@ -34,7 +34,7 @@ test('historical Receipt restores Party supplier, one line, filters, totals, and
 });
 
 test('historical Issue restores current-store guarded multi-line Party and finance UX',()=>{
-  for(const text of ['تسجيل صرف','اختر المستفيد وأضف الأصناف ثم احفظ العملية.','المستفيد / الشخص','الرصيد السابق','إضافة صنف','نوع الصرف','السعر الفعلي','الوحدة','المتاح','السعر المرجعي','سبب تغيير السعر','غير محدد','اختيار شخص مسجل','كتابة اسم يدويًا','اسم متلقي الهدية','المبلغ المدفوع الآن','المتبقي','الرصيد الناتج','حفظ الصرف','تم تسجيل الصرف بنجاح.','صرف جديد لنفس الشخص','صرف جديد','إنهاء'])assert.ok(source.includes(text),text);
+  for(const text of ['تسجيل صرف','اختر المستفيد وأضف الأصناف ثم احفظ العملية.','المستفيد / الشخص','الرصيد السابق','إضافة صنف','نوع الصرف','السعر الفعلي','الوحدة','المتاح','السعر المرجعي','سبب تغيير السعر','غير محدد','اختيار شخص مسجل','كتابة اسم يدويًا','اسم متلقي الهدية','المدفوع لهذا الصنف','المدفوع الآن','المتبقي','الرصيد الناتج','حفظ الصرف','تم تسجيل الصرف بنجاح.','صرف جديد لنفس الشخص','صرف جديد','إنهاء'])assert.ok(source.includes(text),text);
   for(const pair of [['paid','مدفوع'],['subsidized','مدعم'],['free','مجاني'],['gift','هدية'],['registered_person','اختيار شخص مسجل'],['manual_recipient','كتابة اسم يدويًا']]){assert.ok(source.includes(pair[0]));assert.ok(source.includes(pair[1]));}
   assert.match(source,/getCurrentWarehouseStoreId\(\)/);
   assert.match(source,/يرجى اختيار المخزن الحالي أولًا/);
@@ -47,7 +47,8 @@ test('historical Issue restores current-store guarded multi-line Party and finan
   assert.match(source,/issueState\.lines=issueState\.lines\.filter/);
   assert.match(source,/actualUnitPrice:issueActual/);
   assert.match(source,/priceOverrideReason/);
-  assert.match(source,/paidNow:Number/);
+  assert.match(source,/paidAmount:/);
+  assert.doesNotMatch(source,/paidNow:Number\(issueState/);
 });
 
 test('single Issue save maps idempotently to create then post and renders server-backed results',()=>{
@@ -74,8 +75,8 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 320px/);
   assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:repeat\(2/);
   assert.match(css,/@media\(max-width:760px\)[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:1fr\}/);
-  const historicalRevision='reversal-ui-v1';
-  const activeRevision='item-unit-add-ui-v1';
+  const historicalRevision='beneficiary-account-v1';
+  const activeRevision='beneficiary-account-v1';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/workspace.js?rev='+activeRevision));
   assert.ok(/style\.css\?rev=[\w.-]+/.test(index));
@@ -87,6 +88,6 @@ assert.ok(/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/.test(worker));
 });
 
 test('safe Arabic error mapping covers the required backend failures without raw fallback',()=>{
-  for(const code of ['WAREHOUSE_CURRENT_STORE_REQUIRED','WAREHOUSE_STORE_INACTIVE','WAREHOUSE_PARTY_INACTIVE','WAREHOUSE_PARTY_ROLE_MISMATCH','WAREHOUSE_DOCUMENT_REVISION_CONFLICT','WAREHOUSE_INSUFFICIENT_STOCK','WAREHOUSE_ISSUE_TYPE_INVALID','WAREHOUSE_PRICE_OVERRIDE_REASON_REQUIRED','WAREHOUSE_GIFT_RECIPIENT_INVALID','WAREHOUSE_PAID_NOW_INVALID','WAREHOUSE_ITEM_INACTIVE','MODULE_PERMISSION_REQUIRED','DEVICE_AUTHORIZATION_REQUIRED'])assert.ok(workspace.includes(code),code);
+  for(const code of ['WAREHOUSE_CURRENT_STORE_REQUIRED','WAREHOUSE_STORE_INACTIVE','WAREHOUSE_PARTY_INACTIVE','WAREHOUSE_PARTY_ROLE_MISMATCH','WAREHOUSE_DOCUMENT_REVISION_CONFLICT','WAREHOUSE_INSUFFICIENT_STOCK','WAREHOUSE_ISSUE_TYPE_INVALID','WAREHOUSE_PRICE_OVERRIDE_REASON_REQUIRED','WAREHOUSE_GIFT_RECIPIENT_INVALID','WAREHOUSE_LINE_PAID_INVALID','WAREHOUSE_ITEM_INACTIVE','MODULE_PERMISSION_REQUIRED','DEVICE_AUTHORIZATION_REQUIRED'])assert.ok(workspace.includes(code),code);
   assert.match(workspace,/تعذر إكمال العملية حاليًا\. راجع البيانات والصلاحيات ثم حاول مرة أخرى/);
 });

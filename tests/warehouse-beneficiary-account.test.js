@@ -1,0 +1,48 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const migration=read('supabase/migrations/20261227100000_warehouse_beneficiary_account.sql');
+const dispatch=read('supabase/migrations/20261227110000_warehouse_beneficiary_account_dispatch.sql');
+const gateway=read('supabase/functions/platform-device-operation/index.ts');
+const contract=read('js/supabase/warehouse-device-operation-contract.js');
+const accounts=read('js/warehouse/beneficiary-accounts.js');
+const issue=read('js/warehouse/historical-operations.js');
+const OPS=['record_beneficiary_payment','cancel_beneficiary_payment','get_beneficiary_statement','list_beneficiary_balances'];
+
+test('payment is stored per issue line, never as a lump sum split across lines',()=>{
+  assert.match(migration,/add column line_total numeric generated always as/);
+  assert.match(migration,/add column paid_amount numeric not null default 0/);
+  assert.match(migration,/check \(paid_amount>=0 and paid_amount<=line_total\)/);
+  assert.match(migration,/beneficiary_payment_allocations[\s\S]*unique\(payment_id,issue_line_id\)/);
+  assert.match(migration,/WAREHOUSE_PAYMENT_EXCEEDS_REMAINING/);
+  assert.match(migration,/WAREHOUSE_REVERSAL_BLOCKED_BY_PAYMENTS/);
+  assert.doesNotMatch(migration,/PAID_NOW_INVALID/);
+});
+test('create and update share one line-terms helper and no new wrapper layer is added',()=>{
+  assert.match(migration,/function warehouse_private\.apply_issue_line_terms/);
+  assert.equal((migration.match(/perform warehouse_private\.apply_issue_line_terms/g)||[]).length,2);
+  assert.doesNotMatch(migration,/_v2|_new\b|_wrapper/);
+});
+test('new operations are reachable only through dispatcher, gateway allowlist and contract',()=>{
+  for(const op of OPS){
+    assert.ok(dispatch.includes("when ''"+op+"'' then"),op+' dispatcher');
+    assert.ok(gateway.includes("'"+op+"'"),op+' gateway');
+    assert.ok(contract.includes("['"+op+"',"),op+' contract');
+  }
+  assert.match(migration,/revoke all on function warehouse\.record_beneficiary_payment/);
+  assert.match(gateway,/WAREHOUSE_PAYMENT_EXCEEDS_REMAINING/);
+});
+test('Issue screen sends a paid amount per line and no document-level lump sum',()=>{
+  assert.match(issue,/paidAmount:issueActual\(context,line\)===0\?0:Number\(line\.paidAmount\|\|0\)/);
+  assert.doesNotMatch(issue,/paidNow:Number\(issueState/);
+  assert.doesNotMatch(issue,/data-wh-paid-now/);
+  assert.match(issue,/data-wh-issue-paid\b/);
+});
+test('account screen status and remaining are computed per line',()=>{
+  const win={};vm.runInNewContext(accounts,{window:win});
+  const api=win.WarehouseBeneficiaryAccounts;
+  assert.equal(api.remainingOf({lineTotal:100,paidAtIssue:30,paidLater:20}),50);
+  assert.equal(api.statusOf({lineTotal:100,paidAtIssue:0,paidLater:0}).key,'unpaid');
+  assert.equal(api.statusOf({lineTotal:100,paidAtIssue:30,paidLater:0}).key,'partial');
+  assert.equal(api.statusOf({lineTotal:100,paidAtIssue:30,paidLater:70}).key,'paid');
+  assert.equal(api.statusOf({lineTotal:0,paidAtIssue:0,paidLater:0}).key,'none');
+});
