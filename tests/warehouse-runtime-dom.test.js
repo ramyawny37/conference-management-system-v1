@@ -138,7 +138,7 @@ test('every supported operation tab changes the route through a DOM click and Re
 test('runtime exposes one global authority and workspace contains no local legacy renderers',()=>{
   const {window}=boot();
   assert.ok(Object.isFrozen(window.WarehouseRemainingOperations));
-  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['adjustments','approvals','balances','getAdjustmentMode','history','reports','setAdjustmentMode','transfers']);
+  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['adjustments','approvals','balances','getAdjustmentMode','history','reports','setAdjustmentMode','setOpeningItem','transfers']);
   const source=fs.readFileSync('js/warehouse/workspace.js','utf8');
   assert.doesNotMatch(source,/function approvals\(\)/);
   assert.doesNotMatch(source,/function scoped\(/);

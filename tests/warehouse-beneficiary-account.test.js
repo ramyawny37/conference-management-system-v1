@@ -53,3 +53,14 @@ test('the home crumb in every Warehouse screen is a working link to the Warehous
   assert.match(workspace,/data-wh-home[\s\S]{0,300}navigate\(''\)/);
   assert.doesNotMatch(workspace,/showPlatformModules/);
 });
+
+test('a new item offers opening balance, and the opening screen can list every active item',()=>{
+  const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+  assert.match(workspace,/offerOpeningBalance\(payload\.name\)/);
+  assert.match(workspace,/setOpeningItem\(saved\.id\)/);
+  assert.match(workspace,/navigate\('adjustments\?mode=opening_balance'\)/);
+  assert.match(operations,/setOpeningItem:function/);
+  assert.match(operations,/data-wh-fill-items/);
+  assert.match(operations,/lineEditor\(deps,mode,opening&&pendingOpeningItem\?/);
+});
