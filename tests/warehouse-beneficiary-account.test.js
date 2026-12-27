@@ -64,3 +64,11 @@ test('a new item offers opening balance, and the opening screen can list every a
   assert.match(operations,/data-wh-fill-items/);
   assert.match(operations,/lineEditor\(deps,mode,opening&&pendingOpeningItem\?/);
 });
+
+test('the items screen can add many items in one table, saving each through the same item operation',()=>{
+  const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  assert.match(workspace,/data-wh-items-bulk/);
+  assert.match(workspace,/function openBulkItems\(node\)/);
+  assert.match(workspace,/invoke\('upsert_item_master',\{p_entity_kind:'item',p_entity_id:null,p_expected_revision:0/);
+  assert.match(workspace,/اختر التصنيف والوحدة/);
+});

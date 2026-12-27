@@ -94,7 +94,7 @@ const CORE_ASSETS = [
   './js/warehouse/party-management.js?rev=beneficiary-account-v1',
   './js/warehouse/beneficiary-accounts.js?rev=warehouse-beneficiary-accounts-v1',
   './js/warehouse/remaining-operations.js?rev=opening-balance-quick-v1',
-  './js/warehouse/workspace.js?rev=opening-balance-quick-v1',
+  './js/warehouse/workspace.js?rev=bulk-items-v1',
   './script.js?rev=conference-cleanup-v123',
   './version.js',
   './pwa.js?rev=notification-realtime-loop-guard-v1',
