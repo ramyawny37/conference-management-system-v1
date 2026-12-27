@@ -72,3 +72,11 @@ test('the items screen can add many items in one table, saving each through the 
   assert.match(workspace,/invoke\('upsert_item_master',\{p_entity_kind:'item',p_entity_id:null,p_expected_revision:0/);
   assert.match(workspace,/اختر التصنيف والوحدة/);
 });
+
+test('categories can sit under a parent category and items show the full category path',()=>{
+  const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  assert.match(workspace,/function parentCategoryField\(row\)/);
+  assert.match(workspace,/function categoryPath\(x\)/);
+  assert.match(workspace,/data-category-parent/);
+  assert.doesNotMatch(workspace,/payload=\{name:d\.name,description:d\.description\|\|'',parentId:'',status/);
+});
