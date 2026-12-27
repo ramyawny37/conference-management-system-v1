@@ -11,7 +11,7 @@
   };
   var SECTION_GROUPS={
     conference:[{label:'المؤتمر والإعدادات',keys:['access','settings','lifecycle','sync']},{label:'الأشخاص',keys:['people']},{label:'التسكين والتكييف',keys:['accommodation','air_conditioning']},{label:'المطعم',keys:['restaurant']},{label:'النقل',keys:['transport']},{label:'الحسابات المالية',keys:['accounts']},{label:'الكروت والتقارير',keys:['cards','reports','search']}],
-    warehouse:[{label:'المخزن',keys:['store']},{label:'حركات المخزون',keys:['stock']},{label:'التقارير',keys:['reports']}],
+    warehouse:[{label:'المخزن',keys:['store']},{label:'حركات المخزون',keys:['stock']},{label:'حسابات المستفيدين',keys:['account']},{label:'التقارير',keys:['reports']}],
     reservations:[{label:'الفعالية',keys:['event']},{label:'الحجوزات',keys:['booking']},{label:'المدفوعات',keys:['payment','credit']},{label:'الحضور',keys:['attendance']},{label:'التواصل',keys:['communication']},{label:'التشغيلات',keys:['operations']}]
   };
   var NOT_OFFERED={conference:{keys:['members','data'],codes:['conference.lifecycle.delete','conference.lifecycle.archive']}};

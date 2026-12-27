@@ -12,6 +12,12 @@ begin;
 -- Rollback: this migration only adds columns/tables/functions and replaces six function bodies; the previous bodies are in
 -- 20260904143412, 20260904221256 and 20260905171853.
 
+-- 0. Two permissions shown in the Warehouse permissions tab (section "حسابات المستفيدين": قراءة = view, تشغيل = settle).
+insert into platform.permissions(code,domain,description,is_system,status,allowed_scope_mode,allowed_resource_type,sensitive_mutation) values
+ ('warehouse.account.view','warehouse','عرض أرصدة المستفيدين وكشف حساب كل مستفيد.',true,'active','both','store',false),
+ ('warehouse.account.settle','warehouse','تسجيل سداد المستفيدين على أصناف محددة وإلغاؤه.',true,'active','both','store',true)
+on conflict (code) do update set domain=excluded.domain,description=excluded.description,status='active',allowed_scope_mode='both',allowed_resource_type='store',sensitive_mutation=excluded.sensitive_mutation,updated_at=statement_timestamp();
+
 -- 1. Lines: one definition of the line value and the per-line paid amount.
 alter table warehouse.issue_lines
   add column line_total numeric generated always as (
@@ -235,7 +241,7 @@ create function warehouse.record_beneficiary_payment(p_device_id uuid, p_operati
 returns jsonb language plpgsql security definer set search_path to 'pg_catalog','warehouse','warehouse_private' as $fn$
 declare context jsonb; replay jsonb; actor uuid; party_id uuid; pay_date date; notes text; allocation jsonb; line_ref uuid; amount numeric; account warehouse_private.beneficiary_line_accounts%rowtype; payment_id uuid:=gen_random_uuid(); total numeric:=0; seen uuid[]:='{}'; previous numeric; entry_id uuid; result jsonb;
 begin
-  context:=warehouse_private.require_permission(p_device_id,'warehouse.party.manage'); actor:=(context->>'actorUserId')::uuid;
+  context:=warehouse_private.require_permission(p_device_id,'warehouse.account.settle'); actor:=(context->>'actorUserId')::uuid;
   replay:=warehouse_private.begin_operation(p_operation_id,context,'record_beneficiary_payment',null,'{}',p_payload); if replay is not null then return replay; end if;
   perform warehouse_private.require_master_payload(p_payload,array['beneficiaryPartyId','allocations'],array['beneficiaryPartyId','allocations','paymentDate','notes']);
   party_id:=nullif(p_payload->>'beneficiaryPartyId','')::uuid; perform warehouse_private.require_active_party(party_id,'beneficiary');
@@ -260,7 +266,7 @@ begin
   insert into warehouse.beneficiary_financial_entries(beneficiary_party_id,payment_id,entry_type,amount,operation_id,actor_user_id,actor_device_id) values(party_id,payment_id,'settlement_payment',-total,p_operation_id,actor,(context->>'actorDeviceId')::uuid) returning id into entry_id;
   update warehouse.beneficiary_balances set balance=previous-total,revision=revision+1,last_entry_id=entry_id,calculated_at=statement_timestamp() where beneficiary_party_id=party_id;
   result:=jsonb_build_object('paymentId',payment_id,'totalAmount',total,'previousBalance',previous,'resultingBalance',previous-total);
-  perform warehouse_private.write_audit(context,'beneficiary.payment_recorded','warehouse.party.manage','{}',p_operation_id,null,'payment',null,'posted',1,null,null,null,null,jsonb_build_object('paymentId',payment_id,'beneficiaryPartyId',party_id,'totalAmount',total,'lines',jsonb_array_length(p_payload->'allocations')));
+  perform warehouse_private.write_audit(context,'beneficiary.payment_recorded','warehouse.account.settle','{}',p_operation_id,null,'payment',null,'posted',1,null,null,null,null,jsonb_build_object('paymentId',payment_id,'beneficiaryPartyId',party_id,'totalAmount',total,'lines',jsonb_array_length(p_payload->'allocations')));
   return warehouse_private.complete_operation(p_operation_id,result);
 end; $fn$;
 
@@ -268,7 +274,7 @@ create function warehouse.cancel_beneficiary_payment(p_device_id uuid, p_operati
 returns jsonb language plpgsql security definer set search_path to 'pg_catalog','warehouse','warehouse_private' as $fn$
 declare context jsonb; replay jsonb; actor uuid; pay warehouse.beneficiary_payments%rowtype; original_entry warehouse.beneficiary_financial_entries%rowtype; previous numeric; entry_id uuid; reason text; result jsonb;
 begin
-  context:=warehouse_private.require_permission(p_device_id,'warehouse.party.manage'); actor:=(context->>'actorUserId')::uuid;
+  context:=warehouse_private.require_permission(p_device_id,'warehouse.account.settle'); actor:=(context->>'actorUserId')::uuid;
   replay:=warehouse_private.begin_operation(p_operation_id,context,'cancel_beneficiary_payment',p_payment_id,'{}',jsonb_build_object('paymentId',p_payment_id,'reason',p_reason)); if replay is not null then return replay; end if;
   reason:=btrim(coalesce(p_reason,'')); if char_length(reason) not between 3 and 500 then raise exception 'WAREHOUSE_PAYMENT_CANCEL_REASON_INVALID' using errcode='22023'; end if;
   select * into pay from warehouse.beneficiary_payments where id=p_payment_id for update; if not found then raise exception 'WAREHOUSE_PAYMENT_REQUIRED' using errcode='22023'; end if;
@@ -279,7 +285,7 @@ begin
   update warehouse.beneficiary_payments set status='cancelled',cancelled_at=statement_timestamp(),cancel_reason=reason,cancel_operation_id=p_operation_id,cancelled_by=actor where id=p_payment_id;
   update warehouse.beneficiary_balances set balance=previous+pay.total_amount,revision=revision+1,last_entry_id=entry_id,calculated_at=statement_timestamp() where beneficiary_party_id=pay.beneficiary_party_id;
   result:=jsonb_build_object('paymentId',p_payment_id,'restoredAmount',pay.total_amount,'resultingBalance',previous+pay.total_amount);
-  perform warehouse_private.write_audit(context,'beneficiary.payment_cancelled','warehouse.party.manage','{}',p_operation_id,null,'payment','posted','cancelled',1,reason,null,null,null,jsonb_build_object('paymentId',p_payment_id,'beneficiaryPartyId',pay.beneficiary_party_id,'totalAmount',pay.total_amount));
+  perform warehouse_private.write_audit(context,'beneficiary.payment_cancelled','warehouse.account.settle','{}',p_operation_id,null,'payment','posted','cancelled',1,reason,null,null,null,jsonb_build_object('paymentId',p_payment_id,'beneficiaryPartyId',pay.beneficiary_party_id,'totalAmount',pay.total_amount));
   return warehouse_private.complete_operation(p_operation_id,result);
 end; $fn$;
 
@@ -287,7 +293,7 @@ create function warehouse.get_beneficiary_statement(p_device_id uuid, p_party_id
 returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','warehouse','warehouse_private' as $fn$
 declare party warehouse.parties%rowtype; documents jsonb; payments jsonb; totals jsonb; balance numeric;
 begin
-  perform warehouse_private.require_permission(p_device_id,'warehouse.party.view');
+  perform warehouse_private.require_permission(p_device_id,'warehouse.account.view');
   select p.* into party from warehouse.parties p where p.id=p_party_id and exists(select 1 from warehouse.party_roles r where r.party_id=p.id and r.role='beneficiary');
   if not found then raise exception 'WAREHOUSE_BENEFICIARY_REQUIRED' using errcode='22023'; end if;
   select coalesce(b.balance,0) into balance from (select 1) x left join warehouse.beneficiary_balances b on b.beneficiary_party_id=p_party_id;
@@ -308,7 +314,7 @@ end; $fn$;
 create function warehouse.list_beneficiary_balances(p_device_id uuid)
 returns jsonb language plpgsql stable security definer set search_path to 'pg_catalog','warehouse','warehouse_private' as $fn$
 begin
-  perform warehouse_private.require_permission(p_device_id,'warehouse.party.view');
+  perform warehouse_private.require_permission(p_device_id,'warehouse.account.view');
   return (select coalesce(jsonb_agg(jsonb_build_object('partyId',p.id,'name',p.name,'phone',p.phone,'status',p.status,'balance',coalesce(b.balance,0),
       'unpaidLines',(select count(*) from warehouse_private.beneficiary_line_accounts a where a.beneficiary_party_id=p.id and a.line_total-a.paid_at_issue-a.paid_later>0)) order by p.name),'[]')
     from warehouse.parties p join warehouse.party_roles r on r.party_id=p.id and r.role='beneficiary' left join warehouse.beneficiary_balances b on b.beneficiary_party_id=p.id);

@@ -72,7 +72,7 @@ const CORE_ASSETS = [
   './js/sync/user-management-read-service.js?rev=platform-administration-unification-v2',
   './js/sync/user-management-ui.js?rev=platform-admin-security-retirement-v1',
   './js/sync/module-permission-administration-service.js?rev=platform-administration-unification-v2',
-  './js/sync/module-permission-administration-ui.js?rev=platform-administration-canonical-sidebar-navigation-v5',
+  './js/sync/module-permission-administration-ui.js?rev=beneficiary-account-v1',
   './js/sync/platform-administration-ui.js?rev=platform-admin-security-retirement-v1',
   './js/sync/conference-linking-attempt-store.js',
   './js/sync/discovered-conference-open-service.js?rev=conference-open-scoped-state-v2',
