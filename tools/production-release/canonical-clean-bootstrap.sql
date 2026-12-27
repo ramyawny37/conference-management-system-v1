@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict cyxhoPx2L1pyVMrLiUqdsYu0WO7bv5EzBikZsxPa5qTcjT75pf0TNR4jnfFKZl9
+\restrict uKxpAfb2ymbqeoRfmKDe6a3ihSzhAEgmpA92iaFdU9nhpv4Vnt91FKOgokPZ0Ob
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1391,51 +1391,6 @@ $$;
 
 
 --
--- Name: grant_role_permission("text", "text", "text"); Type: FUNCTION; Schema: platform; Owner: -
---
-
-CREATE FUNCTION "platform"."grant_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text") RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-begin perform platform_private.change_role_permission(p_role_domain,p_role_code,p_permission_code,true); end; $$;
-
-
---
--- Name: grant_user_role("uuid", "text", "text", "text", "uuid"); Type: FUNCTION; Schema: platform; Owner: -
---
-
-CREATE FUNCTION "platform"."grant_user_role"("p_user_id" "uuid", "p_role_domain" "text", "p_role_code" "text", "p_scope_type" "text", "p_scope_id" "uuid" DEFAULT NULL::"uuid") RETURNS "uuid"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare v_role platform.roles%rowtype;v_id uuid;
-begin
-  if not platform_private.has_permission_for(auth.uid(),'platform.roles.manage','platform',null) then
-    raise exception 'PERMISSION_DENIED' using errcode='42501';
-  end if;
-  if p_role_domain = 'inventory' or p_scope_type = 'inventory' then
-    raise exception 'INVENTORY_AUTHORITY_RETIRED' using errcode='42501';
-  end if;
-  if p_scope_type <> 'platform' or p_scope_id is not null then
-    raise exception 'UNSUPPORTED_ROLE_SCOPE' using errcode='22023';
-  end if;
-  select * into v_role from platform.roles where domain=p_role_domain and code=p_role_code;
-  if not found or v_role.scope_type<>p_scope_type then raise exception 'ROLE_NOT_FOUND_OR_SCOPE_INVALID' using errcode='P0002'; end if;
-  if not v_role.is_assignable then raise exception 'ROLE_NOT_ASSIGNABLE' using errcode='42501'; end if;
-  if not exists(select 1 from platform.profiles where user_id=p_user_id) then raise exception 'PROFILE_NOT_FOUND' using errcode='P0002'; end if;
-  select id into v_id from platform.user_roles where user_id=p_user_id and role_id=v_role.id and scope_type=p_scope_type and revoked_at is null;
-  if v_id is null then
-    insert into platform.user_roles(user_id,role_id,scope_type,scope_id,granted_by)
-    values(p_user_id,v_role.id,p_scope_type,null,auth.uid()) returning id into v_id;
-    perform platform_private.write_audit_event(auth.uid(),p_user_id,'platform','roles','role.granted','user_role',v_id,p_scope_type,null,
-      pg_catalog.jsonb_build_object('domain',p_role_domain,'role',p_role_code),pg_catalog.jsonb_build_object());
-  end if;
-  return v_id;
-end; $$;
-
-
---
 -- Name: has_permission("text", "text", "uuid"); Type: FUNCTION; Schema: platform; Owner: -
 --
 
@@ -1820,38 +1775,6 @@ begin perform platform_private.change_device_authorization(p_authorization_id,'r
 
 
 --
--- Name: revoke_role_permission("text", "text", "text"); Type: FUNCTION; Schema: platform; Owner: -
---
-
-CREATE FUNCTION "platform"."revoke_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text") RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-begin perform platform_private.change_role_permission(p_role_domain,p_role_code,p_permission_code,false); end; $$;
-
-
---
--- Name: revoke_user_role("uuid"); Type: FUNCTION; Schema: platform; Owner: -
---
-
-CREATE FUNCTION "platform"."revoke_user_role"("p_assignment_id" "uuid") RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare v_assignment platform.user_roles%rowtype;v_role platform.roles%rowtype;
-begin
-  if not platform_private.has_permission_for(auth.uid(),'platform.roles.manage','platform',null) then raise exception 'PERMISSION_DENIED' using errcode='42501'; end if;
-  select * into v_assignment from platform.user_roles where id=p_assignment_id for update;
-  if not found then raise exception 'ROLE_ASSIGNMENT_NOT_FOUND' using errcode='P0002'; end if;
-  select * into v_role from platform.roles where id=v_assignment.role_id;
-  if v_role.code='platform_owner' then raise exception 'PLATFORM_OWNER_ROLE_CANNOT_BE_REVOKED_BY_RPC' using errcode='42501'; end if;
-  if v_assignment.revoked_at is null then update platform.user_roles set revoked_at=pg_catalog.now(),revoked_by=auth.uid() where id=p_assignment_id;
-    perform platform_private.write_audit_event(auth.uid(),v_assignment.user_id,'platform','roles','role.revoked','user_role',p_assignment_id,v_assignment.scope_type,
-      pg_catalog.jsonb_build_object('domain',v_role.domain,'role',v_role.code),null,pg_catalog.jsonb_build_object()); end if;
-end; $$;
-
-
---
 -- Name: set_account_status("uuid", "text", "text"); Type: FUNCTION; Schema: platform; Owner: -
 --
 
@@ -2086,30 +2009,6 @@ begin
   where id=p_authorization_id;
   perform platform_private.write_audit_event(auth.uid(),v_row.user_id,'platform','devices','device_authorization.'||p_status,'user_device_authorization',p_authorization_id,
     'platform',pg_catalog.jsonb_build_object('status',v_row.status),pg_catalog.jsonb_build_object('status',p_status),pg_catalog.jsonb_build_object('reason',p_reason));
-end; $$;
-
-
---
--- Name: change_role_permission("text", "text", "text", boolean); Type: FUNCTION; Schema: platform_private; Owner: -
---
-
-CREATE FUNCTION "platform_private"."change_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text", "p_granted" boolean) RETURNS "void"
-    LANGUAGE "plpgsql" SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-declare v_role platform.roles%rowtype;v_permission platform.permissions%rowtype;v_changed integer;
-begin
-  if not platform_private.has_permission_for(auth.uid(),'platform.roles.manage','platform',null) then raise exception 'PERMISSION_DENIED' using errcode='42501'; end if;
-  select * into v_role from platform.roles where domain=p_role_domain and code=p_role_code;
-  select * into v_permission from platform.permissions where code=p_permission_code;
-  if v_role.id is null or v_permission.id is null then raise exception 'ROLE_OR_PERMISSION_NOT_FOUND' using errcode='P0002'; end if;
-  if v_role.domain<>v_permission.domain then raise exception 'CROSS_DOMAIN_PERMISSION_FORBIDDEN' using errcode='42501'; end if;
-  if v_role.code='platform_owner' then raise exception 'PLATFORM_OWNER_PERMISSIONS_IMMUTABLE' using errcode='42501'; end if;
-  if p_granted then insert into platform.role_permissions(role_id,permission_id,created_by) values(v_role.id,v_permission.id,auth.uid()) on conflict do nothing;
-  else delete from platform.role_permissions where role_id=v_role.id and permission_id=v_permission.id; end if;
-  get diagnostics v_changed=row_count;
-  if v_changed>0 then perform platform_private.write_audit_event(auth.uid(),null,'platform','roles',case when p_granted then 'permission.granted' else 'permission.revoked' end,
-    'role',v_role.id,v_role.scope_type,null,pg_catalog.jsonb_build_object('permission',p_permission_code,'granted',p_granted),pg_catalog.jsonb_build_object()); end if;
 end; $$;
 
 
@@ -24201,20 +24100,6 @@ GRANT ALL ON FUNCTION "platform"."get_my_device_key_binding_status"() TO "authen
 
 
 --
--- Name: FUNCTION "grant_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text"); Type: ACL; Schema: platform; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform"."grant_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "grant_user_role"("p_user_id" "uuid", "p_role_domain" "text", "p_role_code" "text", "p_scope_type" "text", "p_scope_id" "uuid"); Type: ACL; Schema: platform; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform"."grant_user_role"("p_user_id" "uuid", "p_role_domain" "text", "p_role_code" "text", "p_scope_type" "text", "p_scope_id" "uuid") FROM PUBLIC;
-
-
---
 -- Name: FUNCTION "has_permission"("p_permission_code" "text", "p_scope_type" "text", "p_scope_id" "uuid"); Type: ACL; Schema: platform; Owner: -
 --
 
@@ -24258,20 +24143,6 @@ GRANT ALL ON FUNCTION "platform"."register_current_device"("p_display_name" "tex
 --
 
 REVOKE ALL ON FUNCTION "platform"."revoke_device_authorization"("p_authorization_id" "uuid", "p_reason" "text") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "revoke_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text"); Type: ACL; Schema: platform; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform"."revoke_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "revoke_user_role"("p_assignment_id" "uuid"); Type: ACL; Schema: platform; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform"."revoke_user_role"("p_assignment_id" "uuid") FROM PUBLIC;
 
 
 --
@@ -24336,13 +24207,6 @@ REVOKE ALL ON FUNCTION "platform_private"."canonical_phone_storage"("p_value" "t
 --
 
 REVOKE ALL ON FUNCTION "platform_private"."change_device_authorization"("p_authorization_id" "uuid", "p_status" "text", "p_permission" "text", "p_reason" "text") FROM PUBLIC;
-
-
---
--- Name: FUNCTION "change_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text", "p_granted" boolean); Type: ACL; Schema: platform_private; Owner: -
---
-
-REVOKE ALL ON FUNCTION "platform_private"."change_role_permission"("p_role_domain" "text", "p_role_code" "text", "p_permission_code" "text", "p_granted" boolean) FROM PUBLIC;
 
 
 --
@@ -27160,4 +27024,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict cyxhoPx2L1pyVMrLiUqdsYu0WO7bv5EzBikZsxPa5qTcjT75pf0TNR4jnfFKZl9
+\unrestrict uKxpAfb2ymbqeoRfmKDe6a3ihSzhAEgmpA92iaFdU9nhpv4Vnt91FKOgokPZ0Ob
