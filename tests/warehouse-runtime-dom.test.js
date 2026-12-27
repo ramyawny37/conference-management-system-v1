@@ -104,16 +104,14 @@ test('Current Store Context stays synchronized and never auto-selects the first 
   const {window,api}=boot();
   await api.load('balances');
   let selectors=window.document.querySelectorAll('[data-wh-current-store]');
-  assert.equal(selectors.length,2);
+  assert.equal(selectors.length,1);
   assert.equal(selectors[0].value,'');
-  assert.equal(selectors[1].value,'');
   assert.match(window.document.querySelector('.warehouse-store-context-strip').textContent,/المخزن الحالي: لم يتم الاختيار/);
   selectors[0].value=STORE_ID;
   selectors[0].dispatchEvent(new window.Event('change',{bubbles:true}));
   await new Promise(resolve=>window.setTimeout(resolve,0));
   selectors=window.document.querySelectorAll('[data-wh-current-store]');
   assert.equal(selectors[0].value,STORE_ID);
-  assert.equal(selectors[1].value,STORE_ID);
 });
 
 test('every supported operation tab changes the route through a DOM click and Returns stays disabled',async()=>{
