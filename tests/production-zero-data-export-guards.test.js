@@ -208,8 +208,8 @@ test('zero-data structural parity pins reviewed WhatsApp, 130472, recovery and f
   assert.match(providerStatus, /reconcile_notification_provider_receipt/);
   assert.match(uncertainSubmission, /hold_uncertain_whatsapp_submission/);
   const accessParity = fs.readFileSync(path.resolve(__dirname, '../tools/production-release/assert-canonical-access-parity.sql'), 'utf8');
-  assert.match(accessParity, /actual_count<>347/);
-  assert.match(accessParity, /1c25cdc1b3aeb2e70eac68382ea040aa/);
+  assert.match(accessParity, /actual_count<>341/);
+  assert.match(accessParity, /53d9221eb664ba8aee586e4344fe9324/);
   assert.match(familyReadModel, /reservations_private\.booking_family_context/);
   assert.match(familyReadModel, /child_paid/);
   assert.match(familyReadModel, /child_dependent/);
