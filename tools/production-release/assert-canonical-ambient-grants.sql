@@ -27,7 +27,7 @@ BEGIN
       FROM entries GROUP BY 1
     ), expected(category,n,digest) AS (
       VALUES ('schema',6::bigint,'ec87bda22518ccbe562c36bc8cbd1911'),
-             ('routine',12::bigint,'2d6a1083ca7bb8230a33b4ac0e824299'),
+             ('routine',11::bigint,'8b90b64577c6167d8433b7d31eaa3897'),
              ('relation',0::bigint,md5(''))
     )
     SELECT e.category,e.n expected_count,e.digest expected_digest,
