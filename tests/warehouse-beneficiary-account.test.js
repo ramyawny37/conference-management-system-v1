@@ -47,8 +47,9 @@ test('account screen status and remaining are computed per line',()=>{
   assert.equal(api.statusOf({lineTotal:0,paidAtIssue:0,paidLater:0}).key,'none');
 });
 
-test('the home crumb in every Warehouse screen is a working link to the platform home',()=>{
+test('the home crumb in every Warehouse screen is a working link to the Warehouse dashboard',()=>{
   const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
   assert.match(workspace,/<span role="link" tabindex="0" data-wh-home>/);
-  assert.match(workspace,/data-wh-home[\s\S]{0,200}showPlatformModules/);
+  assert.match(workspace,/data-wh-home[\s\S]{0,300}navigate\(''\)/);
+  assert.doesNotMatch(workspace,/showPlatformModules/);
 });
