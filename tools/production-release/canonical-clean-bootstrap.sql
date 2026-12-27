@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict uKxpAfb2ymbqeoRfmKDe6a3ihSzhAEgmpA92iaFdU9nhpv4Vnt91FKOgokPZ0Ob
+\restrict lYm4VqEC8dbXJNmhLlvKBxvZWlp8LhlysXIlnNy7GtCNBpbFpbtiGZtxBqasyxa
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -8511,25 +8511,6 @@ CREATE FUNCTION "public"."is_account_approved"("user_id" "uuid" DEFAULT "auth"."
     SET "search_path" TO ''
     AS $$
   select user_id is not null and platform_private.is_account_approved(user_id);
-$$;
-
-
---
--- Name: is_system_admin("uuid"); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION "public"."is_system_admin"("user_id" "uuid" DEFAULT "auth"."uid"()) RETURNS boolean
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
- select user_id is not null and exists(
-  select 1 from platform.user_roles a
-  join platform.roles r on r.id=a.role_id
-  where a.user_id=is_system_admin.user_id and a.revoked_at is null
-    and (a.expires_at is null or a.expires_at>pg_catalog.now())
-    and r.domain='platform' and r.code in ('platform_owner','platform_admin')
-    and r.scope_type='platform' and a.scope_type='platform' and a.scope_id is null
- );
 $$;
 
 
@@ -25196,7 +25177,6 @@ GRANT ALL ON FUNCTION "public"."acquire_conference_lock"("p_conference_id" "uuid
 
 REVOKE ALL ON FUNCTION "public"."acquire_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."acquire_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."acquire_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) TO "authenticated";
 
 
 --
@@ -25460,7 +25440,6 @@ REVOKE ALL ON FUNCTION "public"."get_conference_restaurant"("p_device" "uuid", "
 
 REVOKE ALL ON FUNCTION "public"."get_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."get_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."get_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid") TO "authenticated";
 
 
 --
@@ -25631,15 +25610,6 @@ GRANT ALL ON FUNCTION "public"."handle_new_user_profile"() TO "service_role";
 REVOKE ALL ON FUNCTION "public"."is_account_approved"("user_id" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."is_account_approved"("user_id" "uuid") TO "authenticated";
 GRANT ALL ON FUNCTION "public"."is_account_approved"("user_id" "uuid") TO "service_role";
-
-
---
--- Name: FUNCTION "is_system_admin"("user_id" "uuid"); Type: ACL; Schema: public; Owner: -
---
-
-REVOKE ALL ON FUNCTION "public"."is_system_admin"("user_id" "uuid") FROM PUBLIC;
-GRANT ALL ON FUNCTION "public"."is_system_admin"("user_id" "uuid") TO "authenticated";
-GRANT ALL ON FUNCTION "public"."is_system_admin"("user_id" "uuid") TO "service_role";
 
 
 --
@@ -25925,7 +25895,6 @@ GRANT ALL ON FUNCTION "public"."release_conference_lock"("p_conference_id" "uuid
 
 REVOKE ALL ON FUNCTION "public"."release_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid") FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."release_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid") TO "service_role";
-GRANT ALL ON FUNCTION "public"."release_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid") TO "authenticated";
 
 
 --
@@ -25957,7 +25926,6 @@ GRANT ALL ON FUNCTION "public"."renew_conference_lock"("p_conference_id" "uuid",
 
 REVOKE ALL ON FUNCTION "public"."renew_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) FROM PUBLIC;
 GRANT ALL ON FUNCTION "public"."renew_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) TO "service_role";
-GRANT ALL ON FUNCTION "public"."renew_conference_section_lock"("p_conference_id" "uuid", "p_section" "text", "p_device_id" "uuid", "p_lock_token" "uuid", "p_ttl_seconds" integer) TO "authenticated";
 
 
 --
@@ -27024,4 +26992,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict uKxpAfb2ymbqeoRfmKDe6a3ihSzhAEgmpA92iaFdU9nhpv4Vnt91FKOgokPZ0Ob
+\unrestrict lYm4VqEC8dbXJNmhLlvKBxvZWlp8LhlysXIlnNy7GtCNBpbFpbtiGZtxBqasyxa
