@@ -19,7 +19,7 @@
   // Irreversible removals are their own section in every module, so full operation of a section never carries them silently.
   var DESTRUCTIVE_ACTIONS=['delete','void'],DESTRUCTIVE_GROUP_LABEL='حذف وإلغاء',DESTRUCTIVE_LEVEL_NAMES=['بدون',null,'مسموح'];
   var BASE_SECTION=0;
-  var roleLabels={conference_manager:'مدير المؤتمر',people_manager:'مسؤول الأسماء',accommodation_manager:'مسؤول التسكين',restaurant_manager:'مسؤول المطعم',transport_manager:'مسؤول النقل',conference_viewer:'مشاهد',platform_owner:'صاحب الحساب'};
+  var roleLabels={platform_owner:'صاحب الحساب'};
   var LOCK_NOTE='الصلاحيات دي للتشغيل بس. قبول الأجهزة وتفعيل الحسابات وإدارة الصلاحيات للمالك وحده.';
   var state=freshState('warehouse');
   var loadPromise=null,loadVersion=0;
