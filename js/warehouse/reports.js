@@ -6,14 +6,14 @@
   var MOVEMENT_LABELS={opening:'رصيد افتتاحي',receipt:'استلام',issue:'صرف',transfer_out:'تحويل صادر',transfer_in:'تحويل وارد',adjustment_in:'تسوية إضافة',adjustment_out:'تسوية خصم',damage:'تلف / فاقد',loss:'فاقد',reversal:'عكس حركة'};
   var ISSUE_TYPES={paid:'مدفوع',subsidized:'مدعم',free:'مجاني',gift:'هدية'};
   var REPORTS=[
-    {id:'beneficiary',title:'كشف حساب مستفيد',text:'ما أخذه مستفيد معين وما دفعه وما تبقى عليه',fields:['beneficiary','period','item']},
-    {id:'sales',title:'ملخص الصرف والتحصيل',text:'كل المستفيدين: المستحق والمدفوع والمتبقي',fields:['beneficiaryOptional','period','item']},
+    {id:'beneficiary',title:'كشف حساب مستفيد',text:'ما أخذه مستفيد معين وما دفعه وما تبقى عليه',fields:['beneficiary','storeOptional','period','item']},
+    {id:'sales',title:'ملخص الصرف والتحصيل',text:'كل المستفيدين: المستحق والمدفوع والمتبقي',fields:['beneficiaryOptional','storeOptional','period','item']},
     {id:'itemMovement',title:'كشف حركة صنف',text:'رصيد أول المدة والوارد والمنصرف ورصيد آخر المدة',fields:['store','itemRequired','period']},
     {id:'storeMovement',title:'حركة المخزن بالأصناف',text:'لكل صنف: رصيد أول المدة والوارد والمنصرف والرصيد',fields:['store','category','period']},
     {id:'issues',title:'تقرير الصرف بالأصناف',text:'ما صُرف من كل صنف وقيمته وما دُفع، مع الهدايا والمجاني',fields:['storeOptional','beneficiaryOptional','period','item','category','issueType']},
     {id:'operations',title:'التحويلات والتسويات والتلف',text:'حركات المخازن غير الاستلام والصرف خلال فترة',fields:['docKind','storeOptional','period','item']},
     {id:'supplier',title:'تقرير مورد',text:'مشتريات واستلامات موردين خلال فترة',fields:['supplierOptional','storeOptional','period','item']},
-    {id:'stock',title:'أرصدة المخزون وقيمتها',text:'الكميات والتكلفة والقيمة الحالية لكل مخزن',fields:['storeOptional','category','positive']}
+    {id:'stock',title:'أرصدة المخزون وقيمتها',text:'الكميات والتكلفة والقيمة الحالية لكل مخزن',fields:['storeOptional','category','asOf','positive']}
   ];
   var ui={id:'beneficiary',filters:{},model:null,busy:false};
 
@@ -92,11 +92,11 @@
     return deps.invoke('get_beneficiary_statement',{p_party_id:partyId});
   }
   function statementRows(ctx,statement,f){
-    var lines=[],payments=[],reversed=0,lineItem={};
-    arr(statement.documents).forEach(function(doc){arr(doc.lines).forEach(function(line){lineItem[String(line.lineId)]=line.itemId;});});
+    var lines=[],payments=[],reversed=0,lineItem={},lineStore={};
+    arr(statement.documents).forEach(function(doc){arr(doc.lines).forEach(function(line){lineItem[String(line.lineId)]=line.itemId;lineStore[String(line.lineId)]=doc.storeId;});});
     arr(statement.documents).forEach(function(doc){
       if(doc.status==='reversed'){reversed++;return;}
-      if(!inRange(doc.documentDate,f))return;
+      if(!inRange(doc.documentDate,f)||(f.storeId&&String(doc.storeId)!==String(f.storeId)))return;
       arr(doc.lines).forEach(function(line){
         if(f.itemId&&String(line.itemId)!==String(f.itemId))return;
         var total=num(line.lineTotal),atIssue=num(line.paidAtIssue),later=num(line.paidLater);
@@ -105,9 +105,9 @@
     });
     arr(statement.payments).forEach(function(p){
       if(p.status!=='posted'||!inRange(p.paymentDate,f))return;
-      var allocations=arr(p.allocations).filter(function(a){return !f.itemId||String(lineItem[String(a.lineId)])===String(f.itemId);});
-      if(f.itemId&&!allocations.length)return;
-      var amount=f.itemId?allocations.reduce(function(s,a){return s+num(a.amount);},0):num(p.totalAmount);
+      var allocations=arr(p.allocations).filter(function(a){return (!f.itemId||String(lineItem[String(a.lineId)])===String(f.itemId))&&(!f.storeId||String(lineStore[String(a.lineId)])===String(f.storeId));});
+      if((f.itemId||f.storeId)&&!allocations.length)return;
+      var amount=(f.itemId||f.storeId)?allocations.reduce(function(s,a){return s+num(a.amount);},0):num(p.totalAmount);
       payments.push({date:p.paymentDate,details:allocations.map(function(a){return a.itemName+' ('+a.documentNumber+'): '+fmt(a.amount);}).join('، '),notes:p.notes||'',amount:amount});
     });
     return {lines:lines,payments:payments,reversed:reversed};
@@ -121,7 +121,7 @@
       var rows=statementRows(ctx,statement,f),charged=sum(rows.lines,'total'),atIssue=sum(rows.lines,'atIssue'),later=sum(rows.lines,'later'),remaining=sum(rows.lines,'remaining'),paidInPeriod=sum(rows.payments,'amount');
       var notes=['«المسدد لاحقًا» و«المتبقي» محسوبان حتى لحظة إعداد التقرير للأصناف المصروفة في الفترة.'];
       if(rows.reversed)notes.push('تم استبعاد '+fmt(rows.reversed)+' مستند صرف معكوس.');
-      return {title:'كشف حساب مستفيد',subtitle:(party?party.name:(statement.party&&statement.party.name)||''),filters:filtersLine(ctx,f,[f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
+      return {title:'كشف حساب مستفيد',subtitle:(party?party.name:(statement.party&&statement.party.name)||''),filters:filtersLine(ctx,f,[f.storeId?'المخزن: '+storeName(ctx,f.storeId):'',f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
         summary:[['إجمالي المستحق',charged,'money'],['مدفوع عند الصرف',atIssue,'money'],['مسدد لاحقًا',later,'money'],['المتبقي',remaining,'money'],['سداد مسجل في الفترة',paidInPeriod,'money']],
         tables:[
           {title:'الأصناف المصروفة',columns:[['التاريخ','date'],['رقم المستند','text'],['الصنف','text'],['الوحدة','text'],['الكمية','num'],['السعر','money'],['النوع','text'],['الإجمالي','money'],['عند الصرف','money'],['سداد لاحق','money'],['المتبقي','money']],
@@ -143,7 +143,7 @@
         totals.charged+=c;totals.atIssue+=a;totals.later+=l;totals.remaining+=rem;totals.payments+=pay;
       });
       table.sort(function(x,y){return num(y[6])-num(x[6]);});
-      return {title:'ملخص الصرف والتحصيل',subtitle:f.partyId?(find(ctx.parties,f.partyId)||{}).name||'':'كل المستفيدين',filters:filtersLine(ctx,f,[f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
+      return {title:'ملخص الصرف والتحصيل',subtitle:f.partyId?(find(ctx.parties,f.partyId)||{}).name||'':'كل المستفيدين',filters:filtersLine(ctx,f,[f.storeId?'المخزن: '+storeName(ctx,f.storeId):'',f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
         summary:[['إجمالي المستحق',round(totals.charged),'money'],['مدفوع عند الصرف',round(totals.atIssue),'money'],['مسدد لاحقًا',round(totals.later),'money'],['المتبقي عليهم',round(totals.remaining),'money'],['سداد مسجل في الفترة',round(totals.payments),'money']],
         tables:[{title:'حسب المستفيد (مرتبة بالأعلى متبقيًا)',columns:[['المستفيد','text'],['الهاتف','text'],['عدد الأصناف','num'],['المستحق','money'],['عند الصرف','money'],['سداد لاحق','money'],['المتبقي','money'],['سداد الفترة','money']],rows:table,totals:['الإجمالي','','',round(totals.charged),round(totals.atIssue),round(totals.later),round(totals.remaining),round(totals.payments)]}],
         notes:['«المسدد لاحقًا» و«المتبقي» محسوبان حتى لحظة إعداد التقرير للأصناف المصروفة في الفترة. المستندات المعكوسة مستبعدة.'],store:null};
@@ -225,23 +225,25 @@
   }
 
   function runStock(ctx,deps,f,progress){
-    var stores=f.storeId?arr(ctx.stores).filter(function(s){return String(s.id)===String(f.storeId);}):arr(ctx.stores),allowed=categoryIds(ctx,f.categoryId);
+    var stores=f.storeId?arr(ctx.stores).filter(function(s){return String(s.id)===String(f.storeId);}):arr(ctx.stores),allowed=categoryIds(ctx,f.categoryId),asOf=f.asOf||'';
     function balances(storeId){var all=[];function page(before){return deps.invoke('list_balances',{p_store_id:storeId,p_before_item_id:before,p_limit:100}).then(function(rows){rows=arr(rows);all=all.concat(rows);return rows.length===100?page(val(rows[rows.length-1],['item_id','itemId'],null)):all;});}return page(null);}
-    return mapLimit(stores,2,function(store){return balances(store.id).then(function(rows){return {store:store,rows:rows};});},function(done,total){progress('جارٍ قراءة أرصدة المخازن: '+fmt(done)+' من '+fmt(total));}).then(function(results){
+    function atDate(storeId){return fetchHistory(deps,storeId,null,asOf,function(n){progress('جارٍ حساب الأرصدة بتاريخ '+dateText(asOf)+': '+fmt(n)+' حركة');}).then(function(movements){var per={};movements.forEach(function(m){var id=String(m.item_id),e=per[id]||(per[id]={quantity_on_hand:0,inventory_value:0,item_id:m.item_id}),sign=m.direction==='in'?1:-1;e.quantity_on_hand+=sign*num(m.quantity);e.inventory_value+=sign*num(m.inventory_value);});return Object.keys(per).map(function(id){var e=per[id];e.quantity_on_hand=round(e.quantity_on_hand);e.inventory_value=round(e.inventory_value);e.weighted_average_unit_cost=e.quantity_on_hand>0?round(e.inventory_value/e.quantity_on_hand):0;return e;});});}
+    return mapLimit(stores,2,function(store){return (asOf?atDate(store.id):balances(store.id)).then(function(rows){return {store:store,rows:rows};});},function(done,total){progress('جارٍ قراءة أرصدة المخازن: '+fmt(done)+' من '+fmt(total));}).then(function(results){
       var rows=[],totalValue=0,low=0;
       results.forEach(function(r){r.rows.forEach(function(row){
         var item=itemOf(ctx,val(row,['item_id','itemId'],'')),qty=num(val(row,['quantity_on_hand','quantityOnHand'],0)),value=num(val(row,['inventory_value','inventoryValue'],0)),min=num(val(item,['minimum_stock','minimumStock'],0));
         if(allowed&&!allowed[String(val(item,['category_id','categoryId'],''))])return;
         if(f.positive&&qty<=0)return;
+        if(asOf&&!qty&&!value)return;
         var flag=min>0&&qty<=min?'تحت الحد الأدنى':'';if(flag)low++;
         totalValue+=value;
         rows.push([r.store.name,item.name||'صنف غير متاح',categoryPath(ctx,val(item,['category_id','categoryId'],'')),unitName(ctx,item),qty,num(val(row,['weighted_average_unit_cost','weightedAverageUnitCost'],0)),value,flag]);
       });});
       rows.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]),'ar')||String(a[1]).localeCompare(String(b[1]),'ar');});
-      return {title:'أرصدة المخزون وقيمتها',subtitle:f.storeId?storeName(ctx,f.storeId):'كل المخازن',filters:['الأرصدة حتى لحظة إعداد التقرير ('+timeText(new Date())+')'].concat(f.categoryId?['التصنيف: '+categoryPath(ctx,f.categoryId)]:[]),
+      return {title:'أرصدة المخزون وقيمتها',subtitle:f.storeId?storeName(ctx,f.storeId):'كل المخازن',filters:[asOf?'الأرصدة حتى نهاية يوم '+dateText(asOf):'الأرصدة حتى لحظة إعداد التقرير ('+timeText(new Date())+')'].concat(f.categoryId?['التصنيف: '+categoryPath(ctx,f.categoryId)]:[]),
         summary:[['عدد الأصناف',rows.length,'num'],['إجمالي قيمة المخزون',round(totalValue),'money'],['أصناف تحت الحد الأدنى',low,'num']],
         tables:[{title:'الأرصدة',columns:[['المخزن','text'],['الصنف','text'],['التصنيف','text'],['الوحدة','text'],['الكمية','num'],['متوسط التكلفة','money'],['القيمة','money'],['تنبيه','text']],rows:rows,totals:['الإجمالي','','','','','',round(totalValue),'']}],
-        notes:[],store:f.storeId||null};
+        notes:asOf?['الرصيد بتاريخ سابق محسوب من حركات المخزون حتى نهاية اليوم المحدد.']:[],store:f.storeId||null};
     });
   }
 
@@ -382,11 +384,12 @@
       if(name==='period')out+=deps.field('السنة','<select name="year">'+yearOptions(f.year)+'</select>')+deps.field('من تاريخ','<input type="date" name="from" value="'+esc(f.from||'')+'">')+deps.field('إلى تاريخ','<input type="date" name="to" value="'+esc(f.to||'')+'">');
       if(name==='issueType')out+=deps.field('نوع الصرف','<select name="issueType"><option value="">كل الأنواع</option>'+Object.keys(ISSUE_TYPES).map(function(k){return '<option value="'+k+'"'+(f.issueType===k?' selected':'')+'>'+ISSUE_TYPES[k]+'</option>';}).join('')+'</select>');
       if(name==='docKind')out+=deps.field('نوع المستند','<select name="docKind">'+DOC_KINDS.map(function(k){return '<option value="'+k[0]+'"'+((f.docKind||'all')===k[0]?' selected':'')+'>'+k[1]+'</option>';}).join('')+'</select>');
+      if(name==='asOf')out+=deps.field('الرصيد حتى تاريخ','<input type="date" name="asOf" value="'+esc(f.asOf||'')+'" max="'+today()+'">',false,'اتركه فارغًا لعرض الرصيد الحالي');
       if(name==='positive')out+='<label class="warehouse-check"><input type="checkbox" name="positive"'+(f.positive?' checked':'')+'> إخفاء الأصناف التي رصيدها صفر</label>';
     });
     return out;
   }
-  function collect(form){var f={};f.partyId=form.elements.partyId?form.elements.partyId.value:'';f.storeId=form.elements.storeId?form.elements.storeId.value:'';f.itemId=form.elements.itemId?form.elements.itemId.value:'';f.categoryId=form.elements.categoryId?form.elements.categoryId.value:'';f.year=form.elements.year?form.elements.year.value:'';f.from=form.elements.from?form.elements.from.value:'';f.to=form.elements.to?form.elements.to.value:'';f.issueType=form.elements.issueType?form.elements.issueType.value:'';f.docKind=form.elements.docKind?form.elements.docKind.value:'';f.positive=!!(form.elements.positive&&form.elements.positive.checked);return f;}
+  function collect(form){var f={};f.partyId=form.elements.partyId?form.elements.partyId.value:'';f.storeId=form.elements.storeId?form.elements.storeId.value:'';f.itemId=form.elements.itemId?form.elements.itemId.value:'';f.categoryId=form.elements.categoryId?form.elements.categoryId.value:'';f.year=form.elements.year?form.elements.year.value:'';f.from=form.elements.from?form.elements.from.value:'';f.to=form.elements.to?form.elements.to.value:'';f.asOf=form.elements.asOf?form.elements.asOf.value:'';f.issueType=form.elements.issueType?form.elements.issueType.value:'';f.docKind=form.elements.docKind?form.elements.docKind.value:'';f.positive=!!(form.elements.positive&&form.elements.positive.checked);return f;}
 
   function authorizeExport(deps,ctx,model){
     var store=model.store||ctx.currentStore||(ctx.stores[0]&&ctx.stores[0].id)||'';

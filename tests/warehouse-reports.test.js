@@ -84,3 +84,21 @@ test('operations report covers transfers and adjustments per kind with direction
   assert.deepEqual(clone(r.summary.map(s=>s[1])),[2,2,0,1,4]);
   assert.equal(r.tables[0].rows.length,2);
 });
+
+test('stock report can be computed as of a past date from the movements',async()=>{
+  const mv=[{sequence:1,occurred_at:'2026-02-01T09:00:00',item_id:'i1',direction:'in',quantity:24,inventory_value:240},{sequence:2,occurred_at:'2026-03-05T09:00:00',item_id:'i1',direction:'out',quantity:4,inventory_value:40}];
+  const d={invoke:async(name,a)=>{if(name==='list_history'){const to=a.p_to?new Date(a.p_to):null;return {movements:mv.filter(m=>!to||new Date(m.occurred_at)<=to).reverse()};}throw new Error(name);}};
+  const feb=await R.run.stock(ctx,d,{storeId:'s1',asOf:'2026-02-28'},()=>{});
+  assert.equal(feb.tables[0].rows[0][4],24);assert.equal(feb.summary[1][1],240);
+  const mar=await R.run.stock(ctx,d,{storeId:'s1',asOf:'2026-03-31'},()=>{});
+  assert.equal(mar.tables[0].rows[0][4],20);assert.equal(mar.tables[0].rows[0][5],10);
+});
+
+test('beneficiary report can be limited to one store, including its payments',async()=>{
+  const st=clone(statement);st.documents[0].storeId='s1';st.documents[0].lines[0].lineId='l1';st.documents[0].lines[1].lineId='l2';st.documents[1].storeId='s2';st.documents[1].lines[0].lineId='l3';
+  const d={invoke:async()=>clone(st)};
+  const r=await R.run.beneficiary(ctx,d,{partyId:'p1',storeId:'s1',from:'2025-01-01',to:'2026-12-31'},()=>{});
+  assert.equal(r.summary[0][1],110);assert.equal(r.tables[1].rows.length,1);
+  const other=await R.run.beneficiary(ctx,d,{partyId:'p1',storeId:'s2',from:'2025-01-01',to:'2026-12-31'},()=>{});
+  assert.equal(other.summary[0][1],20);assert.equal(other.tables[1].rows.length,0);
+});
