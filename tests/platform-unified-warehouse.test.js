@@ -9,6 +9,7 @@ const cancellationMigration=fs.readFileSync("supabase/migrations/20260905111848_
 const itemUnitMigration=fs.readFileSync("supabase/migrations/20260905124809_warehouse_item_unit_conversion.sql","utf8");
 const moduleAdministrationMigration=fs.readFileSync("supabase/migrations/20260907004613_module_permission_administration_backend_surface.sql","utf8");
 const beneficiaryAccountMigration=fs.readFileSync("supabase/migrations/20261227100000_warehouse_beneficiary_account.sql","utf8");
+const supplierAccountMigration=fs.readFileSync("supabase/migrations/20261228130000_warehouse_supplier_account.sql","utf8");
 const edge=fs.readFileSync("supabase/functions/platform-device-operation/index.ts","utf8");
 const session=fs.readFileSync("js/supabase/device-session.js","utf8");
 const transport=fs.readFileSync("js/supabase/warehouse-transport.js","utf8");
@@ -19,12 +20,12 @@ const conference=sandbox.window.ConferenceDeviceOperationContract,warehouse=sand
 
 test("unified catalogs include the approved guarded Warehouse operations",()=>{
   assert.equal(conference.EDGE_ONLY_PROTECTED.length,21);
-  assert.equal(warehouse.PROTECTED.length,41);
-  assert.equal(warehouse.DISPATCHABLE.length,40);
+  assert.equal(warehouse.PROTECTED.length,45);
+  assert.equal(warehouse.DISPATCHABLE.length,44);
   assert.equal(warehouse.DEFERRED.length,1);
   assert.equal(warehouse.DEFERRED[0].signature,"warehouse.stage_import(uuid,uuid,jsonb)");
   assert.equal(platform.CONFERENCE.length,68);
-  assert.equal(platform.DISPATCHABLE.length,108);
+  assert.equal(platform.DISPATCHABLE.length,112);
 });
 
 test("generic Edge and SQL dispatchers expose exactly the dispatchable catalogs",()=>{
@@ -46,7 +47,7 @@ test("generic Edge and SQL dispatchers expose exactly the dispatchable catalogs"
 
 test("all Warehouse RPCs lose browser EXECUTE and only dispatchable operations gain service dispatch",()=>{
   for(const entry of warehouse.PROTECTED){
-    assert.ok((migration+partyFinanceMigration+cancellationMigration+itemUnitMigration+moduleAdministrationMigration+beneficiaryAccountMigration).includes(entry.signature),"missing protected signature: "+entry.signature);
+    assert.ok((migration+partyFinanceMigration+cancellationMigration+itemUnitMigration+moduleAdministrationMigration+beneficiaryAccountMigration+supplierAccountMigration).includes(entry.signature),"missing protected signature: "+entry.signature);
   }
   function loopEntries(action){const end=migration.indexOf("loop execute format('"+action);const start=migration.lastIndexOf('foreach signature in array array[',end);return migration.slice(start,end);}
   const revokes=loopEntries('revoke execute');

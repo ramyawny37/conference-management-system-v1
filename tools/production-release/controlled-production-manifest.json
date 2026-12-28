@@ -1148,7 +1148,7 @@
         {
           "slug": "platform-device-operation",
           "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-          "sourceSha256": "c96a478c1e53b4dd97747ac03b6c99c78da972fce2ab31a204807566a4aa5092",
+          "sourceSha256": "bdb264f27a10b8f2c88a90024c652fc1336e58476095862d3cd77f23420e1cca",
           "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
           "currentProductionVersion": 31,
           "approvedDevelopmentVersion": 78,
@@ -2673,7 +2673,7 @@
     "edge": {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "c96a478c1e53b4dd97747ac03b6c99c78da972fce2ab31a204807566a4aa5092",
+      "sourceSha256": "bdb264f27a10b8f2c88a90024c652fc1336e58476095862d3cd77f23420e1cca",
       "verifyJwt": true
     }
   }
