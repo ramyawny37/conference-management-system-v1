@@ -48,7 +48,7 @@ warehouse.add('check_module_access');
 reservations.add('check_module_access');
 reservations.add('get_effective_capabilities');
 reservations.add('search_people');
-for(const operation of ['cancel_booking','redeem_person_credit','disburse_refund','get_booking_settlement','get_cancellation_financial_summary'])reservations.add(operation);
+for(const operation of ['cancel_booking','redeem_person_credit','disburse_refund','get_booking_settlement','get_cancellation_financial_summary','list_note_reads','set_note_read'])reservations.add(operation);
 for(const operation of ['stage_public_registration_invitation','prepare_accommodation_communications','list_communication_intents','review_communication_intent','retry_communication_delivery','get_communication_event_policy','configure_communication_event_policy'])reservations.add(operation);
 for(const operation of ['list_customer_conversations','get_customer_conversation','open_customer_conversation','send_customer_service_message','link_customer_conversation'])reservations.add(operation);
 function required(name:string){const value=String(Deno.env.get(name)||'').trim();if(!value)throw new Error(`MISSING_${name}`);return value;}function json(status:number,body:unknown){return new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json','Cache-Control':'no-store'}});}function bytes(value:unknown){const text=String(value||'');if(!/^[A-Za-z0-9_-]{43}$/.test(text))throw new Error('DEVICE_SESSION_TOKEN_INVALID');const normalized=text.replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(normalized+'='.repeat((4-normalized.length%4)%4)),c=>c.charCodeAt(0));}function bytea(value:Uint8Array){return `\\x${Array.from(value).map(x=>x.toString(16).padStart(2,'0')).join('')}`;}
