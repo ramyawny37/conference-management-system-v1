@@ -84,9 +84,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v3/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v4/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v3/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v4/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{
