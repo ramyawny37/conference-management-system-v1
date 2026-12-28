@@ -38,7 +38,7 @@ function boot(){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseTransport={invoke:(name,args)=>Promise.resolve(result(name,args))};
-  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
@@ -85,20 +85,30 @@ test('History DOM is detailed, translated, metadata-resolved, and separates audi
   assert.ok(window.document.querySelector('[name="to"]'));
 });
 
-test('Reports DOM has eight real entries and accurate authorization language',async()=>{
+test('Reports screen offers six real reports and runs them with the chosen filters',async()=>{
   const {window,api}=boot();
   window.WarehouseCurrentStoreContext.setCurrentWarehouseStore(STORE_ID,stores);
   await api.load('reports');
-  const grid=window.document.querySelector('.warehouse-report-grid');
-  assert.equal(grid.querySelectorAll(':scope > button[data-wh-route]').length,8);
-  assert.doesNotMatch(grid.textContent,/WAREHOUSE_UI_BACKEND_GAP/);
-  assert.match(grid.textContent,/كشف حساب مستفيد/);
-  assert.doesNotMatch(grid.textContent,/قريبًا/);
-  assert.match(grid.textContent,/التحقق من صلاحية التصدير/);
-  grid.querySelector('[data-wh-authorize-export]').click();
+  const doc=window.document;
+  assert.equal(doc.querySelectorAll('[data-wh-report-pick]').length,6);
+  assert.doesNotMatch(doc.getElementById('warehouseWorkspace').textContent,/WAREHOUSE_UI_BACKEND_GAP|قريبًا|وليست تقارير مستقلة/);
+  doc.querySelector('[data-wh-report-pick="stock"]').click();
   await new Promise(resolve=>window.setTimeout(resolve,0));
-  assert.match(grid.querySelector('[data-wh-export-result]').textContent,/تم التحقق من صلاحية التصدير/);
-  assert.doesNotMatch(grid.textContent,/تم التصدير/);
+  const form=doc.querySelector('[data-wh-report-form]');
+  form.requestSubmit();
+  await new Promise(resolve=>window.setTimeout(resolve,20));
+  const out=doc.querySelector('[data-wh-report-output]');
+  assert.match(out.textContent,/أرصدة المخزون وقيمتها/);
+  assert.match(out.textContent,/ورق طباعة/);
+  assert.ok(out.querySelector('[data-wh-report-pdf]')&&out.querySelector('[data-wh-report-xlsx]'));
+  doc.querySelector('[data-wh-report-pick="itemMovement"]').click();
+  await new Promise(resolve=>window.setTimeout(resolve,0));
+  const movement=doc.querySelector('[data-wh-report-form]');
+  movement.elements.storeId.value=STORE_ID;movement.elements.itemId.value=ITEM_ID;movement.elements.from.value='2026-09-01';movement.elements.to.value='2026-09-30';
+  movement.requestSubmit();
+  await new Promise(resolve=>window.setTimeout(resolve,20));
+  const text=doc.querySelector('[data-wh-report-output]').textContent;
+  assert.match(text,/كشف حركة صنف/);assert.match(text,/رصيد أول المدة/);assert.match(text,/OB-41/);
 });
 
 test('Current Store Context stays synchronized and never auto-selects the first store',async()=>{

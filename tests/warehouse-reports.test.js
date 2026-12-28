@@ -1,0 +1,56 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+function load(){
+  const box={console,Intl,Date,Math,Number,String,Array,Object,Promise,Blob:class{},setTimeout};
+  box.window=box;vm.createContext(box);
+  vm.runInContext(fs.readFileSync('js/warehouse/reports.js','utf8'),box,{filename:'reports.js'});
+  vm.runInContext(fs.readFileSync('libs/xlsx.full.min.js','utf8'),box,{filename:'xlsx.js'});
+  return box;
+}
+const R=load().WarehouseReports;
+const clone=x=>JSON.parse(JSON.stringify(x));
+const ctx={stores:[{id:'s1',name:'مخزن ١'}],master:{categories:[{id:'c1',name:'كتب'}],units:[{id:'u1',name:'كتاب',symbol:'كتاب'}],items:[{id:'i1',name:'كتاب أ',base_unit_id:'u1',category_id:'c1'},{id:'i2',name:'كتاب ب',base_unit_id:'u1',category_id:'c1'}]},parties:[{id:'p1',name:'مستفيد',roles:['beneficiary']}],currentStore:''};
+const statement={party:{name:'مستفيد'},documents:[
+  {documentNumber:'ISS-1',documentDate:'2026-03-10',status:'posted',lines:[{itemId:'i1',itemName:'كتاب أ',unitName:'كتاب',quantity:5,unitPrice:20,issueType:'paid',lineTotal:100,paidAtIssue:60,paidLater:15},{itemId:'i2',itemName:'كتاب ب',quantity:1,unitPrice:10,issueType:'paid',lineTotal:10,paidAtIssue:10,paidLater:0}]},
+  {documentNumber:'ISS-2',documentDate:'2025-12-01',status:'posted',lines:[{itemId:'i1',itemName:'كتاب أ',quantity:1,unitPrice:20,issueType:'paid',lineTotal:20,paidAtIssue:0,paidLater:0}]},
+  {documentNumber:'ISS-3',documentDate:'2026-03-12',status:'reversed',lines:[{itemId:'i1',itemName:'كتاب أ',quantity:9,unitPrice:20,issueType:'paid',lineTotal:180,paidAtIssue:0,paidLater:0}]}],
+  payments:[{paymentDate:'2026-04-01',status:'posted',totalAmount:15,notes:'',allocations:[{itemName:'كتاب أ',documentNumber:'ISS-1',amount:15}]},{paymentDate:'2026-04-02',status:'cancelled',totalAmount:99,allocations:[]}]};
+const deps={invoke:async(name)=>{if(name==='get_beneficiary_statement')return clone(statement);throw new Error(name);}};
+
+test('beneficiary statement honours the period and item filters and skips reversed documents',async()=>{
+  const all=await R.run.beneficiary(ctx,deps,{partyId:'p1',from:'2026-01-01',to:'2026-12-31'},()=>{});
+  assert.deepEqual(clone(all.summary.map(s=>s[1])),[110,70,15,25,15]);
+  assert.equal(all.tables[0].rows.length,2);
+  assert.ok(all.notes.some(n=>/معكوس/.test(n)));
+  const oneItem=await R.run.beneficiary(ctx,deps,{partyId:'p1',itemId:'i1',from:'2026-01-01',to:'2026-12-31'},()=>{});
+  assert.deepEqual(clone(oneItem.summary.map(s=>s[1])),[100,60,15,25,15]);
+  const earlier=await R.run.beneficiary(ctx,deps,{partyId:'p1',from:'2025-01-01',to:'2025-12-31'},()=>{});
+  assert.equal(earlier.summary[0][1],20);assert.equal(earlier.tables[1].rows.length,0);
+});
+
+test('item movement report computes opening, in, out and running balance across the period start',async()=>{
+  const movements=[
+    {sequence:1,occurred_at:'2026-02-10T09:00:00',item_id:'i1',direction:'in',movement_type:'opening',quantity:24,unit_cost:10,inventory_value:240,document_id:'d1'},
+    {sequence:2,occurred_at:'2026-03-05T09:00:00',item_id:'i1',direction:'out',movement_type:'issue',quantity:5,unit_cost:10,inventory_value:50,document_id:'d2'},
+    {sequence:3,occurred_at:'2026-03-20T09:00:00',item_id:'i1',direction:'in',movement_type:'receipt',quantity:10,unit_cost:8,inventory_value:80,document_id:'d3'}];
+  const d={invoke:async(name,args)=>{if(name==='list_history')return {movements:movements.slice().reverse().filter(m=>!args.p_before_sequence||m.sequence<args.p_before_sequence),audit:[]};if(name==='list_documents')return [{id:'d1',document_number:'OPE-1',created_at:'x'},{id:'d2',document_number:'ISS-2',created_at:'x'},{id:'d3',document_number:'REC-3',created_at:'x'}];throw new Error(name);}};
+  const m=await R.run.itemMovement(ctx,d,{storeId:'s1',itemId:'i1',from:'2026-03-01',to:'2026-03-31'},()=>{});
+  assert.deepEqual(clone(m.summary.map(s=>s[1])),[24,10,5,29]);
+  assert.deepEqual(clone(m.tables[0].rows.map(r=>r[5])),[19,29]);
+  assert.equal(m.tables[0].rows[0][2],'ISS-2');
+});
+
+test('exports: the workbook has an RTL summary sheet plus one sheet per table with real numbers',async()=>{
+  const box=load(),model=await box.WarehouseReports.run.beneficiary(ctx,deps,{partyId:'p1',from:'2026-01-01',to:'2026-12-31'},()=>{});
+  const wb=box.WarehouseReports.build.workbook(model);
+  assert.equal(wb.SheetNames.length,3);
+  const sheet=wb.Sheets[wb.SheetNames[1]];
+  assert.equal(typeof sheet.H2.v,'number');
+  assert.ok(wb.Workbook.Views[0].RTL);
+  assert.match(box.WarehouseReports.build.html(model),/كشف حساب مستفيد/);
+});
+
+test('large histories stop with a clear message instead of a wrong opening balance',async()=>{
+  const d={invoke:async()=>({movements:Array.from({length:100},(_,i)=>({sequence:1e6-i,occurred_at:'2026-01-01T00:00:00',item_id:'i1',direction:'in',quantity:1}))})};
+  await assert.rejects(R.run.storeMovement(ctx,d,{storeId:'s1'},()=>{}),e=>e.code==='REPORT_TOO_LARGE');
+});

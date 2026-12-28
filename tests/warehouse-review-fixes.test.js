@@ -24,7 +24,7 @@ function boot(handler){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});return Promise.resolve().then(()=>handler(name,args,calls));}};
-  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,api:window.WarehouseWorkspace,calls};
 }
 const tick=window=>new Promise(resolve=>window.setTimeout(resolve,0));
@@ -133,10 +133,10 @@ test('History uses authorized document numbers, Arabic directions, and actual au
   assert.doesNotMatch(audit.textContent,/المنفذ/);
 });
 
-test('Reports and top search accurately disclose their limited current behavior',async()=>{
+test('Reports screen is real and the top search still discloses it is unavailable',async()=>{
   const env=boot(name=>name==='discover_stores'?stores:[]);await env.api.load('reports');
   const text=env.window.document.getElementById('warehouseWorkspace').textContent;
-  assert.match(text,/مداخل إلى شاشات القراءة الآمنة/);assert.match(text,/لا ينشئ ملفًا/);assert.doesNotMatch(text,/تقارير مبنية.*فعلية فقط/);
+  assert.match(text,/مركز التقارير/);assert.match(text,/تصدير|عرض التقرير/);assert.doesNotMatch(text,/وليست تقارير مستقلة مكتملة/);
   const search=env.window.document.querySelector('.warehouse-search input');assert.equal(search.disabled,true);assert.match(search.getAttribute('aria-label'),/غير متاح/);
 });
 

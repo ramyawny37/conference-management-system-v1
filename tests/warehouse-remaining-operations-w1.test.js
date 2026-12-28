@@ -68,14 +68,12 @@ test('Balances are read-only server values enriched only with Item Master displa
   assert.doesNotMatch(source,/stock_balances|update_balance|quantity_on_hand\s*=/);
 });
 
-test('Reports identify secure screen links accurately, keep authorization-only wording, and disable unsupported finance',()=>{
-  for(const key of ['يفتح شاشة الأرصدة الآمنة','يفتح سجل الحركات الآمن','يفتح شاشة الاستلام','يفتح شاشة الصرف','يفتح شاشة التحويلات','يفتح شاشة التسويات','authorize_report_export'])assert.ok(source.includes(key),key);
-  assert.match(source,/التحقق من صلاحية التصدير/);
-  assert.match(source,/لا ينشئ ملفًا/);
-  assert.match(source,/تم التحقق من صلاحية التصدير/);
-  assert.doesNotMatch(source,/تم تصدير الملف/);
-  assert.match(source,/data-wh-route="accounts"[\s\S]*كشف حساب مستفيد/);
-  assert.doesNotMatch(source,/قريبًا — لا يتوفر عقد قراءة آمن/);
+test('Reports are real reports with filters, PDF/Excel export and the export-authorization check',()=>{
+  const reports=fs.readFileSync('js/warehouse/reports.js','utf8');
+  for(const key of ['كشف حساب مستفيد','ملخص الصرف والتحصيل','كشف حركة صنف','حركة المخزن بالأصناف','تقرير مورد','أرصدة المخزون وقيمتها','authorize_report_export','list_history','get_beneficiary_statement','list_balances','تصدير PDF','تصدير إكسل'])assert.ok(reports.includes(key),key);
+  assert.match(source,/global\.WarehouseReports\.render\(deps\)/);
+  assert.doesNotMatch(reports,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(/);
+  assert.doesNotMatch(reports,/WAREHOUSE_UI_BACKEND_GAP|قريبًا/);
 });
 
 test('Current Store strip stays synchronized without first-store fallback or cross-scope weakening',()=>{
@@ -84,9 +82,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v8/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v9/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v8/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v9/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

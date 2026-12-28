@@ -31,7 +31,7 @@ function boot(kind){
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseCurrentStoreContext={validateCurrentWarehouseStore:()=>null,getCurrentWarehouseStoreId:()=>{throw Object.assign(new Error(),{code:'WAREHOUSE_CURRENT_STORE_REQUIRED'});}};
   window.WarehouseTransport={invoke(name,args){calls.push({name,args});if(name==='discover_stores')return Promise.resolve([]);if(name==='list_item_master')return Promise.resolve({items:[],units:[],categories:[]});if(name==='discover_parties')return Promise.resolve([]);if(name==='list_documents')return Promise.resolve(DOCUMENTS.map(row=>Object.assign({document_kind:kind==='transfers'?'transfer':'receipt'},row)));if(name==='list_reversal_requests')return Promise.resolve(REVERSALS);if(name==='list_approval_queue')return Promise.resolve([]);if(name==='get_document')return Promise.resolve({header:DOCUMENTS.find(row=>row.id===args.p_document_id),lines:[]});return Promise.resolve({});}};
-  for(const file of ['js/warehouse/historical-operations.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/historical-operations.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,calls,api:window.WarehouseWorkspace};
 }
 function row(window,id){return [...window.document.querySelectorAll('tbody tr')].find(entry=>entry.textContent.includes(id));}
