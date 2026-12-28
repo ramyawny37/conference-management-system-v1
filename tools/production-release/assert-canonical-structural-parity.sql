@@ -14,6 +14,7 @@
 -- Over-limit mark follows the family (20261215020000) changes one function body only (functions stay 386).
 -- 2026-12-27: public registration helper functions (+4) and the warehouse/permission/account-approval function updates are included (functions 390); five unused legacy role-management functions dropped afterwards (functions 385); unused is_system_admin dropped (functions 384).
 -- 2026-12-28: supplier account dispatcher branches change the function digest only (functions stay 384).
+-- 2026-12-28: notes-report read marks add one table (relations 111, columns 1410) and two functions plus two dispatcher branches (functions 386).
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -48,9 +49,9 @@ BEGIN
     UNION ALL SELECT 'policies',count(*),md5(coalesce(string_agg(item,E'\n' ORDER BY item),'')) FROM policies
   ), expected(kind,objects,digest) AS (
     VALUES
-    ('relations',110::bigint,'24e5112245268e3b73342183e064d126'),
-    ('columns',1406::bigint,'647461e7d176b4d80e1ef9c526b0a077'),
-    ('functions',384::bigint,'9c944995f9a518510c4c6da72a4ae382'),
+    ('relations',111::bigint,'0dfa1a95d410ece725ee3f6b89f6750c'),
+    ('columns',1410::bigint,'8851c298ddba04c8ac368b25e1825f6e'),
+    ('functions',386::bigint,'1490eabc19d6027e3e85ca2c2711d7c5'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
