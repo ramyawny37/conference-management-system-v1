@@ -107,3 +107,9 @@ test('on phones the many-items table becomes cards and empty conversion notes ar
   assert.match(css,/\[data-wh-bulk-items\] td\[data-label\]:before\{content:attr\(data-label\)/);
   assert.match(css,/\.warehouse-operation-line \.warehouse-notice:empty\{display:none\}/);
 });
+
+test('in transfers the unit list follows the chosen item, including added lines',()=>{
+  const ops=read('js/warehouse/remaining-operations.js');
+  assert.match(ops,/function syncLineUnit\(deps,row\)/);
+  assert.match(ops,/form\.onchange=function\(event\)\{var row=event\.target\.closest[\s\S]*?syncLineUnit\(deps,row\)/);
+});

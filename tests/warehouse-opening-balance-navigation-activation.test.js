@@ -42,7 +42,7 @@ test('active state follows route and adjustment mode exactly',()=>{
 });
 
 test('navigation assets and Development cache use one coherent revision',()=>{
-  const historicalRevision='beneficiary-account-v1',operationRevision='bulk-ux-v5',workspaceRevision='bulk-ux-v5';
+  const historicalRevision='beneficiary-account-v1',operationRevision='bulk-ux-v6',workspaceRevision='bulk-ux-v6';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(worker.includes('./js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/remaining-operations.js?rev='+operationRevision));
