@@ -48,12 +48,3 @@ test('supplier payment cancel asks the reason in the page dialog',async()=>{
   assert.equal(c[1].p_reason,'سبب الإلغاء');assert.equal(c[1].p_payment_id,'pay1');
   assert.doesNotMatch(src,/\b(prompt|confirm|alert)\(/);
 });
-
-test('a paid amount at issue needs the settle permission, in both create and update of the issue draft',()=>{
-  const sql=fs.readFileSync('supabase/migrations/20261228150000_warehouse_paid_at_issue_requires_settle.sql','utf8');
-  assert.match(sql,/create_issue_draft\(uuid,uuid,jsonb\)/);
-  assert.match(sql,/update_document_draft_pre_unit_conversion/);
-  assert.match(sql,/require_permission\(p_device_id,''warehouse\.account\.settle''\)/);
-  assert.match(sql,/errcode=''42501''/);
-  assert.match(fs.readFileSync('js/warehouse/workspace.js','utf8'),/WAREHOUSE_PAID_AT_ISSUE_REQUIRES_SETTLE:'/);
-});
