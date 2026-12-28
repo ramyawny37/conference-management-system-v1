@@ -80,3 +80,10 @@ test('categories can sit under a parent category and items show the full categor
   assert.match(workspace,/data-category-parent/);
   assert.doesNotMatch(workspace,/payload=\{name:d\.name,description:d\.description\|\|'',parentId:'',status/);
 });
+
+test('opening balance lines preselect the item base unit and the form buttons have room',()=>{
+  const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+  const css=fs.readFileSync('style.css','utf8');
+  assert.match(operations,/var baseUnit=String\(value\(itemMeta\(deps,itemSelect\.value\),\['base_unit_id','baseUnitId'\],''\)\)/);
+  assert.match(css,/\.warehouse-form-actions button\{padding-inline:18px\}/);
+});
