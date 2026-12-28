@@ -122,3 +122,15 @@ test('the approvals table shows Arabic kinds and a readable date, never a raw id
   assert.match(row,/readableTimestamp\(value\(request,\['submitted_at','created_at'\]/);
   assert.doesNotMatch(row,/requester_user_id/);
 });
+
+test('reasons are asked in an in-page dialog, never a browser prompt box',()=>{
+  for(const f of ['workspace','historical-operations','remaining-operations','party-management','beneficiary-accounts'])assert.doesNotMatch(read('js/warehouse/'+f+'.js'),/\bprompt\(|\bconfirm\(|\balert\(/);
+  const ws=read('js/warehouse/workspace.js');
+  assert.match(ws,/function askReason\(options\)/);
+  assert.match(ws,/askReason:askReason/);
+  assert.match(ws,/role="dialog" aria-modal="true"/);
+  assert.match(ws,/text\.length<3/);
+});
+test('a refused reversal gets an honest message instead of try again',()=>{
+  assert.match(read('js/warehouse/workspace.js'),/تعذر تنفيذ العكس\. قد يكون السبب وجود حركات أحدث/);
+});

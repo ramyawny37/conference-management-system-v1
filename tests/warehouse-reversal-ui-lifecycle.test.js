@@ -55,6 +55,9 @@ test('receipt rows expose the complete server-backed reversal lifecycle without 
 test('submit and post actions preserve request id, current reason, and expected revision',async()=>{
   const harness=boot('receipts');await harness.api.load('receipts');
   row(harness.window,'REC-DRAFT').querySelector('[data-wh-reversal-submit]').click();
+  const dialog=harness.window.document.querySelector('.warehouse-reason-dialog');
+  assert.equal(dialog.querySelector('textarea').value,'السبب الحالي');
+  dialog.querySelector('form').dispatchEvent(new harness.window.Event('submit',{cancelable:true}));
   await new Promise(resolve=>harness.window.setTimeout(resolve,0));
   const submit=harness.calls.find(call=>call.name==='submit_reversal_request');
   assert.deepEqual(JSON.parse(JSON.stringify(submit.args)),{p_request_id:'request-draft',p_expected_revision:1,p_reason:'السبب الحالي'});

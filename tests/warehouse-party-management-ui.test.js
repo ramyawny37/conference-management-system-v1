@@ -71,7 +71,7 @@ test('registered gift recipient remains active Party discovery',()=>{
 });
 
 test('Party runtime asset loads before workspace and is precached',()=>{
-  const asset='js/warehouse/party-management.js?rev=beneficiary-account-v1';
+  const asset='js/warehouse/party-management.js?rev=beneficiary-account-v2';
   assert.ok(index.includes(asset));
   assert.ok(index.indexOf(asset)<index.indexOf('js/warehouse/workspace.js'));
   assert.ok(worker.includes('./'+asset));
