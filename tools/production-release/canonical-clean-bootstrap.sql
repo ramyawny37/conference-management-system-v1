@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict w7RWZeQK2NrzLe10d8YHGAqFfvp3W6gQlNRqHxu2zOeshnFLlbhstPayc3tW7te
+\restrict RixXady78w5liIgUYuuUVlPvna2KYLfwdzObFRP5mhqEuJV71xzKuo2jrOzA2We
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1141,6 +1141,12 @@ when 'upsert_notification_push_subscription' then
     when 'update_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_amount','p_payment_date','p_payment_method','p_payment_method_other','p_reference','p_notes','p_change_reason']);
     when 'update_attendance' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_segment','p_attended','p_attendance_date','p_notes']);
     when 'update_operational_review' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_booking_id','p_expected_revision','p_review_status']);
+    when 'list_note_reads' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id']);
+      return reservations_private.list_note_reads(v_session.device_id,p_args);
+    when 'set_note_read' then
+      perform platform_private.require_exact_jsonb_keys(p_args,array['p_event_id','p_note_key','p_read']);
+      return reservations_private.set_note_read(v_session.device_id,p_args);
     when 'link_standalone_event_to_conference' then
       perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_event_id','p_expected_revision','p_conference_id']);
       return reservations_private.link_standalone_event_to_conference(v_session.device_id,p_args);
@@ -13299,6 +13305,22 @@ end $$;
 
 
 --
+-- Name: list_note_reads("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."list_note_reads"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_event uuid := nullif(p_args->>'p_event_id','')::uuid;
+begin
+  if v_event is null then raise exception 'RESERVATIONS_READ_ARGUMENTS_INVALID' using errcode='22023'; end if;
+  perform reservations_private.resolve_event_scope(p_device_id, v_event, 'reservations.reports.view');
+  return coalesce((select jsonb_agg(r.note_key order by r.note_key) from reservations.note_reads r where r.event_id = v_event), '[]'::jsonb);
+end $$;
+
+
+--
 -- Name: list_public_registration_requests("uuid", "uuid", "text", "text", integer); Type: FUNCTION; Schema: reservations_private; Owner: -
 --
 
@@ -14307,6 +14329,31 @@ begin
   return jsonb_build_object('eventId', v_event.id, 'intakeLimit', v_event.intake_limit, 'revision', v_event.revision);
 end
 $_$;
+
+
+--
+-- Name: set_note_read("uuid", "jsonb"); Type: FUNCTION; Schema: reservations_private; Owner: -
+--
+
+CREATE FUNCTION "reservations_private"."set_note_read"("p_device_id" "uuid", "p_args" "jsonb") RETURNS "jsonb"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare v_event uuid := nullif(p_args->>'p_event_id','')::uuid; v_key text := p_args->>'p_note_key'; v_read boolean;
+begin
+  if v_event is null or v_key is null or jsonb_typeof(p_args->'p_read') <> 'boolean' then
+    raise exception 'RESERVATIONS_READ_ARGUMENTS_INVALID' using errcode='22023';
+  end if;
+  v_read := (p_args->>'p_read')::boolean;
+  perform reservations_private.resolve_event_scope(p_device_id, v_event, 'reservations.reports.view');
+  if v_read then
+    insert into reservations.note_reads(event_id, note_key, read_by_device) values (v_event, v_key, p_device_id)
+    on conflict (event_id, note_key) do nothing;
+  else
+    delete from reservations.note_reads where event_id = v_event and note_key = v_key;
+  end if;
+  return jsonb_build_object('noteKey', v_key, 'read', v_read);
+end $$;
 
 
 --
@@ -17035,6 +17082,19 @@ ALTER TABLE ONLY "reservations"."events" FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: note_reads; Type: TABLE; Schema: reservations; Owner: -
+--
+
+CREATE TABLE "reservations"."note_reads" (
+    "event_id" "uuid" NOT NULL,
+    "note_key" "text" NOT NULL,
+    "read_at" timestamp with time zone DEFAULT "now"() NOT NULL,
+    "read_by_device" "uuid",
+    CONSTRAINT "note_reads_note_key_check" CHECK (("note_key" ~ '^[a-z-]{3,30}:[0-9a-f-]{36}$'::"text"))
+);
+
+
+--
 -- Name: operational_reviews; Type: TABLE; Schema: reservations; Owner: -
 --
 
@@ -18956,6 +19016,14 @@ ALTER TABLE ONLY "reservations"."event_periods"
 
 ALTER TABLE ONLY "reservations"."events"
     ADD CONSTRAINT "events_pkey" PRIMARY KEY ("id");
+
+
+--
+-- Name: note_reads note_reads_pkey; Type: CONSTRAINT; Schema: reservations; Owner: -
+--
+
+ALTER TABLE ONLY "reservations"."note_reads"
+    ADD CONSTRAINT "note_reads_pkey" PRIMARY KEY ("event_id", "note_key");
 
 
 --
@@ -22735,6 +22803,14 @@ ALTER TABLE ONLY "reservations"."events"
 
 
 --
+-- Name: note_reads note_reads_event_id_fkey; Type: FK CONSTRAINT; Schema: reservations; Owner: -
+--
+
+ALTER TABLE ONLY "reservations"."note_reads"
+    ADD CONSTRAINT "note_reads_event_id_fkey" FOREIGN KEY ("event_id") REFERENCES "reservations"."events"("id") ON DELETE CASCADE;
+
+
+--
 -- Name: operational_reviews operational_reviews_created_by_fkey; Type: FK CONSTRAINT; Schema: reservations; Owner: -
 --
 
@@ -23818,6 +23894,12 @@ ALTER TABLE "reservations"."event_periods" ENABLE ROW LEVEL SECURITY;
 --
 
 ALTER TABLE "reservations"."events" ENABLE ROW LEVEL SECURITY;
+
+--
+-- Name: note_reads; Type: ROW SECURITY; Schema: reservations; Owner: -
+--
+
+ALTER TABLE "reservations"."note_reads" ENABLE ROW LEVEL SECURITY;
 
 --
 -- Name: operational_reviews; Type: ROW SECURITY; Schema: reservations; Owner: -
@@ -26419,6 +26501,13 @@ REVOKE ALL ON FUNCTION "reservations_private"."link_standalone_event_to_conferen
 
 
 --
+-- Name: FUNCTION "list_note_reads"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."list_note_reads"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+
+
+--
 -- Name: FUNCTION "list_public_registration_requests"("p_device_id" "uuid", "p_event_id" "uuid", "p_state" "text", "p_search" "text", "p_limit" integer); Type: ACL; Schema: reservations_private; Owner: -
 --
 
@@ -26593,6 +26682,13 @@ REVOKE ALL ON FUNCTION "reservations_private"."set_booking_intake_class"("p_devi
 --
 
 REVOKE ALL ON FUNCTION "reservations_private"."set_event_intake_limit"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
+
+
+--
+-- Name: FUNCTION "set_note_read"("p_device_id" "uuid", "p_args" "jsonb"); Type: ACL; Schema: reservations_private; Owner: -
+--
+
+REVOKE ALL ON FUNCTION "reservations_private"."set_note_read"("p_device_id" "uuid", "p_args" "jsonb") FROM PUBLIC;
 
 
 --
@@ -26996,4 +27092,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict w7RWZeQK2NrzLe10d8YHGAqFfvp3W6gQlNRqHxu2zOeshnFLlbhstPayc3tW7te
+\unrestrict RixXady78w5liIgUYuuUVlPvna2KYLfwdzObFRP5mhqEuJV71xzKuo2jrOzA2We
