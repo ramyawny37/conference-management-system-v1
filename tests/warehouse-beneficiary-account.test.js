@@ -113,3 +113,12 @@ test('in transfers the unit list follows the chosen item, including added lines'
   assert.match(ops,/function syncLineUnit\(deps,row\)/);
   assert.match(ops,/form\.onchange=function\(event\)\{var row=event\.target\.closest[\s\S]*?syncLineUnit\(deps,row\)/);
 });
+
+test('the approvals table shows Arabic kinds and a readable date, never a raw id',()=>{
+  const ops=read('js/warehouse/remaining-operations.js');
+  assert.match(ops,/function requestKindLabel/);
+  assert.match(ops,/function documentKindLabel/);
+  const row=ops.slice(ops.indexOf('function approvals(deps)'));
+  assert.match(row,/readableTimestamp\(value\(request,\['submitted_at','created_at'\]/);
+  assert.doesNotMatch(row,/requester_user_id/);
+});
