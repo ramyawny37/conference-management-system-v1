@@ -112,7 +112,7 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
 
 test('restored shell keeps historical geometry without server dependencies',()=>{
   assert.match(css,/\.warehouse-app\{[^}]*grid-template-columns:minmax\(0,1fr\);/);
-  assert.match(css,/\.warehouse-topbar\{[\s\S]*?height:76px/);
+  assert.doesNotMatch(css,/\.warehouse-topbar/);
   assert.doesNotMatch(css,/warehouse-drawer-backdrop|sidebar-collapsed/);
   assert.doesNotMatch(source,/next\/|\bReact\b|from\s+['"]react|vercel|gateway|document\.cookie|fetch\s*\(/i);
 });

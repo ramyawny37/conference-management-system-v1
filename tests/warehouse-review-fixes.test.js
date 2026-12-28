@@ -137,7 +137,7 @@ test('Reports screen is real and the top search still discloses it is unavailabl
   const env=boot(name=>name==='discover_stores'?stores:[]);await env.api.load('reports');
   const text=env.window.document.getElementById('warehouseWorkspace').textContent;
   assert.match(text,/مركز التقارير/);assert.match(text,/تصدير|عرض التقرير/);assert.doesNotMatch(text,/وليست تقارير مستقلة مكتملة/);
-  const search=env.window.document.querySelector('.warehouse-search input');assert.equal(search.disabled,true);assert.match(search.getAttribute('aria-label'),/غير متاح/);
+  assert.equal(env.window.document.querySelector('.warehouse-search'),null);assert.doesNotMatch(text,/بيانات فعلية|البحث الشامل/);
 });
 
 test('opening-balance invariant and established guarded lifecycles remain source-enforced',()=>{
