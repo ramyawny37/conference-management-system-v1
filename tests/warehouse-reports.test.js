@@ -62,3 +62,25 @@ test('payments are matched to the chosen item by line, not by name',async()=>{
   assert.equal(r.tables[1].rows.length,0);
   assert.equal(r.summary[0][1],10);
 });
+
+test('issues report summarises by item and type, filters by type and lists gift recipients',async()=>{
+  const headers=[{id:'x1',document_date:'2026-05-01',document_kind:'issue',created_at:'a'},{id:'x2',document_date:'2025-05-01',document_kind:'issue',created_at:'b'}];
+  const docs={x1:{header:{document_number:'ISS-1',document_date:'2026-05-01',source_store_id:'s1',beneficiary_party_id:'p1',beneficiary_name_snapshot:'مستفيد'},lines:[
+    {item_id:'i1',quantity:5,entered_quantity:5,selected_unit_price:20,issue_type:'paid',line_total:100,paid_amount:60},
+    {item_id:'i2',quantity:2,entered_quantity:2,selected_unit_price:0,issue_type:'gift',line_total:0,paid_amount:0,gift_recipient_name:'ضيف'}]}};
+  const d={invoke:async(name,a)=>{if(name==='list_documents')return a.p_before_created_at?[]:headers;if(name==='get_document')return docs[a.p_document_id];throw new Error(name);}};
+  const all=await R.run.issues(ctx,d,{from:'2026-01-01',to:'2026-12-31'},()=>{});
+  assert.equal(all.summary[1][1],2);assert.equal(all.summary[2][1],100);assert.equal(all.tables[2].rows[1][11],'ضيف');
+  const gifts=await R.run.issues(ctx,d,{from:'2026-01-01',to:'2026-12-31',issueType:'gift'},()=>{});
+  assert.equal(gifts.tables[2].rows.length,1);
+});
+
+test('operations report covers transfers and adjustments per kind with direction and reason',async()=>{
+  const d={invoke:async(name,a)=>{
+    if(name==='list_documents')return a.p_before_created_at?[]:(a.p_document_kind==='transfer'?[{id:'t1',document_date:'2026-02-01',document_kind:'transfer',created_at:'a'}]:a.p_document_kind==='damage_loss'?[{id:'a1',document_date:'2026-02-02',document_kind:'damage_loss',created_at:'a'}]:[]);
+    if(name==='get_document')return a.p_document_id==='t1'?{header:{document_number:'TRA-1',document_date:'2026-02-01',source_store_id:'s1',destination_store_id:'s1'},lines:[{item_id:'i1',quantity:4}]}:{header:{document_number:'DAM-1',document_date:'2026-02-02',store_id:'s1',reason:'تلف'},lines:[{item_id:'i1',quantity:1,direction:'out'}]};
+    throw new Error(name);}};
+  const r=await R.run.operations(ctx,d,{docKind:'all',from:'2026-01-01',to:'2026-12-31'},()=>{});
+  assert.deepEqual(clone(r.summary.map(s=>s[1])),[2,2,0,1,4]);
+  assert.equal(r.tables[0].rows.length,2);
+});

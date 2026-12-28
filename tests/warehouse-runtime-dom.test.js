@@ -85,12 +85,12 @@ test('History DOM is detailed, translated, metadata-resolved, and separates audi
   assert.ok(window.document.querySelector('[name="to"]'));
 });
 
-test('Reports screen offers six real reports and runs them with the chosen filters',async()=>{
+test('Reports screen offers eight real reports and runs them with the chosen filters',async()=>{
   const {window,api}=boot();
   window.WarehouseCurrentStoreContext.setCurrentWarehouseStore(STORE_ID,stores);
   await api.load('reports');
   const doc=window.document;
-  assert.equal(doc.querySelectorAll('[data-wh-report-pick]').length,6);
+  assert.equal(doc.querySelectorAll('[data-wh-report-pick]').length,8);
   assert.doesNotMatch(doc.getElementById('warehouseWorkspace').textContent,/WAREHOUSE_UI_BACKEND_GAP|قريبًا|وليست تقارير مستقلة/);
   doc.querySelector('[data-wh-report-pick="stock"]').click();
   await new Promise(resolve=>window.setTimeout(resolve,0));
