@@ -93,11 +93,11 @@ test('the balances table shows the calculation time in readable form',()=>{
   assert.match(operations,/readableTimestamp\(value\(row,\['calculated_at','calculatedAt'\],''\)\)/);
 });
 
-test('beneficiary account actions look like buttons and the settlement form scrolls into view',()=>{
+test('beneficiary account actions look like buttons and payment opens in one dialog',()=>{
   const accounts=fs.readFileSync('js/warehouse/beneficiary-accounts.js','utf8');
   const css=fs.readFileSync('style.css','utf8');
-  assert.match(accounts,/\[data-wh-settle-save\]'\);if\(form&&form\.scrollIntoView\)/);
-  assert.match(css,/\.warehouse-account-actions button,\[data-wh-settle-save\],\[data-wh-pay-cancel\]\{/);
+  assert.match(accounts,/WarehouseAccountViews\.payDialog/);
+  assert.match(css,/\.warehouse-account-actions button,\[data-wh-pay-cancel\]\{/);
 });
 
 test('on phones the many-items table becomes cards and empty conversion notes are hidden',()=>{
