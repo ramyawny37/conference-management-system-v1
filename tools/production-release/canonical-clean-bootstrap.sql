@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict lYm4VqEC8dbXJNmhLlvKBxvZWlp8LhlysXIlnNy7GtCNBpbFpbtiGZtxBqasyxa
+\restrict w7RWZeQK2NrzLe10d8YHGAqFfvp3W6gQlNRqHxu2zOeshnFLlbhstPayc3tW7te
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 17.12 (Ubuntu 17.12-1.pgdg26.04+1)
@@ -1159,6 +1159,10 @@ when 'upsert_notification_push_subscription' then
   when 'cancel_beneficiary_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_reason']); v_result:=warehouse.cancel_beneficiary_payment(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_payment_id')::uuid,p_args->>'p_reason');
   when 'get_beneficiary_statement' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_party_id']); v_result:=warehouse.get_beneficiary_statement(v_session.device_id,(p_args->>'p_party_id')::uuid);
   when 'list_beneficiary_balances' then perform platform_private.require_exact_jsonb_keys(p_args,array[]::text[]); v_result:=warehouse.list_beneficiary_balances(v_session.device_id);
+  when 'record_supplier_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payload']); v_result:=warehouse.record_supplier_payment(v_session.device_id,(p_args->>'p_operation_id')::uuid,p_args->'p_payload');
+  when 'cancel_supplier_payment' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payment_id','p_reason']); v_result:=warehouse.cancel_supplier_payment(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_payment_id')::uuid,p_args->>'p_reason');
+  when 'get_supplier_statement' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_party_id']); v_result:=warehouse.get_supplier_statement(v_session.device_id,(p_args->>'p_party_id')::uuid);
+  when 'list_supplier_balances' then perform platform_private.require_exact_jsonb_keys(p_args,array[]::text[]); v_result:=warehouse.list_supplier_balances(v_session.device_id);
   when 'get_beneficiary_balance' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_party_id']); v_result:=warehouse.get_beneficiary_balance(v_session.device_id,(p_args->>'p_party_id')::uuid);
   when 'create_party' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_payload']); v_result:=warehouse.create_party(v_session.device_id,(p_args->>'p_operation_id')::uuid,p_args->'p_payload');
   when 'update_party' then perform platform_private.require_exact_jsonb_keys(p_args,array['p_operation_id','p_party_id','p_expected_revision','p_payload']); v_result:=warehouse.update_party(v_session.device_id,(p_args->>'p_operation_id')::uuid,(p_args->>'p_party_id')::uuid,(p_args->>'p_expected_revision')::bigint,p_args->'p_payload');
@@ -26992,4 +26996,4 @@ ALTER DEFAULT PRIVILEGES FOR ROLE "postgres" IN SCHEMA "public" GRANT ALL ON TAB
 -- PostgreSQL database dump complete
 --
 
-\unrestrict lYm4VqEC8dbXJNmhLlvKBxvZWlp8LhlysXIlnNy7GtCNBpbFpbtiGZtxBqasyxa
+\unrestrict w7RWZeQK2NrzLe10d8YHGAqFfvp3W6gQlNRqHxu2zOeshnFLlbhstPayc3tW7te
