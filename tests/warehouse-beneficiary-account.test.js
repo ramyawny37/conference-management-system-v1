@@ -99,3 +99,11 @@ test('beneficiary account actions look like buttons and the settlement form scro
   assert.match(accounts,/\[data-wh-settle-save\]'\);if\(form&&form\.scrollIntoView\)/);
   assert.match(css,/\.warehouse-account-actions button,\[data-wh-settle-save\],\[data-wh-pay-cancel\]\{/);
 });
+
+test('on phones the many-items table becomes cards and empty conversion notes are hidden',()=>{
+  const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  const css=fs.readFileSync('style.css','utf8');
+  assert.match(workspace,/data-label="سعر الصرف"/);
+  assert.match(css,/\[data-wh-bulk-items\] td\[data-label\]:before\{content:attr\(data-label\)/);
+  assert.match(css,/\.warehouse-operation-line \.warehouse-notice:empty\{display:none\}/);
+});
