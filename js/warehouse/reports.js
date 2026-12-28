@@ -90,7 +90,8 @@
     return deps.invoke('get_beneficiary_statement',{p_party_id:partyId});
   }
   function statementRows(ctx,statement,f){
-    var lines=[],payments=[],reversed=0;
+    var lines=[],payments=[],reversed=0,lineItem={};
+    arr(statement.documents).forEach(function(doc){arr(doc.lines).forEach(function(line){lineItem[String(line.lineId)]=line.itemId;});});
     arr(statement.documents).forEach(function(doc){
       if(doc.status==='reversed'){reversed++;return;}
       if(!inRange(doc.documentDate,f))return;
@@ -102,7 +103,7 @@
     });
     arr(statement.payments).forEach(function(p){
       if(p.status!=='posted'||!inRange(p.paymentDate,f))return;
-      var allocations=arr(p.allocations).filter(function(a){return !f.itemId||String(a.itemName)===String((itemNameById(ctx,f.itemId)));});
+      var allocations=arr(p.allocations).filter(function(a){return !f.itemId||String(lineItem[String(a.lineId)])===String(f.itemId);});
       if(f.itemId&&!allocations.length)return;
       var amount=f.itemId?allocations.reduce(function(s,a){return s+num(a.amount);},0):num(p.totalAmount);
       payments.push({date:p.paymentDate,details:allocations.map(function(a){return a.itemName+' ('+a.documentNumber+'): '+fmt(a.amount);}).join('، '),notes:p.notes||'',amount:amount});
