@@ -87,3 +87,8 @@ test('opening balance lines preselect the item base unit and the form buttons ha
   assert.match(operations,/var baseUnit=String\(value\(itemMeta\(deps,itemSelect\.value\),\['base_unit_id','baseUnitId'\],''\)\)/);
   assert.match(css,/\.warehouse-form-actions button\{padding-inline:18px\}/);
 });
+
+test('the balances table shows the calculation time in readable form',()=>{
+  const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+  assert.match(operations,/readableTimestamp\(value\(row,\['calculated_at','calculatedAt'\],''\)\)/);
+});
