@@ -1863,3 +1863,8 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-page-heading button{min-height:42px;padding:8px 16px;border:1px solid transparent;border-radius:var(--platform-radius-control);background:#fff;color:var(--platform-primary-dark);font:800 14px inherit;cursor:pointer}
 .warehouse-page-heading button:hover{background:var(--platform-primary-soft)}
 @media(max-width:900px){.warehouse-page-heading{flex-direction:column;align-items:stretch;padding:16px 18px}.warehouse-page-heading h2{font-size:23px}.warehouse-page-heading form{justify-content:stretch}.warehouse-page-heading form>*{flex:1 1 150px}.warehouse-page-heading input,.warehouse-page-heading select,.warehouse-page-heading button{min-height:44px;font-size:16px}}
+/* Issue screen: searchable pickers, paid-state choice, summary that stays in view */
+.warehouse-field input[type=search]{margin-bottom:6px}
+.warehouse-paid-choice .warehouse-pill-tabs{margin-bottom:6px}
+.warehouse-paid-choice .warehouse-pill-tabs button{min-height:36px;padding:4px 14px}
+.warehouse-issue-payment{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 16px rgba(30,65,100,.12)}
