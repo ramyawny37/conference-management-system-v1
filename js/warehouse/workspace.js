@@ -1,6 +1,6 @@
 (function(global){
   'use strict';
-  var routes=[['','لوحة التحكم'],['items','الأصناف'],['stores','المخازن'],['parties','الأشخاص والجهات'],['receipts','الاستلام'],['issues','الصرف'],['transfers','التحويلات'],['adjustments','الجرد والتسويات'],['approvals','طلبات الاعتماد'],['history','حركة المخزون'],['balances','الأرصدة'],['accounts','حسابات المستفيدين'],['reports','التقارير']];
+  var routes=[['','لوحة التحكم'],['items','الأصناف'],['stores','المخازن'],['parties','الأشخاص والجهات'],['receipts','الاستلام'],['issues','الصرف'],['transfers','التحويلات'],['adjustments','الجرد والتسويات'],['approvals','طلبات الاعتماد'],['history','حركة المخزون'],['balances','الأرصدة'],['accounts','حسابات المستفيدين والموردين'],['reports','التقارير']];
   var aliases={documents:'receipts',stock:'balances'},state={section:'',stores:[],storeContextValidated:false,master:{categories:[],units:[],items:[]},busy:false,documentDetails:{}};
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function arr(v){return Array.isArray(v)?v:[];} function val(o,keys,f){for(var i=0;i<keys.length;i++)if(o&&o[keys[i]]!=null)return o[keys[i]];return f==null?'—':f;}

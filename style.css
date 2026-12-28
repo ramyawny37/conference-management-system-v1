@@ -1851,3 +1851,10 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-account-tabs button.active{background:var(--wh-primary,#0f766e);color:#fff}
 .warehouse-supplier-doc{margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,.08)}
 .warehouse-supplier-doc input[type=number]{max-width:240px}
+
+[data-wh-supplier-save],[data-wh-supplier-pay-cancel]{display:inline-flex;min-height:42px;align-items:center;justify-content:center;gap:8px;padding-inline:18px;border:0;border-radius:var(--wh-control-radius);background:var(--wh-primary);color:#fff;font:700 13px inherit;cursor:pointer;white-space:nowrap}
+button.warehouse-secondary[data-wh-supplier-pay-cancel]{border:1px solid #cbdbea;background:#fff;color:var(--wh-primary)}
+[data-wh-supplier-save]{margin-top:12px}
+
+.warehouse-page-heading>button:first-of-type{margin-inline-start:auto}
+@media(max-width:900px){.warehouse-page-heading>button:first-of-type{margin-inline-start:0}}
