@@ -13,6 +13,7 @@
 -- Shared child family stay (20261215010000) adds three private helper functions (functions 386).
 -- Over-limit mark follows the family (20261215020000) changes one function body only (functions stay 386).
 -- 2026-12-27: public registration helper functions (+4) and the warehouse/permission/account-approval function updates are included (functions 390); five unused legacy role-management functions dropped afterwards (functions 385); unused is_system_admin dropped (functions 384).
+-- 2026-12-28: supplier account dispatcher branches change the function digest only (functions stay 384).
 -- Run with psql -X -v ON_ERROR_STOP=1 after the full foundation has been applied.
 DO $parity$
 DECLARE mismatches text;
@@ -49,7 +50,7 @@ BEGIN
     VALUES
     ('relations',110::bigint,'24e5112245268e3b73342183e064d126'),
     ('columns',1406::bigint,'647461e7d176b4d80e1ef9c526b0a077'),
-    ('functions',384::bigint,'654b2d4a8532c97c46df8341fe4fbacc'),
+    ('functions',384::bigint,'9c944995f9a518510c4c6da72a4ae382'),
     ('policies',15::bigint,'be7f4626d990e0ef83d30fd648cfd9b5')
   )
   SELECT string_agg(format('%s expected=%s/%s actual=%s/%s',e.kind,e.objects,e.digest,a.objects,a.digest), E'\n')
