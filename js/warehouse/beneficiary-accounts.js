@@ -72,7 +72,7 @@
     var doc=global.document;
     var back=doc.querySelector('[data-wh-account-back]');if(back)back.onclick=function(){accounts(deps);};
     var print=doc.querySelector('[data-wh-account-print]');if(print)print.onclick=function(){global.print();};
-    var open=doc.querySelector('[data-wh-settle-open]');if(open)open.onclick=function(){viewState.settling=true;renderStatement(deps);};
+    var open=doc.querySelector('[data-wh-settle-open]');if(open)open.onclick=function(){viewState.settling=true;renderStatement(deps);var form=global.document.querySelector('[data-wh-settle-save]');if(form&&form.scrollIntoView)form.scrollIntoView({block:'center'});};
     Array.prototype.forEach.call(doc.querySelectorAll('[data-wh-settle-pick]'),function(box){box.onchange=function(){var id=box.getAttribute('data-wh-settle-pick'),input=doc.querySelector('[data-wh-settle-amount="'+id+'"]');if(box.checked&&!input.value)input.value=input.getAttribute('data-max');if(!box.checked)input.value='';refreshSettleTotal();};});
     Array.prototype.forEach.call(doc.querySelectorAll('[data-wh-settle-amount]'),function(input){input.oninput=refreshSettleTotal;});
     var save=doc.querySelector('[data-wh-settle-save]');if(save)save.onclick=function(){saveSettlement(deps);};

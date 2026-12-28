@@ -92,3 +92,10 @@ test('the balances table shows the calculation time in readable form',()=>{
   const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
   assert.match(operations,/readableTimestamp\(value\(row,\['calculated_at','calculatedAt'\],''\)\)/);
 });
+
+test('beneficiary account actions look like buttons and the settlement form scrolls into view',()=>{
+  const accounts=fs.readFileSync('js/warehouse/beneficiary-accounts.js','utf8');
+  const css=fs.readFileSync('style.css','utf8');
+  assert.match(accounts,/\[data-wh-settle-save\]'\);if\(form&&form\.scrollIntoView\)/);
+  assert.match(css,/\.warehouse-account-actions button,\[data-wh-settle-save\],\[data-wh-pay-cancel\]\{/);
+});
