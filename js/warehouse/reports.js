@@ -374,7 +374,7 @@
     wb.Workbook={Views:[{RTL:true}]};
     return wb;
   }
-  function fileBase(model){return ('تقرير '+model.title+' '+today()).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().replace(/\s+/g,'-');}
+  function fileBase(model){return ((/^تقرير/.test(model.title)?'':'تقرير ')+model.title+' '+today()).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().replace(/\s+/g,'-');}
 
   /* ---------- screen ---------- */
   function options(list,selected,placeholder){return '<option value="">'+esc(placeholder)+'</option>'+list.map(function(x){return '<option value="'+esc(x.id)+'"'+(String(x.id)===String(selected)?' selected':'')+'>'+esc(x.name)+'</option>';}).join('');}
