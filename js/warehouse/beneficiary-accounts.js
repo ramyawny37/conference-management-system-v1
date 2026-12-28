@@ -9,14 +9,15 @@
   function statusOf(line){var total=Number(line.lineTotal||0),paid=Number(line.paidAtIssue||0)+Number(line.paidLater||0);if(total<=0)return {key:'none',label:'بدون مبلغ'};if(paid>=total)return {key:'paid',label:'مدفوع'};if(paid>0)return {key:'partial',label:'مدفوع جزئيًا'};return {key:'unpaid',label:'غير مدفوع'};}
   function payableLines(statement){var rows=[];arr(statement.documents).forEach(function(doc){if(doc.status!=='posted')return;arr(doc.lines).forEach(function(line){if(remainingOf(line)>0)rows.push({doc:doc,line:line});});});return rows;}
 
+  function tabsBar(){return '<nav class="warehouse-account-tabs" data-wh-noprint><button type="button" class="warehouse-secondary active" data-wh-account-tab="beneficiaries">المستفيدون</button> <button type="button" class="warehouse-secondary" data-wh-account-tab="suppliers">الموردون</button></nav>';}
   function listBody(deps,rows){
     var total=rows.reduce(function(sum,row){return sum+Number(row.balance||0);},0);
     var trs=rows.map(function(row){return '<tr><td><b>'+deps.esc(row.name)+'</b></td><td dir="ltr">'+deps.esc(row.phone||'—')+'</td><td>'+money(row.balance)+'</td><td>'+deps.esc(row.unpaidLines)+'</td><td><button type="button" class="warehouse-secondary" data-wh-account-open="'+deps.esc(row.partyId)+'">كشف الحساب</button></td></tr>';}).join('');
-    return deps.heading('حسابات المستفيدين','ما أخذه كل مستفيد من المخازن وما دفعه وما تبقى عليه.')+'<section class="warehouse-panel"><p>إجمالي المتبقي على كل المستفيدين: <strong>'+money(total)+'</strong></p></section>'+(rows.length?deps.table(['المستفيد','الهاتف','المتبقي عليه','أصناف غير مسددة بالكامل',''],trs):deps.empty());
+    return deps.heading('حسابات المستفيدين','ما أخذه كل مستفيد من المخازن وما دفعه وما تبقى عليه.')+tabsBar()+'<section class="warehouse-panel"><p>إجمالي المتبقي على كل المستفيدين: <strong>'+money(total)+'</strong></p></section>'+(rows.length?deps.table(['المستفيد','الهاتف','المتبقي عليه','أصناف غير مسددة بالكامل',''],trs):deps.empty());
   }
   function accounts(deps){
     viewState.partyId='';viewState.statement=null;viewState.settling=false;
-    return deps.invoke('list_beneficiary_balances',{}).then(function(rows){rows=arr(rows);deps.render('accounts',listBody(deps,rows));Array.prototype.forEach.call(global.document.querySelectorAll('[data-wh-account-open]'),function(button){button.onclick=function(){openStatement(deps,button.getAttribute('data-wh-account-open'));};});});
+    return deps.invoke('list_beneficiary_balances',{}).then(function(rows){rows=arr(rows);deps.render('accounts',listBody(deps,rows));Array.prototype.forEach.call(global.document.querySelectorAll('[data-wh-account-tab="suppliers"]'),function(button){button.onclick=function(){global.WarehouseSupplierAccounts.load(deps);};});Array.prototype.forEach.call(global.document.querySelectorAll('[data-wh-account-open]'),function(button){button.onclick=function(){openStatement(deps,button.getAttribute('data-wh-account-open'));};});});
   }
   function openStatement(deps,partyId){
     viewState.partyId=partyId;viewState.settling=false;viewState.pending=null;

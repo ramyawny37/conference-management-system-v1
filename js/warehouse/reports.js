@@ -200,6 +200,14 @@
       var inPeriod=headers.filter(function(d){return inRange(d.document_date,f);});
       return mapLimit(inPeriod,CONCURRENCY,function(h){return deps.invoke('get_document',{p_document_id:h.id});},function(done,total){progress('جارٍ قراءة مستندات الاستلام: '+fmt(done)+' من '+fmt(total));});
     }).then(function(details){
+      var ids={};details.forEach(function(d){var id=String(val(d.header||{},['supplier_party_id','supplierPartyId'],''));if(id&&(!f.partyId||id===String(f.partyId)))ids[id]=true;});
+      return mapLimit(Object.keys(ids),CONCURRENCY,function(id){return deps.invoke('get_supplier_statement',{p_party_id:id}).catch(function(){return null;});},function(done,total){progress('جارٍ قراءة سداد الموردين: '+fmt(done)+' من '+fmt(total));}).then(function(statements){
+        var paidByLine={},known=statements.length>0&&statements.every(function(x){return !!x;});
+        statements.forEach(function(st){arr(st&&st.documents).forEach(function(doc){arr(doc.lines).forEach(function(line){paidByLine[String(line.lineId)]=num(line.paid);});});});
+        return {details:details,paidByLine:paidByLine,known:known};
+      });
+    }).then(function(pack){
+      var details=pack.details,paidByLine=pack.paidByLine,known=pack.known;
       var rows=[],bySupplier={},docs={};
       details.forEach(function(d){
         var header=d.header||{},supplierId=String(val(header,['supplier_party_id','supplierPartyId'],''));
@@ -208,19 +216,19 @@
         arr(d.lines).forEach(function(line){
           if(f.itemId&&String(line.item_id)!==String(f.itemId))return;
           var item=itemOf(ctx,line.item_id),q=num(val(line,['entered_quantity','quantity'],0)),cost=num(val(line,['selected_unit_cost','unit_cost'],0)),total=round(num(line.quantity)*num(line.unit_cost));
-          rows.push([val(header,['document_date'],''),val(header,['document_number'],''),supplierName,storeName(ctx,val(header,['destination_store_id','store_id'],'')),item.name||'صنف غير متاح',q,cost,total]);
-          var entry=bySupplier[supplierName]||(bySupplier[supplierName]={docs:{},total:0});entry.docs[val(header,['document_number'],'')]=true;entry.total+=total;
+          var paid=known?round(Math.min(num(paidByLine[String(val(line,['id','line_id'],''))]),total)):0;rows.push([val(header,['document_date'],''),val(header,['document_number'],''),supplierName,storeName(ctx,val(header,['destination_store_id','store_id'],'')),item.name||'صنف غير متاح',q,cost,total,paid,round(total-paid)]);
+          var entry=bySupplier[supplierName]||(bySupplier[supplierName]={docs:{},total:0,paid:0});entry.docs[val(header,['document_number'],'')]=true;entry.total+=total;entry.paid+=paid;
         });
         docs[val(header,['document_number'],'')]=true;
       });
       rows.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]))||String(a[1]).localeCompare(String(b[1]));});
-      var grand=round(rows.reduce(function(s,r){return s+num(r[7]);},0));
-      var summaryRows=Object.keys(bySupplier).sort().map(function(name){return [name,Object.keys(bySupplier[name].docs).length,round(bySupplier[name].total)];});
+      var grand=round(rows.reduce(function(s,r){return s+num(r[7]);},0)),grandPaid=round(rows.reduce(function(s,r){return s+num(r[8]);},0)),grandLeft=round(grand-grandPaid);
+      var summaryRows=Object.keys(bySupplier).sort().map(function(name){return [name,Object.keys(bySupplier[name].docs).length,round(bySupplier[name].total),round(bySupplier[name].paid),round(bySupplier[name].total-bySupplier[name].paid)];});
       return {title:'تقرير مورد',subtitle:f.partyId?(find(ctx.parties,f.partyId)||{}).name||'':'كل الموردين',filters:filtersLine(ctx,f,[f.storeId?'المخزن: '+storeName(ctx,f.storeId):'',f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
-        summary:[['عدد مستندات الاستلام',Object.keys(docs).length,'num'],['عدد البنود',rows.length,'num'],['إجمالي قيمة المشتريات',grand,'money']],
-        tables:[{title:'ملخص حسب المورد',columns:[['المورد','text'],['عدد المستندات','num'],['القيمة','money']],rows:summaryRows,totals:['الإجمالي','',grand]},
-          {title:'تفاصيل الاستلامات',columns:[['التاريخ','date'],['رقم المستند','text'],['المورد','text'],['المخزن','text'],['الصنف','text'],['الكمية','num'],['تكلفة الوحدة','money'],['الإجمالي','money']],rows:rows,totals:['الإجمالي','','','','','','',grand]}],
-        notes:['المستندات المرحّلة فقط، والقيمة = الكمية × تكلفة الوحدة.'],store:f.storeId||null};
+        summary:[['عدد مستندات الاستلام',Object.keys(docs).length,'num'],['عدد البنود',rows.length,'num'],['إجمالي قيمة المشتريات',grand,'money'],['المسدد',grandPaid,'money'],['المتبقي للموردين',grandLeft,'money']],
+        tables:[{title:'ملخص حسب المورد',columns:[['المورد','text'],['عدد المستندات','num'],['القيمة','money'],['المسدد','money'],['المتبقي','money']],rows:summaryRows,totals:['الإجمالي','',grand,grandPaid,grandLeft]},
+          {title:'تفاصيل الاستلامات',columns:[['التاريخ','date'],['رقم المستند','text'],['المورد','text'],['المخزن','text'],['الصنف','text'],['الكمية','num'],['تكلفة الوحدة','money'],['الإجمالي','money'],['المسدد','money'],['المتبقي','money']],rows:rows,totals:['الإجمالي','','','','','','',grand,grandPaid,grandLeft]}],
+        notes:['المستندات المرحّلة فقط، والقيمة = الكمية × تكلفة الوحدة.',known?'المسدد يشمل عمليات السداد غير الملغاة حتى اليوم، حتى لو تمت بعد نهاية الفترة.':'تعذر قراءة السداد (قد لا تملك صلاحية حسابات الموردين) فالمسدد يظهر صفرًا وليس حقيقيًا.'],store:f.storeId||null};
     });
   }
 
