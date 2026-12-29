@@ -28,3 +28,8 @@ test('beneficiary statement shows the pay button and KPI cards',async()=>{
   w.document.querySelector('[data-wh-account-open]').click();await new Promise(r=>setTimeout(r));
   assert.ok(w.document.querySelector('[data-wh-settle-open]'));assert.equal(w.document.querySelectorAll('.warehouse-stat').length,4);
 });
+test('after saving a new item the team can add carton/dozen units right away',()=>{
+  const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  assert.match(workspace,/data-wh-offer-units>إضافة وحدات \(دستة \/ كرتونة\)/);
+  assert.match(workspace,/button\[data-wh-item-units\]/);
+});
