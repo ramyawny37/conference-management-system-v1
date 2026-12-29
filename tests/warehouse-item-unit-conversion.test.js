@@ -90,7 +90,7 @@ test('transaction UIs send unitId and balances remain base-unit displays',()=>{
   assert.match(remaining,/unitId:row\.querySelector\('\[name="unitId"\]'\)\.value/);
   assert.match(historical,/unitId:data\.unitId/);
   assert.match(historical,/unitId:line\.unitId/);
-  assert.match(workspace,/وحدات الصنف/);
+  assert.match(workspace,/وحدات أكبر/);
   assert.doesNotMatch(remaining+historical,/conversionFactor\s*:/);
 });
 
@@ -161,46 +161,18 @@ test('second item-unit ambiguity fix renames status comprehensively without broa
   assert.doesNotMatch(statusAmbiguityFix,/delete from|stock_movements|stock_balances|beneficiary_financial/i);
 });
 
-test('item-unit dialog separates the generated base relation and submits the authoritative list',()=>{
-  assert.match(workspace,/warehouse-item-unit-base/);
-  assert.match(workspace,/هذه هي وحدة المخزون الأساسية للصنف/);
-  assert.match(workspace,/الوحدات الإضافية/);
-  assert.match(workspace,/\+ إضافة وحدة أخرى/);
-  assert.match(workspace,/حفظ التغييرات/);
+test('item units live only inside the item dialog and submit the authoritative list',()=>{
+  assert.match(workspace,/data-wh-new-units/);
+  assert.match(workspace,/\+ إضافة دستة \/ كرتونة/);
   assert.match(workspace,/\[\{unitId:baseId,referenceUnitId:null,referenceQuantity:null,status:'active'\}\]\.concat/);
   assert.match(workspace,/referenceUnitId:unitRow\.querySelector/);
   assert.match(workspace,/referenceQuantity:Number\(unitRow\.querySelector/);
   assert.doesNotMatch(workspace,/conversionFactor:Number\(unitRow\.querySelector/);
-  assert.match(workspace,/button\[data-wh-item-units\]/);
-  assert.match(workspace,/String\(unit\.id\)!==String\(baseId\)/);
+  assert.doesNotMatch(workspace,/itemUnitsDialog|data-wh-item-units-form|button\[data-wh-item-units\]|وحدات الصنف<\/button>/);
   assert.match(workspace,/option\.disabled=.*selected\.indexOf\(option\.value\)>=0/);
   assert.match(workspace,/if\(unitRow\.dataset\.whPersisted\)/);
   assert.match(workspace,/querySelector\('\[name="status"\]'\)\.value='inactive'/);
   assert.doesNotMatch(workspace,/عدد الوحدات الأساسية/);
-});
-
-test('add-unit control creates hierarchical editable rows and submits relationship inputs only',async()=>{
-  const item='22222222-2222-4222-8222-222222222222',base='33333333-3333-4333-8333-333333333333',pack='44444444-4444-4444-8444-444444444444',carton='55555555-5555-4555-8555-555555555555',calls=[];
-  const master={categories:[],items:[{id:item,name:'كشكول',sku:'PRD-1',base_unit_id:base,status:'active',revision:7}],units:[{id:base,name:'قطعة',symbol:'قطعة',status:'active'},{id:pack,name:'باكو',symbol:'باكو',status:'active'},{id:carton,name:'كرتونة',symbol:'كرتونة',status:'active'}],itemUnits:[{item_id:item,unit_id:base,conversion_factor:1,status:'active'}]};
-  const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/warehouse/items',runScripts:'outside-only'}),window=dom.window;
-  window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/warehouse/items'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});return Promise.resolve(name==='discover_stores'?[]:name==='list_item_master'?master:{});}};
-  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
-  await window.WarehouseWorkspace.load('items');
-  window.document.querySelector('button[data-wh-item-units]').click();
-  const add=window.document.querySelector('[data-wh-item-unit-add]'),form=window.document.querySelector('[data-wh-item-units-form]');
-  assert.equal(form.querySelectorAll('[data-wh-item-unit-row]').length,0);
-  add.click();
-  assert.equal(form.querySelectorAll('[data-wh-item-unit-row]').length,1);
-  add.click();
-  assert.equal(form.querySelectorAll('[data-wh-item-unit-row]').length,2);
-  const rows=form.querySelectorAll('[data-wh-item-unit-row]');
-  rows[0].querySelector('[name="unitId"]').value=pack;rows[0].querySelector('[name="unitId"]').dispatchEvent(new window.Event('change',{bubbles:true}));rows[0].querySelector('[name="referenceQuantity"]').value='10';rows[0].querySelector('[name="referenceUnitId"]').value=base;
-  rows[1].querySelector('[name="unitId"]').value=carton;rows[1].querySelector('[name="unitId"]').dispatchEvent(new window.Event('change',{bubbles:true}));rows[1].querySelector('[name="referenceQuantity"]').value='10';rows[1].querySelector('[name="referenceUnitId"]').value=pack;
-  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
-  await new Promise(resolve=>window.setTimeout(resolve,0));
-  const save=calls.find(call=>call.name==='upsert_item_units');
-  assert.deepEqual(Array.from(save.args.p_units,unit=>({...unit})),[{unitId:base,referenceUnitId:null,referenceQuantity:null,status:'active'},{unitId:pack,referenceUnitId:base,referenceQuantity:10,status:'active'},{unitId:carton,referenceUnitId:pack,referenceQuantity:10,status:'active'}]);
-  assert.equal(save.args.p_units.some(unit=>Object.hasOwn(unit,'conversionFactor')||Object.hasOwn(unit,'conversion_factor')),false);
 });
 
 test('hierarchical relationships are item-specific and effective factors are server-derived',()=>{
@@ -250,8 +222,7 @@ test('master read exposes relationship metadata while document snapshots remain 
 });
 
 test('item-unit failure remains masked and preserves the open form while success reloads it',()=>{
-  assert.match(workspace,/mutate\('upsert_item_units'[\s\S]*\.catch\(function\(e\)\{error\.textContent=remainingWarehouseError\(e\)/);
-  assert.match(workspace,/error\.hidden=false/);
+  assert.match(workspace,/mutate\('upsert_item_units'[\s\S]*feedback\('تم حفظ الصنف لكن تعذر حفظ الوحدات الأكبر/);
   assert.doesNotMatch(workspace,/catch\(function\(e\)\{host\.innerHTML=''/);
   assert.match(workspace,/function mutate\(name,args,s\)[\s\S]*return load\(s\)\.then/);
   assert.deepEqual({...(()=>{const start=edge.indexOf('function classified('),end=edge.indexOf('\nDeno.serve',start),sandbox={Set,String};vm.runInNewContext(edge.slice(start,end).replace('error:unknown','error').replace(/error as \{code\?:unknown,message\?:unknown\}/g,'error'),sandbox);return sandbox.classified({code:'42702',message:'column reference unit_id is ambiguous'});})()},{status:500,code:'PLATFORM_DEVICE_OPERATION_FAILED'});
@@ -294,5 +265,27 @@ test('adding a new item also takes dozen and carton in the same dialog and saves
   const names=calls.map(c=>c.name),save=calls.find(c=>c.name==='upsert_item_units');
   assert.ok(names.indexOf('upsert_item_master')<names.indexOf('upsert_item_units'));
   assert.equal(save.args.p_item_id,'77777777-7777-4777-8777-777777777777');
+  assert.deepEqual(Array.from(save.args.p_units,u=>({...u})),[{unitId:book,referenceUnitId:null,referenceQuantity:null,status:'active'},{unitId:dozen,referenceUnitId:book,referenceQuantity:12,status:'active'},{unitId:carton,referenceUnitId:dozen,referenceQuantity:10,status:'active'}]);
+});
+
+test('editing an item shows its saved units, saves only when they changed, and keeps existing rows',async()=>{
+  const book='33333333-3333-4333-8333-333333333333',dozen='44444444-4444-4444-8444-444444444444',carton='55555555-5555-4555-8555-555555555555',cat='66666666-6666-4666-8666-666666666666',item='77777777-7777-4777-8777-777777777777',calls=[];
+  const master={categories:[{id:cat,name:'كتب',code:'C1',status:'active'}],items:[{id:item,name:'كتاب الصلاة',sku:'PRD-9',category_id:cat,base_unit_id:book,status:'active',revision:3}],units:[{id:book,name:'كتاب',symbol:'كتاب',status:'active'},{id:dozen,name:'دستة',symbol:'دستة',status:'active'},{id:carton,name:'كرتونة',symbol:'كرتونة',status:'active'}],itemUnits:[{item_id:item,unit_id:book,conversion_factor:1,status:'active'},{item_id:item,unit_id:dozen,reference_unit_id:book,reference_quantity:12,conversion_factor:12,status:'active'}]};
+  const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/warehouse/items',runScripts:'outside-only'}),window=dom.window;
+  window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/warehouse/items'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
+  window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});if(name==='upsert_item_master')master.items[0].revision+=1;return Promise.resolve(name==='discover_stores'?[]:name==='list_item_master'?master:{});}};
+  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  await window.WarehouseWorkspace.load('items');
+  assert.equal(window.document.querySelector('button[data-wh-item-units]'),null);
+  const open=()=>{window.document.querySelector('[data-wh-master-edit][data-kind="item"]').click();return window.document.querySelector('[data-wh-master-form]');},wait=async()=>{for(let i=0;i<6;i++)await new Promise(r=>window.setTimeout(r,0));};
+  let form=open();assert.equal(form.querySelectorAll('[data-wh-item-unit-row]').length,1);
+  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await wait();
+  assert.equal(calls.filter(c=>c.name==='upsert_item_units').length,0);
+  form=open();form.querySelector('[data-wh-item-unit-add]').click();
+  const rows=form.querySelectorAll('[data-wh-item-unit-row]'),last=rows[rows.length-1];
+  last.querySelector('[name="unitId"]').value=carton;last.querySelector('[name="unitId"]').dispatchEvent(new window.Event('change',{bubbles:true}));last.querySelector('[name="referenceQuantity"]').value='10';last.querySelector('[name="referenceUnitId"]').value=dozen;
+  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await wait();
+  const save=calls.find(c=>c.name==='upsert_item_units');
+  assert.equal(save.args.p_expected_revision,5);
   assert.deepEqual(Array.from(save.args.p_units,u=>({...u})),[{unitId:book,referenceUnitId:null,referenceQuantity:null,status:'active'},{unitId:dozen,referenceUnitId:book,referenceQuantity:12,status:'active'},{unitId:carton,referenceUnitId:dozen,referenceQuantity:10,status:'active'}]);
 });
