@@ -167,7 +167,7 @@ test('item-unit dialog separates the generated base relation and submits the aut
   assert.match(workspace,/الوحدات الإضافية/);
   assert.match(workspace,/\+ إضافة وحدة أخرى/);
   assert.match(workspace,/حفظ التغييرات/);
-  assert.match(workspace,/units=\[\{unitId:baseId,referenceUnitId:null,referenceQuantity:null,status:'active'\}\]\.concat/);
+  assert.match(workspace,/\[\{unitId:baseId,referenceUnitId:null,referenceQuantity:null,status:'active'\}\]\.concat/);
   assert.match(workspace,/referenceUnitId:unitRow\.querySelector/);
   assert.match(workspace,/referenceQuantity:Number\(unitRow\.querySelector/);
   assert.doesNotMatch(workspace,/conversionFactor:Number\(unitRow\.querySelector/);
@@ -272,4 +272,27 @@ test('adjustment inbound cost is canonicalized independently from receipt unit c
   assert.match(draftCostFix,/jsonb_build_object\('selectedUnitCost',selected_cost,'unitCost',round\(selected_cost\/relation\.conversion_factor,6\)\)/);
   assert.deepEqual({enteredQuantity:1,factor:10,quantity:10,selectedUnitCost:100,inboundUnitCost:10,total:100},{enteredQuantity:1,factor:10,quantity:10,selectedUnitCost:100,inboundUnitCost:10,total:100});
   assert.doesNotMatch(draftCostFix,/delete from|update warehouse\.stock_movements|update warehouse\.stock_balances|update warehouse\.beneficiary_/i);
+});
+
+test('adding a new item also takes dozen and carton in the same dialog and saves them after the item',async()=>{
+  const book='33333333-3333-4333-8333-333333333333',dozen='44444444-4444-4444-8444-444444444444',carton='55555555-5555-4555-8555-555555555555',cat='66666666-6666-4666-8666-666666666666',calls=[];
+  const master={categories:[{id:cat,name:'كتب',code:'C1',status:'active'}],items:[],units:[{id:book,name:'كتاب',symbol:'كتاب',status:'active'},{id:dozen,name:'دستة',symbol:'دستة',status:'active'},{id:carton,name:'كرتونة',symbol:'كرتونة',status:'active'}],itemUnits:[]};
+  const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/warehouse/items',runScripts:'outside-only'}),window=dom.window;
+  window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/warehouse/items'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
+  window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});if(name==='upsert_item_master'&&!args.p_entity_id)master.items=[{id:'77777777-7777-4777-8777-777777777777',name:args.p_payload.name,sku:'PRD-9',category_id:cat,base_unit_id:book,status:'active',revision:1}];return Promise.resolve(name==='discover_stores'?[]:name==='list_item_master'?master:{});}};
+  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  await window.WarehouseWorkspace.load('items');
+  window.document.querySelector('[data-wh-master-open="item"]').click();
+  const form=window.document.querySelector('[data-wh-master-form]'),set=(el,v)=>{el.value=v;el.dispatchEvent(new window.Event('change',{bubbles:true}));};
+  set(form.querySelector('[name="name"]'),'كتاب الصلاة');set(form.querySelector('[name="categoryId"]'),cat);set(form.querySelector('[name="unitId"]'),book);
+  const add=form.querySelector('[data-wh-item-unit-add]');add.click();add.click();
+  const rows=form.querySelectorAll('[data-wh-item-unit-row]');assert.equal(rows.length,2);
+  set(rows[0].querySelector('[name="unitId"]'),dozen);rows[0].querySelector('[name="referenceQuantity"]').value='12';set(rows[0].querySelector('[name="referenceUnitId"]'),book);
+  set(rows[1].querySelector('[name="unitId"]'),carton);rows[1].querySelector('[name="referenceQuantity"]').value='10';set(rows[1].querySelector('[name="referenceUnitId"]'),dozen);
+  form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  for(let i=0;i<6;i++)await new Promise(resolve=>window.setTimeout(resolve,0));
+  const names=calls.map(c=>c.name),save=calls.find(c=>c.name==='upsert_item_units');
+  assert.ok(names.indexOf('upsert_item_master')<names.indexOf('upsert_item_units'));
+  assert.equal(save.args.p_item_id,'77777777-7777-4777-8777-777777777777');
+  assert.deepEqual(Array.from(save.args.p_units,u=>({...u})),[{unitId:book,referenceUnitId:null,referenceQuantity:null,status:'active'},{unitId:dozen,referenceUnitId:book,referenceQuantity:12,status:'active'},{unitId:carton,referenceUnitId:dozen,referenceQuantity:10,status:'active'}]);
 });
