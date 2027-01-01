@@ -1848,8 +1848,8 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-filter-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .warehouse-filter-bar input[type=search]{min-height:42px;width:min(100%,320px);padding:0 14px;border:1px solid var(--platform-input-border);border-radius:var(--platform-radius-control);background:#fff;font:400 14px inherit}
 .warehouse-row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.warehouse-row-actions button,[data-wh-supplier-pay-cancel]{min-height:38px;padding:4px 16px;border:0;border-radius:var(--platform-radius-control);background:var(--platform-primary);color:#fff;font:700 13px inherit;cursor:pointer;white-space:nowrap}
-.warehouse-row-actions button.warehouse-secondary,button.warehouse-secondary[data-wh-supplier-pay-cancel]{border:1px solid #cbdbea;background:#fff;color:var(--platform-primary)}
+.warehouse-row-actions button,[data-wh-pay-cancel]{min-height:38px;padding:4px 16px;border:0;border-radius:var(--platform-radius-control);background:var(--platform-primary);color:#fff;font:700 13px inherit;cursor:pointer;white-space:nowrap}
+.warehouse-row-actions button.warehouse-secondary,button.warehouse-secondary[data-wh-pay-cancel]{border:1px solid #cbdbea;background:#fff;color:var(--platform-primary)}
 .warehouse-dialog>section.warehouse-pay-dialog{width:min(520px,94vw)}
 .warehouse-pay-body{display:grid;gap:14px;padding:20px 24px}
 .warehouse-pay-body input{min-height:44px;padding:0 12px;border:1px solid var(--platform-input-border);border-radius:var(--platform-radius-control);font:400 16px inherit;box-sizing:border-box;width:100%}

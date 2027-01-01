@@ -69,8 +69,8 @@ test('successful mutation reload failure is not reclassified as a server failure
 test('runtime and service-worker revisions publish one coherent asset set',()=>{
   const index=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('service-worker.js','utf8');
   assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v16/);
-  assert.match(index,/workspace\.js\?rev=bulk-ux-v21/);
+  assert.match(index,/workspace\.js\?rev=bulk-ux-v23/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
   assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v16/);
-  assert.match(worker,/workspace\.js\?rev=bulk-ux-v21/);
+  assert.match(worker,/workspace\.js\?rev=bulk-ux-v23/);
 });

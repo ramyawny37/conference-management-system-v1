@@ -38,7 +38,7 @@ test('Issue screen sends a paid amount per line and no document-level lump sum',
   assert.match(issue,/data-wh-issue-paid\b/);
 });
 test('account screen status and remaining are computed per line',()=>{
-  const win={};vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+accounts,{window:win});
+  const win={};vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+read('js/warehouse/account-views.js')+'\n'+accounts,{window:win});
   const api=win.WarehouseBeneficiaryAccounts;
   assert.equal(api.remainingOf({lineTotal:100,paidAtIssue:30,paidLater:20}),50);
   assert.equal(api.statusOf({lineTotal:100,paidAtIssue:0,paidLater:0}).key,'unpaid');
@@ -96,7 +96,7 @@ test('the balances table shows the calculation time in readable form',()=>{
 test('beneficiary account actions look like buttons and payment opens in one dialog',()=>{
   const accounts=fs.readFileSync('js/warehouse/beneficiary-accounts.js','utf8');
   const css=fs.readFileSync('style.css','utf8');
-  assert.match(accounts,/WarehouseAccountViews\.payDialog/);
+  assert.match(accounts,/WarehouseAccountViews\.party/);
   assert.match(css,/\.warehouse-account-actions button,\[data-wh-pay-cancel\]\{/);
 });
 

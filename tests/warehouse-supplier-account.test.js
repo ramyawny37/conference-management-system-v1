@@ -17,7 +17,7 @@ test('supplier payment dialog: pay everything remaining saves one allocation per
   const {w,deps,calls}=setup(statement);
   await w.WarehouseSupplierAccounts.load(deps);
   w.document.querySelector('[data-wh-account-open]').click();await new Promise(r=>setTimeout(r));
-  w.document.querySelector('[data-wh-supplier-settle-open]').click();
+  w.document.querySelector('[data-wh-settle-open]').click();
   w.document.querySelector('[data-wh-pay-all]').click();
   assert.equal(w.document.querySelector('[data-wh-pay-line="l1"]').value,'30');
   assert.equal(w.document.querySelector('[data-wh-pay-line="l2"]').value,'50');
@@ -51,7 +51,7 @@ test('supplier payment cancel asks the reason in the page dialog',async()=>{
   const {w,deps,calls}=setup(statement);
   await w.WarehouseSupplierAccounts.load(deps);
   w.document.querySelector('[data-wh-account-open]').click();await new Promise(r=>setTimeout(r));
-  w.document.querySelector('[data-wh-supplier-pay-cancel]').click();await new Promise(r=>setTimeout(r));
+  w.document.querySelector('[data-wh-pay-cancel]').click();await new Promise(r=>setTimeout(r));
   const c=calls.find(x=>x[0]==='cancel_supplier_payment');
   assert.equal(c[1].p_reason,'سبب الإلغاء');assert.equal(c[1].p_payment_id,'pay1');
   assert.doesNotMatch(src,/\b(prompt|confirm|alert)\(/);

@@ -26,8 +26,9 @@ test('issue screen lists posted issue documents with a reversal request that goe
 
 test('beneficiary payment cancellation asks for the reason in a dialog like the supplier one',()=>{
   const b=fs.readFileSync('js/warehouse/beneficiary-accounts.js','utf8'),s=fs.readFileSync('js/warehouse/supplier-accounts.js','utf8');
-  assert.ok(/deps\.askReason\(\{title:'إلغاء سداد المستفيد'/.test(b));
-  assert.ok(/deps\.askReason\(\{title:'إلغاء سداد المورد'/.test(s));
+  assert.ok(/cancelTitle:'إلغاء سداد المستفيد'/.test(b));
+  assert.ok(/cancelTitle:'إلغاء سداد المورد'/.test(s));
+  assert.ok(/deps\.askReason\(\{title:cfg\.texts\.cancelTitle/.test(fs.readFileSync('js/warehouse/account-views.js','utf8')));
   assert.ok(!/data-wh-pay-cancel-reason/.test(b));
 });
 

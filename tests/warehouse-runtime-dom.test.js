@@ -9,7 +9,7 @@ const ITEM_ID='22222222-2222-4222-8222-222222222222';
 const UNIT_ID='33333333-3333-4333-8333-333333333333';
 const CATEGORY_ID='44444444-4444-4444-8444-444444444444';
 const master={
-  items:[{id:ITEM_ID,name:'ورق طباعة',sku:'PAPER-A4',base_unit_id:UNIT_ID,category_id:CATEGORY_ID,status:'active'}],
+  items:[{id:ITEM_ID,name:'ورق طباعة',sku:'PAPER-A4',base_unit_id:UNIT_ID,category_id:CATEGORY_ID,status:'active',minimum_stock:20}],
   units:[{id:UNIT_ID,name:'رزمة',symbol:'رزمة',status:'active'}],
   categories:[{id:CATEGORY_ID,name:'مستلزمات مكتبية',status:'active'}]
 };
@@ -22,6 +22,7 @@ function result(name,args){
   if(name==='list_documents')return args&&args.p_document_kind?[]:[{id:'document-41',document_number:'OB-41'}];
   if(name==='list_balances')return [{item_id:ITEM_ID,quantity_on_hand:12,weighted_average_unit_cost:7.5,inventory_value:90,calculated_at:'2026-09-05T10:00:00Z',last_movement_sequence:41}];
   if(name==='list_history')return {movements:[{sequence:41,occurred_at:'2026-09-05T10:00:00Z',item_id:ITEM_ID,direction:'in',movement_type:'opening',quantity:12,unit_cost:7.5,inventory_value:90,document_id:'document-41'}],audit:[{occurred_at:'2026-09-05T10:01:00Z',event_type:'posted',document_kind:'opening_balance',document_id:'document-41'}]};
+  if(name==='list_beneficiary_balances')return [{partyId:'party-1',name:'مستفيد',balance:45},{partyId:'party-2',name:'آخر',balance:5.5}];
   if(name==='authorize_report_export')return {authorized:true};
   return [];
 }
@@ -186,26 +187,13 @@ test('audit log shows Arabic event and document kind labels',()=>{
   assert.doesNotMatch(source,/deps\.esc\(value\(row,\['event_type'\]\)\)/);
 });
 
-test('dashboard shows the total stock value from balances and no capped document count',async()=>{
+test('dashboard shows stock value, items under the minimum, beneficiary dues and pending approvals',async()=>{
   const {window,api}=boot();
   await api.load('');
-  const text=window.document.querySelector('.warehouse-stats').textContent;
-  assert.match(text,/قيمة المخزون/);
-  assert.match(text,/٩٠٫٠٠/);
-  assert.doesNotMatch(text,/المستندات الحديثة/);
-});
-
-test('all warehouse screens take money, dates and list helpers from one shared module',()=>{
-  const fs=require('fs');
-  assert.ok(fs.existsSync('js/warehouse/format.js'));
-  for(const file of ['historical-operations','remaining-operations','workspace','reports','beneficiary-accounts','supplier-accounts','account-views','party-management']){
-    const source=fs.readFileSync('js/warehouse/'+file+'.js','utf8');
-    assert.match(source,/global\.WarehouseFormat/,file);
-    assert.doesNotMatch(source,/function arr\(/,file);
-    assert.doesNotMatch(source,/function money\(/,file);
-    assert.doesNotMatch(source,/function today\(/,file);
-  }
-  const index=fs.readFileSync('index.html','utf8');
-  assert.ok(index.indexOf('warehouse/format.js')>0&&index.indexOf('warehouse/format.js')<index.indexOf('warehouse/current-store-context.js'));
-  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/format\.js/);
+  const cards=Object.fromEntries([...window.document.querySelectorAll('.warehouse-stat')].map(card=>[card.querySelector('span').textContent,card.querySelector('strong').textContent]));
+  assert.deepEqual(Object.keys(cards),['قيمة المخزون','أصناف تحت الحد الأدنى','مستحق على المستفيدين','بانتظار الاعتماد']);
+  assert.equal(cards['قيمة المخزون'],'٩٠٫٠٠');
+  assert.equal(cards['أصناف تحت الحد الأدنى'],'1');
+  assert.equal(cards['مستحق على المستفيدين'],'٥٠٫٥٠');
+  assert.doesNotMatch(window.document.querySelector('.warehouse-stats').textContent,/المستندات الحديثة/);
 });

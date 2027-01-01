@@ -63,5 +63,66 @@
     };
     doc.body.appendChild(host);amount.focus();
   }
-  global.WarehouseAccountViews=Object.freeze({list:list,payDialog:payDialog});
+
+  /* One account screen flow (list, statement, payment, cancel) for any kind of party. cfg describes what differs:
+     {tab,otherTab,loadOther,rpc:{list,statement,record,cancel},texts,labels,paid(line),mapRow(row),payload(statement,partyId,allocations,date,notes),kpis(totals),columns} */
+  function party(cfg){
+    var viewState={partyId:'',statement:null},number=F.quantity;
+    function remainingOf(line){return Math.max(0,Number(line.lineTotal||0)-cfg.paid(line));}
+    function statusOf(line){var total=Number(line.lineTotal||0),paid=cfg.paid(line);if(total<=0)return {key:'none',label:'بدون مبلغ'};if(paid>=total)return {key:'paid',label:cfg.labels.paid};if(paid>0)return {key:'partial',label:cfg.labels.partial};return {key:'unpaid',label:cfg.labels.unpaid};}
+    function postedLines(statement){var rows=[];arr(statement.documents).slice().sort(function(x,y){return String(x.documentDate).localeCompare(String(y.documentDate))||String(x.documentNumber).localeCompare(String(y.documentNumber));}).forEach(function(doc){if(doc.status!=='posted')return;arr(doc.lines).forEach(function(line){if(remainingOf(line)>0)rows.push({doc:doc,line:line});});});return rows;}
+    function refresh(deps){return viewState.statement?openStatement(deps,viewState.partyId):accounts(deps);}
+    function fail(deps,error){deps.setBusy(false);deps.feedback(deps.warehouseError(error),false);}
+    function openPayment(deps,statement){
+      var lines=postedLines(statement).map(function(entry){return {id:entry.line.lineId,label:entry.line.itemName+' — '+entry.doc.documentNumber,remaining:remainingOf(entry.line)};});
+      if(!lines.length){deps.feedback(cfg.texts.noRemaining,false);return;}
+      payDialog(deps,{title:cfg.texts.payTitle,partyName:statement.party&&statement.party.name||'',lines:lines,onSave:function(allocations,date,notes){
+        deps.setBusy(true);
+        deps.invoke(cfg.rpc.record,{p_operation_id:global.crypto.randomUUID(),p_payload:cfg.payload(statement,viewState.partyId,allocations,date,notes)}).then(function(){deps.setBusy(false);return refresh(deps).then(function(){deps.feedback('تم تسجيل السداد.',true);});}).catch(function(error){fail(deps,error);});
+      }});
+    }
+    function accounts(deps){
+      viewState.partyId='';viewState.statement=null;
+      return deps.invoke(cfg.rpc.list,{}).then(function(rows){
+        list(deps,{tab:cfg.tab,title:cfg.texts.listTitle,text:cfg.texts.listText,personLabel:cfg.texts.personLabel,withTotals:!!cfg.withTotals,rows:arr(rows).map(cfg.mapRow),
+          onTab:function(tab){if(tab===cfg.otherTab)cfg.loadOther(deps);},
+          onOpen:function(id){openStatement(deps,id);},
+          onPay:function(id){deps.invoke(cfg.rpc.statement,{p_party_id:id}).then(function(statement){viewState.partyId=id;openPayment(deps,statement);}).catch(function(error){deps.feedback(deps.warehouseError(error),false);});}});
+      }).catch(function(error){deps.render('accounts',deps.heading(cfg.texts.listTitle,''));deps.feedback(deps.warehouseError(error),false);});
+    }
+    function openStatement(deps,partyId){
+      viewState.partyId=partyId;
+      return deps.invoke(cfg.rpc.statement,{p_party_id:partyId}).then(function(statement){viewState.statement=statement;renderStatement(deps);}).catch(function(error){deps.feedback(deps.warehouseError(error),false);});
+    }
+    function documentTable(deps,doc){
+      var rows=arr(doc.lines).map(function(line){var status=statusOf(line);return '<tr>'+cfg.columns.map(function(column){return '<td>'+column[1](line,deps,remainingOf(line))+'</td>';}).join('')+'<td><span class="warehouse-account-status '+status.key+'">'+status.label+'</span></td></tr>';}).join('');
+      return '<section class="warehouse-panel"><h3>'+deps.esc(doc.documentNumber)+' · '+deps.esc(F.day(doc.documentDate))+(doc.status==='reversed'?' · <em>ملغى بالعكس</em>':'')+'</h3>'+deps.table(cfg.columns.map(function(column){return column[0];}).concat(['الحالة']),rows)+'</section>';
+    }
+    function paymentsTable(deps,statement){
+      var payments=arr(statement.payments);if(!payments.length)return '';
+      var rows=payments.map(function(pay){var items=arr(pay.allocations).map(function(a){return deps.esc(a.itemName)+' ('+deps.esc(a.documentNumber)+'): '+money(a.amount);}).join('<br>');var action=pay.status==='posted'?'<button type="button" class="warehouse-secondary" data-wh-pay-cancel="'+deps.esc(pay.paymentId)+'" data-wh-noprint>إلغاء السداد</button>':'<em>ملغى: '+deps.esc(pay.cancelReason||'')+'</em>';return '<tr><td>'+deps.esc(F.day(pay.paymentDate))+'</td><td>'+money(pay.totalAmount)+'</td><td>'+items+'</td><td>'+deps.esc(pay.notes||'')+'</td><td>'+action+'</td></tr>';}).join('');
+      return '<section class="warehouse-panel"><h3>'+cfg.texts.paymentsTitle+'</h3>'+deps.table(['التاريخ','المبلغ','الأصناف المسددة','ملاحظات',''],rows)+'</section>';
+    }
+    function renderStatement(deps){
+      var st=viewState.statement,totals=st.totals||{},name=st.party&&st.party.name||'';
+      var kpis='<section class="warehouse-stats">'+cfg.kpis(totals).map(function(k){return stat(deps,k[0],k[1],k[2],money(k[3]));}).join('')+'</section>';
+      var actions='<div class="warehouse-account-actions" data-wh-noprint><button type="button" class="warehouse-secondary" data-wh-account-back>رجوع للقائمة</button> '+(postedLines(st).length?'<button type="button" data-wh-settle-open>سداد</button> ':'')+'<button type="button" class="warehouse-secondary" data-wh-account-print>طباعة كشف الحساب</button></div>';
+      var docs=arr(st.documents).map(function(doc){return documentTable(deps,doc);}).join('')||deps.empty();
+      deps.render('accounts',deps.heading(cfg.texts.statementTitle+name,cfg.texts.statementText)+actions+kpis+docs+paymentsTable(deps,st));
+      var doc=global.document,back=doc.querySelector('[data-wh-account-back]'),print=doc.querySelector('[data-wh-account-print]'),open=doc.querySelector('[data-wh-settle-open]');
+      if(back)back.onclick=function(){accounts(deps);};
+      if(print)print.onclick=function(){global.print();};
+      if(open)open.onclick=function(){openPayment(deps,viewState.statement);};
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-wh-pay-cancel]'),function(button){button.onclick=function(){cancelPayment(deps,button.getAttribute('data-wh-pay-cancel'));};});
+    }
+    function cancelPayment(deps,paymentId){
+      deps.askReason({title:cfg.texts.cancelTitle,label:'سبب الإلغاء',confirm:'إلغاء السداد'}).then(function(reason){
+        if(!reason)return;
+        deps.setBusy(true);
+        return deps.invoke(cfg.rpc.cancel,{p_operation_id:global.crypto.randomUUID(),p_payment_id:paymentId,p_reason:reason}).then(function(){deps.setBusy(false);return openStatement(deps,viewState.partyId).then(function(){deps.feedback('تم إلغاء السداد.',true);});}).catch(function(error){fail(deps,error);});
+      });
+    }
+    return Object.freeze({load:accounts,statusOf:statusOf,remainingOf:remainingOf});
+  }
+  global.WarehouseAccountViews=Object.freeze({list:list,payDialog:payDialog,party:party});
 })(window);
