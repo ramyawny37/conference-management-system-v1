@@ -39,8 +39,8 @@ function row(window,id){return [...window.document.querySelectorAll('tbody tr')]
 test('receipt rows expose the complete server-backed reversal lifecycle without duplicate creation',async()=>{
   const harness=boot('receipts');await harness.api.load('receipts');const {window,calls}=harness;
   assert.ok(calls.some(call=>call.name==='list_reversal_requests'));
-  assert.ok(row(window,'REC-NONE').querySelector('[data-wh-receipt-reverse]'));
-  assert.equal(row(window,'REC-DRAFT').querySelector('[data-wh-receipt-reverse]'),null);
+  assert.ok(row(window,'REC-NONE').querySelector('[data-wh-reversal-create]'));
+  assert.equal(row(window,'REC-DRAFT').querySelector('[data-wh-reversal-create]'),null);
   assert.ok(row(window,'REC-DRAFT').querySelector('[data-wh-reversal-submit]'));
   assert.match(row(window,'REC-DRAFT').textContent,/طلب عكس — مسودة.*السبب الحالي/);
   assert.match(row(window,'REC-PENDING').textContent,/بانتظار الاعتماد/);
@@ -71,7 +71,7 @@ test('submit and post actions preserve request id, current reason, and expected 
 test('transfer reversal actions use the same guarded discovery and lifecycle controls',async()=>{
   const harness=boot('transfers');await harness.api.load('transfers');
   assert.ok(harness.calls.some(call=>call.name==='list_reversal_requests'));
-  assert.ok(row(harness.window,'REC-NONE').querySelector('[data-wh-transfer-reversal]'));
+  assert.ok(row(harness.window,'REC-NONE').querySelector('[data-wh-reversal-create]'));
   assert.ok(row(harness.window,'REC-DRAFT').querySelector('[data-wh-reversal-submit]'));
   assert.ok(row(harness.window,'REC-APPROVED').querySelector('[data-wh-reversal-post]'));
   assert.equal(row(harness.window,'REC-PENDING').querySelector('[data-wh-reversal-submit],[data-wh-reversal-post]'),null);

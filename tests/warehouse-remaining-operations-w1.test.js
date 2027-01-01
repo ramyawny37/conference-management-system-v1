@@ -25,7 +25,8 @@ test('Transfers provide both stores, enforce difference, support lines, drafts, 
   assert.match(source,/create_transfer_draft/);
   assert.match(source,/update_document_draft/);
   assert.match(source,/post_transfer/);
-  assert.match(source,/create_reversal_request/);
+  assert.match(source,/data-wh-reversal-create/);
+  assert.match(workspace,/mutate\('create_reversal_request'/);
   assert.match(source,/list_balances/);
   assert.doesNotMatch(source,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|\.rpc\s*\(/);
 });
@@ -82,9 +83,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v9/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v10/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v9/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v10/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

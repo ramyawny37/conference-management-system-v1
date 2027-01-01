@@ -145,7 +145,7 @@ test('opening-balance invariant and established guarded lifecycles remain source
   const remaining=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
   const historical=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
   assert.match(sql,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
-  for(const operation of ['create_transfer_draft','post_transfer','submit_adjustment_for_approval','decide_adjustment_approval','create_reversal_request'])assert.match(remaining,new RegExp(operation));
+  for(const operation of ['create_transfer_draft','post_transfer','submit_adjustment_for_approval','decide_adjustment_approval'])assert.match(remaining,new RegExp(operation));
   for(const operation of ['create_receipt_draft','post_receipt','create_issue_draft','post_issue'])assert.match(historical,new RegExp(operation));
   assert.doesNotMatch(remaining+historical,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|delete_document/);
 });

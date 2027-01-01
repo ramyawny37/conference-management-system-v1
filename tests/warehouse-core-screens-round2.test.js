@@ -58,7 +58,7 @@ test('Item Master sub-routes resolve relative and full paths without falling bac
 });
 
 test('Stores screen preserves discover/create/update and revision-aware editing only',()=>{
-  const body=functionBody('stores','kind');
+  const body=functionBody('stores','documents');
   assert.match(body,/WarehouseHistoricalOperations\.stores/);
   assert.match(historical,/invoke\('discover_stores',\{p_include_inactive:true\}/);
   assert.match(historical,/data-wh-store-open/);
@@ -76,7 +76,7 @@ test('Receipts screen uses the secure Party-backed lifecycle',()=>{
   assert.match(historical,/mutate\('create_receipt_draft'/);
   assert.match(historical,/mutate\('update_document_draft'/);
   assert.match(historical,/mutate\('post_receipt'/);
-  assert.match(historical,/mutate\('create_reversal_request'/);
+  assert.match(historical,/data-wh-reversal-create/);
   assert.match(historical,/supplierPartyId:data\.supplierId/);
   assert.match(historical,/p_document_kind:'receipt'/);
   assert.match(historical,/p_expected_revision:Number\(form\.dataset\.rev\)/);

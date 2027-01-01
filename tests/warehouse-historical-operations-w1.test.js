@@ -27,7 +27,7 @@ test('historical Receipt restores Party supplier, one line, filters, totals, and
   assert.match(source,/supplierPartyId:data\.supplierId/);
   assert.match(source,/lines:\[\{itemId:data\.itemId,unitId:data\.unitId,quantity:Number\(data\.quantity\),unitCost:Number\(data\.unitCost\),unitPrice:Number\(data\.unitPrice\)\}\]/);
   assert.match(source,/رقم المستند سيُولد تلقائيًا عند الحفظ/);
-  for(const operation of ['list_documents','get_document','create_receipt_draft','update_document_draft','post_receipt','create_reversal_request'])assert.ok(source.includes(operation),operation);
+  for(const operation of ['list_documents','get_document','create_receipt_draft','update_document_draft','post_receipt'])assert.ok(source.includes(operation),operation);
   assert.match(source,/data-wh-receipt-search/);
   assert.match(source,/data-wh-receipt-status/);
   assert.doesNotMatch(source,/supplier accounting|data-wh-receipt-add-line/i);
@@ -75,14 +75,14 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 320px/);
   assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:repeat\(2/);
   assert.match(css,/@media\(max-width:760px\)[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:1fr\}/);
-  const historicalRevision='beneficiary-account-v6';
+  const historicalRevision='beneficiary-account-v7';
   const activeRevision='beneficiary-account-v2';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
-  assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v14'));
+  assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v15'));
   assert.ok(/style\.css\?rev=[\w.-]+/.test(index));
 assert.ok(/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/.test(worker));
   assert.ok(worker.includes("./js/warehouse/historical-operations.js?rev="+historicalRevision));
-  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+'bulk-ux-v14'));
+  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+'bulk-ux-v15'));
   assert.ok(/\.\/style\.css\?rev=[\w.-]+/.test(worker));
   assert.ok(index.indexOf('current-store-context.js')<index.indexOf('historical-operations.js')&&index.indexOf('historical-operations.js')<index.indexOf('workspace.js'));
 });

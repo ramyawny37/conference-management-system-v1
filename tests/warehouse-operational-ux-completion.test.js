@@ -57,7 +57,7 @@ test('cancelled UI is labelled and read-only while draft actions remain explicit
   assert.match(workspace,/cancelled:'ملغاة'/);
   assert.match(historical,/status==='draft'.*data-wh-receipt-cancel/);
   assert.match(remaining,/status==='draft'.*data-wh-operation-cancel/);
-  assert.match(historical,/status==='posted'.*data-wh-receipt-reverse/);
+  assert.match(historical,/status==='posted'.*data-wh-reversal-create/);
   assert.match(remaining,/status==='draft'.*submit_adjustment_for_approval/);
 });
 

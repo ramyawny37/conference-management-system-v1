@@ -16,10 +16,11 @@ test('issue screen lists posted issue documents with a reversal request that goe
   await window.WarehouseHistoricalOperations.issues(deps);
   const section=window.document.querySelector('[data-wh-issue-documents]');
   assert.ok(section);
-  const buttons=section.querySelectorAll('[data-wh-issue-reverse]');
+  const buttons=section.querySelectorAll('[data-wh-reversal-create]');
   assert.equal(buttons.length,1,'only the posted document offers a reversal request');
-  buttons[0].click();await new Promise(r=>setTimeout(r,0));
-  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[{name:'create_reversal_request',args:{p_original_document_id:'d1',p_reason:'سبب تجربة'},route:'issues'}]);
+  assert.equal(buttons[0].dataset.id,'d1');
+  const ws=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  assert.match(ws,/\[data-wh-reversal-create\].*mutate\('create_reversal_request',\{p_original_document_id:button\.dataset\.id,p_reason:reason\},route\)/);
 });
 
 test('beneficiary payment cancellation asks for the reason in a dialog like the supplier one',()=>{
