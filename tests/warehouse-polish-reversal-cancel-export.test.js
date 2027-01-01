@@ -51,3 +51,10 @@ test('issue documents list is refreshed after a successful issue save',()=>{
   const src=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
   assert.ok(/issueState\.pending=null;return deps\.invoke\('list_documents',\{p_document_kind:'issue'/.test(src));
 });
+
+test('reversal state is shown once (no duplicate badge) and a stale success card is cleared when the issue screen loads',()=>{
+  const ws=fs.readFileSync('js/warehouse/workspace.js','utf8'),h=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
+  const fn=ws.slice(ws.indexOf('function reversalAction'),ws.indexOf('function bindReversalActions'));
+  assert.ok(!/statusBadge\(status\)/.test(fn));
+  assert.ok(/function issues\(deps\)\{if\(!issueState\)resetIssue\(''\);else issueState\.success=null;/.test(h));
+});
