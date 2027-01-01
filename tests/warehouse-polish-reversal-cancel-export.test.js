@@ -83,7 +83,9 @@ test('plain item selects (receipt, adjustment, transfer) get the same search-and
   type('كتاب');
   assert.equal(select.value,'');assert.equal([...select.options].length,3);assert.ok(Number(select.getAttribute('size'))>=2);
   type('قلم');
-  assert.equal(select.value,'c');assert.equal(changes,1,'a single match is picked with one change event');
+  assert.equal(select.value,'','a single match is not picked automatically');assert.equal(changes,0);
+  select.value='c';select.dispatchEvent(new window.Event('change',{bubbles:true}));
+  assert.equal(changes,1);
   assert.equal(search.value,'');assert.equal([...select.options].length,4,'the full list is restored after picking');
   type('كتاب');search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
   assert.equal(select.value,'a');

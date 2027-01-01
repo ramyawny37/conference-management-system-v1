@@ -72,10 +72,9 @@
   function issueAvailable(context,itemId){var balance=arr(context.balances).find(function(row){return String(row.item_id)===String(itemId);});return Number(balance&&balance.quantity_on_hand||0);}
   function paidChoice(deps,context,line,free){if(free)return '<div class="warehouse-field"><span>المدفوع لهذا الصنف</span><small>لا يوجد مبلغ مستحق</small></div>';var mode=line.paidMode||'none',buttons=[['full','دفع كامل'],['none','لم يدفع'],['custom','مبلغ']].map(function(choice){return '<button type="button" class="'+(mode===choice[0]?'active':'')+'" data-wh-paid-mode="'+choice[0]+'">'+choice[1]+'</button>';}).join('');return '<div class="warehouse-field warehouse-paid-choice"><span>المدفوع لهذا الصنف</span><div class="warehouse-pill-tabs" role="group">'+buttons+'</div>'+(mode==='custom'?'<input data-wh-issue-paid type="number" min="0" max="'+issueLineTotal(context,line)+'" step="any" value="'+deps.esc(line.paidAmount)+'" aria-label="المبلغ المدفوع لهذا الصنف">':'')+'</div>';}
   function searchPick(search,select){
-    var query=String(search.value||'').trim(),current=select.value,matches=Array.prototype.filter.call(select.options,function(option){return option.value&&option.value!==current;});
+    var query=String(search.value||'').trim();
     if(!query){select.removeAttribute('size');return;}
     select.size=Math.max(2,Math.min(6,select.options.length));
-    if(!current&&matches.length===1){select.value=matches[0].value;select.dispatchEvent(new global.Event('change',{bubbles:true}));}
   }
   function pickFirstOnEnter(search,select){search.onkeydown=function(event){if(event.key!=='Enter')return;event.preventDefault();var first=Array.prototype.find.call(select.options,function(option){return option.value&&option.value!==select.value;});if(first){select.value=first.value;select.dispatchEvent(new global.Event('change',{bubbles:true}));}};}
   function enhanceSelectSearch(select){

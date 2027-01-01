@@ -72,12 +72,17 @@ test('Issue conversion arithmetic preserves selected-unit finance and base-unit 
   assert.deepEqual({enteredQuantity:1,factor:1,baseQuantity:1*1,baseUnitPrice:120/1,stockConsumption:1*1},{enteredQuantity:1,factor:1,baseQuantity:1,baseUnitPrice:120,stockConsumption:1});
 });
 
-test('typing in the item search shows the matches as a list and a single match is picked automatically',async()=>{
+test('typing in the item search only shows the matches; nothing is picked until the user chooses',async()=>{
   const env=await boot(),{window}=env,doc=window.document;
   const search=doc.querySelector('[data-wh-issue-item-search]');
   change(window,search,'ثان','input');await tick();
-  assert.equal(doc.querySelector('[data-wh-issue-item]').value,ITEM_TWO,'the only match is selected without opening the dropdown');
-  assert.equal(doc.querySelector('[data-wh-issue-item-search]').value,'','the search box is cleared after picking');
+  const select=doc.querySelector('[data-wh-issue-item]');
+  assert.equal(select.value,'','even a single match is left for the user to choose');
+  assert.ok(Number(select.getAttribute('size'))>=2,'the match is shown in a visible list');
+  assert.equal(doc.querySelector('[data-wh-issue-item-search]').value,'ثان','the typed text stays in the search box');
+  change(window,select,ITEM_TWO);
+  assert.equal(doc.querySelector('[data-wh-issue-item]').value,ITEM_TWO);
+  assert.equal(doc.querySelector('[data-wh-issue-item-search]').value,'','the search box is cleared after the user picks');
   assert.equal(doc.querySelector('[data-wh-issue-unit]').value,BASE_TWO);
 });
 
