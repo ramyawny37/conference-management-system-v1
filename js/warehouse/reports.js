@@ -24,7 +24,6 @@
   function p2(n){return String(n).length<2?'0'+n:String(n);}
   function localDate(value){var d=new Date(value);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
   function today(){return localDate(new Date());}
-  function isoStart(d){return d?new Date(d+'T00:00:00').toISOString():null;}
   function isoEnd(d){return d?new Date(d+'T23:59:59.999').toISOString():null;}
   function inRange(day,f){var d=String(day||'').slice(0,10);return (!f.from||d>=f.from)&&(!f.to||d<=f.to);}
   function fmt(n){return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(num(n));}
