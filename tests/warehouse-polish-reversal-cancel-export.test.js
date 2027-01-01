@@ -65,3 +65,8 @@ test('warehouse menu groups daily work first, then follow-up, then setup screens
   const routes=[...block.slice(0,block.indexOf('</div>')).matchAll(/data-platform-route="\/warehouse\/?([a-z]*)"/g)].map(m=>m[1]);
   assert.deepEqual(routes,['','issues','receipts','transfers','adjustments','approvals','balances','history','accounts','reports','items','parties','stores']);
 });
+
+test('the search result list of a field select is tall enough to read and scroll',()=>{
+  const css=fs.readFileSync('style.css','utf8');
+  assert.match(css,/\.warehouse-field select\[size\]\{height:auto;max-height:220px;/);
+});
