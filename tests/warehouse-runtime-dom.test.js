@@ -77,7 +77,7 @@ test('History DOM is detailed, translated, metadata-resolved, and separates audi
   const audit=window.document.querySelector('.warehouse-audit');
   assert.ok(audit);
   assert.match(audit.textContent,/سجل التدقيق التشغيلي/);
-  assert.match(audit.textContent,/opening_balance/);
+  assert.match(audit.textContent,/رصيد افتتاحي/);
   assert.ok(window.document.querySelector('[name="documentId"]'));
   assert.ok(window.document.querySelector('[name="itemId"]'));
   assert.ok(window.document.querySelector('[name="documentKind"]'));
@@ -177,4 +177,11 @@ test('store strip is shown only on store-scoped screens',async()=>{
     await api.load(route);
     assert.equal(!!window.document.querySelector('.warehouse-store-context-strip'),shown,route);
   }
+});
+
+test('audit log shows Arabic event and document kind labels',()=>{
+  const source=require('fs').readFileSync('js/warehouse/remaining-operations.js','utf8');
+  assert.match(source,/'document\.posted':'تم ترحيل المستند'/);
+  assert.match(source,/auditLabel\(auditEvents,value\(row,\['event_type'\]/);
+  assert.doesNotMatch(source,/deps\.esc\(value\(row,\['event_type'\]\)\)/);
 });

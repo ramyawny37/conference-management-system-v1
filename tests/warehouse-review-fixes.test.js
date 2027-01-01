@@ -66,7 +66,7 @@ test('document review resolves item name, SKU and unit, localizes direction, and
   await env.api.load('adjustments?mode=opening_balance');
   const listRow=env.window.document.querySelector('[data-wh-operation-detail]').closest('tr');
   assert.equal(listRow.parentElement.tagName,'TBODY');
-  assert.equal(listRow.closest('table').querySelectorAll('thead th').length,5);
+  assert.equal(listRow.closest('table').querySelectorAll('thead th').length,4);
   env.window.document.querySelector('[data-wh-operation-detail]').click();await tick(env.window);
   const detail=env.window.document.querySelector('[data-wh-operation-detail-panel]');
   for(const expected of ['كشكول ٦٠','PRD-000001','قطعة','إضافة'])assert.match(detail.textContent,new RegExp(expected));
@@ -128,7 +128,7 @@ test('History uses authorized document numbers, Arabic directions, and actual au
   const movement=env.window.document.querySelector('.warehouse-table-card tbody tr');
   assert.match(movement.textContent,/خصم/);assert.match(movement.textContent,/OPE-2026-00000081/);assert.doesNotMatch(movement.textContent,new RegExp(DOCUMENT_ID));
   const audit=env.window.document.querySelector('.warehouse-audit');
-  for(const expected of ['document.posted','opening_balance','OPE-2026-00000081','اختبار'])assert.match(audit.textContent,new RegExp(expected));
+  for(const expected of ['تم ترحيل المستند','رصيد افتتاحي','OPE-2026-00000081','اختبار'])assert.match(audit.textContent,new RegExp(expected));
   assert.doesNotMatch(audit.textContent,/T09:01:00Z/);
   assert.doesNotMatch(audit.textContent,/المنفذ/);
 });
