@@ -191,10 +191,10 @@ test('dashboard shows stock value, items under the minimum, beneficiary dues and
   const {window,api}=boot();
   await api.load('');
   const cards=Object.fromEntries([...window.document.querySelectorAll('.warehouse-stat')].map(card=>[card.querySelector('span').textContent,card.querySelector('strong').textContent]));
-  assert.deepEqual(Object.keys(cards),['قيمة المخزون','أصناف تحت الحد الأدنى','مستحق على المستفيدين','مستحق للموردين','بانتظار الاعتماد','عمليات هذا الشهر']);
+  assert.deepEqual(Object.keys(cards),['قيمة المخزون','أصناف في المخزون','تحت الحد الأدنى','نفد رصيدها']);
   assert.equal(cards['قيمة المخزون'],'٩٠٫٠٠');
-  assert.equal(cards['أصناف تحت الحد الأدنى'],'١');
-  assert.equal(cards['مستحق على المستفيدين'],'٥٠٫٥٠');
+  assert.equal(cards['تحت الحد الأدنى'],'١');
+  assert.match(window.document.querySelector('.warehouse-dash-strip').textContent,/٥٠٫٥٠/);
   assert.doesNotMatch(window.document.querySelector('.warehouse-stats').textContent,/المستندات الحديثة/);
 });
 
@@ -202,7 +202,7 @@ test('owner dashboard is one module: per-store value, low stock list, dues and r
   const dashboard=fs.readFileSync('js/warehouse/dashboard.js','utf8'),workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
   assert.match(workspace,/global\.WarehouseDashboard\.load\(/);
   assert.doesNotMatch(workspace,/function stockSummary|function beneficiaryDues|function dashboardView/);
-  for(const text of ['قيمة المخزون لكل مخزن','أصناف تحت الحد الأدنى','أعلى الأصناف قيمة','أكبر المستحقات على المستفيدين','مستحقات الموردين','آخر العمليات'])assert.ok(dashboard.includes(text),text);
-  assert.match(fs.readFileSync('index.html','utf8'),/js\/warehouse\/format\.js[^\n]*\n<script src="js\/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v1">/);
-  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v1/);
+  for(const text of ['قيمة المخزون حسب التصنيف','أعلى ٥ أصناف قيمة','تنبيهات المخزون','آخر العمليات','فلوس لنا عند المستفيدين','فلوس علينا للموردين'])assert.ok(dashboard.includes(text),text);
+  assert.match(fs.readFileSync('index.html','utf8'),/js\/warehouse\/format\.js[^\n]*\n<script src="js\/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v2">/);
+  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v2/);
 });

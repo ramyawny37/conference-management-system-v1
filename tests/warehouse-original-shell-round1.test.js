@@ -101,8 +101,8 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
   });
   await state.window.openWarehouseWorkspace({route:'/warehouse'});
   assert.match(state.node.innerHTML,/لوحة المخازن/);
-  assert.match(state.node.innerHTML,/أصناف تحت الحد الأدنى/);
-  assert.match(state.node.innerHTML,/مستحق على المستفيدين/);
+  assert.match(state.node.innerHTML,/تحت الحد الأدنى/);
+  assert.match(state.node.innerHTML,/فلوس لنا عند المستفيدين/);
   assert.match(state.node.innerHTML,/قيمة المخزون[\s\S]*?<strong>[^<]+<\/strong>/);
   assert.match(state.node.innerHTML,/بانتظار الاعتماد[\s\S]*?<strong>2<\/strong>/);
   assert.doesNotMatch(state.node.innerHTML,/تجريبية|demo|sample|mock/i);
