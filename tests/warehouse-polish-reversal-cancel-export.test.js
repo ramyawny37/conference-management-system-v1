@@ -4,6 +4,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 test('issue screen lists posted issue documents with a reversal request that goes through create_reversal_request',async()=>{
   const dom=new JSDOM('<main id="warehouseWorkspace"></main>',{url:'https://example.test/',runScripts:'outside-only'}),window=dom.window,calls=[];
   window.WarehouseCurrentStoreContext={getCurrentWarehouseStoreId:()=>null};
+  window.eval(fs.readFileSync('js/warehouse/format.js','utf8'));
   window.eval(fs.readFileSync('js/warehouse/historical-operations.js','utf8'));
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
   const deps={state:{stores:[],master:{}},esc,field:(l,c)=>'<label>'+l+c+'</label>',heading:(t,d)=>'<header>'+t+d+'</header>',icon:()=>'',
@@ -35,6 +36,7 @@ test('reports: issue type column is named clearly and Excel money cells show two
   assert.ok(!/\['النوع','text'\]/.test(src.split('\n').slice(120,130).join('\n')));
   assert.ok(src.includes("['نوع الصرف','text']"));
   const dom=new JSDOM('',{runScripts:'outside-only'}),window=dom.window;
+  window.eval(fs.readFileSync('js/warehouse/format.js','utf8'));
   window.eval(fs.readFileSync('js/warehouse/reports.js','utf8'));
   const enc=c=>c.r+':'+c.c;
   window.XLSX={utils:{book_new:()=>({sheets:{},SheetNames:[]}),book_append_sheet:(wb,ws,n)=>{wb.sheets[n]=ws;wb.SheetNames.push(n);},
@@ -73,6 +75,7 @@ test('the search result list of a field select is tall enough to read and scroll
 
 test('plain item selects (receipt, adjustment, transfer) get the same search-and-pick behaviour',()=>{
   const dom=new JSDOM('<label><span>الصنف</span><select name="itemId"><option value="">اختر الصنف</option><option value="a">كتاب الفرح</option><option value="b">كتاب الحياة</option><option value="c">قلم</option></select></label>',{runScripts:'outside-only'}),{window}=dom;
+  window.eval(fs.readFileSync('js/warehouse/format.js','utf8'));
   window.eval(fs.readFileSync('js/warehouse/historical-operations.js','utf8'));
   const select=window.document.querySelector('select');let changes=0;select.addEventListener('change',()=>changes++);
   window.WarehouseHistoricalOperations.enhanceSelectSearch(select);

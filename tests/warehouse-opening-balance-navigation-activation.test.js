@@ -12,7 +12,7 @@ const worker=fs.readFileSync('service-worker.js','utf8');
 
 function navigation(section,mode){
   const window={};window.window=window;
-  vm.runInNewContext(historical,{window,Array,String,Object,Number,Date,Math});
+  vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+historical,{window,Array,String,Object,Number,Date,Math});
   return window.WarehouseHistoricalOperations.operationsNav(section,mode);
 }
 
@@ -41,7 +41,7 @@ test('active state follows route and adjustment mode exactly',()=>{
 });
 
 test('navigation assets and Development cache use one coherent revision',()=>{
-  const historicalRevision='beneficiary-account-v12',operationRevision='bulk-ux-v15',workspaceRevision='bulk-ux-v19';
+  const historicalRevision='beneficiary-account-v13',operationRevision='bulk-ux-v16',workspaceRevision='bulk-ux-v20';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(worker.includes('./js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/remaining-operations.js?rev='+operationRevision));

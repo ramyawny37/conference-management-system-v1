@@ -1,11 +1,12 @@
 (function(global){
   'use strict';
+  var F=global.WarehouseFormat,arr=F.arr,money=F.money,today=F.today;
   /* Shared account screens for beneficiaries and suppliers: one list screen and one payment dialog. */
   var FILTERS=[['all','الكل'],['open','عليهم متبقي'],['settled','مسدد']];
-  function arr(value){return Array.isArray(value)?value:[];}
-  function money(value){return Number(value||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  
+  
   function round2(value){return Math.round(value*100)/100;}
-  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  
   function stat(deps,tone,iconName,label,value){return '<article class="warehouse-stat '+tone+'"><i>'+deps.icon(iconName)+'</i><div><span>'+deps.esc(label)+'</span><strong>'+value+'</strong></div></article>';}
   function tabs(active){return '<nav class="warehouse-pill-tabs" data-wh-noprint>'+[['beneficiaries','المستفيدون'],['suppliers','الموردون']].map(function(tab){return '<button type="button" class="'+(active===tab[0]?'active':'')+'" data-wh-account-tab="'+tab[0]+'">'+tab[1]+'</button>';}).join('')+'</nav>';}
   function rowHtml(deps,cfg,row){

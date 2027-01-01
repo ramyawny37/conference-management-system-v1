@@ -1,14 +1,15 @@
 (function(global){
   'use strict';
+  var F=global.WarehouseFormat,arr=F.arr,money=F.money,today=F.today,dateText=F.day;
 
   var issueState=null;
   var issueLineSequence=0;
 
-  function arr(value){return Array.isArray(value)?value:[];}
+  
   function value(row,keys,fallback){for(var i=0;i<keys.length;i++)if(row&&row[keys[i]]!=null)return row[keys[i]];return fallback==null?'':fallback;}
-  function dateText(day){var text=String(day||'');return /^\d{4}-\d{2}-\d{2}/.test(text)?new Date(text.slice(0,10)+'T00:00:00').toLocaleDateString('ar-EG',{year:'numeric',month:'2-digit',day:'2-digit'}):(text||'—');}
-  function money(value){return Number(value||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  function today(){return new Date().toISOString().slice(0,10);}
+  
+  
+  
   function byId(list,id){return arr(list).find(function(item){return String(item.id)===String(id);})||null;}
   function active(list){return arr(list).filter(function(item){return item.status!=='inactive';});}
   function namedOptions(deps,list,selected,emptyLabel){return '<option value="">'+deps.esc(emptyLabel)+'</option>'+arr(list).map(function(item){return '<option value="'+deps.esc(item.id)+'"'+(String(item.id)===String(selected)?' selected':'')+'>'+deps.esc(item.name+(item.phone?' — '+item.phone:''))+'</option>';}).join('');}

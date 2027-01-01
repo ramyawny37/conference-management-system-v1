@@ -78,7 +78,7 @@ test('opening balance supports save-only and guarded create then post',()=>{
 });
 
 test('timestamps and issue completion summary are operationally readable',()=>{
-  assert.match(remaining,/Intl\.DateTimeFormat\('ar-EG'/);
+  assert.match(fs.readFileSync('js/warehouse/format.js','utf8'),/Intl\.DateTimeFormat\('ar-EG'/);
   assert.match(remaining,/readableTimestamp\(value\(row,\['occurred_at'/);
   for(const label of ['رقم المستند','المستفيد','المخزن','الأصناف','المدفوع الآن','المتبقي'])assert.match(historical,new RegExp(label));
   assert.match(historical,/lineSummary:payload\.lines\.map/);

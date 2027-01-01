@@ -1,5 +1,6 @@
 (function(global){
   'use strict';
+  var F=global.WarehouseFormat,arr=F.arr,today=F.today;
   /* Warehouse reports: one model per report, rendered three ways (screen, PDF, Excel).
      Data comes only from the existing read operations; nothing is written except the export-authorization check. */
   var HISTORY_CAP=20000,DOCUMENT_CAP=3000,CONCURRENCY=4;
@@ -17,13 +18,13 @@
   ];
   var ui={id:'beneficiary',filters:{},model:null,busy:false};
 
-  function arr(v){return Array.isArray(v)?v:[];}
+  
   function val(o,keys,d){for(var i=0;i<keys.length;i++){if(o&&o[keys[i]]!==undefined&&o[keys[i]]!==null)return o[keys[i]];}return d;}
   function num(v){var n=Number(v);return Number.isFinite(n)?n:0;}
   function round(n){return Math.round(n*1e6)/1e6;}
   function p2(n){return String(n).length<2?'0'+n:String(n);}
   function localDate(value){var d=new Date(value);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-  function today(){return localDate(new Date());}
+  
   function isoEnd(d){return d?new Date(d+'T23:59:59.999').toISOString():null;}
   function inRange(day,f){var d=String(day||'').slice(0,10);return (!f.from||d>=f.from)&&(!f.to||d<=f.to);}
   function fmt(n){return new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(num(n));}

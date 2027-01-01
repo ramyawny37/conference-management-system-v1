@@ -4,7 +4,7 @@ const src=fs.readFileSync('js/warehouse/supplier-accounts.js','utf8'),views=fs.r
 function setup(statement){
   const dom=new JSDOM('<main id="m"></main>',{runScripts:'outside-only'}),w=dom.window,calls=[];
   w.crypto={randomUUID:()=>'00000000-0000-4000-8000-000000000001'};
-  w.eval(views);w.eval(src);
+  w.eval(require('fs').readFileSync('js/warehouse/format.js','utf8'));w.eval(views);w.eval(src);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const deps={esc,icon:()=>'',heading:(t)=>'<h2>'+esc(t)+'</h2>',empty:()=>'<p>لا يوجد</p>',table:(h,r)=>'<table><tbody>'+r+'</tbody></table>',field:(l,c)=>'<label>'+l+c+'</label>',
     render:(s,html)=>{w.document.getElementById('m').innerHTML=html;},feedback:(t,ok)=>calls.push(['fb',t,ok]),setBusy:()=>{},warehouseError:e=>String(e.code),

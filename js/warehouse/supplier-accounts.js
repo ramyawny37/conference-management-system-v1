@@ -1,9 +1,10 @@
 (function(global){
   'use strict';
+  var F=global.WarehouseFormat,arr=F.arr,money=F.money,number=F.quantity;
   var viewState={partyId:'',statement:null};
-  function arr(value){return Array.isArray(value)?value:[];}
-  function money(value){return Number(value||0).toLocaleString('ar-EG',{minimumFractionDigits:2,maximumFractionDigits:2});}
-  function number(value){return Number(value||0).toLocaleString('ar-EG',{maximumFractionDigits:3});}
+  
+  
+  
   function remainingOf(line){return Math.max(0,Number(line.lineTotal||0)-Number(line.paid||0));}
   function statusOf(line){var total=Number(line.lineTotal||0),paid=Number(line.paid||0);if(total<=0)return {key:'none',label:'بدون مبلغ'};if(paid>=total)return {key:'paid',label:'مسدد'};if(paid>0)return {key:'partial',label:'مسدد جزئيًا'};return {key:'unpaid',label:'غير مسدد'};}
   function payDialog(deps,statement){

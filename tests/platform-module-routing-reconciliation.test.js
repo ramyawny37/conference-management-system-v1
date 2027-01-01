@@ -173,7 +173,7 @@ function warehouseRuntime(route){
   const window={document:{getElementById:id=>id==='startupScreen'?shell:id==='warehouseWorkspace'?node:null,querySelector(){return null;}},
     ApplicationRouting:{getLogicalPathname:()=>route,resolveLogicalRoute:value=>'/preview/#'+value},
     history:{pushState(){}},crypto:{randomUUID:()=> 'operation-id'},WarehouseDeviceOperationContract:{get:()=>({operationIdRequired:false})},WarehouseTransport:{invoke:()=>new Promise(()=>{})}};
-  vm.runInNewContext(warehouseSource,{window,Promise,Array,String,Object,JSON,Number,Date,Math});
+  vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+warehouseSource,{window,Promise,Array,String,Object,JSON,Number,Date,Math});
   return {window,node,shellClasses};
 }
 

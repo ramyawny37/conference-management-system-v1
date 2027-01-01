@@ -3,6 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 function load(){
   const box={console,Intl,Date,Math,Number,String,Array,Object,Promise,Blob:class{},setTimeout};
   box.window=box;vm.createContext(box);
+  vm.runInContext(fs.readFileSync('js/warehouse/format.js','utf8'),box,{filename:'format.js'});
   vm.runInContext(fs.readFileSync('js/warehouse/reports.js','utf8'),box,{filename:'reports.js'});
   vm.runInContext(fs.readFileSync('libs/xlsx.full.min.js','utf8'),box,{filename:'xlsx.js'});
   return box;

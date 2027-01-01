@@ -6,7 +6,7 @@ const statement={party:{id:'b1',name:'مستفيد'},totals:{charged:100,paidAtI
  {documentNumber:'ISS-1',documentDate:'2026-12-10',status:'posted',lines:[{lineId:'l1',itemName:'أ',quantity:1,unitPrice:50,lineTotal:50,paidAtIssue:10,paidLater:0}]}],payments:[]};
 function setup(){
   const dom=new JSDOM('<main id="m"></main>',{runScripts:'outside-only'}),w=dom.window,calls=[];
-  w.crypto={randomUUID:()=>'00000000-0000-4000-8000-000000000001'};w.eval(views);w.eval(src);
+  w.crypto={randomUUID:()=>'00000000-0000-4000-8000-000000000001'};w.eval(require('fs').readFileSync('js/warehouse/format.js','utf8'));w.eval(views);w.eval(src);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const deps={esc,icon:()=>'',heading:t=>'<h2>'+esc(t)+'</h2>',empty:()=>'<p>لا</p>',table:(h,r)=>'<table><tbody>'+r+'</tbody></table>',render:(s,html)=>{w.document.getElementById('m').innerHTML=html;},feedback:(t,ok)=>calls.push(['fb',t,ok]),setBusy:()=>{},warehouseError:e=>String(e.code),
     invoke:(op,a)=>{calls.push([op,a]);return Promise.resolve(op==='list_beneficiary_balances'?[{partyId:'b1',name:'مستفيد',phone:'1',balance:90,unpaidLines:2}]:op==='get_beneficiary_statement'?statement:{});}};

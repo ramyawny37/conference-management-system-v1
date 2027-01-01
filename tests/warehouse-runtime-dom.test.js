@@ -38,7 +38,7 @@ function boot(){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseTransport={invoke:(name,args)=>Promise.resolve(result(name,args))};
-  for(const file of ['js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
@@ -193,4 +193,19 @@ test('dashboard shows the total stock value from balances and no capped document
   assert.match(text,/قيمة المخزون/);
   assert.match(text,/٩٠٫٠٠/);
   assert.doesNotMatch(text,/المستندات الحديثة/);
+});
+
+test('all warehouse screens take money, dates and list helpers from one shared module',()=>{
+  const fs=require('fs');
+  assert.ok(fs.existsSync('js/warehouse/format.js'));
+  for(const file of ['historical-operations','remaining-operations','workspace','reports','beneficiary-accounts','supplier-accounts','account-views','party-management']){
+    const source=fs.readFileSync('js/warehouse/'+file+'.js','utf8');
+    assert.match(source,/global\.WarehouseFormat/,file);
+    assert.doesNotMatch(source,/function arr\(/,file);
+    assert.doesNotMatch(source,/function money\(/,file);
+    assert.doesNotMatch(source,/function today\(/,file);
+  }
+  const index=fs.readFileSync('index.html','utf8');
+  assert.ok(index.indexOf('warehouse/format.js')>0&&index.indexOf('warehouse/format.js')<index.indexOf('warehouse/current-store-context.js'));
+  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/format\.js/);
 });
