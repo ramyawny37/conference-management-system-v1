@@ -71,3 +71,23 @@ test('Issue conversion arithmetic preserves selected-unit finance and base-unit 
   assert.deepEqual({enteredQuantity:1,factor:10,baseQuantity:1*10,selectedUnitPrice:120,baseUnitPrice:120/10,financialTotal:1*120,stockConsumption:1*10},{enteredQuantity:1,factor:10,baseQuantity:10,selectedUnitPrice:120,baseUnitPrice:12,financialTotal:120,stockConsumption:10});
   assert.deepEqual({enteredQuantity:1,factor:1,baseQuantity:1*1,baseUnitPrice:120/1,stockConsumption:1*1},{enteredQuantity:1,factor:1,baseQuantity:1,baseUnitPrice:120,stockConsumption:1});
 });
+
+test('typing in the item search shows the matches as a list and a single match is picked automatically',async()=>{
+  const env=await boot(),{window}=env,doc=window.document;
+  const search=doc.querySelector('[data-wh-issue-item-search]');
+  change(window,search,'ثان','input');await tick();
+  assert.equal(doc.querySelector('[data-wh-issue-item]').value,ITEM_TWO,'the only match is selected without opening the dropdown');
+  assert.equal(doc.querySelector('[data-wh-issue-item-search]').value,'','the search box is cleared after picking');
+  assert.equal(doc.querySelector('[data-wh-issue-unit]').value,BASE_TWO);
+});
+
+test('with several matches the search shows a list and Enter picks the first one',async()=>{
+  const env=await boot(),{window}=env,doc=window.document;
+  const search=doc.querySelector('[data-wh-issue-item-search]');
+  change(window,search,'ا','input');await tick();
+  const select=doc.querySelector('[data-wh-issue-item]');
+  assert.ok(Number(select.getAttribute('size'))>=2,'results are shown as a visible list');
+  assert.equal(select.value,'','nothing is picked while several items match');
+  search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));await tick();
+  assert.ok(doc.querySelector('[data-wh-issue-item]').value,'Enter picked the first match');
+});

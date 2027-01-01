@@ -59,3 +59,9 @@ test('reversal state is shown once (no duplicate badge) and a stale success card
   assert.ok(!/statusBadge\(status\)/.test(fn));
   assert.ok(/function issues\(deps\)\{if\(!issueState\)resetIssue\(''\);else issueState\.success=null;/.test(h));
 });
+
+test('warehouse menu groups daily work first, then follow-up, then setup screens',()=>{
+  const html=fs.readFileSync('index.html','utf8'),block=html.slice(html.indexOf('id="warehousePlatformSubnav"'));
+  const routes=[...block.slice(0,block.indexOf('</div>')).matchAll(/data-platform-route="\/warehouse\/?([a-z]*)"/g)].map(m=>m[1]);
+  assert.deepEqual(routes,['','issues','receipts','transfers','adjustments','approvals','balances','history','accounts','reports','items','parties','stores']);
+});
