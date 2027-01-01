@@ -70,3 +70,21 @@ test('the search result list of a field select is tall enough to read and scroll
   const css=fs.readFileSync('style.css','utf8');
   assert.match(css,/\.warehouse-field select\[size\]\{height:auto;max-height:220px;/);
 });
+
+test('plain item selects (receipt, adjustment, transfer) get the same search-and-pick behaviour',()=>{
+  const dom=new JSDOM('<label><span>الصنف</span><select name="itemId"><option value="">اختر الصنف</option><option value="a">كتاب الفرح</option><option value="b">كتاب الحياة</option><option value="c">قلم</option></select></label>',{runScripts:'outside-only'}),{window}=dom;
+  window.eval(fs.readFileSync('js/warehouse/historical-operations.js','utf8'));
+  const select=window.document.querySelector('select');let changes=0;select.addEventListener('change',()=>changes++);
+  window.WarehouseHistoricalOperations.enhanceSelectSearch(select);
+  window.WarehouseHistoricalOperations.enhanceSelectSearch(select);
+  const search=window.document.querySelector('[data-wh-select-search]');
+  assert.equal(window.document.querySelectorAll('[data-wh-select-search]').length,1,'enhancing twice adds one search box');
+  const type=v=>{search.value=v;search.dispatchEvent(new window.Event('input',{bubbles:true}));};
+  type('كتاب');
+  assert.equal(select.value,'');assert.equal([...select.options].length,3);assert.ok(Number(select.getAttribute('size'))>=2);
+  type('قلم');
+  assert.equal(select.value,'c');assert.equal(changes,1,'a single match is picked with one change event');
+  assert.equal(search.value,'');assert.equal([...select.options].length,4,'the full list is restored after picking');
+  type('كتاب');search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+  assert.equal(select.value,'a');
+});
