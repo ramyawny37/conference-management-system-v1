@@ -81,8 +81,22 @@ test('operations report covers transfers and adjustments per kind with direction
     if(name==='get_document')return a.p_document_id==='t1'?{header:{document_number:'TRA-1',document_date:'2026-02-01',source_store_id:'s1',destination_store_id:'s1'},lines:[{item_id:'i1',quantity:4}]}:{header:{document_number:'DAM-1',document_date:'2026-02-02',store_id:'s1',reason:'تلف'},lines:[{item_id:'i1',quantity:1,direction:'out'}]};
     throw new Error(name);}};
   const r=await R.run.operations(ctx,d,{docKind:'all',from:'2026-01-01',to:'2026-12-31'},()=>{});
-  assert.deepEqual(clone(r.summary.map(s=>s[1])),[2,2,0,1,4]);
+  assert.deepEqual(clone(r.summary.map(s=>s[1])).slice(0,5),[2,2,0,1,4]);
   assert.equal(r.tables[0].rows.length,2);
+  assert.match(r.notes[0],/تعذر قراءة التكلفة/,'when costs cannot be read the report says so instead of showing zeros');
+});
+
+test('operations report shows unit cost and value from the stock movements of each line',async()=>{
+  const d={invoke:async(name,a)=>{
+    if(name==='list_documents')return a.p_before_created_at?[]:(a.p_document_kind==='damage_loss'?[{id:'a1',document_date:'2026-02-02',document_kind:'damage_loss',created_at:'b'}]:[]);
+    if(name==='get_document')return {header:{document_number:'DAM-1',document_date:'2026-02-02',store_id:'s1',reason:'تلف'},lines:[{id:'l1',item_id:'i1',direction:'out',quantity:4}]};
+    if(name==='list_history'){assert.equal(a.p_store_id,'s1');assert.equal(a.p_document_id,'a1');return {movements:[{document_line_id:'l1',direction:'out',quantity:4,unit_cost:5,inventory_value:20}]};}
+    throw new Error(name);}};
+  const r=await R.run.operations(ctx,d,{docKind:'damage_loss',from:'2026-01-01',to:'2026-12-31'},()=>{});
+  const row=clone(r.tables[0].rows[0]);
+  assert.equal(row[8],5,'unit cost');assert.equal(row[9],20,'line value');
+  assert.equal(clone(r.summary.find(s=>s[0]==='قيمة المخصوم'))[1],20);
+  assert.ok(!/تعذر/.test(r.notes[0]));
 });
 
 test('stock report can be computed as of a past date from the movements',async()=>{

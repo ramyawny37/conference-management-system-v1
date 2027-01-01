@@ -293,25 +293,29 @@
     var kind=f.docKind&&f.docKind!=='all'?f.docKind:null,wanted=kind?[kind]:['transfer','adjustment','damage_loss','opening_balance','correction'];
     return Promise.all(wanted.map(function(k){return fetchDocuments(deps,k,f.storeId||null,'posted',null);})).then(function(lists){
       var inPeriod=[].concat.apply([],lists).filter(function(d){return inRange(d.document_date,f);});
-      return mapLimit(inPeriod,CONCURRENCY,function(h){return deps.invoke('get_document',{p_document_id:h.id}).then(function(d){return {kind:h.document_kind,detail:d};});},function(done,total){progress('جارٍ قراءة المستندات: '+fmt(done)+' من '+fmt(total));});
+      return mapLimit(inPeriod,CONCURRENCY,function(h){return deps.invoke('get_document',{p_document_id:h.id}).then(function(d){
+        var header=d.header||{},storeId=header.store_id||header.source_store_id;
+        return deps.invoke('list_history',{p_store_id:storeId,p_document_id:h.id,p_item_id:null,p_document_kind:null,p_from:null,p_to:null,p_before_sequence:null,p_limit:100}).then(function(history){return arr(history&&history.movements);},function(){return null;}).then(function(moves){return {kind:h.document_kind,detail:d,moves:moves};});
+      });},function(done,total){progress('جارٍ قراءة المستندات: '+fmt(done)+' من '+fmt(total));});
     }).then(function(details){
-      var rows=[],docs={},add=0,sub=0,moved=0;
+      var rows=[],docs={},add=0,sub=0,moved=0,addValue=0,subValue=0,missingCost=false;
       details.forEach(function(entry){
         var header=entry.detail.header||{};
         arr(entry.detail.lines).forEach(function(line){
           if(f.itemId&&String(line.item_id)!==String(f.itemId))return;
-          var item=itemOf(ctx,line.item_id),qty=num(line.quantity),place,action;
+          var item=itemOf(ctx,line.item_id),qty=num(line.quantity),place,action,lineMoves=entry.moves&&entry.moves.filter(function(m){return String(m.document_line_id)===String(line.id)&&(entry.kind!=='transfer'||m.direction==='out');}),lineValue='',unitCost='';
+          if(lineMoves&&lineMoves.length){lineValue=round(lineMoves.reduce(function(t,m){return t+num(m.inventory_value);},0));unitCost=qty?round(num(lineValue)/qty):'';}else missingCost=true;
           if(entry.kind==='transfer'){place=storeName(ctx,header.source_store_id)+' إلى '+storeName(ctx,header.destination_store_id);action='تحويل';moved+=qty;}
-          else{place=storeName(ctx,header.store_id);action=line.direction==='in'?'إضافة':'خصم';if(line.direction==='in')add+=qty;else sub+=qty;}
-          rows.push([header.document_date,header.document_number,DOC_KIND_LABELS[entry.kind]||entry.kind,place,item.name||'صنف غير متاح',action,qty,unitName(ctx,item),header.reason||header.notes||'']);
+          else{place=storeName(ctx,header.store_id);action=line.direction==='in'?'إضافة':'خصم';if(line.direction==='in'){add+=qty;addValue+=num(lineValue);}else{sub+=qty;subValue+=num(lineValue);}}
+          rows.push([header.document_date,header.document_number,DOC_KIND_LABELS[entry.kind]||entry.kind,place,item.name||'صنف غير متاح',action,qty,unitName(ctx,item),unitCost,lineValue,header.reason||header.notes||'']);
           docs[header.document_number]=true;
         });
       });
       rows.sort(function(a,b){return String(a[0]).localeCompare(String(b[0]))||String(a[1]).localeCompare(String(b[1]));});
       return {title:'التحويلات والتسويات والتلف',subtitle:(DOC_KINDS.find(function(k){return k[0]===(f.docKind||'all');})||DOC_KINDS[0])[1]+' — '+(f.storeId?storeName(ctx,f.storeId):'كل المخازن'),filters:filtersLine(ctx,f,[f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
-        summary:[['عدد المستندات',Object.keys(docs).length,'num'],['عدد البنود',rows.length,'num'],['كمية مضافة',round(add),'num'],['كمية مخصومة',round(sub),'num'],['كمية محوّلة',round(moved),'num']],
-        tables:[{title:'التفاصيل',columns:[['التاريخ','date'],['رقم المستند','text'],['النوع','text'],['المخزن','text'],['الصنف','text'],['الحركة','text'],['الكمية','num'],['الوحدة','text'],['السبب / ملاحظات','text']],rows:rows,totals:null}],
-        notes:['المستندات المرحّلة فقط. الكميات بالوحدة الأساسية للصنف.'],store:f.storeId||null};
+        summary:[['عدد المستندات',Object.keys(docs).length,'num'],['عدد البنود',rows.length,'num'],['كمية مضافة',round(add),'num'],['كمية مخصومة',round(sub),'num'],['كمية محوّلة',round(moved),'num'],['قيمة المضاف',round(addValue),'money'],['قيمة المخصوم',round(subValue),'money']],
+        tables:[{title:'التفاصيل',columns:[['التاريخ','date'],['رقم المستند','text'],['النوع','text'],['المخزن','text'],['الصنف','text'],['الحركة','text'],['الكمية','num'],['الوحدة','text'],['تكلفة الوحدة','money'],['القيمة','money'],['السبب / ملاحظات','text']],rows:rows,totals:null}],
+        notes:['المستندات المرحّلة فقط. الكميات بالوحدة الأساسية للصنف. القيمة بتكلفة المخزون وقت الحركة.'+(missingCost?' تعذر قراءة التكلفة لبعض البنود فتُركت فارغة.':'')],store:f.storeId||null};
     });
   }
 
