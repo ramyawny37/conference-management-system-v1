@@ -17,7 +17,7 @@ function navigation(section,mode){
 }
 
 test('Opening Balance horizontal tab is clickable and targets the existing mode',()=>{
-  const html=navigation('receipts');
+  const html=navigation('adjustments','adjustment');
   assert.match(html,/data-wh-route="adjustments\?mode=opening_balance"[^>]*>أرصدة افتتاحية<\/button>/);
   assert.doesNotMatch(html,/<span[^>]*>أرصدة افتتاحية<\/span>/);
   assert.equal((workspace.match(/setAdjustmentMode\(mode\[1\]\)/g)||[]).length,2);
@@ -26,15 +26,14 @@ test('Opening Balance horizontal tab is clickable and targets the existing mode'
   assert.equal((remaining.match(/function adjustments\(/g)||[]).length,1);
 });
 
-test('supported horizontal tabs remain clickable and Returns remains unavailable',()=>{
-  const html=navigation('receipts');
-  for(const pair of [['history','حركة المخزون'],['balances','رصيد المخازن'],['receipts','استلام / مشتريات'],['issues','صرف وتوزيع'],['transfers','تحويلات'],['adjustments?mode=damage_loss','تلف وفقد'],['adjustments?mode=adjustment','تسويات']])assert.match(html,new RegExp('data-wh-route="'+pair[0].replace('?','\\?')+'"[^>]*>'+pair[1]+'</button>'));
-  assert.match(html,/<span aria-disabled="true">مرتجعات<\/span>/);
-  assert.doesNotMatch(html,/data-wh-route="[^"]*returns/);
+test('the tab strip exists only on the adjustments screen with its three modes',()=>{
+  assert.equal(navigation('receipts'),'');
+  const html=navigation('adjustments','adjustment');
+  for(const label of ['أرصدة افتتاحية','تلف وفقد','تسويات'])assert.match(html,new RegExp('>'+label+'</button>'));
+  assert.doesNotMatch(html,/مرتجعات/);
 });
 
 test('active state follows route and adjustment mode exactly',()=>{
-  assert.match(navigation('receipts'),/data-wh-route="receipts" class="active">استلام \/ مشتريات/);
   assert.match(navigation('adjustments','opening_balance'),/data-wh-route="adjustments\?mode=opening_balance" class="active">أرصدة افتتاحية/);
   assert.doesNotMatch(navigation('adjustments','opening_balance'),/data-wh-route="adjustments\?mode=adjustment" class="active">تسويات/);
   assert.match(navigation('adjustments','adjustment'),/data-wh-route="adjustments\?mode=adjustment" class="active">تسويات/);
@@ -42,7 +41,7 @@ test('active state follows route and adjustment mode exactly',()=>{
 });
 
 test('navigation assets and Development cache use one coherent revision',()=>{
-  const historicalRevision='beneficiary-account-v11',operationRevision='bulk-ux-v13',workspaceRevision='bulk-ux-v17';
+  const historicalRevision='beneficiary-account-v12',operationRevision='bulk-ux-v13',workspaceRevision='bulk-ux-v18';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(worker.includes('./js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/remaining-operations.js?rev='+operationRevision));

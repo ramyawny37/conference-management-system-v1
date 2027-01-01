@@ -42,9 +42,9 @@ function boot(){
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
-test('Receipts horizontal navigation performs a real DOM click into Opening Balance',async()=>{
+test('Adjustments mode tab performs a real DOM click into Opening Balance',async()=>{
   const {window,api}=boot();
-  await api.load('receipts');
+  await api.load('adjustments');
   const button=[...window.document.querySelectorAll('.warehouse-operations-nav [data-wh-route]')].find(node=>node.textContent==='أرصدة افتتاحية');
   assert.ok(button);
   button.click();
@@ -125,24 +125,21 @@ test('Current Store Context stays synchronized and never auto-selects the first 
   assert.equal(selectors[0].value,STORE_ID);
 });
 
-test('every supported operation tab changes the route through a DOM click and Returns stays disabled',async()=>{
-  const expected={
-    'حركة المخزون':'history','رصيد المخازن':'balances','أرصدة افتتاحية':'adjustments?mode=opening_balance','استلام / مشتريات':'receipts',
-    'صرف وتوزيع':'issues','تحويلات':'transfers','تلف وفقد':'adjustments?mode=damage_loss','تسويات':'adjustments?mode=adjustment'
-  };
+test('adjustment mode tabs change the route through a DOM click and other screens have no duplicate tab strip',async()=>{
+  const expected={'أرصدة افتتاحية':'adjustments?mode=opening_balance','تلف وفقد':'adjustments?mode=damage_loss','تسويات':'adjustments?mode=adjustment'};
   for(const [label,route] of Object.entries(expected)){
     const {window,api}=boot();
-    await api.load('receipts');
+    await api.load('adjustments');
     const button=[...window.document.querySelectorAll('.warehouse-operations-nav [data-wh-route]')].find(node=>node.textContent===label);
     assert.ok(button,label);
     button.click();
     assert.equal(window.location.hash,'#/warehouse/'+route,label);
   }
-  const {window,api}=boot();
-  await api.load('receipts');
-  const returns=[...window.document.querySelectorAll('.warehouse-operations-nav [aria-disabled="true"]')].find(node=>node.textContent==='مرتجعات');
-  assert.ok(returns);
-  assert.equal(returns.tagName,'SPAN');
+  for(const route of ['receipts','issues','transfers']){
+    const {window,api}=boot();
+    await api.load(route);
+    assert.equal(window.document.querySelector('.warehouse-operations-nav'),null,route);
+  }
 });
 
 test('runtime exposes one global authority and workspace contains no local legacy renderers',()=>{
