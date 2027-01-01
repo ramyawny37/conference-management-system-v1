@@ -193,7 +193,7 @@ for(const section of ['stores','documents','items','stock','approvals']){
 test('#/warehouse defaults to the Warehouse dashboard without a launcher dependency',()=>{
   const state=warehouseRuntime('/warehouse');
   state.window.openWarehouseWorkspace({route:'/warehouse'});
-  assert.match(state.node.innerHTML,/<b>لوحة التحكم<\/b>/);
+  assert.match(state.node.innerHTML,/<b>لوحة المخازن<\/b>/);
   assert.doesNotMatch(html,/class="platform-home"/);
   assert.match(html,/id="conferenceWorkspace"[\s\S]*?id="warehouseWorkspace"/);
   assert.doesNotMatch(html,/id="warehouseWorkspace"[^>]+style="display:none"/);

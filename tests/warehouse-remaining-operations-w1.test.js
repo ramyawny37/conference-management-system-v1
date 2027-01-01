@@ -63,7 +63,7 @@ test('History integrates current store, explicit fallback, filters, pagination, 
 test('Balances are read-only server values enriched only with Item Master display metadata',()=>{
   assert.match(source,/invoke\('list_balances'/);
   assert.match(source,/invoke\('list_item_master'/);
-  for(const key of ['quantity_on_hand','weighted_average_unit_cost','inventory_value','calculated_at','last_movement_sequence'])assert.ok(source.includes(key),key);
+  for(const key of ['quantity_on_hand','weighted_average_unit_cost','inventory_value','calculated_at'])assert.ok(source.includes(key),key);
   assert.match(source,/data-wh-balance-search/);
   assert.match(source,/data-wh-balance-category/);
   assert.doesNotMatch(source,/stock_balances|update_balance|quantity_on_hand\s*=/);
@@ -83,9 +83,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v12/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v13/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v12/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v13/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

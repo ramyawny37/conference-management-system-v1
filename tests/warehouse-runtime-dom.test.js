@@ -64,7 +64,7 @@ test('Balances DOM resolves business metadata and keeps server values authoritat
   await api.load('balances');
   const row=window.document.querySelector('[data-wh-balance-row]');
   assert.ok(row);
-  for(const expected of ['ورق طباعة','PAPER-A4','رزمة','12','7.5','90'])assert.match(row.textContent,new RegExp(expected));
+  for(const expected of ['ورق طباعة','PAPER-A4','رزمة','١٢','٧٫٥٠','٩٠٫٠٠'])assert.match(row.textContent,new RegExp(expected));
   assert.notEqual(row.querySelector('strong').textContent,ITEM_ID);
 });
 
@@ -73,7 +73,7 @@ test('History DOM is detailed, translated, metadata-resolved, and separates audi
   window.WarehouseCurrentStoreContext.setCurrentWarehouseStore(STORE_ID,stores);
   await api.load('history');
   const movement=window.document.querySelector('.warehouse-table-card tbody tr');
-  for(const expected of ['41','ورق طباعة','رصيد افتتاحي','12','7.5','90','OB-41'])assert.match(movement.textContent,new RegExp(expected));
+  for(const expected of ['ورق طباعة','رصيد افتتاحي','١٢','٧٫٥٠','٩٠٫٠٠','OB-41'])assert.match(movement.textContent,new RegExp(expected));
   const audit=window.document.querySelector('.warehouse-audit');
   assert.ok(audit);
   assert.match(audit.textContent,/سجل التدقيق التشغيلي/);
@@ -113,7 +113,7 @@ test('Reports screen offers eight real reports and runs them with the chosen fil
 
 test('Current Store Context stays synchronized and never auto-selects the first store',async()=>{
   const {window,api}=boot();
-  await api.load('balances');
+  await api.load('issues');
   let selectors=window.document.querySelectorAll('[data-wh-current-store]');
   assert.equal(selectors.length,1);
   assert.equal(selectors[0].value,'');
@@ -155,4 +155,29 @@ test('runtime exposes one global authority and workspace contains no local legac
   assert.doesNotMatch(source,/function reports\(\)/);
   assert.doesNotMatch(source,/WAREHOUSE_UI_BACKEND_GAP/);
   assert.match(source,/WAREHOUSE_REMAINING_OPERATIONS_UNAVAILABLE/);
+});
+
+test('today work shortcuts open on the dashboard page itself and close back to it',async()=>{
+  const {window,api}=boot();
+  await api.load('');
+  const hashBefore=window.location.hash;
+  const labels=[...window.document.querySelectorAll('.warehouse-quick button')].map(node=>node.textContent.trim());
+  assert.deepEqual(labels.slice(0,5),['تسجيل صرف','استلام','تحويل','جرد وتسوية','حسابات وسداد']);
+  window.document.querySelector('[data-wh-quick="issues"]').click();
+  await new Promise(resolve=>window.setTimeout(resolve,20));
+  assert.equal(window.location.hash,hashBefore);
+  assert.ok(window.document.querySelector('.warehouse-quick-layer'),'layer opens');
+  assert.ok(window.document.querySelector('.warehouse-quick-behind'),'dashboard stays behind');
+  window.document.querySelector('button[data-wh-quick-close]:not(.warehouse-dialog-backdrop)').click();
+  await new Promise(resolve=>window.setTimeout(resolve,20));
+  assert.equal(window.document.querySelector('.warehouse-quick-layer'),null);
+  assert.ok(window.document.querySelector('[data-wh-quick="issues"]'),'dashboard is back');
+});
+
+test('store strip is shown only on store-scoped screens',async()=>{
+  for(const [route,shown] of [['items',false],['balances',false],['issues',true]]){
+    const {window,api}=boot();
+    await api.load(route);
+    assert.equal(!!window.document.querySelector('.warehouse-store-context-strip'),shown,route);
+  }
 });

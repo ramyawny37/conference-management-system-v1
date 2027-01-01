@@ -100,7 +100,7 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
       {request_kind:'reversal',lifecycle_status:'rejected'}]
   });
   await state.window.openWarehouseWorkspace({route:'/warehouse'});
-  assert.match(state.node.innerHTML,/لوحة التحكم/);
+  assert.match(state.node.innerHTML,/لوحة المخازن/);
   assert.match(state.node.innerHTML,/الأصناف النشطة[\s\S]*?<strong>1<\/strong>/);
   assert.match(state.node.innerHTML,/المخازن المتاحة[\s\S]*?<strong>1<\/strong>/);
   assert.match(state.node.innerHTML,/المستندات الحديثة[\s\S]*?<strong>2<\/strong>/);
