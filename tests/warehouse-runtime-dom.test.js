@@ -185,3 +185,12 @@ test('audit log shows Arabic event and document kind labels',()=>{
   assert.match(source,/auditLabel\(auditEvents,value\(row,\['event_type'\]/);
   assert.doesNotMatch(source,/deps\.esc\(value\(row,\['event_type'\]\)\)/);
 });
+
+test('dashboard shows the total stock value from balances and no capped document count',async()=>{
+  const {window,api}=boot();
+  await api.load('');
+  const text=window.document.querySelector('.warehouse-stats').textContent;
+  assert.match(text,/قيمة المخزون/);
+  assert.match(text,/٩٠٫٠٠/);
+  assert.doesNotMatch(text,/المستندات الحديثة/);
+});

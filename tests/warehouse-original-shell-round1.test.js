@@ -103,7 +103,7 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
   assert.match(state.node.innerHTML,/لوحة المخازن/);
   assert.match(state.node.innerHTML,/الأصناف النشطة[\s\S]*?<strong>1<\/strong>/);
   assert.match(state.node.innerHTML,/المخازن المتاحة[\s\S]*?<strong>1<\/strong>/);
-  assert.match(state.node.innerHTML,/المستندات الحديثة[\s\S]*?<strong>2<\/strong>/);
+  assert.match(state.node.innerHTML,/قيمة المخزون[\s\S]*?<strong>[^<]+<\/strong>/);
   assert.match(state.node.innerHTML,/بانتظار الاعتماد[\s\S]*?<strong>2<\/strong>/);
   assert.doesNotMatch(state.node.innerHTML,/تجريبية|demo|sample|mock/i);
   assert.match(source,/WarehouseTransport\.invoke/);
