@@ -46,3 +46,8 @@ test('reports: issue type column is named clearly and Excel money cells show two
   assert.equal(wb.sheets['جدول']['1:1'].z,undefined);
   assert.equal(wb.sheets['جدول']['1:2'].v,96.551725,'the stored value keeps full precision');
 });
+
+test('issue documents list is refreshed after a successful issue save',()=>{
+  const src=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
+  assert.ok(/issueState\.pending=null;return deps\.invoke\('list_documents',\{p_document_kind:'issue'/.test(src));
+});
