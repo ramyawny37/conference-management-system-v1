@@ -88,3 +88,8 @@ test('plain item selects (receipt, adjustment, transfer) get the same search-and
   type('كتاب');search.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
   assert.equal(select.value,'a');
 });
+
+test('report filters for beneficiary/supplier and item use the same search-and-pick',()=>{
+  const src=fs.readFileSync('js/warehouse/reports.js','utf8');
+  assert.match(src,/\['partyId','itemId'\]\.forEach\(function\(n\)\{if\(form\.elements\[n\]\)deps\.enhanceSelectSearch\(form\.elements\[n\]\);\}\);/);
+});

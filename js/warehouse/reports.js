@@ -432,6 +432,7 @@
     var form=doc.querySelector('[data-wh-report-form]');if(!form)return;
     if(form.elements.year)form.elements.year.onchange=function(){var y=form.elements.year.value;form.elements.from.value=y?y+'-01-01':'';form.elements.to.value=y?y+'-12-31':'';};
     ['from','to'].forEach(function(n){if(form.elements[n])form.elements[n].onchange=function(){if(form.elements.year)form.elements.year.value='';};});
+    if(deps.enhanceSelectSearch)['partyId','itemId'].forEach(function(n){if(form.elements[n])deps.enhanceSelectSearch(form.elements[n]);});
     form.onsubmit=function(event){
       event.preventDefault();if(ui.busy||!form.reportValidity())return;
       var f=collect(form);
