@@ -45,7 +45,7 @@ function runtime(initialRoute,responses){
   }},AppIcons:{icon:name=>'<svg data-icon="'+name+'"></svg>'},
   SupabaseAuth:{getAccountIdentity:()=>({displayName:'مستخدم فعلي',email:'user@example.test'})},
   showPlatformModules(){}};
-  vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+source,{window,Promise,Array,String,Object,JSON,Number,Date,Math});
+  vm.runInNewContext(require('fs').readFileSync('js/warehouse/format.js','utf8')+'\n'+require('fs').readFileSync('js/warehouse/dashboard.js','utf8')+'\n'+source,{window,Promise,Array,String,Object,JSON,Number,Date,Math});
   return {window,node,app,menu,collapse,pushes,route:()=>route};
 }
 

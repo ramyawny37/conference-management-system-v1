@@ -39,7 +39,7 @@ function boot(){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseTransport={invoke:(name,args)=>Promise.resolve(result(name,args))};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/dashboard.js','js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
@@ -191,9 +191,18 @@ test('dashboard shows stock value, items under the minimum, beneficiary dues and
   const {window,api}=boot();
   await api.load('');
   const cards=Object.fromEntries([...window.document.querySelectorAll('.warehouse-stat')].map(card=>[card.querySelector('span').textContent,card.querySelector('strong').textContent]));
-  assert.deepEqual(Object.keys(cards),['قيمة المخزون','أصناف تحت الحد الأدنى','مستحق على المستفيدين','بانتظار الاعتماد']);
+  assert.deepEqual(Object.keys(cards),['قيمة المخزون','أصناف تحت الحد الأدنى','مستحق على المستفيدين','مستحق للموردين','بانتظار الاعتماد','عمليات هذا الشهر']);
   assert.equal(cards['قيمة المخزون'],'٩٠٫٠٠');
-  assert.equal(cards['أصناف تحت الحد الأدنى'],'1');
+  assert.equal(cards['أصناف تحت الحد الأدنى'],'١');
   assert.equal(cards['مستحق على المستفيدين'],'٥٠٫٥٠');
   assert.doesNotMatch(window.document.querySelector('.warehouse-stats').textContent,/المستندات الحديثة/);
+});
+
+test('owner dashboard is one module: per-store value, low stock list, dues and recent operations',()=>{
+  const dashboard=fs.readFileSync('js/warehouse/dashboard.js','utf8'),workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
+  assert.match(workspace,/global\.WarehouseDashboard\.load\(/);
+  assert.doesNotMatch(workspace,/function stockSummary|function beneficiaryDues|function dashboardView/);
+  for(const text of ['قيمة المخزون لكل مخزن','أصناف تحت الحد الأدنى','أعلى الأصناف قيمة','أكبر المستحقات على المستفيدين','مستحقات الموردين','آخر العمليات'])assert.ok(dashboard.includes(text),text);
+  assert.match(fs.readFileSync('index.html','utf8'),/js\/warehouse\/format\.js[^\n]*\n<script src="js\/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v1">/);
+  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v1/);
 });

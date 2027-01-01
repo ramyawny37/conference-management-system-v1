@@ -1872,3 +1872,18 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-paid-choice .warehouse-pill-tabs{margin-bottom:6px}
 .warehouse-paid-choice .warehouse-pill-tabs button{min-height:36px;padding:4px 14px}
 .warehouse-issue-payment{position:sticky;bottom:0;z-index:5;box-shadow:0 -4px 16px rgba(30,65,100,.12)}
+
+/* Warehouse owner dashboard */
+.warehouse-dash-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.warehouse-dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}
+.warehouse-dash-panel{min-width:0}
+.warehouse-dash-panel .warehouse-table-card{margin-top:8px}
+.warehouse-dash-bars{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.warehouse-dash-bars li{position:relative;display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;font-size:14px}
+.warehouse-dash-bars li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--wh-text)}
+.warehouse-dash-bars li b{flex:none;color:var(--wh-primary)}
+.warehouse-dash-bars li i{position:absolute;inset-inline-start:0;bottom:0;height:6px;width:var(--share);border-radius:6px;background:var(--wh-primary);opacity:.75}
+.warehouse-dash-bars li::before{content:"";position:absolute;inset-inline:0;bottom:0;height:6px;border-radius:6px;background:var(--wh-bg)}
+.warehouse-dash-empty,.warehouse-dash-more{margin:14px 0 0;color:var(--wh-muted);font-size:14px}
+@media(max-width:900px){.warehouse-dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.warehouse-dash-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.warehouse-dash-stats{grid-template-columns:1fr}}
