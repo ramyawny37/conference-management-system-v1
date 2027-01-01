@@ -38,7 +38,7 @@
   }
   function paymentsTable(deps,statement){
     var payments=arr(statement.payments);if(!payments.length)return '';
-    var rows=payments.map(function(pay){var items=arr(pay.allocations).map(function(a){return deps.esc(a.itemName)+' ('+deps.esc(a.documentNumber)+'): '+money(a.amount);}).join('<br>');var action=pay.status==='posted'?'<input data-wh-pay-cancel-reason="'+deps.esc(pay.paymentId)+'" placeholder="سبب الإلغاء" maxlength="500" data-wh-noprint> <button type="button" class="warehouse-secondary" data-wh-pay-cancel="'+deps.esc(pay.paymentId)+'" data-wh-noprint>إلغاء السداد</button>':'<em>ملغى: '+deps.esc(pay.cancelReason||'')+'</em>';return '<tr><td>'+deps.esc(pay.paymentDate)+'</td><td>'+money(pay.totalAmount)+'</td><td>'+items+'</td><td>'+deps.esc(pay.notes||'')+'</td><td>'+action+'</td></tr>';}).join('');
+    var rows=payments.map(function(pay){var items=arr(pay.allocations).map(function(a){return deps.esc(a.itemName)+' ('+deps.esc(a.documentNumber)+'): '+money(a.amount);}).join('<br>');var action=pay.status==='posted'?'<button type="button" class="warehouse-secondary" data-wh-pay-cancel="'+deps.esc(pay.paymentId)+'" data-wh-noprint>إلغاء السداد</button>':'<em>ملغى: '+deps.esc(pay.cancelReason||'')+'</em>';return '<tr><td>'+deps.esc(pay.paymentDate)+'</td><td>'+money(pay.totalAmount)+'</td><td>'+items+'</td><td>'+deps.esc(pay.notes||'')+'</td><td>'+action+'</td></tr>';}).join('');
     return '<section class="warehouse-panel"><h3>عمليات السداد اللاحقة</h3>'+deps.table(['التاريخ','المبلغ','الأصناف المسددة','ملاحظات',''],rows)+'</section>';
   }
   function renderStatement(deps){
@@ -50,10 +50,11 @@
     bindStatement(deps);
   }
   function cancelPayment(deps,paymentId){
-    var input=global.document.querySelector('[data-wh-pay-cancel-reason="'+paymentId+'"]'),reason=String(input&&input.value||'').trim();
-    if(reason.length<3){deps.feedback('اكتب سبب الإلغاء (٣ أحرف على الأقل).',false);return;}
-    deps.setBusy(true);
-    deps.invoke('cancel_beneficiary_payment',{p_operation_id:global.crypto.randomUUID(),p_payment_id:paymentId,p_reason:reason}).then(function(){deps.setBusy(false);return openStatement(deps,viewState.partyId).then(function(){deps.feedback('تم إلغاء السداد.',true);});}).catch(function(error){deps.setBusy(false);deps.feedback(deps.warehouseError(error),false);});
+    deps.askReason({title:'إلغاء سداد المستفيد',label:'سبب الإلغاء',confirm:'إلغاء السداد'}).then(function(reason){
+      if(!reason)return;
+      deps.setBusy(true);
+      return deps.invoke('cancel_beneficiary_payment',{p_operation_id:global.crypto.randomUUID(),p_payment_id:paymentId,p_reason:reason}).then(function(){deps.setBusy(false);return openStatement(deps,viewState.partyId).then(function(){deps.feedback('تم إلغاء السداد.',true);});}).catch(function(error){deps.setBusy(false);deps.feedback(deps.warehouseError(error),false);});
+    });
   }
   function bindStatement(deps){
     var doc=global.document;

@@ -123,7 +123,7 @@
       return {title:'كشف حساب مستفيد',subtitle:(party?party.name:(statement.party&&statement.party.name)||''),filters:filtersLine(ctx,f,[f.storeId?'المخزن: '+storeName(ctx,f.storeId):'',f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'']),
         summary:[['إجمالي المستحق',charged,'money'],['مدفوع عند الصرف',atIssue,'money'],['مسدد لاحقًا',later,'money'],['المتبقي',remaining,'money'],['سداد مسجل في الفترة',paidInPeriod,'money']],
         tables:[
-          {title:'الأصناف المصروفة',columns:[['التاريخ','date'],['رقم المستند','text'],['الصنف','text'],['الوحدة','text'],['الكمية','num'],['السعر','money'],['النوع','text'],['الإجمالي','money'],['عند الصرف','money'],['سداد لاحق','money'],['المتبقي','money']],
+          {title:'الأصناف المصروفة',columns:[['التاريخ','date'],['رقم المستند','text'],['الصنف','text'],['الوحدة','text'],['الكمية','num'],['السعر','money'],['نوع الصرف','text'],['الإجمالي','money'],['عند الصرف','money'],['سداد لاحق','money'],['المتبقي','money']],
             rows:rows.lines.map(function(r){return [r.date,r.number,r.item,r.unit,r.quantity,r.price,r.kind,r.total,r.atIssue,r.later,r.remaining];}),
             totals:['الإجمالي','','','','','','',charged,atIssue,later,remaining]},
           {title:'عمليات السداد',columns:[['التاريخ','date'],['التفاصيل','text'],['ملاحظات','text'],['المبلغ','money']],rows:rows.payments.map(function(r){return [r.date,r.details,r.notes,r.amount];}),totals:['الإجمالي','','',paidInPeriod]}
@@ -284,8 +284,8 @@
       return {title:'تقرير الصرف بالأصناف',subtitle:[f.storeId?storeName(ctx,f.storeId):'كل المخازن',f.partyId?(find(ctx.parties,f.partyId)||{}).name:'كل المستفيدين'].join(' — '),filters:filtersLine(ctx,f,[f.itemId?'الصنف: '+itemNameById(ctx,f.itemId):'',f.categoryId?'التصنيف: '+categoryPath(ctx,f.categoryId):'',f.issueType?'النوع: '+(ISSUE_TYPES[f.issueType]||f.issueType):'']),
         summary:[['عدد مستندات الصرف',Object.keys(docs).length,'num'],['عدد البنود',rows.length,'num'],['إجمالي القيمة',round(total),'money'],['مدفوع عند الصرف',round(paid),'money'],['غير مدفوع عند الصرف',round(total-paid),'money']],
         tables:[{title:'ملخص حسب الصنف (بالوحدة الأساسية)',columns:[['الصنف','text'],['الوحدة','text'],['الكمية','num'],['القيمة','money'],['مدفوع عند الصرف','money'],['غير مدفوع','money']],rows:itemRows,totals:['الإجمالي','','',round(total),round(paid),round(total-paid)]},
-          {title:'ملخص حسب نوع الصرف',columns:[['النوع','text'],['عدد البنود','num'],['الكمية','num'],['القيمة','money']],rows:typeRows,totals:null},
-          {title:'تفاصيل الصرف',columns:[['التاريخ','date'],['رقم المستند','text'],['المستفيد','text'],['المخزن','text'],['الصنف','text'],['الكمية','num'],['الوحدة','text'],['السعر','money'],['النوع','text'],['الإجمالي','money'],['مدفوع عند الصرف','money'],['متلقي الهدية','text']],rows:rows,totals:['الإجمالي','','','','','','','','',round(total),round(paid),'']}],
+          {title:'ملخص حسب نوع الصرف',columns:[['نوع الصرف','text'],['عدد البنود','num'],['الكمية','num'],['القيمة','money']],rows:typeRows,totals:null},
+          {title:'تفاصيل الصرف',columns:[['التاريخ','date'],['رقم المستند','text'],['المستفيد','text'],['المخزن','text'],['الصنف','text'],['الكمية','num'],['الوحدة','text'],['السعر','money'],['نوع الصرف','text'],['الإجمالي','money'],['مدفوع عند الصرف','money'],['متلقي الهدية','text']],rows:rows,totals:['الإجمالي','','','','','','','','',round(total),round(paid),'']}],
         notes:['المستندات المرحّلة فقط. «غير مدفوع عند الصرف» لا يشمل السداد اللاحق؛ للمتبقي الفعلي استخدم كشف المستفيد أو ملخص الصرف والتحصيل.'],store:f.storeId||null};
     });
   }
@@ -363,11 +363,11 @@
   function buildWorkbook(model){
     var X=global.XLSX,wb=X.utils.book_new(),used={};
     var info=[[model.title],[model.subtitle||''],[model.filters.join(' · ')],[]].concat(model.summary.map(function(s){return [s[0],s[1]];})).concat([[]]).concat(model.notes.map(function(n){return [n];}));
-    var infoSheet=X.utils.aoa_to_sheet(info);infoSheet['!cols']=[{wch:34},{wch:22}];X.utils.book_append_sheet(wb,infoSheet,sheetName('ملخص',used));
+    var infoSheet=X.utils.aoa_to_sheet(info);model.summary.forEach(function(entry,i){var cell=infoSheet[X.utils.encode_cell({r:4+i,c:1})];if(cell&&entry[2]==='money')cell.z='#,##0.00';});infoSheet['!cols']=[{wch:34},{wch:22}];X.utils.book_append_sheet(wb,infoSheet,sheetName('ملخص',used));
     model.tables.forEach(function(t){
       var data=[t.columns.map(function(c){return c[0];})].concat(t.rows.map(function(r){return r.map(function(v,i){var type=t.columns[i][1];return (type==='num'||type==='money')&&v!==''?num(v):(type==='date'?String(v).slice(0,10):v);});}));
       if(t.totals)data.push(t.totals);
-      var ws=X.utils.aoa_to_sheet(data);ws['!cols']=t.columns.map(function(c){return {wch:c[1]==='text'?24:14};});
+      var ws=X.utils.aoa_to_sheet(data);data.forEach(function(row,r){t.columns.forEach(function(c,i){var cell=ws[X.utils.encode_cell({r:r,c:i})];if(cell&&cell.t==='n'&&c[1]==='money')cell.z='#,##0.00';});});ws['!cols']=t.columns.map(function(c){return {wch:c[1]==='text'?24:14};});
       X.utils.book_append_sheet(wb,ws,sheetName(t.title,used));
     });
     wb.Workbook={Views:[{RTL:true}]};

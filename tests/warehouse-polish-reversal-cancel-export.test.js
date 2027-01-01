@@ -1,0 +1,48 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),{JSDOM}=require('jsdom');
+
+test('issue screen lists posted issue documents with a reversal request that goes through create_reversal_request',async()=>{
+  const dom=new JSDOM('<main id="warehouseWorkspace"></main>',{url:'https://example.test/',runScripts:'outside-only'}),window=dom.window,calls=[];
+  window.WarehouseCurrentStoreContext={getCurrentWarehouseStoreId:()=>null};
+  window.eval(fs.readFileSync('js/warehouse/historical-operations.js','utf8'));
+  const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  const deps={state:{stores:[],master:{}},esc,field:(l,c)=>'<label>'+l+c+'</label>',heading:(t,d)=>'<header>'+t+d+'</header>',icon:()=>'',
+    render:(s,html)=>{window.document.getElementById('warehouseWorkspace').innerHTML=html;},
+    sectionHeading:t=>'<h3>'+t+'</h3>',table:(h,r)=>'<table>'+r+'</table>',empty:()=>'<p>لا يوجد</p>',statusBadge:v=>'<b>'+esc(v)+'</b>',
+    reversalMap:()=>({}),reversalAction:(r,c)=>r?'':c||'',bindReversalActions:()=>{},
+    askReason:()=>Promise.resolve('سبب تجربة'),mutate:(name,args,route)=>{calls.push({name,args,route});return Promise.resolve();},
+    feedback:()=>{},navigate:()=>{},warehouseError:e=>String(e),
+    invoke:(name)=>{if(name==='list_documents')return Promise.resolve([{id:'d1',document_number:'ISS-1',document_date:'2027-01-01',status:'posted',revision:3},{id:'d2',document_number:'ISS-2',document_date:'2027-01-01',status:'reversed',revision:4}]);if(name==='list_item_master')return Promise.resolve({items:[],units:[],itemUnits:[]});return Promise.resolve([]);}};
+  await window.WarehouseHistoricalOperations.issues(deps);
+  const section=window.document.querySelector('[data-wh-issue-documents]');
+  assert.ok(section);
+  const buttons=section.querySelectorAll('[data-wh-issue-reverse]');
+  assert.equal(buttons.length,1,'only the posted document offers a reversal request');
+  buttons[0].click();await new Promise(r=>setTimeout(r,0));
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)),[{name:'create_reversal_request',args:{p_original_document_id:'d1',p_reason:'سبب تجربة'},route:'issues'}]);
+});
+
+test('beneficiary payment cancellation asks for the reason in a dialog like the supplier one',()=>{
+  const b=fs.readFileSync('js/warehouse/beneficiary-accounts.js','utf8'),s=fs.readFileSync('js/warehouse/supplier-accounts.js','utf8');
+  assert.ok(/deps\.askReason\(\{title:'إلغاء سداد المستفيد'/.test(b));
+  assert.ok(/deps\.askReason\(\{title:'إلغاء سداد المورد'/.test(s));
+  assert.ok(!/data-wh-pay-cancel-reason/.test(b));
+});
+
+test('reports: issue type column is named clearly and Excel money cells show two decimals',()=>{
+  const src=fs.readFileSync('js/warehouse/reports.js','utf8');
+  assert.ok(!/\['النوع','text'\]/.test(src.split('\n').slice(120,130).join('\n')));
+  assert.ok(src.includes("['نوع الصرف','text']"));
+  const dom=new JSDOM('',{runScripts:'outside-only'}),window=dom.window;
+  window.eval(fs.readFileSync('js/warehouse/reports.js','utf8'));
+  const enc=c=>c.r+':'+c.c;
+  window.XLSX={utils:{book_new:()=>({sheets:{},SheetNames:[]}),book_append_sheet:(wb,ws,n)=>{wb.sheets[n]=ws;wb.SheetNames.push(n);},
+    encode_cell:enc,aoa_to_sheet:rows=>{const ws={};rows.forEach((row,r)=>row.forEach((v,c)=>{if(v!==undefined)ws[enc({r,c})]={t:typeof v==='number'?'n':'s',v};}));return ws;}}};
+  const wb=window.WarehouseReports.build.workbook({title:'تقرير',subtitle:'',filters:[],notes:[],summary:[['قيمة المنصرف',296.551725,'money'],['كمية',5,'num']],
+    tables:[{title:'جدول',columns:[['الصنف','text'],['الكمية','num'],['القيمة','money']],rows:[['أ',3,96.551725]],totals:['الإجمالي','',96.551725]}]});
+  assert.equal(wb.sheets['ملخص']['4:1'].z,'#,##0.00');
+  assert.equal(wb.sheets['ملخص']['5:1'].z,undefined);
+  assert.equal(wb.sheets['جدول']['1:2'].z,'#,##0.00');
+  assert.equal(wb.sheets['جدول']['1:1'].z,undefined);
+  assert.equal(wb.sheets['جدول']['1:2'].v,96.551725,'the stored value keeps full precision');
+});
