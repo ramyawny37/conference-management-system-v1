@@ -71,15 +71,17 @@ test('Stores screen preserves discover/create/update and revision-aware editing 
 });
 
 test('Receipts screen uses the secure Party-backed lifecycle',()=>{
-  assert.match(historical,/invoke\('list_documents'/);
-  assert.match(historical,/invoke\('get_document'/);
-  assert.match(historical,/mutate\('create_receipt_draft'/);
-  assert.match(historical,/mutate\('update_document_draft'/);
-  assert.match(historical,/mutate\('post_receipt'/);
-  assert.match(historical,/data-wh-reversal-create/);
-  assert.match(historical,/supplierPartyId:data\.supplierId/);
-  assert.match(historical,/p_document_kind:'receipt'/);
-  assert.match(historical,/p_expected_revision:Number\(form\.dataset\.rev\)/);
+  const receipt=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
+  assert.match(receipt,/invoke\('list_documents'/);
+  assert.match(receipt,/invoke\('get_document'/);
+  assert.match(receipt,/invoke\('create_receipt_draft'/);
+  assert.match(receipt,/invoke\('post_receipt'/);
+  assert.match(receipt,/mutate\('post_receipt'/);
+  assert.match(receipt,/data-wh-reversal-create/);
+  assert.match(receipt,/supplierPartyId:entry\.supplierId/);
+  assert.match(receipt,/p_document_kind:'receipt'/);
+  assert.match(receipt,/p_expected_revision:pending\.revision/);
+  assert.doesNotMatch(historical,/create_receipt_draft|post_receipt/);
 });
 
 test('Issues screen uses secure current-store and Party-backed create/post orchestration',()=>{

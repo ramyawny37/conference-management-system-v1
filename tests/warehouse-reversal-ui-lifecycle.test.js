@@ -31,10 +31,10 @@ function boot(kind){
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseCurrentStoreContext={validateCurrentWarehouseStore:()=>null,getCurrentWarehouseStoreId:()=>{throw Object.assign(new Error(),{code:'WAREHOUSE_CURRENT_STORE_REQUIRED'});}};
   window.WarehouseTransport={invoke(name,args){calls.push({name,args});if(name==='discover_stores')return Promise.resolve([]);if(name==='list_item_master')return Promise.resolve({items:[],units:[],categories:[]});if(name==='discover_parties')return Promise.resolve([]);if(name==='list_documents')return Promise.resolve(DOCUMENTS.map(row=>Object.assign({document_kind:kind==='transfers'?'transfer':'receipt'},row)));if(name==='list_reversal_requests')return Promise.resolve(REVERSALS);if(name==='list_approval_queue')return Promise.resolve([]);if(name==='get_document')return Promise.resolve({header:DOCUMENTS.find(row=>row.id===args.p_document_id),lines:[]});return Promise.resolve({});}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/historical-operations.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,calls,api:window.WarehouseWorkspace};
 }
-function row(window,id){return [...window.document.querySelectorAll('tbody tr')].find(entry=>entry.textContent.includes(id));}
+function row(window,id){return [...window.document.querySelectorAll('tbody tr, .warehouse-entry-docs li')].find(entry=>entry.textContent.includes(id));}
 
 test('receipt rows expose the complete server-backed reversal lifecycle without duplicate creation',async()=>{
   const harness=boot('receipts');await harness.api.load('receipts');const {window,calls}=harness;
@@ -87,6 +87,7 @@ test('approval screen remains queue-authoritative and excludes draft reversal di
 test('receipt detail renders a real status badge without exposing literal badge markup',async()=>{
   const harness=boot('receipts');await harness.api.load('receipts');
   row(harness.window,'REC-NONE').querySelector('[data-wh-receipt-detail]').click();
+  await new Promise(resolve=>setTimeout(resolve,0));
   const panel=harness.window.document.querySelector('[data-wh-receipt-detail-panel]');
   assert.ok(panel.querySelector('.warehouse-status.posted'));
   assert.doesNotMatch(panel.textContent,/<span class="warehouse-status/);

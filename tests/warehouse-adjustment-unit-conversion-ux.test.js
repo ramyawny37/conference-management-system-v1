@@ -15,7 +15,7 @@ function boot(){
   window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.crypto={randomUUID:()=>'55555555-5555-4555-8555-555555555555'};
   window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});return Promise.resolve(name==='discover_stores'?[{id:STORE,name:'المخزن',status:'active'}]:name==='list_item_master'?master:[]);}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,calls};
 }
 

@@ -5,6 +5,7 @@ const fs=require('node:fs');
 const migration=fs.readFileSync('supabase/migrations/20260905111848_warehouse_draft_cancellation.sql','utf8');
 const openingBalanceMigration=fs.readFileSync('supabase/migrations/20260905114731_opening_balance_reason_normalization.sql','utf8');
 const historical=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
+const receiptEntry=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
 const remaining=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
 const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
 const contract=fs.readFileSync('js/supabase/warehouse-device-operation-contract.js','utf8');
@@ -41,7 +42,7 @@ test('all draft document families gain only the cancelled lifecycle state',()=>{
 test('cancellation is exposed only through the guarded operation path',()=>{
   assert.match(contract,/cancel_document_draft/);
   assert.match(edge,/cancel_document_draft/);
-  assert.match(historical,/deps\.mutate\('cancel_document_draft'/);
+  assert.match(receiptEntry,/deps\.mutate\('cancel_document_draft'/);
   assert.match(remaining,/deps\.mutate\('cancel_document_draft'/);
   assert.doesNotMatch(historical,/\.from\(['"]warehouse\./);
   assert.doesNotMatch(remaining,/\.from\(['"]warehouse\./);
@@ -55,16 +56,15 @@ test('Edge classifier exposes only the four approved cancellation business error
 
 test('cancelled UI is labelled and read-only while draft actions remain explicit',()=>{
   assert.match(workspace,/cancelled:'ملغاة'/);
-  assert.match(historical,/status==='draft'.*data-wh-receipt-cancel/);
+  assert.match(receiptEntry,/status==='draft'.*data-wh-receipt-cancel/);
   assert.match(remaining,/status==='draft'.*data-wh-operation-cancel/);
-  assert.match(historical,/status==='posted'.*data-wh-reversal-create/);
+  assert.match(receiptEntry,/status==='posted'.*data-wh-reversal-create/);
   assert.match(remaining,/status==='draft'.*submit_adjustment_for_approval/);
 });
 
 test('receipt summaries and complete readable details use loaded data',()=>{
-  assert.match(historical,/lines\.length!==1.*lines\.length\+' أصناف'/);
-  assert.match(historical,/item&&item\.name.*' × '/);
-  for(const label of ['تاريخ المستند','مخزن الاستلام','المورد','الصنف / SKU / الوحدة','قيمة السطر','إجمالي المستند'])assert.match(historical,new RegExp(label));
+  assert.match(receiptEntry,/item&&item\.name.*' × '/);
+  for(const label of ['تاريخ المستند','مخزن الاستلام','المورد','الصنف','قيمة السطر','إجمالي المستند'])assert.match(receiptEntry,new RegExp(label));
 });
 
 test('opening balance supports save-only and guarded create then post',()=>{

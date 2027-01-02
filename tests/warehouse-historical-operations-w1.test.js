@@ -21,16 +21,15 @@ test('historical Stores uses a create/edit dialog, searchable cards, and no pers
   assert.doesNotMatch(source,/data-wh-store class="warehouse-form-grid"/);
 });
 
-test('historical Receipt restores Party supplier, one line, filters, totals, and secure lifecycle',()=>{
-  for(const text of ['الاستلام والمشتريات','إثبات استلام الأصناف وتكلفتها دون حسابات موردين.','إنشاء مستند استلام','رقم المستند','التاريخ','البنود','القيمة','الحالة','إجراء','كل الحالات','مسودة','مرحّل','معكوس','PUR-2026-000001','المورد','المخزن','بند المستند','سعر الشراء','سعر الوحدة','إجمالي الاستلام'])assert.ok(source.includes(text),text);
-  assert.match(source,/discover_parties',\{p_role:'supplier'/);
-  assert.match(source,/supplierPartyId:data\.supplierId/);
-  assert.match(source,/lines:\[\{itemId:data\.itemId,unitId:data\.unitId,quantity:Number\(data\.quantity\),unitCost:Number\(data\.unitCost\),unitPrice:Number\(data\.unitPrice\)\}\]/);
-  assert.match(source,/رقم المستند سيُولد تلقائيًا عند الحفظ/);
-  for(const operation of ['list_documents','get_document','create_receipt_draft','update_document_draft','post_receipt'])assert.ok(source.includes(operation),operation);
-  assert.match(source,/data-wh-receipt-search/);
-  assert.match(source,/data-wh-receipt-status/);
-  assert.doesNotMatch(source,/supplier accounting|data-wh-receipt-add-line/i);
+test('Receipt entry restores Party supplier, multi-line payload, payment and secure lifecycle',()=>{
+  const receipt=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
+  for(const text of ['الاستلام','رقم المستند','تاريخ','مسودة','مرحّل','المورد','مورد جديد','إجمالي'])assert.ok(receipt.includes(text),text);
+  assert.match(receipt,/discover_parties',\{p_role:'supplier'/);
+  assert.match(receipt,/supplierPartyId:entry\.supplierId/);
+  assert.match(receipt,/lines:entry\.lines\.map/);
+  for(const operation of ['list_documents','get_document','create_receipt_draft','post_receipt','get_supplier_statement','record_supplier_payment','list_supplier_balances'])assert.ok(receipt.includes(operation),operation);
+  assert.match(receipt,/data-wh-receipt-save/);
+  assert.doesNotMatch(source,/create_receipt_draft|post_receipt/);
 });
 
 test('historical Issue restores current-store guarded multi-line Party and finance UX',()=>{
@@ -72,10 +71,10 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/@media\(max-width:680px\)[\s\S]*?\.warehouse-store-grid[^{]*\{grid-template-columns:1fr/);
   assert.match(css,/\.warehouse-receipt-toolbar\+\.warehouse-table-card table\{min-width:760px\}/);
   assert.match(css,/\.warehouse-receipt-dialog-fields\{grid-template-columns:repeat\(2/);
-  assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 340px/);
-  assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}/);
-  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-issue-row\{grid-template-columns:minmax\(0,1fr\) 110px 28px/);
-  const historicalRevision='warehouse-issue-entry-v10';
+  assert.match(css,/\.warehouse-entry-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 340px/);
+  assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-entry-layout\{grid-template-columns:1fr\}/);
+  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-entry-row\{grid-template-columns:minmax\(0,1fr\) 110px 28px/);
+  const historicalRevision='warehouse-issue-entry-v11';
   const activeRevision='beneficiary-account-v2';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v28'));

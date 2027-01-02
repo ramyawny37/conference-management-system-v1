@@ -20,7 +20,7 @@ function boot(documents){
   window.ApplicationRouting={resolveLogicalRoute:route=>'#/warehouse/'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:name=>Promise.resolve(name==='discover_stores'?stores:name==='list_item_master'?master:name==='list_documents'?(documents||[]):[])};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/historical-operations.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,api:window.WarehouseWorkspace};
 }
 

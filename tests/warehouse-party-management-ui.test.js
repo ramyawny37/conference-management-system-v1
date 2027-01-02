@@ -57,7 +57,7 @@ test('no Party deletion or direct browser DML is introduced',()=>{
 });
 
 test('Receipt supplier discovery remains active-only',()=>{
-  assert.match(historical,/discover_parties',\{p_role:'supplier',p_include_inactive:false\}/);
+  assert.match(fs.readFileSync('js/warehouse/receipt-entry.js','utf8'),/discover_parties',\{p_role:'supplier',p_include_inactive:false\}/);
 });
 
 test('Issue beneficiary discovery and balance operation are preserved',()=>{

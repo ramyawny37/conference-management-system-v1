@@ -3,7 +3,7 @@ begin;
 -- Warehouse parties now live on top of the central Person bank (platform.people).
 --   warehouse.parties          = Warehouse-only profile of a Person (roles, status, governorate, city, notes). No name/phone.
 --   warehouse.party_directory  = read view: profile + the Person's name/phone from the bank. Every reader selects from it.
---   One write path: warehouse.save_party (manage permission) and warehouse.quick_create_beneficiary (quick permission),
+--   One write path: warehouse.save_party (manage permission) and warehouse.quick_create_party (quick permission),
 --   both built on warehouse_private.resolve_person / insert_party. create_party and update_party are removed.
 -- Rollback: not reversible without the previous table shape; restore from the Development backup.
 
@@ -269,20 +269,21 @@ begin
   return warehouse_private.complete_operation(p_operation_id,result);
 end; $$;
 
-create function warehouse.quick_create_beneficiary(p_device_id uuid,p_operation_id uuid,p_payload jsonb) returns jsonb
+create function warehouse.quick_create_party(p_device_id uuid,p_operation_id uuid,p_payload jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog,warehouse,warehouse_private as $$
-declare context jsonb; replay jsonb; actor uuid; person platform.people%rowtype; party warehouse.parties%rowtype; created boolean:=false; result jsonb;
+declare context jsonb; replay jsonb; actor uuid; person platform.people%rowtype; party warehouse.parties%rowtype; created boolean:=false; result jsonb; role_name text;
 begin
   context:=warehouse_private.require_permission(p_device_id,'warehouse.party.quick_create'); actor:=(context->>'actorUserId')::uuid;
-  replay:=warehouse_private.begin_operation(p_operation_id,context,'quick_create_beneficiary',null,'{}',p_payload); if replay is not null then return replay; end if;
-  if p_payload is null or jsonb_typeof(p_payload)<>'object' or (p_payload - array['personId','name','phone','governorate','city','notes'])<>'{}'::jsonb or char_length(coalesce(p_payload->>'notes',''))>500 then raise exception 'WAREHOUSE_QUICK_BENEFICIARY_PAYLOAD_INVALID' using errcode='22023'; end if;
-  person:=warehouse_private.resolve_person(actor,p_payload);
+  replay:=warehouse_private.begin_operation(p_operation_id,context,'quick_create_party',null,'{}',p_payload); if replay is not null then return replay; end if;
+  role_name:=p_payload->>'role';
+  if p_payload is null or jsonb_typeof(p_payload)<>'object' or role_name is null or role_name not in ('beneficiary','supplier') or (p_payload - array['role','personId','name','phone','governorate','city','notes'])<>'{}'::jsonb or char_length(coalesce(p_payload->>'notes',''))>500 then raise exception 'WAREHOUSE_QUICK_PARTY_PAYLOAD_INVALID' using errcode='22023'; end if;
+  person:=warehouse_private.resolve_person(actor,p_payload - 'role');
   select * into party from warehouse.parties where person_id=person.id for update;
   if not found then party:=warehouse_private.insert_party(actor,person.id,p_payload); created:=true;
   elsif party.status<>'active' then raise exception 'WAREHOUSE_PARTY_INACTIVE' using errcode='55000'; end if;
-  insert into warehouse.party_roles(party_id,role) values(party.id,'beneficiary') on conflict do nothing;
-  result:=jsonb_build_object('partyId',party.id,'personId',person.id,'name',person.full_name,'phone',person.phone,'revision',party.revision,'created',created);
-  perform warehouse_private.write_audit(context,'party.quick_created','warehouse.party.quick_create','{}',p_operation_id,null,'party',null,'active',party.revision,null,null,null,null,jsonb_build_object('partyId',party.id,'personId',person.id,'created',created));
+  insert into warehouse.party_roles(party_id,role) values(party.id,role_name) on conflict do nothing;
+  result:=jsonb_build_object('partyId',party.id,'personId',person.id,'name',person.full_name,'phone',person.phone,'role',role_name,'revision',party.revision,'created',created);
+  perform warehouse_private.write_audit(context,'party.quick_created','warehouse.party.quick_create','{}',p_operation_id,null,'party',null,'active',party.revision,null,null,null,null,jsonb_build_object('partyId',party.id,'personId',person.id,'role',role_name,'created',created));
   return warehouse_private.complete_operation(p_operation_id,result);
 end; $$;
 
@@ -292,14 +293,14 @@ begin
   perform warehouse_private.require_permission(p_device_id,'warehouse.party.quick_create');
   if length(coalesce(p_query,''))>240 then raise exception 'PERSON_SEARCH_QUERY_TOO_LONG' using errcode='22023'; end if;
   return coalesce((select jsonb_agg(jsonb_build_object('personId',s.id,'fullName',s.full_name,'phone',s.phone,'church',s.church,
-    'partyId',pt.id,'isBeneficiary',exists(select 1 from warehouse.party_roles r where r.party_id=pt.id and r.role='beneficiary')) order by s.name_search collate "C",s.id)
+    'partyId',pt.id,'roles',coalesce((select jsonb_agg(r.role order by r.role) from warehouse.party_roles r where r.party_id=pt.id),'[]')) order by s.name_search collate "C",s.id)
     from platform_private.search_people(coalesce(p_query,''),null,least(greatest(coalesce(p_limit,20),1),20)) s
     left join warehouse.parties pt on pt.person_id=s.id),'[]');
 end; $$;
 
 drop function warehouse.create_party(uuid,uuid,jsonb),warehouse.update_party(uuid,uuid,uuid,bigint,jsonb);
-revoke all on function warehouse.save_party(uuid,uuid,uuid,bigint,jsonb),warehouse.search_people(uuid,text,integer),warehouse.quick_create_beneficiary(uuid,uuid,jsonb) from public,anon,authenticated;
-grant execute on function warehouse.save_party(uuid,uuid,uuid,bigint,jsonb),warehouse.search_people(uuid,text,integer),warehouse.quick_create_beneficiary(uuid,uuid,jsonb) to service_role;
+revoke all on function warehouse.save_party(uuid,uuid,uuid,bigint,jsonb),warehouse.search_people(uuid,text,integer),warehouse.quick_create_party(uuid,uuid,jsonb) from public,anon,authenticated;
+grant execute on function warehouse.save_party(uuid,uuid,uuid,bigint,jsonb),warehouse.search_people(uuid,text,integer),warehouse.quick_create_party(uuid,uuid,jsonb) to service_role;
 
 commit;
 
