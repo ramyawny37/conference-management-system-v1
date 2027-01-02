@@ -1057,6 +1057,8 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-issue-chosen small{color:var(--wh-muted);font-size:12px}
 .warehouse-issue-owed{padding:4px 12px;border-radius:999px;background:#fff1ef;color:#b42318;font-size:12px;font-weight:700}
 .warehouse-issue-find,.warehouse-issue-add{position:relative}
+.warehouse-issue-add{display:flex;gap:8px}.warehouse-issue-add input{flex:1}
+.warehouse-issue-scan{display:inline-flex;flex:none;align-items:center;gap:6px;min-height:46px;padding:0 16px;border:2px solid #cfe0ee;border-radius:16px;background:#f3f7fb;color:var(--wh-primary);font:700 12px inherit}.warehouse-issue-scan:disabled{cursor:not-allowed;opacity:.7}
 .warehouse-issue-find input,.warehouse-issue-add input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 16px;border:2px solid #cfe0ee;border-radius:16px;background:#fff;font:600 14px inherit}
 .warehouse-issue-find input:focus,.warehouse-issue-add input:focus{border-color:var(--wh-primary);outline:0;box-shadow:0 6px 16px rgba(21,88,192,.14)}
 .warehouse-issue-results{position:absolute;z-index:6;inset-inline:0;top:calc(100% + 6px);overflow:hidden;border:1px solid var(--wh-border);border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(19,35,59,.22)}
