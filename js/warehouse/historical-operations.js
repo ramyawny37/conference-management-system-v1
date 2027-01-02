@@ -97,7 +97,8 @@
     if(!rows.length)return '<p class="warehouse-issue-noresult">لا يوجد صنف بهذا الاسم أو الكود.</p>';
     return '<ul role="listbox">'+rows.map(function(item,index){var available=issueAvailable(context,item.id),base=issueUnitLabel(context,value(item,['base_unit_id','baseUnitId'],'')),added=issueState.lines.some(function(line){return String(line.itemId)===String(item.id);});return '<li><button type="button" role="option" data-wh-issue-pick="'+deps.esc(item.id)+'"'+(index===0?' class="active"':'')+'><span><b>'+deps.esc(item.name)+'</b><small>'+deps.esc([item.sku,item.barcode].filter(Boolean).join(' · '))+'</small></span><em class="'+(available<=0?'out':'')+'">'+(available<=0?'نفد':'متاح '+deps.esc(available)+' '+deps.esc(base))+'</em><i>'+(added?'مضاف · زوّد واحد':'إضافة')+'</i></button></li>';}).join('')+'</ul>';
   }
-  function beneficiaryResultsHtml(deps,context){
+  function beneficiaryResultsHtml(deps,context,open){
+    if(!open&&!issueState.beneficiaryQuery)return '';
     var needle=String(issueState.beneficiaryQuery||'').trim().toLowerCase(),rows=active(context.beneficiaries).filter(function(row){return !needle||[row.name,row.phone].join(' ').toLowerCase().indexOf(needle)>-1;}).slice(0,8);
     if(!rows.length)return '<p class="warehouse-issue-noresult">لا يوجد مستفيد بهذا الاسم أو الهاتف.</p>';
     return '<ul role="listbox">'+rows.map(function(row,index){return '<li><button type="button" role="option" data-wh-beneficiary-pick="'+deps.esc(row.id)+'"'+(index===0?' class="active"':'')+'><span><b>'+deps.esc(row.name)+'</b><small dir="ltr">'+deps.esc(row.phone||'')+'</small></span><i>اختيار</i></button></li>';}).join('')+'</ul>';
@@ -146,7 +147,7 @@
   }
   function bindIssue(node,deps,context){
     var bsearch=node.querySelector('[data-wh-beneficiary-search]');
-    if(bsearch){var bresults=node.querySelector('[data-wh-beneficiary-results]');bsearch.oninput=function(){issueState.beneficiaryQuery=bsearch.value;bresults.innerHTML=beneficiaryResultsHtml(deps,context);};bindPicker(bsearch,bresults,'[data-wh-beneficiary-pick]',function(id){pickBeneficiary(node,deps,context,id);});}
+    if(bsearch){var bresults=node.querySelector('[data-wh-beneficiary-results]');bsearch.oninput=function(){issueState.beneficiaryQuery=bsearch.value;bresults.innerHTML=beneficiaryResultsHtml(deps,context,true);};bsearch.onfocus=function(){bresults.innerHTML=beneficiaryResultsHtml(deps,context,true);};bsearch.onblur=function(){global.setTimeout(function(){if(global.document.activeElement!==bsearch)bresults.innerHTML='';},200);};bindPicker(bsearch,bresults,'[data-wh-beneficiary-pick]',function(id){pickBeneficiary(node,deps,context,id);});}
     var change=node.querySelector('[data-wh-beneficiary-change]');if(change)change.onclick=function(){issueState.beneficiaryId='';issueState.previousBalance=0;issueState.success=null;renderIssue(deps,context);};
     var adder=node.querySelector('[data-wh-issue-add-search]');
     if(adder){var iresults=node.querySelector('[data-wh-issue-results]');adder.oninput=function(){issueState.itemQuery=adder.value;iresults.innerHTML=issueResultsHtml(deps,context);};bindPicker(adder,iresults,'[data-wh-issue-pick]',function(id){addIssueItem(context,id);renderIssue(deps,context);});}
