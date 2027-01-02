@@ -91,7 +91,7 @@
   }
   function lineHtml(deps,context,line,index,locked){
     var item=byId(context.items,line.itemId),off=locked?' disabled':'',incoming=lineDirection(line)==='in';
-    var cost=incoming?'<input data-wh-adjust-cost type="number" min="0" step="any" inputmode="decimal" aria-label="تكلفة الوحدة" placeholder="تكلفة الوحدة" value="'+deps.esc(line.unitCost)+'" required'+off+'>':'<span class="warehouse-entry-nocost"></span>';
+    var cost=incoming?'<input data-wh-adjust-cost type="number" min="0" step="any" inputmode="decimal" aria-label="تكلفة الوحدة" placeholder="تكلفة" value="'+deps.esc(line.unitCost)+'" required'+off+'>':'<span class="warehouse-entry-nocost"></span>';
     return '<section class="warehouse-entry-line" data-wh-adjust-line data-line-id="'+line.id+'"><div class="warehouse-entry-row is-adjust"><span class="warehouse-entry-num">'+(index+1)+'</span><div class="warehouse-entry-name"><b>'+deps.esc(item&&item.name||'صنف غير متاح')+'</b><div class="warehouse-entry-line-info"><span data-wh-adjust-after>'+afterText(deps,context,line)+'</span></div></div>'+
       directionControl(line,locked)+
       '<select data-wh-adjust-unit aria-label="الوحدة" required'+off+'>'+unitOptions(deps,context,line)+'</select>'+
