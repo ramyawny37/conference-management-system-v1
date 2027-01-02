@@ -1,7 +1,7 @@
 (function(global){
   'use strict';
   var F=global.WarehouseFormat,arr=F.arr,money=F.money,quantity=F.quantity;
-  /* Owner dashboard: one screen with a store filter, key numbers, dues, categories, top items, alerts and recent operations. */
+  /* Owner dashboard: one screen with a store filter, six key numbers, alerts, recent operations and stock breakdowns. */
   var KINDS={receipt:'استلام',issue:'صرف',transfer:'تحويل',adjustment:'تسوية',damage_loss:'تلف وفقد',opening_balance:'رصيد افتتاحي',correction:'تصحيح'};
   var STATUSES={draft:'مسودة',posted:'تم الترحيل',reversed:'معكوس',cancelled:'ملغى',pending_approval:'بانتظار الاعتماد',approved:'معتمد',rejected:'مرفوض'};
   var STATUS_TONE={posted:'paid',draft:'partial',reversed:'unpaid',rejected:'unpaid',cancelled:'none'};
@@ -91,13 +91,27 @@
     };
   }
 
-  function stat(deps,tone,iconName,title,value){return '<article class="warehouse-stat '+tone+'"><i>'+deps.icon(iconName)+'</i><div><span>'+title+'</span><strong>'+value+'</strong></div></article>';}
+  function kpi(deps,tone,iconName,title,value,note){return '<article class="warehouse-kpi '+tone+'"><i>'+deps.icon(iconName)+'</i><div><span>'+title+'</span><strong>'+value+'</strong>'+(note?'<small>'+note+'</small>':'')+'</div></article>';}
   function panel(title,text,body){return '<section class="warehouse-panel warehouse-dash-panel"><div class="warehouse-section-heading"><div><h3>'+title+'</h3>'+(text?'<p>'+text+'</p>':'')+'</div></div>'+body+'</section>';}
   function empty(text){return '<p class="warehouse-dash-empty">'+text+'</p>';}
   function unavailable(){return empty('تعذر تحميل هذه البيانات الآن.');}
   function bars(deps,rows,total){
     var max=rows.reduce(function(top,row){return Math.max(top,row.value);},0)||1;
     return '<ul class="warehouse-dash-bars">'+rows.map(function(row){return '<li><span>'+deps.esc(row.name)+'</span><b>'+money(row.value)+(total?' · '+quantity(Math.round(row.value/total*100))+'٪':'')+'</b><i style="--share:'+Math.max(2,Math.round(row.value/max*100))+'%"></i></li>';}).join('')+'</ul>';
+  }
+
+  var DONUT=['#1558c0','#59a5f0','#4cc3a8','#f0b04a','#a98ae3','#c5d3e3'];
+  /* Share of the stock value held by each store, as a ring plus a legend. */
+  function storeShare(deps){
+    if(!model.stock||model.stores.length<2)return '';
+    var parts=model.stores.map(function(store){
+      var map=model.stock[store.id]||{};
+      return {name:store.name,value:Object.keys(map).reduce(function(sum,id){return sum+map[id].value;},0)};
+    }),total=parts.reduce(function(sum,part){return sum+part.value;},0);
+    if(total<=0)return '';
+    var from=0,stops=parts.map(function(part,index){var to=from+part.value/total*100,stop=DONUT[index%DONUT.length]+' '+from+'% '+to+'%';from=to;return stop;});
+    var legend=parts.map(function(part,index){return '<li><i style="background:'+DONUT[index%DONUT.length]+'"></i><span>'+deps.esc(part.name)+'</span><b>'+quantity(Math.round(part.value/total*100))+'٪</b></li>';}).join('');
+    return panel('قيمة المخزون لكل مخزن','','<div class="warehouse-dash-donut"><div class="ring" style="background:conic-gradient('+stops.join(',')+')" role="img" aria-label="توزيع قيمة المخزون على المخازن"></div><ul>'+legend+'</ul></div>');
   }
 
   function chips(deps,selected){
@@ -137,24 +151,25 @@
   function draw(selected){
     var deps=model.deps,has=!!model.stock,numbers=has?figures(selected):null,owed=model.beneficiaries,supplierDue=model.suppliers;
     var dash='—';
-    var stats='<section class="warehouse-stats warehouse-dash-stats">'+
-      stat(deps,'success','receipt','قيمة المخزون',numbers?money(numbers.total):dash)+
-      stat(deps,'info','boxes','أصناف في المخزون',numbers?quantity(numbers.inStock):dash)+
-      stat(deps,'warning','alert','تحت الحد الأدنى',numbers?quantity(numbers.low.length):dash)+
-      stat(deps,'danger','alert','نفد رصيدها',numbers?quantity(numbers.out.length):dash)+'</section>';
-    var strip='<section class="warehouse-dash-strip"><div><span>فلوس لنا عند المستفيدين</span><b class="due">'+(owed?money(owed.total):dash)+'</b>'+(owed?'<small>'+quantity(owed.count)+' مستفيد</small>':'')+'</div><div><span>فلوس علينا للموردين</span><b class="owe">'+(supplierDue?money(supplierDue.total):dash)+'</b>'+(supplierDue?'<small>'+quantity(supplierDue.count)+' مورد</small>':'')+'</div></section>';
+    var tiles='<section class="warehouse-dash-kpis">'+
+      kpi(deps,'success','receipt','قيمة المخزون',numbers?money(numbers.total):dash)+
+      kpi(deps,'info','boxes','أصناف في المخزون',numbers?quantity(numbers.inStock):dash)+
+      kpi(deps,'warning','alert','تحت الحد الأدنى',numbers?quantity(numbers.low.length):dash)+
+      kpi(deps,'danger','alert','نفد رصيدها',numbers?quantity(numbers.out.length):dash)+
+      kpi(deps,'due','approval','فلوس لنا عند المستفيدين',owed?money(owed.total):dash,owed?quantity(owed.count)+' مستفيد':'')+
+      kpi(deps,'owe','approval','فلوس علينا للموردين',supplierDue?money(supplierDue.total):dash,supplierDue?quantity(supplierDue.count)+' مورد':'')+'</section>';
     var categories=panel('قيمة المخزون حسب التصنيف','',numbers?(numbers.categories.length?bars(deps,numbers.categories,numbers.total):empty('لا توجد أرصدة بعد.')):unavailable());
     var top=panel('أعلى ٥ أصناف قيمة','',numbers?(numbers.top.length?bars(deps,numbers.top,0):empty('لا توجد أرصدة بعد.')):unavailable());
-    return chips(deps,selected)+stats+strip+'<div class="warehouse-dash-grid">'+categories+top+'</div>'+(numbers?alerts(deps,numbers):'')+feed(deps,selected);
+    return chips(deps,selected)+tiles+(numbers?alerts(deps,numbers):'')+'<div class="warehouse-dash-main"><div class="warehouse-dash-feedcol">'+feed(deps,selected)+'</div><div class="warehouse-dash-side">'+storeShare(deps)+categories+top+'</div></div>';
   }
 
-  /* deps: {invoke,esc,icon,stores,master,pending,actions}; resolves to the dashboard body HTML. */
+  /* deps: {invoke,esc,icon,stores,master,pending}; resolves to the dashboard body HTML. */
   function load(deps){
     var stores=arr(deps.stores).filter(function(store){return store.status!=='inactive';});
     return Promise.all([stock(deps,stores),accounts(deps,'list_beneficiary_balances','balance'),accounts(deps,'list_supplier_balances','remaining'),documents(deps)]).then(function(result){
       var names={};arr(deps.stores).forEach(function(store){names[String(store.id)]=store.name;});
       model={deps:deps,stores:stores,storeNames:names,items:arr(deps.master&&deps.master.items),categories:arr(deps.master&&deps.master.categories),stock:result[0],beneficiaries:result[1],suppliers:result[2],documents:result[3],pending:deps.pending};
-      return deps.actions+'<div data-wh-dash-body>'+draw('all')+'</div>';
+      return '<div data-wh-dash-body>'+draw('all')+'</div>';
     });
   }
 
