@@ -155,7 +155,7 @@
       form.onsubmit=function(event){event.preventDefault();if(!form.reportValidity())return;var payload=chosen?{personId:chosen.personId}:{name:form.elements.name.value.trim()};var phone=form.elements.phone.value.trim(),gov=form.elements.governorate.value.trim(),city=form.elements.city.value.trim();var notes=form.elements.notes.value.trim();if(!chosen&&phone)payload.phone=phone;if(gov)payload.governorate=gov;if(city)payload.city=city;if(notes)payload.notes=notes;
         deps.invoke('quick_create_beneficiary',{p_payload:payload}).then(function(result){close();if(!arr(context.beneficiaries).some(function(r){return r.id===result.partyId;}))context.beneficiaries.push({id:result.partyId,name:result.name,phone:result.phone,status:'active',roles:['beneficiary']});pickBeneficiary(node,deps,context,result.partyId);}).catch(function(error){var text=String(error&&(error.code||error.message)||'');deps.feedback(/WAREHOUSE_IDENTIFIER_ALREADY_EXISTS|WAREHOUSE_PERSON_DUPLICATE/.test(text)?'الشخص ده موجود في البنك المركزي بنفس الاسم والموبايل، اكتب اسمه واختاره من القايمة.':deps.warehouseError(error),false);});};
     }
-    node.appendChild(host);draw();
+    (node.querySelector('.warehouse-app')||node).appendChild(host);draw();
   }
   function pickBeneficiary(node,deps,context,id){issueState.beneficiaryQuery='';issueState.beneficiaryId=id;issueState.success=null;deps.invoke('get_beneficiary_balance',{p_party_id:id}).then(function(result){issueState.previousBalance=Number(result&&result.balance||0);renderIssue(deps,context);}).catch(function(error){deps.feedback(deps.warehouseError(error),false);});}
   function addIssueItem(context,itemId){
