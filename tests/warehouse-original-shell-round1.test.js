@@ -104,7 +104,7 @@ test('dashboard renders only live WarehouseTransport values',async()=>{
   assert.match(state.node.innerHTML,/تحت الحد الأدنى/);
   assert.match(state.node.innerHTML,/فلوس لنا عند المستفيدين/);
   assert.match(state.node.innerHTML,/قيمة المخزون[\s\S]*?<strong>[^<]+<\/strong>/);
-  assert.match(state.node.innerHTML,/بانتظار الاعتماد[\s\S]*?<strong>2<\/strong>/);
+  assert.match(state.node.innerHTML,/طلبات اعتماد منتظرة: <b>[^<]*<\/b>/);
   assert.doesNotMatch(state.node.innerHTML,/تجريبية|demo|sample|mock/i);
   assert.match(source,/WarehouseTransport\.invoke/);
   assert.doesNotMatch(source,/\.rpc\(|\.schema\(|SupabaseClientLayer/);

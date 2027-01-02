@@ -154,7 +154,7 @@
     return Promise.all([stock(deps,stores),accounts(deps,'list_beneficiary_balances','balance'),accounts(deps,'list_supplier_balances','remaining'),documents(deps)]).then(function(result){
       var names={};arr(deps.stores).forEach(function(store){names[String(store.id)]=store.name;});
       model={deps:deps,stores:stores,storeNames:names,items:arr(deps.master&&deps.master.items),categories:arr(deps.master&&deps.master.categories),stock:result[0],beneficiaries:result[1],suppliers:result[2],documents:result[3],pending:deps.pending};
-      return '<div data-wh-dash-body>'+draw('all')+'</div>'+deps.actions;
+      return deps.actions+'<div data-wh-dash-body>'+draw('all')+'</div>';
     });
   }
 

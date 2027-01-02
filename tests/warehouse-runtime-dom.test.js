@@ -159,7 +159,7 @@ test('today work shortcuts open on the dashboard page itself and close back to i
   const {window,api}=boot();
   await api.load('');
   const hashBefore=window.location.hash;
-  const labels=[...window.document.querySelectorAll('.warehouse-quick button')].map(node=>node.textContent.trim());
+  const labels=[...window.document.querySelectorAll('.warehouse-quick-bar button')].map(node=>node.textContent.trim());
   assert.deepEqual(labels.slice(0,5),['تسجيل صرف','استلام','تحويل','جرد وتسوية','حسابات وسداد']);
   window.document.querySelector('[data-wh-quick="issues"]').click();
   await new Promise(resolve=>window.setTimeout(resolve,20));
@@ -203,6 +203,6 @@ test('owner dashboard is one module: per-store value, low stock list, dues and r
   assert.match(workspace,/global\.WarehouseDashboard\.load\(/);
   assert.doesNotMatch(workspace,/function stockSummary|function beneficiaryDues|function dashboardView/);
   for(const text of ['قيمة المخزون حسب التصنيف','أعلى ٥ أصناف قيمة','تنبيهات المخزون','آخر العمليات','فلوس لنا عند المستفيدين','فلوس علينا للموردين'])assert.ok(dashboard.includes(text),text);
-  assert.match(fs.readFileSync('index.html','utf8'),/js\/warehouse\/format\.js[^\n]*\n<script src="js\/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v2">/);
-  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v2/);
+  assert.match(fs.readFileSync('index.html','utf8'),/js\/warehouse\/format\.js[^\n]*\n<script src="js\/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v3">/);
+  assert.match(fs.readFileSync('service-worker.js','utf8'),/warehouse\/dashboard\.js\?rev=warehouse-dashboard-v3/);
 });
