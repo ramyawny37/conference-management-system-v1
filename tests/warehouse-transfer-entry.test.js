@@ -26,7 +26,7 @@ function boot(){
     if(name==='create_transfer_draft')return Promise.resolve({documentId:'d1',documentNumber:'TRF-1',revision:1});
     return Promise.resolve({});
   }};
-  for(const file of ['js/warehouse/format.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,calls,api:window.WarehouseWorkspace};
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));

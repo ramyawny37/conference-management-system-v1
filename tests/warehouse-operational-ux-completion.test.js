@@ -7,6 +7,7 @@ const openingBalanceMigration=fs.readFileSync('supabase/migrations/2026090511473
 const historical=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
 const receiptEntry=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
 const remaining=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
 const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
 const contract=fs.readFileSync('js/supabase/warehouse-device-operation-contract.js','utf8');
 const edge=fs.readFileSync('supabase/functions/platform-device-operation/index.ts','utf8');
@@ -43,7 +44,7 @@ test('cancellation is exposed only through the guarded operation path',()=>{
   assert.match(contract,/cancel_document_draft/);
   assert.match(edge,/cancel_document_draft/);
   assert.match(receiptEntry,/deps\.mutate\('cancel_document_draft'/);
-  assert.match(remaining,/deps\.mutate\('cancel_document_draft'/);
+  assert.match(adjustment,/deps\.mutate\('cancel_document_draft'/);
   assert.doesNotMatch(historical,/\.from\(['"]warehouse\./);
   assert.doesNotMatch(remaining,/\.from\(['"]warehouse\./);
 });
@@ -57,9 +58,9 @@ test('Edge classifier exposes only the four approved cancellation business error
 test('cancelled UI is labelled and read-only while draft actions remain explicit',()=>{
   assert.match(workspace,/cancelled:'ملغاة'/);
   assert.match(receiptEntry,/status==='draft'.*data-wh-receipt-cancel/);
-  assert.match(remaining,/status==='draft'.*data-wh-operation-cancel/);
+  assert.match(adjustment,/status!=='draft'.*data-wh-adjust-cancel/s);
   assert.match(receiptEntry,/status==='posted'.*data-wh-reversal-create/);
-  assert.match(remaining,/status==='draft'.*submit_adjustment_for_approval/);
+  assert.match(adjustment,/status!=='draft'.*submit_adjustment_for_approval/s);
 });
 
 test('receipt summaries and complete readable details use loaded data',()=>{
@@ -68,13 +69,12 @@ test('receipt summaries and complete readable details use loaded data',()=>{
 });
 
 test('opening balance supports save-only and guarded create then post',()=>{
-  assert.match(remaining,/حفظ كمسودة/);
-  assert.match(remaining,/حفظ وترحيل/);
-  assert.match(remaining,/createOperationId=global\.crypto\.randomUUID\(\),postOperationId=global\.crypto\.randomUUID\(\)/);
-  assert.match(remaining,/invoke\('create_adjustment_draft'[\s\S]*invoke\('post_adjustment'/);
-  assert.match(remaining,/تم حفظ المسودة، لكن تعذر ترحيلها/);
+  assert.match(adjustment,/حفظ كمسودة فقط/);
+  assert.match(adjustment,/حفظ وترحيل/);
+  assert.match(adjustment,/createOperationId:global\.crypto\.randomUUID\(\),nextOperationId:global\.crypto\.randomUUID\(\)/);
+  assert.match(adjustment,/invoke\('create_adjustment_draft'[\s\S]*invoke\(nextName/);
+  assert.match(adjustment,/approval\?'submit_adjustment_for_approval':'post_adjustment'/);
   assert.match(workspace,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
-  assert.doesNotMatch(remaining,/submit_adjustment_for_approval[^\n]*opening_balance/);
 });
 
 test('timestamps and issue completion summary are operationally readable',()=>{
@@ -98,6 +98,6 @@ test('opening balance reason is normalized before idempotency, insert and audit'
 test('reason normalization is narrowly scoped and does not rewrite warehouse data',()=>{
   assert.match(openingBalanceMigration,/if p_kind='opening_balance' then/);
   assert.doesNotMatch(openingBalanceMigration,/alter\s+table|drop\s+constraint|update\s+warehouse\.stock_balances|insert\s+into\s+warehouse\.stock_movements|delete\s+from/i);
-  assert.match(remaining,/name="reason"'\+\(opening\?'':' required'\)/);
-  assert.match(remaining,/deps\.field\('السبب',[\s\S]*?,!opening\)/);
+  assert.match(adjustment,/needsReason\?'<label class="warehouse-field"><span>السبب/);
+  assert.match(adjustment,/approval:false,noun:'الرصيد الافتتاحي'/);
 });

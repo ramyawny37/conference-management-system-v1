@@ -39,24 +39,23 @@ function boot(){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseTransport={invoke:(name,args)=>Promise.resolve(result(name,args))};
-  for(const file of ['js/warehouse/format.js','js/warehouse/dashboard.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/dashboard.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
-test('Adjustments mode tab performs a real DOM click into Opening Balance',async()=>{
+test('Adjustments type chip performs a real DOM click into Opening Balance',async()=>{
   const {window,api}=boot();
   await api.load('adjustments');
-  const button=[...window.document.querySelectorAll('.warehouse-operations-nav [data-wh-route]')].find(node=>node.textContent==='أرصدة افتتاحية');
+  const button=[...window.document.querySelectorAll('[data-wh-adjust-mode]')].find(node=>node.dataset.whAdjustMode==='opening_balance');
   assert.ok(button);
   button.click();
   await new Promise(resolve=>window.setTimeout(resolve,0));
   assert.equal(window.location.hash,'#/warehouse/adjustments?mode=opening_balance');
-  assert.equal(window.WarehouseRemainingOperations.getAdjustmentMode(),'opening_balance');
+  await new Promise(resolve=>window.setTimeout(resolve,20));
   const text=window.document.getElementById('warehouseWorkspace').textContent;
-  for(const expected of ['الأرصدة الافتتاحية','المخزن','التاريخ','السبب','الملاحظات','الصنف','الكمية الافتتاحية','تكلفة الوحدة الافتتاحية','قيمة السطر','إضافة صنف'])assert.match(text,new RegExp(expected));
-  assert.equal(window.document.querySelectorAll('[data-wh-operation-line]').length,1);
-  assert.equal(window.document.querySelectorAll('[data-wh-remove-line]').length,1);
+  for(const expected of ['رصيد افتتاحي','المخزن','التاريخ','ملاحظات','تعبئة بكل الأصناف','حفظ وترحيل'])assert.match(text,new RegExp(expected));
   assert.doesNotMatch(text,/إرسال للاعتماد/);
+  assert.equal(window.document.querySelector('[data-wh-adjust-reason]'),null);
 });
 
 test('Balances DOM resolves business metadata and keeps server values authoritative',async()=>{
@@ -126,17 +125,17 @@ test('Current Store Context stays synchronized and never auto-selects the first 
   assert.equal(selectors[0].value,STORE_ID);
 });
 
-test('adjustment mode tabs change the route through a DOM click and other screens have no duplicate tab strip',async()=>{
-  const expected={'أرصدة افتتاحية':'adjustments?mode=opening_balance','تلف وفقد':'adjustments?mode=damage_loss','تسويات':'adjustments?mode=adjustment'};
-  for(const [label,route] of Object.entries(expected)){
+test('adjustment type chips change the route through a DOM click and other screens have no duplicate tab strip',async()=>{
+  const expected={opening_balance:'adjustments?mode=opening_balance',damage_loss:'adjustments?mode=damage_loss',correction:'adjustments?mode=correction'};
+  for(const [mode,route] of Object.entries(expected)){
     const {window,api}=boot();
     await api.load('adjustments');
-    const button=[...window.document.querySelectorAll('.warehouse-operations-nav [data-wh-route]')].find(node=>node.textContent===label);
-    assert.ok(button,label);
+    const button=window.document.querySelector('[data-wh-adjust-mode="'+mode+'"]');
+    assert.ok(button,mode);
     button.click();
-    assert.equal(window.location.hash,'#/warehouse/'+route,label);
+    assert.equal(window.location.hash,'#/warehouse/'+route,mode);
   }
-  for(const route of ['receipts','issues','transfers']){
+  for(const route of ['receipts','issues','transfers','adjustments']){
     const {window,api}=boot();
     await api.load(route);
     assert.equal(window.document.querySelector('.warehouse-operations-nav'),null,route);
@@ -146,7 +145,7 @@ test('adjustment mode tabs change the route through a DOM click and other screen
 test('runtime exposes one global authority and workspace contains no local legacy renderers',()=>{
   const {window}=boot();
   assert.ok(Object.isFrozen(window.WarehouseRemainingOperations));
-  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['adjustments','approvals','balances','getAdjustmentMode','history','reports','setAdjustmentMode','setOpeningItem']);
+  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['approvals','balances','history','reports']);
   const source=fs.readFileSync('js/warehouse/workspace.js','utf8');
   assert.doesNotMatch(source,/function approvals\(\)/);
   assert.doesNotMatch(source,/function scoped\(/);

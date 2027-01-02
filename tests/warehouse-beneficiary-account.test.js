@@ -56,13 +56,13 @@ test('the home crumb in every Warehouse screen is a working link to the Warehous
 
 test('a new item offers opening balance, and the opening screen can list every active item',()=>{
   const workspace=fs.readFileSync('js/warehouse/workspace.js','utf8');
-  const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+  const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
   assert.match(workspace,/offerOpeningBalance\(payload\.name\)/);
-  assert.match(workspace,/setOpeningItem\(saved\.id\)/);
+  assert.match(workspace,/WarehouseAdjustmentEntry\.setOpeningItem\(saved\.id\)/);
   assert.match(workspace,/navigate\('adjustments\?mode=opening_balance'\)/);
-  assert.match(operations,/setOpeningItem:function/);
-  assert.match(operations,/data-wh-fill-items/);
-  assert.match(operations,/lineEditor\(deps,mode,opening&&pendingOpeningItem\?/);
+  assert.match(adjustment,/setOpeningItem:setOpeningItem/);
+  assert.match(adjustment,/data-wh-adjust-fill-all/);
+  assert.match(adjustment,/addItem\(context,item\.id,true\)/);
 });
 
 test('the items screen can add many items in one table, saving each through the same item operation',()=>{
@@ -81,11 +81,11 @@ test('categories can sit under a parent category and items show the full categor
   assert.doesNotMatch(workspace,/payload=\{name:d\.name,description:d\.description\|\|'',parentId:'',status/);
 });
 
-test('opening balance lines preselect the item base unit and the form buttons have room',()=>{
-  const operations=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
+test('opening balance lines preselect the item base unit and the buttons have room',()=>{
+  const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
   const css=fs.readFileSync('style.css','utf8');
-  assert.match(operations,/var baseUnit=String\(value\(itemMeta\(deps,itemSelect\.value\),\['base_unit_id','baseUnitId'\],''\)\)/);
-  assert.match(css,/\.warehouse-form-actions button\{padding-inline:18px\}/);
+  assert.match(adjustment,/unitId=value\(byId\(context\.items,itemId\),\['base_unit_id','baseUnitId'\],''\)/);
+  assert.match(css,/\.warehouse-entry-row\.is-adjust\{/);
 });
 
 test('the balances table shows the calculation time in readable form',()=>{
@@ -105,7 +105,7 @@ test('on phones the many-items table becomes cards and empty conversion notes ar
   const css=fs.readFileSync('style.css','utf8');
   assert.match(workspace,/data-label="سعر الصرف"/);
   assert.match(css,/\[data-wh-bulk-items\] td\[data-label\]:before\{content:attr\(data-label\)/);
-  assert.match(css,/\.warehouse-operation-line \.warehouse-notice:empty\{display:none\}/);
+  assert.doesNotMatch(css,/\.warehouse-operation-line/);
 });
 
 test('in transfers the unit list follows the chosen item, including added lines',()=>{

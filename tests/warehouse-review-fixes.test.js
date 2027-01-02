@@ -24,7 +24,7 @@ function boot(handler){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});return Promise.resolve().then(()=>handler(name,args,calls));}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,api:window.WarehouseWorkspace,calls};
 }
 const tick=window=>new Promise(resolve=>window.setTimeout(resolve,0));
@@ -47,9 +47,8 @@ test('approved Edge error survives Warehouse transport and displays the specific
     if(name==='post_adjustment')throw {code:'WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY'};
     return [];
   });
-  env.window.WarehouseRemainingOperations.setAdjustmentMode('opening_balance');
   await env.api.load('adjustments?mode=opening_balance');
-  env.window.document.querySelector('[data-wh-operation-action="post_adjustment"]').click();
+  env.window.document.querySelector('[data-wh-adjust-action="post_adjustment"]').click();
   await tick(env.window);
   assert.equal(env.window.document.querySelector('[data-wh-feedback]').textContent,'لا يمكن تسجيل رصيد افتتاحي لهذا الصنف لأن له حركة مخزنية سابقة في هذا المخزن.');
 });
@@ -62,13 +61,10 @@ test('document review resolves item name, SKU and unit, localizes direction, and
     if(name==='get_document')return {header:{id:DOCUMENT_ID,document_number:'OPE-2026-00000081',document_kind:'opening_balance',status:'draft',revision:1},lines:[{item_id:ITEM_ID,direction:'in',quantity:6,inbound_unit_cost:0}]};
     return [];
   });
-  env.window.WarehouseRemainingOperations.setAdjustmentMode('opening_balance');
   await env.api.load('adjustments?mode=opening_balance');
-  const listRow=env.window.document.querySelector('[data-wh-operation-detail]').closest('tr');
-  assert.equal(listRow.parentElement.tagName,'TBODY');
-  assert.equal(listRow.closest('table').querySelectorAll('thead th').length,4);
-  env.window.document.querySelector('[data-wh-operation-detail]').click();await tick(env.window);
-  const detail=env.window.document.querySelector('[data-wh-operation-detail-panel]');
+  assert.ok(env.window.document.querySelector('[data-wh-adjust-detail]').closest('li'));
+  env.window.document.querySelector('[data-wh-adjust-detail]').click();await tick(env.window);
+  const detail=env.window.document.querySelector('[data-wh-adjust-detail-panel]');
   for(const expected of ['كشكول ٦٠','PRD-000001','قطعة','إضافة'])assert.match(detail.textContent,new RegExp(expected));
   assert.doesNotMatch(detail.textContent,new RegExp(ITEM_ID));
   assert.doesNotMatch(detail.textContent,/(^|\s)(in|out)(\s|$)/);
@@ -145,11 +141,13 @@ test('opening-balance invariant and established guarded lifecycles remain source
   const remaining=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
   const historical=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
   assert.match(sql,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
-  for(const operation of ['submit_adjustment_for_approval','decide_adjustment_approval'])assert.match(remaining,new RegExp(operation));
+  const adjustmentEntry=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
+  assert.match(adjustmentEntry,/submit_adjustment_for_approval/);
+  assert.match(remaining,/decide_adjustment_approval/);
   const transferEntry=fs.readFileSync('js/warehouse/transfer-entry.js','utf8');
   for(const operation of ['create_transfer_draft','post_transfer'])assert.match(transferEntry,new RegExp(operation));
   const receiptEntry=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
   for(const operation of ['create_receipt_draft','post_receipt'])assert.match(receiptEntry,new RegExp(operation));
   for(const operation of ['create_issue_draft','post_issue'])assert.match(historical,new RegExp(operation));
-  assert.doesNotMatch(remaining+historical+receiptEntry+transferEntry,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|delete_document/);
+  assert.doesNotMatch(remaining+historical+receiptEntry+transferEntry+adjustmentEntry,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|delete_document/);
 });

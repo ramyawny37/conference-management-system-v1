@@ -86,12 +86,12 @@ test('Edge propagates exactly the six authorized W2 codes and continues masking 
 });
 
 test('transaction UIs send unitId and balances remain base-unit displays',()=>{
-  assert.match(remaining,/name="unitId"/);
-  assert.match(remaining,/unitId:row\.querySelector\('\[name="unitId"\]'\)\.value/);
+  const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
+  assert.match(adjustment,/unitId:line\.unitId/);
   assert.match(fs.readFileSync('js/warehouse/receipt-entry.js','utf8'),/unitId:line\.unitId/);
   assert.match(historical,/unitId:line\.unitId/);
   assert.match(workspace,/وحدات أكبر/);
-  assert.doesNotMatch(remaining+historical,/conversionFactor\s*:/);
+  assert.doesNotMatch(remaining+historical+adjustment,/conversionFactor\s*:/);
 });
 
 test('opening balance unit selector shows only configured active item units',async()=>{
@@ -99,11 +99,11 @@ test('opening balance unit selector shows only configured active item units',asy
   const master={items:[{id:item,name:'كشكول',sku:'PRD-1',base_unit_id:base,status:'active'}],units:[{id:base,name:'قطعة',symbol:'قطعة',status:'active'},{id:pack,name:'باكو',symbol:'باكو',status:'active'},{id:other,name:'كرتونة',symbol:'كرتونة',status:'active'}],itemUnits:[{item_id:item,unit_id:base,conversion_factor:1,status:'active'},{item_id:item,unit_id:pack,conversion_factor:10,status:'active'},{item_id:item,unit_id:other,conversion_factor:200,status:'inactive'}]};
   const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/',runScripts:'outside-only'}),window=dom.window;
   window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};window.WarehouseTransport={invoke:name=>Promise.resolve(name==='discover_stores'?[{id:store,name:'المخزن',status:'active'}]:name==='list_item_master'?master:[])};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
-  window.WarehouseRemainingOperations.setAdjustmentMode('opening_balance');await window.WarehouseWorkspace.load('adjustments?mode=opening_balance');
-  const itemSelect=window.document.querySelector('[name="itemId"]');itemSelect.value=item;itemSelect.dispatchEvent(new window.Event('change',{bubbles:true}));
-  const values=[...window.document.querySelector('[name="unitId"]').options].map(option=>option.value);
-  assert.deepEqual(values,['',base,pack]);
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  window.WarehouseAdjustmentEntry.setOpeningItem(item);await window.WarehouseWorkspace.load('adjustments?mode=opening_balance');
+  const storeSelect=window.document.querySelector('[data-wh-adjust-store]');storeSelect.value=store;storeSelect.dispatchEvent(new window.Event('change',{bubbles:true}));await new Promise(resolve=>setTimeout(resolve,20));
+  const values=[...window.document.querySelector('[data-wh-adjust-unit]').options].map(option=>option.value);
+  assert.deepEqual(values,[base,pack]);
 });
 
 test('precision validation rejects fractional pieces without silently rounding and permits configured decimals',()=>{
@@ -132,7 +132,8 @@ test('dual quantity display uses immutable line snapshots and suppresses factor-
   assert.match(kit,/conversion_factor_snapshot/);
   assert.match(kit,/entered_quantity/);
   assert.match(kit,/factor!==1/);
-  assert.match(remaining,/WarehouseEntryKit\.quantityDisplay/);
+  assert.match(fs.readFileSync('js/warehouse/adjustment-entry.js','utf8'),/K\.quantityDisplay/);
+  assert.doesNotMatch(remaining,/function quantityDisplay/);
   assert.match(fs.readFileSync('js/warehouse/receipt-entry.js','utf8'),/K\.quantityDisplay/);
 });
 
@@ -252,7 +253,7 @@ test('adding a new item also takes dozen and carton in the same dialog and saves
   const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/warehouse/items',runScripts:'outside-only'}),window=dom.window;
   window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/warehouse/items'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});if(name==='upsert_item_master'&&!args.p_entity_id)master.items=[{id:'77777777-7777-4777-8777-777777777777',name:args.p_payload.name,sku:'PRD-9',category_id:cat,base_unit_id:book,status:'active',revision:1}];return Promise.resolve(name==='discover_stores'?[]:name==='list_item_master'?master:{});}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   await window.WarehouseWorkspace.load('items');
   window.document.querySelector('[data-wh-master-open="item"]').click();
   const form=window.document.querySelector('[data-wh-master-form]'),set=(el,v)=>{el.value=v;el.dispatchEvent(new window.Event('change',{bubbles:true}));};
@@ -275,7 +276,7 @@ test('editing an item shows its saved units, saves only when they changed, and k
   const dom=new JSDOM('<main id="startupScreen"></main><section id="warehouseWorkspace"></section>',{url:'https://example.test/warehouse/items',runScripts:'outside-only'}),window=dom.window;
   window.AppIcons={icon:()=>''};window.showPlatformModules=()=>{};window.prompt=()=>'';window.SupabaseAuth={getAccountIdentity:()=>({authenticated:true,userId:'a'})};window.SupabaseDeviceIdentity={getCurrent:()=>({id:'b'})};window.BrowserStorageNamespace={key:x=>x};window.ApplicationRouting={resolveLogicalRoute:x=>x,getLogicalPathname:()=>'/warehouse/items'};window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});if(name==='upsert_item_master')master.items[0].revision+=1;return Promise.resolve(name==='discover_stores'?[]:name==='list_item_master'?master:{});}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/adjustment-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   await window.WarehouseWorkspace.load('items');
   assert.equal(window.document.querySelector('button[data-wh-item-units]'),null);
   const open=()=>{window.document.querySelector('[data-wh-master-edit][data-kind="item"]').click();return window.document.querySelector('[data-wh-master-form]');},wait=async()=>{for(let i=0;i<6;i++)await new Promise(r=>window.setTimeout(r,0));};

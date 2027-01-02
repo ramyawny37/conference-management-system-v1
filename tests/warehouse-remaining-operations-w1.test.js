@@ -10,31 +10,23 @@ const index=fs.readFileSync('index.html','utf8');
 const worker=fs.readFileSync('service-worker.js','utf8');
 
 test('Opening Balance is multi-line inbound-only, requires cost, skips approval, and posts securely',()=>{
-  for(const text of ['الأرصدة الافتتاحية','الكمية الافتتاحية','تكلفة الوحدة الافتتاحية','قيمة السطر','يمكن تسجيل الرصيد الافتتاحي للصنف فقط قبل وجود أي حركة مخزنية سابقة له داخل هذا المخزن.'])assert.ok(source.includes(text),text);
-  assert.match(source,/p_adjustment_kind:mode/);
-  assert.match(source,/mode==='opening_balance'\?'in'/);
-  assert.match(source,/if\(direction==='in'\)item\.inboundUnitCost/);
-  assert.match(source,/data-wh-add-line/);
-  assert.match(source,/if\(opening\)buttons\+='<button[^>]*data-wh-operation-action="post_adjustment"/);
+  const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
+  for(const text of ['رصيد افتتاحي','تكلفة الوحدة','يمكن تسجيل الرصيد الافتتاحي للصنف فقط قبل وجود أي حركة مخزنية سابقة له داخل هذا المخزن.'])assert.ok(adjustment.includes(text),text);
+  assert.match(adjustment,/p_adjustment_kind:pending\.mode/);
+  assert.match(adjustment,/direction:'in',approval:false/);
+  assert.match(adjustment,/if\(direction==='in'\)item\.inboundUnitCost/);
+  assert.match(adjustment,/approval\?'submit_adjustment_for_approval':'post_adjustment'/);
   assert.match(workspace,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
 });
 
-test('Transfers now live in their own entry screen: two different stores, lines, post and reversal',()=>{
-  const transfer=fs.readFileSync('js/warehouse/transfer-entry.js','utf8');
-  for(const text of ['التحويلات بين المخازن','من مخزن','إلى مخزن','تاريخ التحويل'])assert.ok(transfer.includes(text),text);
-  assert.match(transfer,/entry\.sourceId===entry\.destinationId/);
-  for(const operation of ['create_transfer_draft','post_transfer','list_balances','data-wh-reversal-create'])assert.ok(transfer.includes(operation),operation);
-  assert.match(workspace,/mutate\('create_reversal_request'/);
-  assert.doesNotMatch(source,/create_transfer_draft|post_transfer/);
-});
-
 test('Adjustment modes enforce direction and preserve explicit approval lifecycle',()=>{
-  for(const pair of [['adjustment','تسوية مخزنية'],['damage_loss','تلف / فاقد'],['correction','تصحيح']]){assert.ok(source.includes(pair[0]));assert.ok(source.includes(pair[1]));}
-  assert.match(source,/fixedOut=mode==='damage_loss'/);
-  assert.match(source,/submit_adjustment_for_approval/);
+  const adjustment=fs.readFileSync('js/warehouse/adjustment-entry.js','utf8');
+  for(const pair of [['adjustment','تسوية'],['damage_loss','تلف وفقد'],['correction','تصحيح']]){assert.ok(adjustment.includes(pair[0]));assert.ok(adjustment.includes(pair[1]));}
+  assert.match(adjustment,/damage_loss:\{[^}]*direction:'out'/);
+  assert.match(adjustment,/submit_adjustment_for_approval/);
   assert.match(source,/decide_adjustment_approval/);
-  assert.match(source,/post_adjustment/);
-  for(const decision of ['approved','rejected'])assert.ok(source.includes(decision));
+  assert.match(adjustment,/post_adjustment/);
+  for(const decision of ['approved','rejected'])assert.ok(source.includes(decision)||adjustment.includes(decision));
 });
 
 test('Approval Queue is authoritative, has both decisions, and never duplicates reversals',()=>{
@@ -80,9 +72,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v17/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v18/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v17/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v18/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

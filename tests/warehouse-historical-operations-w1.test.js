@@ -74,14 +74,14 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/\.warehouse-entry-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 340px/);
   assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-entry-layout\{grid-template-columns:1fr\}/);
   assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-entry-row\{grid-template-columns:minmax\(0,1fr\) 110px 28px/);
-  const historicalRevision='warehouse-issue-entry-v11';
+  const historicalRevision='warehouse-issue-entry-v12';
   const activeRevision='beneficiary-account-v2';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
-  assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v29'));
+  assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v30'));
   assert.ok(/style\.css\?rev=[\w.-]+/.test(index));
 assert.ok(/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/.test(worker));
   assert.ok(worker.includes("./js/warehouse/historical-operations.js?rev="+historicalRevision));
-  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+'bulk-ux-v29'));
+  assert.ok(worker.includes("./js/warehouse/workspace.js?rev="+'bulk-ux-v30'));
   assert.ok(/\.\/style\.css\?rev=[\w.-]+/.test(worker));
   assert.ok(index.indexOf('current-store-context.js')<index.indexOf('historical-operations.js')&&index.indexOf('historical-operations.js')<index.indexOf('workspace.js'));
 });
