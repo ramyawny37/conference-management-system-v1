@@ -15,20 +15,17 @@ test('Opening Balance is multi-line inbound-only, requires cost, skips approval,
   assert.match(source,/mode==='opening_balance'\?'in'/);
   assert.match(source,/if\(direction==='in'\)item\.inboundUnitCost/);
   assert.match(source,/data-wh-add-line/);
-  assert.match(source,/else if\(opening\)buttons\+='<button[^>]*data-wh-operation-action="post_adjustment"/);
+  assert.match(source,/if\(opening\)buttons\+='<button[^>]*data-wh-operation-action="post_adjustment"/);
   assert.match(workspace,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
 });
 
-test('Transfers provide both stores, enforce difference, support lines, drafts, edits, post and reversal',()=>{
-  for(const text of ['التحويلات بين المخازن','مخزن المصدر','مخزن الوجهة','تاريخ المستند','إضافة صنف'])assert.ok(source.includes(text),text);
-  assert.match(source,/sourceStoreId===data\.destinationStoreId/);
-  assert.match(source,/create_transfer_draft/);
-  assert.match(source,/update_document_draft/);
-  assert.match(source,/post_transfer/);
-  assert.match(source,/data-wh-reversal-create/);
+test('Transfers now live in their own entry screen: two different stores, lines, post and reversal',()=>{
+  const transfer=fs.readFileSync('js/warehouse/transfer-entry.js','utf8');
+  for(const text of ['التحويلات بين المخازن','من مخزن','إلى مخزن','تاريخ التحويل'])assert.ok(transfer.includes(text),text);
+  assert.match(transfer,/entry\.sourceId===entry\.destinationId/);
+  for(const operation of ['create_transfer_draft','post_transfer','list_balances','data-wh-reversal-create'])assert.ok(transfer.includes(operation),operation);
   assert.match(workspace,/mutate\('create_reversal_request'/);
-  assert.match(source,/list_balances/);
-  assert.doesNotMatch(source,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|\.rpc\s*\(/);
+  assert.doesNotMatch(source,/create_transfer_draft|post_transfer/);
 });
 
 test('Adjustment modes enforce direction and preserve explicit approval lifecycle',()=>{
@@ -83,9 +80,9 @@ test('Current Store strip stays synchronized without first-store fallback or cro
   assert.match(workspace,/peer\.value=selector\.value/);
   assert.doesNotMatch(workspace+source,/state\.stores\[0\]/);
   assert.match(context,/KEY_PREFIX\+user\+'\:'\+device/);
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v16/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v17/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v16/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v17/);
 });
 
 test('security boundaries remain transport-only with no delete or local business persistence',()=>{

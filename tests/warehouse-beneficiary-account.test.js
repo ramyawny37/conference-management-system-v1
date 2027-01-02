@@ -109,9 +109,9 @@ test('on phones the many-items table becomes cards and empty conversion notes ar
 });
 
 test('in transfers the unit list follows the chosen item, including added lines',()=>{
-  const ops=read('js/warehouse/remaining-operations.js');
-  assert.match(ops,/function syncLineUnit\(deps,row\)/);
-  assert.match(ops,/form\.onchange=function\(event\)\{var row=event\.target\.closest[\s\S]*?syncLineUnit\(deps,row\)/);
+  const transfer=read('js/warehouse/transfer-entry.js');
+  assert.match(transfer,/K\.itemUnits\(context,line\.itemId\)/);
+  assert.match(transfer,/unit\.onchange=function\(\)\{line\.unitId=unit\.value;render\(deps,context\);\}/);
 });
 
 test('the approvals table shows Arabic kinds and a readable date, never a raw id',()=>{

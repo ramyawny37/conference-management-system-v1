@@ -39,7 +39,7 @@ function boot(){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false})};
   window.WarehouseTransport={invoke:(name,args)=>Promise.resolve(result(name,args))};
-  for(const file of ['js/warehouse/format.js','js/warehouse/dashboard.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/dashboard.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {dom,window,api:window.WarehouseWorkspace};
 }
 
@@ -146,7 +146,7 @@ test('adjustment mode tabs change the route through a DOM click and other screen
 test('runtime exposes one global authority and workspace contains no local legacy renderers',()=>{
   const {window}=boot();
   assert.ok(Object.isFrozen(window.WarehouseRemainingOperations));
-  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['adjustments','approvals','balances','getAdjustmentMode','history','reports','setAdjustmentMode','setOpeningItem','transfers']);
+  assert.deepEqual(Object.keys(window.WarehouseRemainingOperations).sort(),['adjustments','approvals','balances','getAdjustmentMode','history','reports','setAdjustmentMode','setOpeningItem']);
   const source=fs.readFileSync('js/warehouse/workspace.js','utf8');
   assert.doesNotMatch(source,/function approvals\(\)/);
   assert.doesNotMatch(source,/function scoped\(/);

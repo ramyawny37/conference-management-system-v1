@@ -50,15 +50,11 @@ test('detail panel shows approval separately and disables pending or approved ed
   assert.ok(h.window.document.querySelector('[data-wh-save-operation-draft]'));
 });
 
-test('opening balance and transfer draft behavior remains unchanged',async()=>{
+test('opening balance draft behavior remains unchanged',async()=>{
   const opening={id:'opening',document_kind:'opening_balance',status:'draft',approval_status:'not_required',revision:1},openingHarness=harness([opening],{opening:{header:opening,lines:[]}});
   openingHarness.api.setAdjustmentMode('opening_balance');await openingHarness.api.adjustments(openingHarness.deps);
   assert.ok(row(openingHarness.window,'opening').querySelector('[data-wh-operation-action="post_adjustment"]'));
   assert.ok(row(openingHarness.window,'opening').querySelector('[data-wh-operation-cancel]'));
-  const transfer={id:'transfer',document_kind:'transfer',status:'draft',revision:4},transferHarness=harness([transfer],{transfer:{header:transfer,lines:[]}});
-  await transferHarness.api.transfers(transferHarness.deps);
-  assert.ok(row(transferHarness.window,'transfer').querySelector('[data-wh-operation-action="post_transfer"]'));
-  assert.ok(row(transferHarness.window,'transfer').querySelector('[data-wh-operation-cancel]'));
 });
 
 test('successful mutation reload failure is not reclassified as a server failure',()=>{
@@ -68,9 +64,9 @@ test('successful mutation reload failure is not reclassified as a server failure
 
 test('runtime and service-worker revisions publish one coherent asset set',()=>{
   const index=fs.readFileSync('index.html','utf8'),worker=fs.readFileSync('service-worker.js','utf8');
-  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v16/);
-  assert.match(index,/workspace\.js\?rev=bulk-ux-v28/);
+  assert.match(index,/remaining-operations\.js\?rev=bulk-ux-v17/);
+  assert.match(index,/workspace\.js\?rev=bulk-ux-v29/);
 assert.match(worker,/CACHE_REVISION = IS_DEVELOPMENT\s*\?\s*'development-/);
-  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v16/);
-  assert.match(worker,/workspace\.js\?rev=bulk-ux-v28/);
+  assert.match(worker,/remaining-operations\.js\?rev=bulk-ux-v17/);
+  assert.match(worker,/workspace\.js\?rev=bulk-ux-v29/);
 });

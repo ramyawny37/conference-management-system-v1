@@ -24,7 +24,7 @@ function boot(handler){
   window.ApplicationRouting={resolveLogicalRoute:route=>'/conference-management-system-development-preview/#'+route,getLogicalPathname:()=>String(window.location.hash||'#/').slice(1)};
   window.WarehouseDeviceOperationContract={get:()=>({operationIdRequired:false,dispatchable:true})};
   window.WarehouseTransport={invoke:(name,args)=>{calls.push({name,args});return Promise.resolve().then(()=>handler(name,args,calls));}};
-  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
+  for(const file of ['js/warehouse/format.js','js/warehouse/current-store-context.js','js/warehouse/entry-kit.js','js/warehouse/historical-operations.js','js/warehouse/receipt-entry.js','js/warehouse/transfer-entry.js','js/warehouse/party-management.js','js/warehouse/reports.js','js/warehouse/remaining-operations.js','js/warehouse/workspace.js'])window.eval(fs.readFileSync(file,'utf8'));
   return {window,api:window.WarehouseWorkspace,calls};
 }
 const tick=window=>new Promise(resolve=>window.setTimeout(resolve,0));
@@ -145,9 +145,11 @@ test('opening-balance invariant and established guarded lifecycles remain source
   const remaining=fs.readFileSync('js/warehouse/remaining-operations.js','utf8');
   const historical=fs.readFileSync('js/warehouse/historical-operations.js','utf8');
   assert.match(sql,/WAREHOUSE_OPENING_BALANCE_EXISTING_HISTORY/);
-  for(const operation of ['create_transfer_draft','post_transfer','submit_adjustment_for_approval','decide_adjustment_approval'])assert.match(remaining,new RegExp(operation));
+  for(const operation of ['submit_adjustment_for_approval','decide_adjustment_approval'])assert.match(remaining,new RegExp(operation));
+  const transferEntry=fs.readFileSync('js/warehouse/transfer-entry.js','utf8');
+  for(const operation of ['create_transfer_draft','post_transfer'])assert.match(transferEntry,new RegExp(operation));
   const receiptEntry=fs.readFileSync('js/warehouse/receipt-entry.js','utf8');
   for(const operation of ['create_receipt_draft','post_receipt'])assert.match(receiptEntry,new RegExp(operation));
   for(const operation of ['create_issue_draft','post_issue'])assert.match(historical,new RegExp(operation));
-  assert.doesNotMatch(remaining+historical+receiptEntry,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|delete_document/);
+  assert.doesNotMatch(remaining+historical+receiptEntry+transferEntry,/\.from\s*\(|\.insert\s*\(|\.update\s*\(|\.delete\s*\(|delete_document/);
 });
