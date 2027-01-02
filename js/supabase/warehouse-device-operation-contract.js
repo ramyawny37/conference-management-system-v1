@@ -13,6 +13,8 @@
     ['record_supplier_payment','warehouse.record_supplier_payment(uuid,uuid,jsonb)','mutation',['p_operation_id','p_payload'],true,false,'global',true],
     ['cancel_supplier_payment','warehouse.cancel_supplier_payment(uuid,uuid,uuid,text)','mutation',['p_operation_id','p_payment_id','p_reason'],true,false,'global',true],
     ['create_party','warehouse.create_party(uuid,uuid,jsonb)','mutation',['p_operation_id','p_payload'],true,false,'global',true],
+    ['search_people','warehouse.search_people(uuid,text,integer)','read',['p_query'],false,false,'global',true],
+    ['quick_create_beneficiary','warehouse.quick_create_beneficiary(uuid,uuid,jsonb)','mutation',['p_operation_id','p_payload'],true,false,'global',true],
     ['update_party','warehouse.update_party(uuid,uuid,uuid,bigint,jsonb)','mutation',['p_operation_id','p_party_id','p_expected_revision','p_payload'],true,true,'global',true],
     ['list_stores','warehouse.list_stores(uuid,uuid)','read',['p_store_id'],false,false,'optional_store',true],
     ['list_item_master','warehouse.list_item_master(uuid)','read',[],false,false,'none',true],

@@ -1120,7 +1120,7 @@
     {
       "slug": "platform-device-operation",
       "sourceFile": "supabase/functions/platform-device-operation/index.ts",
-      "sourceSha256": "76312c951e42b4e00164ddc752b39f7b1cb940f9f64d5d769c40d6692a613a4d",
+      "sourceSha256": "dd5fc99f7eabb6b483e161a01cf9bfc5a52aac6837d2094fcd0c693e7b8acec9",
       "releaseSha": "028a74eebc86d07157d8df1cb280a35389fdd3f3",
       "currentProductionVersion": 31,
       "approvedDevelopmentVersion": 78,
