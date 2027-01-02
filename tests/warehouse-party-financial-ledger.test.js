@@ -50,11 +50,11 @@ test('post and reversal wrap inventory and finance in one SQL transaction',()=>{
 });
 
 test('new calls use the unified device session dispatcher and Edge allowlist',()=>{
-  for(const operation of ['discover_parties','create_party','update_party','get_beneficiary_balance']){
+  for(const operation of ['discover_parties','save_party','get_beneficiary_balance']){
     assert.match(contract,new RegExp(`'${operation}'`));
     assert.match(edge,new RegExp(`'${operation}'`));
-    assert.match(migration,new RegExp(operation));
   }
+  for(const operation of ['discover_parties','create_party','update_party','get_beneficiary_balance'])assert.match(migration,new RegExp(operation));
   assert.match(migration,/profile\.account_status='approved'/);
   assert.match(migration,/uda\.status='approved'/);
   assert.doesNotMatch(migration,/inventory\.parties\./);

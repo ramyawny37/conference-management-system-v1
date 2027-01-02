@@ -10,7 +10,7 @@ const itemUnitMigration=fs.readFileSync("supabase/migrations/20260905124809_ware
 const moduleAdministrationMigration=fs.readFileSync("supabase/migrations/20260907004613_module_permission_administration_backend_surface.sql","utf8");
 const beneficiaryAccountMigration=fs.readFileSync("supabase/migrations/20261227100000_warehouse_beneficiary_account.sql","utf8");
 const supplierAccountMigration=fs.readFileSync("supabase/migrations/20261228130000_warehouse_supplier_account.sql","utf8");
-const personBankMigration=fs.readFileSync("supabase/migrations/20261229100000_warehouse_person_bank_link.sql","utf8");
+const personBankMigration=fs.readFileSync("supabase/migrations/20261229100000_warehouse_parties_on_person_bank.sql","utf8");
 const edge=fs.readFileSync("supabase/functions/platform-device-operation/index.ts","utf8");
 const session=fs.readFileSync("js/supabase/device-session.js","utf8");
 const transport=fs.readFileSync("js/supabase/warehouse-transport.js","utf8");
@@ -21,12 +21,12 @@ const conference=sandbox.window.ConferenceDeviceOperationContract,warehouse=sand
 
 test("unified catalogs include the approved guarded Warehouse operations",()=>{
   assert.equal(conference.EDGE_ONLY_PROTECTED.length,21);
-  assert.equal(warehouse.PROTECTED.length,47);
-  assert.equal(warehouse.DISPATCHABLE.length,46);
+  assert.equal(warehouse.PROTECTED.length,46);
+  assert.equal(warehouse.DISPATCHABLE.length,45);
   assert.equal(warehouse.DEFERRED.length,1);
   assert.equal(warehouse.DEFERRED[0].signature,"warehouse.stage_import(uuid,uuid,jsonb)");
   assert.equal(platform.CONFERENCE.length,68);
-  assert.equal(platform.DISPATCHABLE.length,114);
+  assert.equal(platform.DISPATCHABLE.length,113);
 });
 
 test("generic Edge and SQL dispatchers expose exactly the dispatchable catalogs",()=>{

@@ -20,13 +20,13 @@ test('Party screen discovers all statuses through the protected operation',()=>{
 });
 
 test('Party create uses the supported payload operation',()=>{
-  assert.match(party,/current\.id\?'update_party':'create_party'/);
+  assert.match(party,/mutate\(deps,'save_party'/);
   for(const field of ['name','phone','governorate','city','status','notes','roles'])assert.match(party,new RegExp(field+':'));
 });
 
 test('Party update is revision-aware',()=>{
-  assert.match(party,/args\.p_party_id=current\.id/);
-  assert.match(party,/args\.p_expected_revision=Number\(current\.revision\)/);
+  assert.match(party,/p_party_id:current\.id\|\|null/);
+  assert.match(party,/p_expected_revision:current\.id\?Number\(current\.revision\):null/);
 });
 
 test('supplier and beneficiary roles can coexist',()=>{
