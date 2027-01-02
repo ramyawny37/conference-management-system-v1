@@ -275,7 +275,7 @@ declare context jsonb; replay jsonb; actor uuid; person platform.people%rowtype;
 begin
   context:=warehouse_private.require_permission(p_device_id,'warehouse.party.quick_create'); actor:=(context->>'actorUserId')::uuid;
   replay:=warehouse_private.begin_operation(p_operation_id,context,'quick_create_beneficiary',null,'{}',p_payload); if replay is not null then return replay; end if;
-  if p_payload is null or jsonb_typeof(p_payload)<>'object' or (p_payload - array['personId','name','phone','governorate','city'])<>'{}'::jsonb then raise exception 'WAREHOUSE_QUICK_BENEFICIARY_PAYLOAD_INVALID' using errcode='22023'; end if;
+  if p_payload is null or jsonb_typeof(p_payload)<>'object' or (p_payload - array['personId','name','phone','governorate','city','notes'])<>'{}'::jsonb or char_length(coalesce(p_payload->>'notes',''))>500 then raise exception 'WAREHOUSE_QUICK_BENEFICIARY_PAYLOAD_INVALID' using errcode='22023'; end if;
   person:=warehouse_private.resolve_person(actor,p_payload);
   select * into party from warehouse.parties where person_id=person.id for update;
   if not found then party:=warehouse_private.insert_party(actor,person.id,p_payload); created:=true;

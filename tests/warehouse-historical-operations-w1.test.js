@@ -75,7 +75,7 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 340px/);
   assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}/);
   assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-issue-row\{grid-template-columns:minmax\(0,1fr\) 110px 28px/);
-  const historicalRevision='warehouse-issue-entry-v8';
+  const historicalRevision='warehouse-issue-entry-v9';
   const activeRevision='beneficiary-account-v2';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v28'));
