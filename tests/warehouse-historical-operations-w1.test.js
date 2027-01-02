@@ -34,7 +34,7 @@ test('historical Receipt restores Party supplier, one line, filters, totals, and
 });
 
 test('historical Issue restores current-store guarded multi-line Party and finance UX',()=>{
-  for(const text of ['تسجيل صرف','اختر المستفيد وأضف الأصناف ثم احفظ العملية.','المستفيد / الشخص','الرصيد السابق','إضافة صنف','نوع الصرف','السعر الفعلي','الوحدة','المتاح','السعر المرجعي','سبب تغيير السعر','غير محدد','اختيار شخص مسجل','كتابة اسم يدويًا','اسم متلقي الهدية','المدفوع لهذا الصنف','المدفوع الآن','المتبقي','الرصيد الناتج','حفظ الصرف','تم تسجيل الصرف بنجاح.','صرف جديد لنفس الشخص','صرف جديد','إنهاء'])assert.ok(source.includes(text),text);
+  for(const text of ['تسجيل صرف','اختر المستفيد وأضف الأصناف ثم احفظ العملية.','ابحث عن المستفيد','الرصيد السابق','ابحث عن صنف لإضافته','تفصيل الدفع لكل صنف','رصيده بعد العملية','نوع الصرف','سعر الوحدة','الوحدة','المتاح','السعر المرجعي','سبب تغيير السعر','غير محدد','اختيار شخص مسجل','كتابة اسم يدويًا','اسم متلقي الهدية','المدفوع لهذا الصنف','المدفوع الآن','المتبقي','الرصيد الناتج','حفظ الصرف','تم تسجيل الصرف بنجاح.','صرف جديد لنفس الشخص','صرف جديد','إنهاء'])assert.ok(source.includes(text),text);
   for(const pair of [['paid','مدفوع'],['subsidized','مدعم'],['free','مجاني'],['gift','هدية'],['registered_person','اختيار شخص مسجل'],['manual_recipient','كتابة اسم يدويًا']]){assert.ok(source.includes(pair[0]));assert.ok(source.includes(pair[1]));}
   assert.match(source,/getCurrentWarehouseStoreId\(\)/);
   assert.match(source,/يرجى اختيار المخزن الحالي أولًا/);
@@ -72,10 +72,10 @@ test('responsive structure and coherent active runtime cache revision are explic
   assert.match(css,/@media\(max-width:680px\)[\s\S]*?\.warehouse-store-grid[^{]*\{grid-template-columns:1fr/);
   assert.match(css,/\.warehouse-receipt-toolbar\+\.warehouse-table-card table\{min-width:760px\}/);
   assert.match(css,/\.warehouse-receipt-dialog-fields\{grid-template-columns:repeat\(2/);
-  assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 320px/);
-  assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:repeat\(2/);
-  assert.match(css,/@media\(max-width:760px\)[\s\S]*?\.warehouse-issue-line-grid\{grid-template-columns:1fr\}/);
-  const historicalRevision='beneficiary-account-v13';
+  assert.match(css,/\.warehouse-issue-layout\{display:grid;grid-template-columns:minmax\(0,1fr\) 340px/);
+  assert.match(css,/@media\(max-width:1200px\)[\s\S]*?\.warehouse-issue-layout\{grid-template-columns:1fr\}/);
+  assert.match(css,/@media\(max-width:900px\)[\s\S]*?\.warehouse-issue-row\{grid-template-columns:minmax\(0,1fr\) 110px 28px/);
+  const historicalRevision='warehouse-issue-entry-v1';
   const activeRevision='beneficiary-account-v2';
   assert.ok(index.includes('js/warehouse/historical-operations.js?rev='+historicalRevision));
   assert.ok(index.includes('js/warehouse/workspace.js?rev='+'bulk-ux-v27'));
