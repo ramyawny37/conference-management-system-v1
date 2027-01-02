@@ -1994,3 +1994,6 @@ button.houses-kpi-type.is-active{border-color:var(--platform-auxiliary-strong);b
 .warehouse-dash-feed-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 @media(max-width:1100px){.warehouse-dash-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.warehouse-dash-main{grid-template-columns:1fr}}
 @media(max-width:560px){.warehouse-dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.warehouse-store-chip{display:inline-flex;align-items:center;gap:8px;padding:0 6px 0 14px;border:1px solid rgba(255,255,255,.55);border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font-weight:800;font-size:14px}.warehouse-page-heading .warehouse-store-chip select{min-height:38px;border:0;background:transparent;color:#fff;font-weight:800;cursor:pointer}.warehouse-page-heading .warehouse-store-chip select option{color:#0f2a4a}
+.warehouse-issue-chosen>i.warehouse-issue-avatar{font-style:normal;font-weight:800;font-size:17px}

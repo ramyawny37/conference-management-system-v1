@@ -118,7 +118,7 @@ test('Current Store Context stays synchronized and never auto-selects the first 
   let selectors=window.document.querySelectorAll('[data-wh-current-store]');
   assert.equal(selectors.length,1);
   assert.equal(selectors[0].value,'');
-  assert.match(window.document.querySelector('.warehouse-store-context-strip').textContent,/المخزن الحالي: لم يتم الاختيار/);
+  assert.match(window.document.querySelector('.warehouse-store-chip').textContent,/المخزن:/);
   selectors[0].value=STORE_ID;
   selectors[0].dispatchEvent(new window.Event('change',{bubbles:true}));
   await new Promise(resolve=>window.setTimeout(resolve,0));
@@ -173,10 +173,10 @@ test('today work shortcuts open on the dashboard page itself and close back to i
 });
 
 test('store strip is shown only on store-scoped screens',async()=>{
-  for(const [route,shown] of [['items',false],['balances',false],['issues',true]]){
+  for(const [route,shown] of [['items',false],['balances',false],['issues',true],['receipts',true]]){
     const {window,api}=boot();
     await api.load(route);
-    assert.equal(!!window.document.querySelector('.warehouse-store-context-strip'),shown,route);
+    assert.equal(!!window.document.querySelector('.warehouse-store-context-strip, .warehouse-store-chip'),shown,route);
   }
 });
 

@@ -7,7 +7,7 @@ test('issue screen lists posted issue documents with a reversal request that goe
   window.eval(fs.readFileSync('js/warehouse/format.js','utf8'));
   window.eval(fs.readFileSync('js/warehouse/historical-operations.js','utf8'));
   const esc=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-  const deps={state:{stores:[],master:{}},esc,field:(l,c)=>'<label>'+l+c+'</label>',heading:(t,d)=>'<header>'+t+d+'</header>',icon:()=>'',
+  const deps={storeChip:()=>'',state:{stores:[],master:{}},esc,field:(l,c)=>'<label>'+l+c+'</label>',heading:(t,d)=>'<header>'+t+d+'</header>',icon:()=>'',
     render:(s,html)=>{window.document.getElementById('warehouseWorkspace').innerHTML=html;},
     sectionHeading:t=>'<h3>'+t+'</h3>',table:(h,r)=>'<table>'+r+'</table>',empty:()=>'<p>لا يوجد</p>',statusBadge:v=>'<b>'+esc(v)+'</b>',
     reversalMap:()=>({}),reversalAction:(r,c)=>r?'':c||'',bindReversalActions:()=>{},
